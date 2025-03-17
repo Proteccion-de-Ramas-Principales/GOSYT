@@ -8,12 +8,13 @@ import { FaGithub } from "react-icons/fa6";
 
 
 import './Home.css';
+import { NavLink } from "react-router-dom";
 
 function Home() {
-  return (
+    return (
     <>
         <Header title="Fullstack"  />
-           <section className="hero">
+            <section className="hero">
                 <div className="container">
                     <div className='info'>
                         <h1>Desarollador Frontend y Backend</h1>
@@ -31,7 +32,9 @@ function Home() {
                             <h4 className="titulo-detalle">APY DUMMIJSON</h4>
                             <p>Solicite a la api y obtenga datos de productos y usuarios</p>
                             <div className="container-bt">
-                                <button className="bt">Jugar</button>
+                                <NavLink to="/Dummy">
+                                    <button className="bt">Juega</button>
+                                </NavLink>
                             </div>
                         </div>
                         <div className="col">
@@ -39,7 +42,9 @@ function Home() {
                             <h4 className="titulo-detalle">MY API RESTful</h4>
                             <p>Ve y comprueba realizando solicitudes http de mi propio servidor</p>
                             <div className="container-bt">
-                                <button className="bt">Jugar</button>
+                                <NavLink to="/miapi">
+                                    <button className="bt">Juega</button>
+                                </NavLink>
                             </div>
                         </div>
                         
@@ -67,7 +72,7 @@ function Home() {
                         <h3>CONTACTO</h3>
                         <p>Ponte en contacto ahora mismo</p>
                     </div>
-                     <div className="fila">
+                    <div className="fila">
                         <div className="col">
                             <a className="info-contacto" href="https://api.whatsapp.com/send/?phone=573107729036"><IoLogoWhatsapp  /></a>
                         </div>
@@ -79,8 +84,8 @@ function Home() {
                         </div>
                     </div>
             </section>
-      </>
-  );
+    </>
+    );
 }
 
 export default Home;

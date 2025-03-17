@@ -2,6 +2,7 @@
 import { useState, useTransition} from "react";
 import { FilterCard} from "../WeatherCard/FilterCard.jsx";
 import { Header } from "../Header/Header.jsx";
+import Swal from "sweetalert2";
 import './buscarUsuarios.css'
 
 
@@ -19,7 +20,7 @@ const fetchData = async () => {
         return Array.isArray(data) ? data:[];
     }catch(error){
         console.log(error);
-        return "error fetchind data catch example"
+        return [];// Array vacio en caso de
     }
 }
 
@@ -30,14 +31,15 @@ const fetchDataFilter = async (nombre) =>{
         const response = await fetch(`${BASE_URL}/${nombre}`);
     
         if(!response.ok){
-            throw new Error("Error fetching data");
+            const errorResponse = await response.json();
+            throw new Error(errorResponse.message || "Usuario no encontrado");
         }
         const data = await response.json();
         
         return Array.isArray(data) ? data:[];
     }catch(error){
         console.log(error);
-        return "error fetchind data catch example"
+        return [];
     }   
 };
 
@@ -47,6 +49,7 @@ export const BuscarUsuarios = () => {
     const [isPending, startTransition] = useTransition();  
     const [filter, setFilter] = useState([]);  
     const [fetchError, setFetchError] = useState(null); // Agregamos estado para manejar errores  
+    // const [inputError, setInputError] = useState(null); // Agregamos estado para manejar errores de input
 
 
     const handleSubmitGetUsuarios = () => {
@@ -65,17 +68,63 @@ export const BuscarUsuarios = () => {
     }
 
     const handleSubmitFilter = () => {  
+
+        if (!nombre.trim()) {  
+            // console.log("El campo no puede estar vacio");
+            // setInputError("El campo no puede estar vacio");  
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: `El campo no puede estar vacio`,
+                timer : 4000
+            }).then(()=>{
+                setFilter([]);
+            })
+            return;
+        }
+        if(nombre.length < 4){
+                // console.log("El campo debe tener al menos 3 caracteres");
+                // setInputError("El campo debe tener al menos 3 caracteres");
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: `El campo debe tener al menos 4 caracteres`,
+                timer : 4000
+            }).then(()=>{
+                setFilter([]);
+            });
+            return
+        }
+    
         startTransition(() => {  
             fetchDataFilter(nombre).then(data => {  
-                if (data.error) {  
-                    setFetchError(data.error); // Maneja el error  
-                    setFilter([]); // Limpia los datos  
+                if (data.length === 0) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: `No se encontro el usuario ${nombre}`,
+                        timer : 4000
+                    }).then(()=>{
+                        setFilter([]);
+                    });  
+                    // setFetchError(data.error.message || data.error); // Maneja el error  
+                    // setFilter([]); // Limpia los datos  
                 } else {  
                     setFilter(data);  
                     setFetchError(null); // Limpia errores  
                 }  
-            });  
-        });  
+            }).catch(error => {
+                console.log(error);
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: `No se encontro el usuario ${nombre}`,
+                    timer : 4000
+                }).then(()=>{
+                    setFilter([]);
+                });
+            });
+        }); 
     };  
 
     const handleDelete =(id) => {
@@ -88,7 +137,7 @@ export const BuscarUsuarios = () => {
             <div className="container-buscar">
                 <div className="container-buscar-name">
                     <h1>BUSCA TU USUARIO </h1>
-                    <p></p>
+                    <label>Nombre de usuario</label>
                     <input
                         type="text"
                         value={nombre}
@@ -109,13 +158,15 @@ export const BuscarUsuarios = () => {
             {fetchError && <div>Error: {fetchError} </div>}
 
             <div className="container-weather">
-                {filter.length > 0 ? (
-                    filter.map((filters)=>(
-                        <FilterCard key={filters._id} filter={filters} onDelete={handleDelete} /> 
-                    ))
-                ) : (
-                    <div>No hay usuarios encontrados.</div> 
-                )}
+
+
+            {filter.length > 0 ? (
+                filter.map((filters)=>(
+                    <FilterCard key={filters._id} filter={filters} onDelete={handleDelete} /> 
+                ))
+            ) : (
+                <h1>No hay usuarios</h1>
+            )}
             </div>
         </>    
        

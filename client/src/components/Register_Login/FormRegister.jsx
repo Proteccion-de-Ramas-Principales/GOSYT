@@ -1,5 +1,5 @@
 import './FormRegister.css'
-import { FaUserPlus,  FaEyeDropper } from "react-icons/fa";
+import { FcCamera,  FcBusinessman, FcGoodDecision } from "react-icons/fc";
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import Swal from 'sweetalert2';
@@ -52,14 +52,14 @@ export default function FormUser() {
         <h1>Registro</h1>
         <div className='form'>
             <div className="input-container">
-              <FaUserPlus  className='input-icon' />
+              <FcBusinessman  className='input-icon' />
               <input 
               onChange={(e) => {
                 setNombre(e.target.value)}}
               type="text"  className='icon-input' placeholder='Nombre' name='nombre'/>
             </div>
             <div className="input-container">
-              <FaUserPlus className='input-icon'/>
+              <FcBusinessman className='input-icon'/>
               <input
               onChange={(e) => {
                 setApellido(e.target.value)}}
@@ -68,13 +68,13 @@ export default function FormUser() {
             />
             </div>
             <div className="input-container">
-              <FaEyeDropper className='input-icon' />
+              <FcGoodDecision className='input-icon' />
               <input 
               onChange={(e) => {setEdad(e.target.value)}}
               type="number" className='icon-input'  placeholder='Edad' name='edad'/>
             </div>
             <div className="input-container">
-              <FaEyeDropper className='input-icon' />
+              <FcCamera className='input-icon' />
               <input 
               onChange={(e) => {setImage(e.target.files[0])}}
               type="file" className='icon-input'  placeholder='Edad' name='image'/>
