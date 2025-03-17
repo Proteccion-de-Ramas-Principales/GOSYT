@@ -87,7 +87,8 @@ class UsersController{
             const {nombre} = req.params;
             const data = await UserModelo.getFilter(nombre);
 
-            if(data.length == 0){
+            if(data.length == 0 || !data){
+                console.log('No user found');
                 return res.status(404).json({message:'No user found'});
             }
             res.status(200).json(data);
