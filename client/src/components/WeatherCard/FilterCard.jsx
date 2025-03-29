@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import './FilterCard.css'
 import PropTypes from 'prop-types'
 import Swal from 'sweetalert2';
 import { FcCamera,  FcBusinessman, FcGoodDecision } from "react-icons/fc";
@@ -107,8 +108,113 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
     return (  
               console.log('weather', filter),
               console.log('apdtuakizado', formValues),
-              <>
+            //   <>
+            //   {
+            //       <div key={_id} className='card-section' id={_id}>
+            //         {  
+            //           filter.image && filter.image.secure_url ? (
+            //             <img src={filter.image.secure_url} alt={filter.nombre} />
+            //           ): (
+
+            //               <img src='avatar.png' alt={`${nombre} ${apellido}`} />  
+
+            //           )
+            //         }
+            //         {
+            //           editMode ? (
+            //             <form  onSubmit={(e) => { e.preventDefault(); handleUpdate(filter._id)}} className="container-form">
+            //                     <h1>Actualizar</h1>
+            //                     <div className='form'>
+            //                         <div className="input-container">
+            //                           <FcBusinessman  className='input-icon' />
+            //                           <input 
+            //                           onChange={handleInputChange}
+            //                           value={formValues.nombre}
+            //                           type="text"  className='icon-input' placeholder='Nombre' name='nombre'/>
+            //                         </div>
+            //                         <div className="input-container">
+            //                           <FcBusinessman className='input-icon'/>
+            //                           <input
+            //                           onChange={handleInputChange}
+            //                           value={formValues.apellido}
+            //                           type="text" className='icon-input' placeholder='Apellido' name='apellido'
+                        
+            //                         />
+            //                         </div>
+            //                         <div className="input-container">
+            //                           <FcGoodDecision className='input-icon' />
+            //                           <input 
+            //                           onChange={handleInputChange} 
+            //                           value={formValues.edad}
+            //                           type="number" className='icon-input'  placeholder='Edad' name='edad'/>
+            //                         </div>
+            //                         <div className="input-container">
+            //                           <FcCamera className='input-icon' />
+            //                           <input 
+            //                           onChange={(e) => setFormValues({...formValues, image: e.target.files[0]})}
+            //                           type="file" className='icon-input'  placeholder='imagen' name='image'/>
+            //                         </div>
+            //                             <button className='btn-play' type='submit'>Actualizar</button>
+            //                             <button className='btn-play btn-cancel' onClick={() => setEditMode(false)}>Cancelar</button>
+            //                     </div>
+            //                   </form>
+            //           ):
+            //           <>
+            //               <h5 className='name'>Nombre: {nombre}</h5>
+            //               <p className='email'>Apellido: {apellido}</p> 
+            //               <p className='description'>Edad: {edad}</p>
+            //               <div className='btn-section'>
+            //                 <button className='btn' onClick={() => setEditMode(true)}>Editar</button>
+            //                 <button className='btn btn-delete' onClick={() => handleDelete(_id)}>Eliminar</button>
+            //               </div>
+            //           </>
+            //         }
+            //       </div>
+            //   }   
+            // </>
+
+          <>
               {
+                editMode ? (
+                  <form  onSubmit={(e) => { e.preventDefault(); handleUpdate(filter._id)}} className="container-form-edit">
+                      <h1>Actualizar</h1>
+                      <div className='form'>
+                          <div className="input-container">
+                            <FcBusinessman  className='input-icon' />
+                            <input 
+                            onChange={handleInputChange}
+                            value={formValues.nombre}
+                            type="text"  className='icon-input' placeholder='Nombre' name='nombre'/>
+                          </div>
+                          <div className="input-container">
+                            <FcBusinessman className='input-icon'/>
+                            <input
+                            onChange={handleInputChange}
+                            value={formValues.apellido}
+                            type="text" className='icon-input' placeholder='Apellido' name='apellido'
+                      
+                          />
+                          </div>
+                          <div className="input-container">
+                            <FcGoodDecision className='input-icon' />
+                            <input 
+                            onChange={handleInputChange} 
+                            value={formValues.edad}
+                            type="number" className='icon-input'  placeholder='Edad' name='edad'/>
+                          </div>
+                          <div className="input-container">
+                            <FcCamera className='input-icon' />
+                            <input 
+                            onChange={(e) => setFormValues({...formValues, image: e.target.files[0]})}
+                            type="file" className='icon-input'  placeholder='imagen' name='image'/>
+                          </div>
+                              <div className='btn-section'>
+                                <button className='btn-play btn-update' type='submit'>Actualizar</button>
+                                <button className='btn-play btn-cancel' onClick={() => setEditMode(false)}>Cancelar</button>
+                              </div>
+                      </div>
+                    </form> 
+                ):(
                   <div key={_id} className='card-section' id={_id}>
                     {  
                       filter.image && filter.image.secure_url ? (
@@ -120,56 +226,20 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
                       )
                     }
                     {
-                      editMode ? (
-                        <form  onSubmit={(e) => { e.preventDefault(); handleUpdate(filter._id)}} className="container-form">
-                                <h1>Actualizar</h1>
-                                <div className='form'>
-                                    <div className="input-container">
-                                      <FcBusinessman  className='input-icon' />
-                                      <input 
-                                      onChange={handleInputChange}
-                                      value={formValues.nombre}
-                                      type="text"  className='icon-input' placeholder='Nombre' name='nombre'/>
-                                    </div>
-                                    <div className="input-container">
-                                      <FcBusinessman className='input-icon'/>
-                                      <input
-                                      onChange={handleInputChange}
-                                      value={formValues.apellido}
-                                      type="text" className='icon-input' placeholder='Apellido' name='apellido'
-                        
-                                    />
-                                    </div>
-                                    <div className="input-container">
-                                      <FcGoodDecision className='input-icon' />
-                                      <input 
-                                      onChange={handleInputChange} 
-                                      value={formValues.edad}
-                                      type="number" className='icon-input'  placeholder='Edad' name='edad'/>
-                                    </div>
-                                    <div className="input-container">
-                                      <FcCamera className='input-icon' />
-                                      <input 
-                                      onChange={(e) => setFormValues({...formValues, image: e.target.files[0]})}
-                                      type="file" className='icon-input'  placeholder='imagen' name='image'/>
-                                    </div>
-                                        <button className='btn-play' type='submit'>Actualizar</button>
-                                </div>
-                              </form>
-                      ):
                       <>
                           <h5 className='name'>Nombre: {nombre}</h5>
                           <p className='email'>Apellido: {apellido}</p> 
                           <p className='description'>Edad: {edad}</p>
                           <div className='btn-section'>
-                            <button className='btn' onClick={() => setEditMode(true)}>Editar</button>
+                            <button className='btn btn-edit' onClick={() => setEditMode(true)}>Editar</button>
                             <button className='btn btn-delete' onClick={() => handleDelete(_id)}>Eliminar</button>
                           </div>
                       </>
                     }
                   </div>
-              }   
-            </>
+                )
+              }
+          </> 
       )
     }      
 

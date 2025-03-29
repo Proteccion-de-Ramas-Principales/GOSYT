@@ -61,11 +61,27 @@
         }
         & .icon-input{
             width: 100%;
-            font-size: 12px;
+            font-size: 15px;
         }
     }& .btn-play{
         width: 100%;
         font-size: 15px;
     }
+}
+
+@media(max-width:300px){
+    .container-form-edit{
+        width: 100%;
+    }& .form{
+        width: 100%;
+    }& .input-container{
+        width: 100%;
+        & .icon-input{
+            font-size: 12px;
+            width: 100%;
+        }& .input-icon{
+            font-size: 11px;
+        }
+  }
 }
 

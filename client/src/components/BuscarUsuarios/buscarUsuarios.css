@@ -81,7 +81,11 @@
 }
 
 
-
+@media(max-width: 669px) {
+    .card-section{
+        width: 390px;
+    }
+}
 
 
 
