@@ -162,7 +162,7 @@ export const BuscarUsuarios = () => {
 
             {filter.length > 0 ? (
                 filter.map((filters)=>(
-                    <FilterCard key={filters._id} filter={filters} onDelete={handleDelete} /> 
+                    <FilterCard key={filters._id} filter={filters} onDelete={handleDelete} handleSubmitGetUsario={handleSubmitGetUsuarios} /> 
                 ))
             ) : (
                 <h1>No hay usuarios</h1>

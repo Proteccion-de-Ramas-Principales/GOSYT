@@ -20,8 +20,8 @@ class UserModelo{
         return await User.find({nombre: new RegExp(nombre, 'i')});
     }
 
-    async update(id, user){
-        return await User.findOneAndUpdate({ _id: new mongoose.Types.ObjectId(id)}, user)
+    async update(id, updates){
+        return await User.findByIdAndUpdate({ _id: new mongoose.Types.ObjectId(id)}, updates, {new:true, runValidators:true});
     }
 
     async delete(id){

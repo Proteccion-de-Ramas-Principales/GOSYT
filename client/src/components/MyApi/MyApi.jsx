@@ -18,8 +18,8 @@ export default function MyApi() {
                 <div className="text-api">
                     <h1>API RESTFUL</h1>
                     <p>
-                        Una arquitectura cliente-servidor compuesta de clientes, servidores y recursos, con la gestión de solicitudes a  HTTP  para realizar operaciones estándar de bases de datos, como crear, leer, actualizar y eliminar registros.
-                        Esta Api es construida por el lado del cliente FRONT-END con ReactJs, boostrap, css y librerias de UI, por el lado del servidor NodeJs, Express y en la base de datos MongoDB.
+                        Juega con las Peticiones  de usuarios del Frot-end y respuestas de servidor Back-end y comprueba una Api Restful De Usuarios.
+                        Esta Api es construida por el lado del cliente FRONT-END con ReactJs, boostrap, css y librerias de UI. por el lado del servidor NodeJs, Express y en la base de datos MongoDB, Aplicacion en Desarollo y en constante actualizacion sera llamada Red conecta para empresas conectando con sus empleados. 
                     </p>
                 </div>
                 <div className='play'>
