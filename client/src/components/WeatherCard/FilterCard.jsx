@@ -49,9 +49,9 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
         }
       } else {
         Swal.fire({  
-          title: "Error!",  
-          text: "There was an error deleting the user.",  
-          icon: "error"  
+          title: "Cancelado",  
+          text: "Cancelado exitosamente",  
+          icon: "success"  
         });  
       }   
     };
@@ -82,27 +82,25 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
         body:formData
 
       });
-
-      if(response.ok){
-        const updateUser = await response.json();
-        setEditMode(false); // cierra el modo de edicion
-        handleSubmitGetUsario(); // actualiza la lista de usuarios
-        setFormValues(updateUser); // actualiza los valores del formulario
-
-        Swal.fire({
-          title: "Updated!",
-          text: "User updated successfully",
-          icon: "success"
-        });
-      } else {
-        Swal.fire({
-          title: "Error!",
-          text: "There was an error updating the user",
-          icon: "error"
-        });
-      }
-
-    }
+      Swal.fire({
+        title: "Do you want to Update the User?",
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Updating",
+        denyButtonText: `Don't Updating`
+      }).then(async (result) => {
+        /* Read more about isConfirmed, isDenied below */
+        if (result.isConfirmed) {
+          const updateUser = await response.json();
+          setEditMode(false);
+          handleSubmitGetUsario();
+          setFormValues(updateUser);
+          Swal.fire("Update!", "", "success");
+        } else if (result.isDenied) {
+          Swal.fire("Changes are not Update", "", "info");
+        }
+      });
+    };
     
 
     return (  

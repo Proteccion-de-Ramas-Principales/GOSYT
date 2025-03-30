@@ -63,7 +63,7 @@
 
 @media(max-width:914px){
     .container-form-edit{
-        width: 600px;
+        width: 350px;
     }& .form{
         width: 100%;
     }& .input-container{

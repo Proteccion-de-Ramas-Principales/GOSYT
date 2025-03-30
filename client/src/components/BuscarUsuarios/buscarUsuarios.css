@@ -92,7 +92,8 @@
 
 @media (max-width: 765px) {
     .container-buscar{
-        width: 300px;
+        width: 100%;
+        margin: 10px auto;
     }
 }
 
@@ -100,6 +101,7 @@
 
 @media (max-width: 440px) {
     .container-buscar{
-        width: 200px;
+        width: 100%;
+        margin: 10px auto;
     }
 }
