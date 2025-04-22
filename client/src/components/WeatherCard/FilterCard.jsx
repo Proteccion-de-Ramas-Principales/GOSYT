@@ -105,7 +105,7 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
 
     return (  
               console.log('weather', filter),
-              console.log('apdtuakizado', formValues),
+              console.log('apdtualizado', formValues),
           <>
               {
                 editMode ? (
