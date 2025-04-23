@@ -10,6 +10,8 @@ export default function FormUser() {
   const [apellido, setApellido] = useState("");
   const [edad, setEdad] = useState(0);
   const [image, setImage] = useState(null);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const navigate = useNavigate();
   
   const formData = new FormData();
@@ -17,9 +19,14 @@ export default function FormUser() {
     formData.append('apellido', apellido);
     formData.append('edad', edad);
     formData.append('image', image);
+    formData.append('password', password);
+    formData.append('confirmPassword', confirmPassword);
   
   const handleSubmit =  async (e) => {
     e.preventDefault();
+
+    
+
     const res = await fetch('http://localhost:4000/usuario/create', {
       method:"POST",
       body: formData
@@ -36,12 +43,20 @@ export default function FormUser() {
       })
       console.log(data);
     } else{
+        if(password !== confirmPassword){
+          Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: "Las contraseñas no coinciden",
+            timer: 4000
+          })
+        } else if(res.status === 400){
         Swal.fire({
           icon: "error",
           title: "Oops...",
           text: "No se logro resgistrar",
           //footer: JSON.parse(JSON.stringify(err)).message==="Network Error" ? "intenta mas tarde" : JSON.parse(JSON.stringify(err)).message
-        })
+        })}
       }
     }
 
@@ -80,6 +95,16 @@ export default function FormUser() {
               <input 
               onChange={(e) => {setImage(e.target.files[0])}}
               type="file" className='icon-input'  placeholder='Edad' name='image'/>
+            </div>
+            <div className="input-container">
+              <input 
+              onChange={(e) => {setPassword(e.target.value)}}
+              type="password" className='icon-input'  placeholder='Password' name='password'/>
+            </div>
+            <div className="input-container">
+              <input 
+              onChange={(e) => {setConfirmPassword(e.target.value)}}
+              type="password" className='icon-input'  placeholder='Password' name='confirmPassword'/>
             </div>
                 <button className='btn-play' type='submit'>Registrarme</button>
         </div>

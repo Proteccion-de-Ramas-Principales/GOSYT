@@ -1,6 +1,8 @@
 import UserModelo from '../models/user.js';
 import { uploadImage, deleteImage } from '../cloudinay.js';
 import fs from 'fs-extra'
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 
 
 class UsersController{
@@ -10,10 +12,19 @@ class UsersController{
 
     async create(req, res){
         try{
-            const {nombre, apellido, edad, empleado} = req.body;
+            const {nombre, apellido, edad, empleado, password, confirmPassword} = req.body;
 
-            const userData = {nombre, apellido, edad, empleado};
+            if(password !== confirmPassword){
+                return res.status(400).json({message: 'Passwords do not match'})};
+
+            // Encriptar la contraseña
+            const hashedPassword = await bcrypt.hash(password, 10); 
+            const userData = {nombre, apellido, edad, empleado, password: hashedPassword};
             const user = await UserModelo.create(userData);
+
+            //Generar token
+            const token = jwt.sign({id: user._id}, process.env.TOKEN_SECRET, {
+                expiresIn: '1h'});
 
             if(req.files?.image){
                 const result =  await uploadImage(req.files.image.tempFilePath);
@@ -25,7 +36,7 @@ class UsersController{
                await fs.unlink(req.files.image.tempFilePath); // eliminar archivos del local cuando se sube a clodinary
             }
             
-            res.status(201).json(user);
+            res.status(201).json(user, token);
 
         }catch(error){
             console.log(error);

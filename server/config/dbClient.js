@@ -7,7 +7,7 @@ class dbClient {
     async conectarBaseDatos(){
         const userName = encodeURIComponent(process.env.USERDB);
         const password = encodeURIComponent(process.env.PASSWORDDB);    
-        console.log(process.env.USERDB, process.env.PASSWORDDB, process.env.SERVERDB);
+        //console.log(process.env.USERDB, process.env.PASSWORDDB, process.env.SERVERDB);
         const queryString =`mongodb+srv://${userName}:${password}@cluster0.pymn1.mongodb.net/test?retryWrites=true&w=majority&appName=Cluster0`;
         // this.client = new MongoClient(queryString );
         try{
