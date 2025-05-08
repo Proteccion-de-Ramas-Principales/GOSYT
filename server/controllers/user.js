@@ -36,7 +36,7 @@ class UsersController{
                await fs.unlink(req.files.image.tempFilePath); // eliminar archivos del local cuando se sube a clodinary
             }
             
-            res.status(201).json(user, token);
+            res.status(201).json({user, token});
 
         }catch(error){
             console.log(error);
@@ -51,9 +51,9 @@ class UsersController{
             const {nombre, apellido, edad} = req.body;
             const updates = {nombre, apellido, edad};
             console.log('UPDATES',updates);
-            const user = await UserModelo.update(id, updates);
+            const user = await UserModelo.findByIdAndUpdate(id, updates, {new:true, runValidators:true});
             if (!user){
-                return res.estatus(404).json({message: 'User not found'});
+                return res.status(404).json({message: 'User not found'});
             };
 
             if(req.files && req.files.image){

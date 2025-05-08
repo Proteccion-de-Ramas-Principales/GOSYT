@@ -19,10 +19,6 @@ const UserShema = new mongoose.Schema(
             type:String,
             required:true
         },
-        confirmPassword:{
-            type:String,
-            required:true
-        },
         empleado:{
             type:Boolean,
         },
