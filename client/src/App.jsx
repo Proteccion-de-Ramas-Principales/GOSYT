@@ -6,6 +6,7 @@ import { BuscarUsuarios } from './components/BuscarUsuarios/BuscarUsuarios.jsx'
 import MyApi from './components/MyApi/MyApi.jsx'
 
 import './App.css'
+import FormLogin from './components/Register_Login/login.jsx'
 
 function App() {
   
@@ -16,6 +17,7 @@ function App() {
       <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/miapi" element={<MyApi/>} />
+            <Route path="/login" element={<FormLogin/>} />
             <Route path='/play' element={<BuscarUsuarios/>}/>
             <Route path="/Dummy" element={<Productos />} />
       </Routes>

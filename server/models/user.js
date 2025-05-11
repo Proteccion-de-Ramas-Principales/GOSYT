@@ -7,14 +7,19 @@ class UserModelo{
         return await User.create(usuario)
     };
 
+    async login(nombre){
+        return await User.findOne({nombre});
+    };
+
     async getAll(){
         return await User.find();
-    }
+    };
 
 
     async getOne(id){
         return await User.findById(id);
-    }
+    };
+
     async getFilter(nombre){
         console.log('buscando por:', nombre)
         return await User.find({nombre: new RegExp(nombre, 'i')});

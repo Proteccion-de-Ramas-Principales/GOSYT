@@ -44,6 +44,35 @@ class UsersController{
         }
     };
 
+    async login(req, res){
+        try{
+            const {nombre, password} = req.body;
+            const user = await UserModelo.login(nombre);
+            console.log('user', user);
+            if (!user){
+                return res.status(404).json({message: 'Incorrect username or passsword'});
+            }
+
+            const isMacth = await bcrypt.compare(password, user.password);
+            console.log('isMacth', isMacth);
+            if(!isMacth){
+                return res.status(404).json({message: 'Incorrect username or passsword'});
+            }
+            //Generar token
+            const token = jwt.sign({id: user._id}, process.env.TOKEN_SECRET, {
+                expiresIn: '1h'
+            });
+
+            res.json({token})
+            
+
+        } catch(error){
+            console.log('error during login', error);
+            res.status(500).json({message: 'Error logging in', error});
+        }
+
+    }
+
     async update(req, res){
         try{
             console.log('Request files', req.files);
@@ -51,7 +80,7 @@ class UsersController{
             const {nombre, apellido, edad} = req.body;
             const updates = {nombre, apellido, edad};
             console.log('UPDATES',updates);
-            const user = await UserModelo.findByIdAndUpdate(id, updates, {new:true, runValidators:true});
+            const user = await UserModelo.update(id, updates, {new:true, runValidators:true});
             if (!user){
                 return res.status(404).json({message: 'User not found'});
             };

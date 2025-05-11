@@ -1,6 +1,5 @@
 import './FormRegister.css'
 import { FcCamera,  FcBusinessman, FcGoodDecision } from "react-icons/fc";
-import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 
@@ -12,7 +11,7 @@ export default function FormUser() {
   const [image, setImage] = useState(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const navigate = useNavigate();
+  
   
   const formData = new FormData();
     formData.append('nombre', nombre);
@@ -38,8 +37,6 @@ export default function FormUser() {
             html: "Hola <strong>"+nombre+"</strong> te has registrado con exito!!",
             icon: "success",
             timer : 4000
-      }).then(()=>{
-        navigate('/play');
       })
       console.log(data);
     } else{
@@ -73,16 +70,14 @@ export default function FormUser() {
               <input 
               onChange={(e) => {
                 setNombre(e.target.value)}}
-              type="text"  className='icon-input' placeholder='Nombre' name='nombre'/>
+              type="text"  className='icon-input' placeholder='Nombre' name='nombre' autoComplete='new-name'/>
             </div>
             <div className="input-container">
               <FcBusinessman className='input-icon'/>
               <input
               onChange={(e) => {
                 setApellido(e.target.value)}}
-              type="text" className='icon-input' placeholder='Apellido' name='apellido'
-
-            />
+              type="text" className='icon-input' placeholder='Apellido' name='apellido' autoComplete='new-apellido'/>
             </div>
             <div className="input-container">
               <FcGoodDecision className='input-icon' />
@@ -99,12 +94,12 @@ export default function FormUser() {
             <div className="input-container">
               <input 
               onChange={(e) => {setPassword(e.target.value)}}
-              type="password" className='icon-input'  placeholder='Password' name='password'/>
+              type="password" className='icon-input'  placeholder='Password' name='password' autoComplete='new-password'/>
             </div>
             <div className="input-container">
               <input 
               onChange={(e) => {setConfirmPassword(e.target.value)}}
-              type="password" className='icon-input'  placeholder='Password' name='confirmPassword'/>
+              type="password" className='icon-input'  placeholder='Password' name='confirmPassword' autoComplete='new-confirmpassword'/>
             </div>
                 <button className='btn-play' type='submit'>Registrarme</button>
         </div>

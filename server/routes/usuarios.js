@@ -9,6 +9,8 @@ route.post('/create',  fileUpload({
     tempFileDir:'./uploads',
     }), usersController.create);
 
+route.post('/login', usersController.login);    
+
 route.get('/', usersController.getAll);
 
 route.get('/:id', usersController.getOne);
