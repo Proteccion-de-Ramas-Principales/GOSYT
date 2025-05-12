@@ -1,4 +1,5 @@
 import './FormRegister.css'
+import { Header } from "../Header/Header"
 import { FcBusinessman} from "react-icons/fc";
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -50,6 +51,7 @@ export default function FormLogin() {
     
     return (
     <>
+       <Header title="Login"/>
       <form  onSubmit={handleSubmit} className="container-form">
         <h1>Login</h1>
         <div className='form'>
@@ -67,7 +69,7 @@ export default function FormLogin() {
                 setPassword(e.target.value)}}
               type="text" className='icon-input' placeholder='Password' name='password' autoComplete='new-password'/>
             </div>
-                <button className='btn-play' type='submit'>Registrarme</button>
+                <button className='btn-play' type='submit'>Login</button>
         </div>
       </form>
     </>

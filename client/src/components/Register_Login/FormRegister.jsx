@@ -1,6 +1,7 @@
 import './FormRegister.css'
 import { FcCamera,  FcBusinessman, FcGoodDecision } from "react-icons/fc";
 import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
 export default function FormUser() {
@@ -101,7 +102,11 @@ export default function FormUser() {
               onChange={(e) => {setConfirmPassword(e.target.value)}}
               type="password" className='icon-input'  placeholder='Password' name='confirmPassword' autoComplete='new-confirmpassword'/>
             </div>
-                <button className='btn-play' type='submit'>Registrarme</button>
+            <div className="btn-container"> 
+                <button className='btn-play' type='submit'>Sing Up</button>
+                <NavLink to="/login"> <button className='btn-play' type='submit'>Login</button></NavLink>
+                
+           </div>      
         </div>
       </form>
     </>

@@ -37,6 +37,26 @@
    }
 }
 
+.btn-container{
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    gap: 10px;
+    & .btn-play{
+        background-color: #2196f3;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 25px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+        &:hover{
+            background-color: #1976d2;
+        }
+    }
+}
+
 
 @media(max-width:760px){
     .container-form{
@@ -45,6 +65,13 @@
         width: 100%;
     }& .input-container{
         width: 100%;
+    }
+    .btn-container{
+        width: 100%;
+        & .btn-play{
+            width: 100%;
+            font-size: 15px;
+        }
     }
 }
 
@@ -66,6 +93,13 @@
     }& .btn-play{
         width: 100%;
         font-size: 15px;
+    }
+    .btn-container{
+        width: 100%;
+        & .btn-play{
+            width: 100%;
+            font-size: 15px;
+        }
     }
 }
 

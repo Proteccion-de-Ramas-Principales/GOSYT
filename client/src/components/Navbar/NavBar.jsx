@@ -15,6 +15,10 @@ export const NavBar = () => {
                 <li style={{listStyle: 'none'}}>
                     <NavLink to="/miapi">My Api</NavLink>
                 </li>
+                 <li style={{listStyle: 'none'}}>
+                    <NavLink to="/login">Login</NavLink>
+                </li>
+                
             </ul>
         </nav>
     )
