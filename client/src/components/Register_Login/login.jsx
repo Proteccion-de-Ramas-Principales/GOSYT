@@ -67,7 +67,7 @@ export default function FormLogin() {
               <input
               onChange={(e) => {
                 setPassword(e.target.value)}}
-              type="text" className='icon-input' placeholder='Password' name='password' autoComplete='new-password'/>
+              type="password" className='icon-input' placeholder='Password' name='password' autoComplete='new-password'/>
             </div>
                 <button className='btn-play' type='submit'>Login</button>
         </div>
