@@ -32,7 +32,8 @@ export default function FormLogin() {
             icon: "success",
             timer : 4000
       }).then(()=>{
-        navigate('/play');
+        console.log("localStorage", localStorage.getItem('token'));
+        navigate('/perfil');
       })
       console.log(data);
     } else{

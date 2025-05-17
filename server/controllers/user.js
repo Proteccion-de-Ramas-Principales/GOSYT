@@ -73,6 +73,20 @@ class UsersController{
 
     }
 
+    async getPerfil(req, res){
+        try{
+            console.log('Request user', req.user);
+            const userId = req.user.id; // esta es la forma de obtener el id del usuario que se encuentra en el token
+            const user = await UserModelo.getOne(userId);
+            if(!user) return res.status(404).json({message: 'Usuario no encontrado'});
+            res.json(user);
+
+        } catch(err){
+            console.log(err)
+            res.status(500).json({message: 'Error al obtener el perfil'})
+        }
+    }
+
     async update(req, res){
         try{
             console.log('Request files', req.files);

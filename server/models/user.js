@@ -11,6 +11,8 @@ class UserModelo{
         return await User.findOne({nombre});
     };
 
+    
+
     async getAll(){
         return await User.find();
     };

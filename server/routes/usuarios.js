@@ -2,6 +2,7 @@ import express from 'express';
 import usersController from '../controllers/user.js';
 const route = express.Router();
 import fileUpload from 'express-fileupload';
+import { authenticateToken } from './authMiddleware.js';
 
 
 route.post('/create',  fileUpload({
@@ -9,7 +10,11 @@ route.post('/create',  fileUpload({
     tempFileDir:'./uploads',
     }), usersController.create);
 
-route.post('/login', usersController.login);    
+//authMiddleware    
+
+route.post('/login', usersController.login);  
+
+route.get('/perfil',  authenticateToken, usersController.getPerfil);
 
 route.get('/', usersController.getAll);
 
