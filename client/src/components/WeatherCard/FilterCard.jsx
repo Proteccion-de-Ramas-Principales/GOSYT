@@ -1,11 +1,12 @@
 import {useState} from 'react';
 import './FilterCard.css'
 import PropTypes from 'prop-types'
-import Swal from 'sweetalert2';
+
 import { FcCamera,  FcBusinessman, FcGoodDecision } from "react-icons/fc";
+import { handleDelete, handleUpdate } from '../../service/api';
 
 
-export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
+export const FilterCard = ({filter, onDelete}) => {
 
   const [editMode, setEditMode] = useState(false);
   const [formValues, setFormValues] = useState({...filter});
@@ -17,43 +18,8 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
 
     const {_id, nombre, apellido, edad} = filter;
 
-    const handleDelete = async (id)=>{
-      console.log(id);
-
-      const BASEURL = "http://localhost:4000/usuario/";
-
-      // confirmacion antes de elimnar
-      const result = await Swal.fire({
-        title: "Are you sure?",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, delete it!"});
-
-      if (result.isConfirmed){
-        //Solo despues de confirmar, realizamos la solicitud Delete
-        const response = await fetch(`${BASEURL}/${id}`,{
-          method:"DELETE"
-        });
-        if(response.ok){
-          Swal.fire({  
-            title: "Deleted!",  
-            text: "Your file has been deleted.",  
-            icon: "success"  
-          }); 
-        } 
-        if(onDelete){
-          onDelete(id);
-        }
-      } else {
-        Swal.fire({  
-          title: "Cancelado",  
-          text: "Cancelado exitosamente",  
-          icon: "success"  
-        });  
-      }   
+    const handleDeleteUser = () => {
+      handleDelete(_id, onDelete); 
     };
 
 
@@ -65,51 +31,18 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
       });
     };
 
-    const handleUpdate = async (id) =>{
-      console.log( formValues);       // muestra los valores del formulario
-      const BASEURL = "http://localhost:4000/usuario/";
-      const formData = new FormData();
+    const handleUpdateUser = () =>{
+      handleUpdate(_id, formValues, setEditMode, setFormValues);
+    }
 
-      //añadiendo los valores del formulario al formData
-      for (const key in formValues){
-        if(formValues[key]){ // verifica que el valor no sea undefined o null
-          formData.append(key, formValues[key]);
-        }
-      }
-
-      const response = await fetch(`${BASEURL}/${id}`, {
-        method: "PUT",
-        body:formData
-
-      });
-      Swal.fire({
-        title: "Do you want to Update the User?",
-        showDenyButton: true,
-        showCancelButton: true,
-        confirmButtonText: "Updating",
-        denyButtonText: `Don't Updating`
-      }).then(async (result) => {
-        /* Read more about isConfirmed, isDenied below */
-        if (result.isConfirmed) {
-          const updateUser = await response.json();
-          setEditMode(false);
-          handleSubmitGetUsario();
-          setFormValues(updateUser);
-          Swal.fire("Update!", "", "success");
-        } else if (result.isDenied) {
-          Swal.fire("Changes are not Update", "", "info");
-        }
-      });
-    };
-    
 
     return (  
               console.log('weather', filter),
-              console.log('apdtualizado', formValues),
+              console.log('aptualizado', formValues),
           <>
               {
                 editMode ? (
-                  <form  onSubmit={(e) => { e.preventDefault(); handleUpdate(filter._id)}} className="container-form-edit">
+                  <form  onSubmit={(e) => { e.preventDefault(); handleUpdateUser(filter._id)}} className="container-form-edit">
                       <h1>Actualizar</h1>
                       <div className='form'>
                           <div className="input-container">
@@ -165,7 +98,7 @@ export const FilterCard = ({filter, onDelete, handleSubmitGetUsario}) => {
                           <p className='description'>Edad: {edad}</p>
                           <div className='btn-section'>
                             <button className='btn btn-edit' onClick={() => setEditMode(true)}>Editar</button>
-                            <button className='btn btn-delete' onClick={() => handleDelete(_id)}>Eliminar</button>
+                            <button className='btn btn-delete' onClick={handleDeleteUser}>Eliminar</button>
                           </div>
                       </>
                     }

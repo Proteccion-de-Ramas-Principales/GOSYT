@@ -1,35 +1,14 @@
-import  {useEffect, useState} from "react";
 
-function PerfilUser() {
-    const [perfil, setPerfil] = useState(null);
+import usePerfil from "../../Hook/usePerfil";
 
-    useEffect(() => {
-        const fetchUser = async () => {
-        try {
-            const response = await fetch("http://localhost:4000/usuario/perfil", {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}` // Asegúrate de que el token esté almacenado en localStorage
-                }
-            });
 
-            if (!response.ok) {
-                const errorData = await response.text();
-                console.error("Error response:", errorData);
-                throw new Error("Network response was not ok");
-            }
-            const data = await response.json();
-            console.log("Perfil de usuario:", data);
-            setPerfil(data);
-            
-        } catch (error) {
-            console.error("Error fetching user data:", error);
-            }
-        };
-        fetchUser();
-    }, []);
+const PerfilUser = () => {
+    const {perfil, loading, error} = usePerfil();
+
+    if(loading) return <p>Cargando...</p>
+    if(error) return <p>Error:{error}</p>
 
     return (
-        
         <div>
             <h1>Perfil de Usuario</h1>
             {perfil ? (
@@ -44,6 +23,6 @@ function PerfilUser() {
             )}
         </div>
     );
-}
-
+};
 export default PerfilUser;
+// This component fetches and displays the user profile using the custom hook usePerfil.
