@@ -7,20 +7,20 @@ import Swal from 'sweetalert2';
 
 export default function FormLogin() {
 
-  const [nombre, setNombre] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
   
   const handleSubmit =  async (e) => {
     e.preventDefault();
-    console.log({nombre, password});
+    console.log({email, password});
 
     const res = await fetch('http://localhost:4000/usuario/login', {
       method:"POST",
       headers:{
         'content-type': 'application/json'
       },
-      body: JSON.stringify({nombre, password})
+      body: JSON.stringify({email, password})
     });
     const data = await res.json();
     console.log(data);
@@ -28,7 +28,7 @@ export default function FormLogin() {
       localStorage.setItem('token', data.token);
       Swal.fire({
         title: " <h1>login!!</h1>",
-            html: "Hola <strong>"+nombre+"</strong> ingresas con exito!!",
+            html: "ingresas con exito!!",
             icon: "success",
             timer : 4000
       }).then(()=>{
@@ -41,7 +41,7 @@ export default function FormLogin() {
         Swal.fire({
           icon: "error",
           title: "Oops...",
-          text: "Usuario o contraseña incorrectos",
+          text: "Email o contraseña incorrectos",
           //footer: JSON.parse(JSON.stringify(err)).message==="Network Error" ? "intenta mas tarde" : JSON.parse(JSON.stringify(err)).message
         })}
       }
@@ -60,8 +60,8 @@ export default function FormLogin() {
               <FcBusinessman  className='input-icon' />
               <input 
               onChange={(e) => {
-                setNombre(e.target.value)}}
-              type="text"  className='icon-input' placeholder='Nombre' name='nombre' autoComplete='new-name'/>
+                setEmail(e.target.value)}}
+              type="text"  className='icon-input' placeholder='Email' name='email' autoComplete='new-email'/>
             </div>
             <div className="input-container">
               <FcBusinessman className='input-icon'/>

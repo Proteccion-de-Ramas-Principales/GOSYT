@@ -12,14 +12,15 @@ class UsersController{
 
     async create(req, res){
         try{
-            const {nombre, apellido, edad, empleado, password, confirmPassword} = req.body;
+            const {nombre, apellido, edad, email, confirmEmail, empleado, password, confirmPassword} = req.body;
+            console.log('Request body', req.body);
 
-            if(password !== confirmPassword){
-                return res.status(400).json({message: 'Passwords do not match'})};
+            if(password !== confirmPassword || email !== confirmEmail){
+                return res.status(400).json({message: 'Passwords or Email do not match'})};
 
             // Encriptar la contraseña
             const hashedPassword = await bcrypt.hash(password, 10); 
-            const userData = {nombre, apellido, edad, empleado, password: hashedPassword};
+            const userData = {nombre, apellido, edad, email, empleado, password: hashedPassword};
             const user = await UserModelo.create(userData);
 
             //Generar token
@@ -46,17 +47,17 @@ class UsersController{
 
     async login(req, res){
         try{
-            const {nombre, password} = req.body;
-            const user = await UserModelo.login(nombre);
+            const {email, password} = req.body;
+            const user = await UserModelo.login(email);
             console.log('user', user);
             if (!user){
-                return res.status(404).json({message: 'Incorrect username or passsword'});
+                return res.status(404).json({message: 'Incorrect Email or passsword'});
             }
 
             const isMacth = await bcrypt.compare(password, user.password);
             console.log('isMacth', isMacth);
             if(!isMacth){
-                return res.status(404).json({message: 'Incorrect username or passsword'});
+                return res.status(404).json({message: 'Incorrect Email or passsword'});
             }
             //Generar token
             const token = jwt.sign({id: user._id}, process.env.TOKEN_SECRET, {

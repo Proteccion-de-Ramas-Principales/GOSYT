@@ -5,7 +5,8 @@ const UserShema = new mongoose.Schema(
     {
         nombre:{
             type:String,
-            required: true
+            required: true,
+            unique: true
         },
         apellido:{
             type:String,
@@ -14,6 +15,11 @@ const UserShema = new mongoose.Schema(
         edad: {
             type:Number,
             required:true
+        },
+        email:{
+            type:String,
+            required:true,
+            unique:true
         },
         password:{
             type:String,

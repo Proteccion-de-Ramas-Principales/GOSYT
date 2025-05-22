@@ -7,8 +7,8 @@ class UserModelo{
         return await User.create(usuario)
     };
 
-    async login(nombre){
-        return await User.findOne({nombre});
+    async login(email){
+        return await User.findOne({email});
     };
 
     

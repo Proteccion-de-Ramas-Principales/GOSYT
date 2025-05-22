@@ -9,6 +9,8 @@ export default function FormUser() {
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
   const [edad, setEdad] = useState(0);
+  const [email, setEmail] = useState("");
+  const [confirEmail, setConfirmEmail] = useState(null);
   const [image, setImage] = useState(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -18,9 +20,11 @@ export default function FormUser() {
     formData.append('nombre', nombre);
     formData.append('apellido', apellido);
     formData.append('edad', edad);
+    formData.append('email', email);
     formData.append('image', image);
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
+    formData.append('confirmEmail', confirEmail);
   
   const handleSubmit =  async (e) => {
     e.preventDefault();
@@ -41,18 +45,18 @@ export default function FormUser() {
       })
       console.log(data);
     } else{
-        if(password !== confirmPassword){
+        if(password !== confirmPassword || email !== confirEmail){
           Swal.fire({
             icon: "error",
             title: "Oops...",
-            text: "Las contraseñas no coinciden",
+            text: "Contraseñas o Email no coinciden",
             timer: 4000
           })
         } else if(res.status === 400){
         Swal.fire({
           icon: "error",
           title: "Oops...",
-          text: "No se logro resgistrar",
+          text: "No se logro registrar",
           //footer: JSON.parse(JSON.stringify(err)).message==="Network Error" ? "intenta mas tarde" : JSON.parse(JSON.stringify(err)).message
         })}
       }
@@ -94,13 +98,23 @@ export default function FormUser() {
             </div>
             <div className="input-container">
               <input 
+              onChange={(e) => {setEmail(e.target.value)}}
+              type="email" className='icon-input'  placeholder='Email' name='email' autoComplete='new-email'/>
+            </div>
+            <div className="input-container">
+              <input 
+              onChange={(e) => {setConfirmEmail(e.target.value)}}
+              type="email" className='icon-input'  placeholder='Confirm Email' name='email' autoComplete='new-email'/>
+            </div>
+            <div className="input-container">
+              <input 
               onChange={(e) => {setPassword(e.target.value)}}
               type="password" className='icon-input'  placeholder='Password' name='password' autoComplete='new-password'/>
             </div>
             <div className="input-container">
               <input 
               onChange={(e) => {setConfirmPassword(e.target.value)}}
-              type="password" className='icon-input'  placeholder='Password' name='confirmPassword' autoComplete='new-confirmpassword'/>
+              type="password" className='icon-input'  placeholder='Confirm Password' name='confirmPassword' autoComplete='new-confirmpassword'/>
             </div>
             <div className="btn-container"> 
                 <button className='btn-play' type='submit'>Sing Up</button>
