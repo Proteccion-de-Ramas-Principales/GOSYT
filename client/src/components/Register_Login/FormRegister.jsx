@@ -15,8 +15,23 @@ export default function FormUser() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   
-  
-  const formData = new FormData();
+  // funcion para manejar el submit del formulario
+  // y enviar los datos al servidor
+  const handleSubmit =  async (e) => {
+
+    e.preventDefault();
+    // validaciones para el formulario
+    if(password !== confirmPassword || email !== confirEmail){
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Contraseñas o Email no coinciden",
+        timer: 4000
+      });
+    }
+
+    // crear un objeto FormData para enviar los datos del formulario
+    const formData = new FormData();
     formData.append('nombre', nombre);
     formData.append('apellido', apellido);
     formData.append('edad', edad);
@@ -25,42 +40,54 @@ export default function FormUser() {
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
     formData.append('confirmEmail', confirEmail);
-  
-  const handleSubmit =  async (e) => {
-    e.preventDefault();
 
-    
-
-    const res = await fetch('http://localhost:4000/usuario/create', {
-      method:"POST",
-      body: formData
-    });
-    if(res.ok){
-      const data = await res.json();
-      Swal.fire({
-        title: " <h1>Registro Exitoso!!</h1>",
-            html: "Hola <strong>"+nombre+"</strong> te has registrado con exito!!",
-            icon: "success",
-            timer : 4000
-      })
-      console.log(data);
-    } else{
-        if(password !== confirmPassword || email !== confirEmail){
-          Swal.fire({
-            icon: "error",
-            title: "Oops...",
-            text: "Contraseñas o Email no coinciden",
-            timer: 4000
-          })
-        } else if(res.status === 400){
+    // enviar los datos al servidor
+    // y manejar la respuesta
+    try {
+      const response = await fetch('http://localhost:4000/usuario/create', {
+        method: 'POST',
+        body: formData,
+      });
+      if (response.ok) {
+        const data = await response.json();
         Swal.fire({
-          icon: "error",
-          title: "Oops...",
-          text: "No se logro registrar",
-          //footer: JSON.parse(JSON.stringify(err)).message==="Network Error" ? "intenta mas tarde" : JSON.parse(JSON.stringify(err)).message
-        })}
+          title: " <h1>Registro Exitoso!!</h1>",
+              html: "Hola <strong>"+nombre+"</strong> te has registrado con exito!!",
+              icon: "success",
+              timer : 4000
+        })
+        console.log(data);
+      // }else {
+      //   Swal.fire({
+      //     icon: "error",
+      //     title: "Oops...",
+      //     text: "No se logro registrar, intenta más tarde",
+      //     timer: 4000
+      //   });
       }
+
+    }catch {
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Ocurrio un error, intenta más tarde",
+        timer: 4000   
+      });
     }
+
+
+  }
+  // funcion para manejar el cambio de imagen
+  // const handleImageChange = (e) => {
+  //   const file = e.target.files[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onload = () => {
+  //       setImage(reader.result);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // }
 
     
     
@@ -69,58 +96,120 @@ export default function FormUser() {
     <>
       <form  onSubmit={handleSubmit} className="container-form">
         <h1>Registro</h1>
+       
         <div className='form'>
+            {/* Nombre*/}
             <div className="input-container">
               <FcBusinessman  className='input-icon' />
               <input 
-              onChange={(e) => {
-                setNombre(e.target.value)}}
-              type="text"  className='icon-input' placeholder='Nombre' name='nombre' autoComplete='new-name'/>
+                onChange={(e) => {setNombre(e.target.value)}}
+                type="text"  
+                className='icon-input' 
+                placeholder='Nombre' 
+                name='nombre' 
+                autoComplete='new-name'
+                required
+              />
             </div>
+            {/* Apellido*/}
             <div className="input-container">
               <FcBusinessman className='input-icon'/>
               <input
-              onChange={(e) => {
-                setApellido(e.target.value)}}
-              type="text" className='icon-input' placeholder='Apellido' name='apellido' autoComplete='new-apellido'/>
+                onChange={(e) => {setApellido(e.target.value)}}
+                type="text" 
+                className='icon-input' 
+                placeholder='Apellido' 
+                name='apellido' 
+                autoComplete='new-apellido'
+                required
+              />
             </div>
+            {/* Edad*/}
             <div className="input-container">
               <FcGoodDecision className='input-icon' />
               <input 
-              onChange={(e) => {setEdad(e.target.value)}}
-              type="number" className='icon-input'  placeholder='Edad' name='edad'/>
+                onChange={(e) => {setEdad(e.target.value)}}
+                type="number" 
+                className='icon-input'  
+                placeholder='Edad' 
+                name='edad'
+                required
+              />
             </div>
+            {/* Image*/}
             <div className="input-container">
               <FcCamera className='input-icon' />
               <input 
-              onChange={(e) => {setImage(e.target.files[0])}}
-              type="file" className='icon-input'  placeholder='Edad' name='image'/>
+                onChange={(e) => {setImage(e.target.files[0])}}
+                type="file" 
+                className='icon-input'  
+                placeholder='Image' 
+                name='image'
+                accept='image/*'
+              />
             </div>
+            {/* Image Preview */}
+            {/* { image && (
+                <div style={{ marginTop: '10px' }}>
+                  <p>Preview:</p>
+                  <img 
+                    src={image} 
+                    alt="Preview" 
+                    style={{ width: '100px', height: '100px', borderRadius: '50%' }}/>
+                </div>
+              )} */}
+            {/* Email*/}
             <div className="input-container">
               <input 
-              onChange={(e) => {setEmail(e.target.value)}}
-              type="email" className='icon-input'  placeholder='Email' name='email' autoComplete='new-email'/>
+                onChange={(e) => {setEmail(e.target.value)}}
+                type="email" 
+                className='icon-input' 
+                placeholder='Email' 
+                name='email' 
+                autoComplete='new-email'
+                required
+              />
             </div>
+            {/* Confirm Email*/}
             <div className="input-container">
               <input 
-              onChange={(e) => {setConfirmEmail(e.target.value)}}
-              type="email" className='icon-input'  placeholder='Confirm Email' name='email' autoComplete='new-email'/>
+                onChange={(e) => {setConfirmEmail(e.target.value)}}
+                type="email" 
+                className='icon-input'  
+                placeholder='Confirm Email' 
+                name='email' 
+                autoComplete='new-email'
+                required
+              />
             </div>
+            {/* Password*/}
             <div className="input-container">
               <input 
-              onChange={(e) => {setPassword(e.target.value)}}
-              type="password" className='icon-input'  placeholder='Password' name='password' autoComplete='new-password'/>
+                onChange={(e) => {setPassword(e.target.value)}}
+                type="password" 
+                className='icon-input'  
+                placeholder='Password' 
+                name='password' 
+                autoComplete='new-password'
+                required
+              />
             </div>
+            {/* Confirm Password*/}
             <div className="input-container">
               <input 
-              onChange={(e) => {setConfirmPassword(e.target.value)}}
-              type="password" className='icon-input'  placeholder='Confirm Password' name='confirmPassword' autoComplete='new-confirmpassword'/>
+                onChange={(e) => {setConfirmPassword(e.target.value)}}
+                type="password" 
+                className='icon-input'  
+                placeholder='Confirm Password' 
+                name='confirmPassword' 
+                autoComplete='new-confirmpassword' 
+                required
+              />
             </div>
             <div className="btn-container"> 
                 <button className='btn-play' type='submit'>Sing Up</button>
-                <NavLink to="/login"> <button className='btn-play' type='submit'>Login</button></NavLink>
-                
-           </div>      
+                <NavLink to="/login"> <button className='btn-play' type='button'>Login</button></NavLink>    
+            </div>      
         </div>
       </form>
     </>
