@@ -13,10 +13,13 @@ const PerfilUser = () => {
             <h1>Perfil de Usuario</h1>
             {perfil ? (
                 <div>
+                    <>
+                        {perfil.image ? <img src={`${perfil.image.secure_url}`} alt="Perfil" /> : <img src="avatar.png" alt="Perfil por defecto" />}
+                    </>
                     <p><strong>Nombre:</strong> {perfil.nombre}</p>
                     <p><strong>Apellido:</strong> {perfil.apellido}</p>
                     <p><strong>Edad:</strong> {perfil.edad}</p>
-                    <img src={`${perfil.image.secure_url}`} alt="Perfil" />
+                    
                 </div>
             ) : (
                 <p>Cargando perfil...</p>
