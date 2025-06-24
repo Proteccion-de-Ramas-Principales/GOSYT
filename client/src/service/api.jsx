@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 const API_BASE_URL = 'http://localhost:4000/usuario/';
 
 
-// Función obtener ek perfil del usuario
+// Función obtener el perfil del usuario
 // Esta función hace una petición GET a la API para obtener el perfil del usuario
 export const getPerfil = (token) => {
     return fetch (`${API_BASE_URL}perfil`, {
@@ -60,6 +60,8 @@ export const getUseFilter = async (nombre) =>{
     
 };
 
+// funcion para eliminar un usuario
+// Esta función hace una petición DELETE a la API para eliminar un usuario
 export const handleDelete = async (id, onDelete)=>{
     console.log(id);
 

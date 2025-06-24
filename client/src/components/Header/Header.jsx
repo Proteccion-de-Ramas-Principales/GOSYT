@@ -14,18 +14,18 @@ export const Header = ({ title}) => {
     return (
         <>
             <header className="header">
-               <h1>{title}</h1>
-               <div className="header-content">
-                  <span><FaHtml5/></span>
-                  <span><IoLogoCss3/></span>
-                  <span><IoLogoJavascript/></span>
-                  <span><FaReact/></span>
-                  <span><BiLogoMongodb/></span>
-                  <span><SiLaragon/></span>
-                  <span><SiExpress/></span>
-                  <span><FaNodeJs/></span>
-                  <span><FaGithubAlt/></span>
-               </div>
+                <h1>{title}</h1>
+                <div className="header-content">
+                    <span><FaHtml5/></span>
+                    <span><IoLogoCss3/></span>
+                    <span><IoLogoJavascript/></span>
+                    <span><FaReact/></span>
+                    <span><BiLogoMongodb/></span>
+                    <span><SiLaragon/></span>
+                    <span><SiExpress/></span>
+                    <span><FaNodeJs/></span>
+                    <span><FaGithubAlt/></span>
+                </div>
                 <NavBar/>
             </header>
         </>

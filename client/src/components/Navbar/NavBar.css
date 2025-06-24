@@ -1,0 +1,118 @@
+/* Estilos base */
+.navbar {
+  background-color: brown;
+  padding: 1em;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Lista de navegación por defecto (en desktop) no necesita mucho ajuste */
+.navbar-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 2em;
+  transition: max-height 0.3s ease;
+}
+
+/* Items de navegación */
+.navbar-list li {
+  position: relative; /* Por si quieres dropdowns later */
+}
+
+/* Enlaces */
+.navbar-list li a {
+  text-decoration: none;
+  color: rgb(251, 249, 249);
+  font-size: 1.2em;
+  padding: 0.5em 1em;
+  border-radius: 5px;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.navbar-list li a:hover {
+  background-color: #61dafb;
+  color: #fff;
+}
+
+/* Estilos para las submenus (opcional, si quieres dropdowns) */
+.navbar-list li {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #222;
+  border-radius: 8px;
+  display: none;
+  flex-direction: column;
+  min-width: 180px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 999;
+}
+.navbar-list ul:hover > li {
+  display: flex;
+}
+
+/* Botón hamburguesa */
+.menu-toggle {
+  display: none; /* aparece en móvil */
+  cursor: pointer;
+  font-size: 2em;
+  background: none;
+  border: none;
+  color: #fff;
+  z-index: 999;
+}
+
+/* **Media queries** */
+
+@media (min-width: 769px) {
+  /* En pantallas grandes, siempre en línea y visible */
+  .navbar {
+    flex-direction: row;
+  }
+  .navbar-list {
+    position: static;
+    display: flex !important;
+    flex-direction: row;
+    max-height: none;
+    overflow: visible;
+  }
+  /* esconder botón hamburguesa en escritorio */
+  .menu-toggle {
+    display: none;
+  }
+  .navbar-lis  {
+    display: list-item; /* No se usa en desktop */
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mostrar botón hamburguesa en móvil */
+  .menu-toggle {
+    display: block;
+  }
+
+  /* La lista inicialmente oculta en móvil */
+  .navbar-list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: #222;
+    flex-direction: column;
+    width: 200px;
+    max-height: 0; /* Esconde inicialmente */
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    border-radius: 8px;
+  }
+
+  /* Cuando tenga la clase 'show', desplegar en móvil */
+  .navbar-list.show {
+    max-height: 1000px; /* suficiente para desplegar toda la lista */
+  }
+}

@@ -280,16 +280,7 @@ html{
  }
 
 @media(max-width:660px){
-    .navbar{
-        width: 100%;
-        display: flex;
-        & .navbar-list{
-            width: 100%;
-            flex-direction: row-reverse;
-            gap: 10px;
-        }
-    }
-
+    
     .sobremi .seccion-2{
         width: 100%;
     }
