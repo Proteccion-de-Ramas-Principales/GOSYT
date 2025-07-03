@@ -57,10 +57,10 @@ button:active {
 
 /* styles for the card user*/
 
-.card-section{
-        background-color: #61dafb85;
+.card-section2{
+        background-color:#61dafb85;
         box-shadow:  0px 0px 10px 0px rgba(198, 188, 188, 0.75);
-        width: 400px;
+        width: 100%;
         border-radius: 10px;
         display: flex;
         flex-direction: column;
@@ -71,7 +71,7 @@ button:active {
         display: flex;
         flex-direction: column;
     } & .container-button-user{
-        background-color: rgb(43, 48, 48);
+    
         margin-top: 5px;
         width: 400px;
         display: flex;
@@ -83,9 +83,13 @@ button:active {
 
 @media(max-width: 670px){
     
-/* tyle for the componet products */
-.card-section{
+.container-card{
+    padding: 50px;
+}
+.card-section2{
     width: 100%;
+    
+
 }
 
 .container-title{
@@ -98,17 +102,21 @@ button:active {
 
 @media(max-width:500px){
     .container-card{
-        width: 200px;
+        padding: 20px;
+        width: 100%;
         & .container-button-user{
             width: 100%;
             margin-bottom: 10px;
         }
     }
-    .card-section {
-        background-color: #45a049;
-        width: 100%;
-        & p{
-            font-size: 12px;
+    .card-section2{
+        width:100%;
+        
         }
-    }
+        & p{
+            font-size: 0.7rem;
+            font-weight: bold;
+            
+        }
+    
 }

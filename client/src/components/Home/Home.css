@@ -351,12 +351,13 @@ html{
    
     .hero {
         width: 100%;
+        padding: 8px;
         & .container{
             width: 100%;
         }
         & .info{
             margin: auto;
-            width: 95%;
+            width: 100%;
             color: #ffffff;
             animation-duration: 1s;
             animation-name: slidein;
@@ -374,6 +375,7 @@ html{
         & .col{
             width: 100%;
             margin-top: 20px;
+            padding: 20px;
         }
         
     }
@@ -414,6 +416,20 @@ html{
         margin: auto;
         & .bt{
             max-width: 100%;
+        }
+    }
+
+    .contacto{
+        padding: 20px;
+        & .contenido-seccion{
+            padding: 20px;
+            & h3{
+                font-size: 2rem;
+                text-align: center;
+            }
+            & p{
+                font-size: 1.2rem;
+            }
         }
     }
 

@@ -1,5 +1,5 @@
 
-
+import"./Productos.css"
 import UseCard from '../UserCard/UseCard';
 import { useState, useEffect, useCallback, } from 'react';
 

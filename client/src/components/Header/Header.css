@@ -1,4 +1,4 @@
-/* 
+
 
 
 .header{
@@ -134,41 +134,6 @@
         }
     }
     
-} */
-
-
-.header {
-    background-color: #61dafb85;
-    border-radius: 28px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-    font-weight: bold;
-    font-size: 15px;
-    color: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1em;
-    position: relative; /* para posicionar el menú en móviles */
-}
-
-.header h1 {
-    color: #fff;
-    font-weight: bold;
-    margin: 0;
-    padding: 18px;
-    border-radius: 50%;
-    background-color: #2062e70a;
 }
 
 
-/* Contenido del header */
-.header-content {
-    width: 700px;
-    display: flex;
-    justify-content: space-between;
-}
-
-/* Texto en span */
-.header span {
-    font-size: 35px;
-}

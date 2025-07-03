@@ -1,5 +1,7 @@
 import { useState } from "react";
 import PropTypes from 'prop-types';
+import '../Dummy/Productos.css';
+
 
 export const UseCard = ({ contenido }) => {
 
@@ -13,7 +15,7 @@ export const UseCard = ({ contenido }) => {
 
 
   return (
-    <div className='card-section' >
+    <div className='card-section2' >
         <img  className="image" src={image} alt={firstName}/>
         <h2 className='name'>{firstName}</h2>
         <p className='email'>{email}</p>
