@@ -58,64 +58,104 @@
 }
 
 
-@media(max-width:760px){
-    .container-form{
-        width: 280px;
-    }& .form{
-        width: 100%;
-    }& .input-container{
-        width: 100%;
+@media(max-width: 1840px) and (min-width: 798px){
+    .container-form {
+        width: 70%; /* un poco más amplio */
+        padding: 20px;
     }
-    .btn-container{
+    & .form {
         width: 100%;
-        & .btn-play{
-            width: 100%;
-            font-size: 15px;
-        }
+        padding: 15px;
     }
-}
-
-@media(max-width:375px){
-    .container-form{
+    & .input-container {
         width: 100%;
-    }& .form{
-        width: 100%;
-    }& .input-container{
-        font-size: 12px;
-        width: 100%;
-        & .input-icon{
-            font-size: 14px;
-        }
-        & .icon-input{
-            width: 100%;
-            font-size: 15px;
-        }
-    }& .btn-play{
-        width: 100%;
-        font-size: 15px;
+        margin-bottom: 20px;
     }
-    .btn-container{
-        width: 100%;
-        & .btn-play{
-            width: 100%;
-            font-size: 15px;
-        }
+    & .icon-input {
+        font-size: 16px; /* tamaño de fuente cómodo */
+        padding: 10px 15px 10px 45px; /* padding ajustado */
+    }
+    & .input-icon {
+        font-size: 22px; /* iconos proporcionalmente más grandes */
+        left: 15px; /* ajuste de posición */
+    }
+    .btn-container {
+        flex-direction: row; /* botones en línea */
+        justify-content: center;
+        gap: 15px;
+    }
+    & .btn-play {
+        width: auto;
+        padding: 10px 25px;
+        font-size: 16px;
     }
 }
 
-@media(max-width:300px){
-    .container-form-edit{
+@media(max-width: 797px){
+    .container-form {
+        width: 80%; /* ajusta el ancho del contenedor */
+        padding: 10px; /* espacio interno */
+    }
+    & .form {
         width: 100%;
-    }& .form{
+        padding: 10px;
+    }
+    & .input-container {
         width: 100%;
-    }& .input-container{
+        margin-bottom: 15px;
+    }
+    & .icon-input {
+        font-size: 14px; /* tamaño de fuente reducido */
+        padding: 10px 15px 10px 40px; /* ajustar padding para mayor compatibilidad */
         width: 100%;
-        & .icon-input{
-            font-size: 12px;
-            width: 100%;
-        }& .input-icon{
-            font-size: 11px;
-        }
-  }
+    }
+    & .input-icon {
+        font-size: 20px; /* iconos proporcionales */
+        left: 10px; /* ajustar posición si es necesario */
+    }
+    .btn-container {
+        flex-direction: row; /* mantener en línea los botones */
+        justify-content: center;
+        gap: 10px;
+    }
+    & .btn-play {
+        width: auto; /* botones con tamaño ajustado al contenido */
+        padding: 10px 20px;
+        font-size: 14px; /* tamaño reducido para mejor adaptación */
+    }
+}
+
+@media(max-width: 467px){
+    .container-form {
+        width: 90%; /* reduce el ancho para mayor espacio */
+        padding: 10px; /* un poco más de espacio interior */
+    }
+    & .form {
+        width: 100%;
+        padding: 10px;
+    }
+    & .input-container {
+        width: 100%;
+        margin-bottom: 15px;
+    }
+    & .icon-input {
+        font-size: 14px; /* tamaño de fuente ajustado */
+        padding: 10px 15px 10px 40px; /* ajustar padding si es necesario */
+        width: 100%;
+    }
+    & .input-icon {
+        font-size: 20px; /* iconos un poco más pequeños */
+        left: 10px; /* ajustar posición si es necesario */
+    }
+    .btn-container {
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+    }
+    & .btn-play {
+        width: 100%; /* botones ocupan todo el ancho disponible */
+        font-size: 14px; /* tamaño de fuente más pequeño */
+        padding: 8px 0;
+    }
 }
 

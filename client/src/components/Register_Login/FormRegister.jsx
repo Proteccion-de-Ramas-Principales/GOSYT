@@ -134,16 +134,6 @@ export default function FormUser() {
                 accept='image/*'
               />
             </div>
-            {/* Image Preview */}
-            {/* { image && (
-                <div style={{ marginTop: '10px' }}>
-                  <p>Preview:</p>
-                  <img 
-                    src={image} 
-                    alt="Preview" 
-                    style={{ width: '100px', height: '100px', borderRadius: '50%' }}/>
-                </div>
-              )} */}
             {/* Email*/}
             <div className="input-container">
               <input 
