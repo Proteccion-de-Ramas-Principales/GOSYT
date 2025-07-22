@@ -22,6 +22,7 @@ class UsersController{
             const hashedPassword = await bcrypt.hash(password, 10); 
             const userData = {nombre, apellido, edad, email, empleado, password: hashedPassword};
             const user = await UserModelo.create(userData);
+            
 
             //Generar token
             const token = jwt.sign({id: user._id}, process.env.TOKEN_SECRET, {
@@ -76,9 +77,11 @@ class UsersController{
 
     async getPerfil(req, res){
         try{
-            console.log('Request user', req.user);
+            
             const userId = req.user.id; // esta es la forma de obtener el id del usuario que se encuentra en el token
+            console.log('Request user', userId);
             const user = await UserModelo.getOne(userId);
+            console.log('user', user);
             if(!user) return res.status(404).json({message: 'Usuario no encontrado'});
             res.json(user);
 

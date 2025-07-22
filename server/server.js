@@ -1,6 +1,8 @@
 import express from 'express';
 import 'dotenv/config';
-import route from './routes/usuarios.js';
+import routeUsers from './routes/usuarios.routes.js';
+import routeEvidence from './routes/evidence.routes.js';
+import routeMessage from './routes/message.routes.js';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import dbClient from './config/dbClient.js';
@@ -16,7 +18,9 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 
-app.use('/usuario', route);
+app.use('/usuario', routeUsers);
+app.use('/evidence', routeEvidence);
+app.use('/message', routeMessage);
 
 try{
     const PORT = process.env.PORT || 4000;
