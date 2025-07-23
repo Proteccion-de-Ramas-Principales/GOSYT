@@ -8,11 +8,11 @@ class messageModelo {
     }
 
     async getAll() {
-        return await Message.find().populate('userId', 'nombre email');
+        return await Message.find();
     }
 
     async getOne(id) {
-        return await Message.findById(id).populate('userId', 'nombre email');
+        return await Message.findById(id);
     }
 
     async update(id, updates) {

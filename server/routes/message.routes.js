@@ -15,6 +15,12 @@ routeMessage.use(fileUpload({
 
 // Route to create a new message
 routeMessage.post('/createmessage', authenticateToken, messageControllers.createMensaje);
+// Route to get all messages
+routeMessage.get('/getallmessages', authenticateToken, messageControllers.getAllMessages);
+// Route to get a message by ID
+routeMessage.get('/getonemessage/:id', authenticateToken, messageControllers.getOneMessages);
+// Route to update a message by ID
+routeMessage.put('/updatemessage/:id', authenticateToken, messageControllers.updateMessage);
 
 
 export default routeMessage;

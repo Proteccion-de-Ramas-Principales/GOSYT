@@ -31,9 +31,65 @@ class messageController {
             console.error('Error creating message:', error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
-    }
+    };
 
-    // Other methods can be added here as needed
+    // Obtener todos los mensajes
+    async getAllMessages(req,res){
+        try {
+            const messages = await messageModelo.getAll();
+            if(!messages || messages.length ===0){
+                return res.status(404).json({message: 'No messages found'});
+            }
+            res.status(200).json(messages);
+            console.log("Messages fetched succssfully:", messages);
+            
+        } catch (error) {
+            console.error('Error fetching messages:', error);
+            res.status(500).json({error: 'Internal server error' });
+            
+        }};
+    // obtener un mensaje por id   
+      async getOneMessages(req, res) {
+        try { 
+            const {id} = req.params;
+            const message = await messageModelo.getOne(id);
+            if(!message){
+                return res.status(404).json({message: 'Mesaage not found'});
+            }
+            res.status(200).json(message);
+            console.log('Message fetched successfully:', message);
+            
+        } catch (error) {
+            console.error('Error fetching message:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+            
+        }
+      };
+    // Actualizar un mensaje por id
+    async updateMessage(req,res){
+        try {
+            const {id} = req.params;
+            const {message} = req.body;
+            const updateMessage = await messageModelo.update(id, {message});
+            // console.log('updateMessage', updateMessage);
+            console.log('message', message);
+            console.log('id', id);
+            if(!message || message.length === 0){
+                return res.status(400).json({message: 'Message content is requered'});
+            }
+            if(!updateMessage){
+                return res.status(404).json({message: 'Message not found'});
+            }
+            res.status(200).json({message: 'Message updated successfully 200', updateMessage});
+            console.log('Message updated successfully console:', updateMessage);
+
+            
+        } catch (error) {
+            console.error('Error updating message:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+            
+        }
+    }
 }
 
 export default new messageController();
