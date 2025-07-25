@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-export function authenticateToken(req, res, next) {
+export default function authenticateToken(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token  = authHeader && authHeader.split(' ')[1]; // Bearer token extracts the token from the Authorization header
 

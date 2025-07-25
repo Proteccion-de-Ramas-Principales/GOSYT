@@ -1,7 +1,7 @@
 import  express from "express";
 import { controllerEvidence, getEvidence } from "../controllers/evidencia.Controllers.js";
 import fileUpload from "express-fileupload";
-import { authenticateToken } from "./authMiddleware.js";
+import authenticateToken  from "./authMiddleware.js";
 
 // Crear una instancia de Router
 const routeEvidence = express.Router();

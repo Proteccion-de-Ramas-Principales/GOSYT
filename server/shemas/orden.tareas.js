@@ -1,40 +1,49 @@
-const moongose = require('mongoose');
+import mongoose from "mongoose";
 
-const OrdenSchema = new moongose.Schema({
-
-    numeroOrden: {
+const ordenesTareasSchema = new mongoose.Schema({
+    numeroOrden:{
         type: String,
-        required: true
+        required: true,
     },
-    description: {
+    description:{
         type: String,
-        required: true
+        required: true,
     },
-    jefe: {
-        type: String,
-        required: true
-    },
-    empleado:{
-        type: String,
-        required: true
-    },
-
-    fechaVisita:{
+    // Fecha de creación de la orden
+    fechaCreacion:{
         type: Date,
-        required: true
+        default: Date.now,
     },
-    createdAt: {
-        type: Date,
-        default: Date.now
+    // Id del jefe que creó la orden
+    remitente:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Jefe', // Referencia al modelo Jefe
+        required: true,
     },
-    status: {
+    // Id del empleado asignado a la orden
+    destinario:{
+        type: mongoose.Schema.Types.ObjectId,   
+        ref: 'Empleado', // Referencia al modelo Empleado
+        required: true,
+    },
+    // Estado de la orden (pendiente, en progreso, completada)
+    estado:{
         type: String,
-        enum: ['pending', 'in-progress', 'completed', 'cancelled'],
-        default: 'pending'
-    }
-});
+        enum: ['pendiente', 'en progreso', 'completada'],
+        default: 'pendiente',
+    },
+    // prioridad de la orden (baja, media, alta)
+    prioridad:{
+        type: String,
+        enum: ['baja', 'media', 'alta'],
+        default: 'media',
+    },
+    comentarios: [{
+        fecha:{type: Date, default: Date.now},
+        texto: {type: String, required: true},
+        remitente: { type: mongoose.Schema.Types.ObjectId, ref: 'Jefe', required: true }
+    }]
+})
 
-// This model defines the schema for the 'Orden' collection in MongoDB.
-
-const Orden = moongose.model('Orden', OrdenSchema);
-export default Orden;
+const OrdenesTareas = mongoose.model('OrdenesTareas', ordenesTareasSchema);
+export default OrdenesTareas;

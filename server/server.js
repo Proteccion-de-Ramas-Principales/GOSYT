@@ -1,6 +1,7 @@
 import express from 'express';
 import 'dotenv/config';
 import routeJefe from './routes/jefe.routes.js';
+import routeOrdenesTareas from './routes/orden.Tarea.routes.js';
 import routeEmpleado from './routes/empleado.routes.js';
 import routeEvidence from './routes/evidence.routes.js';
 import routeMessage from './routes/message.routes.js';
@@ -18,8 +19,12 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// rutas del jefe
 app.use('/jefe',routeJefe)
-app.use('/usuario', routeEmpleado);
+app.use('/orden-tarea', routeOrdenesTareas);
+// Rutas de empleado
+app.use('/empleado', routeEmpleado);
+// Rutas de evidencia y mensajes
 app.use('/evidence', routeEvidence);
 app.use('/message', routeMessage);
 

@@ -1,7 +1,7 @@
 import express from 'express';
 import EmpleadoController from '../controllers/empleado.Controllers.js';
 import fileUpload from 'express-fileupload';
-import { authenticateToken } from './authMiddleware.js';
+import authenticateToken  from './authMiddleware.js';
 
 // Crear una instancia de Router
 const routeEmpleado = express.Router();
@@ -29,6 +29,12 @@ routeEmpleado.put('/:id', fileUpload({
     }), EmpleadoController.update);
 
 routeEmpleado.delete('/:id', EmpleadoController.delete);
+
+
+// Ruta para obtener las órdenes de tarea asignadas al empleado autenticado
+routeEmpleado.get('/ordenes/:id', authenticateToken, EmpleadoController.getOrdenesTareas);
+
+
 
 export default routeEmpleado;
 

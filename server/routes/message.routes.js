@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticateToken } from './authMiddleware.js';
+import  authenticateToken  from '../routes/authMiddleware.js';
 import messageControllers from '../controllers/message.Controllers.js';
 import fileUpload from 'express-fileupload';
 

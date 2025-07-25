@@ -1,8 +1,10 @@
 import EmpleadoModelo from '../models/empleado.js';
+import OrdenesTareasModelo from '../models/ordenes.tareas.js';
 import { uploadImage, deleteImage } from '../cloudinay.js';
 import fs from 'fs-extra'
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 
 
 class EmpleadoController{
@@ -203,6 +205,33 @@ class EmpleadoController{
             res.status(500).json({message: 'Error finding Empleado', error});
         }
     };
+
+    // metodo obtener ordenes de tarea por empleado el empleado es el que va consultar las ordenes de tarea
+    async getOrdenesTareas(req,res){
+        try {
+            const {id} = req.params;
+            console.log('Empleado ID:', id);
+
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                console.error('Empleado ID is not valid:', id);
+                return res.status(400).json({message: 'Empleado ID is not valid'});
+                
+            }
+            
+            const data = await OrdenesTareasModelo.findByEmpleado(id);
+            
+            if(!data || data.length === 0){
+                console.log('No hay ordenes de tarea encontradas para el empleado:', id);
+                return res.status(404).json({message: 'No hay ordenes de tarea para  el empleado'});
+            }
+            res.status(200).json(data);
+            console.log('Ordenes de tarea encontradas:', data);
+        } catch (error) {
+            console.log('Error getting ordenes de tarea', error);
+            res.status(500).json({message: 'Error getting ordenes de tarea', error});
+            
+        }
+    }
 }
 
 export default new EmpleadoController();

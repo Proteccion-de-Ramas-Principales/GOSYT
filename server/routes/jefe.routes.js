@@ -1,7 +1,7 @@
 import express from 'express';
 import JefeController from '../controllers/jefe.Controllers.js';
 import fileUpload from 'express-fileupload';
-import { authenticateToken } from './authMiddleware.js';
+import authenticateToken  from './authMiddleware.js';
 
 // Crear una instancia de Router
 const routeJefe = express.Router();
