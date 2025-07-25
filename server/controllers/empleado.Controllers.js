@@ -1,11 +1,11 @@
-import UserModelo from '../models/user.js';
+import EmpleadoModelo from '../models/empleado.js';
 import { uploadImage, deleteImage } from '../cloudinay.js';
 import fs from 'fs-extra'
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
 
-class UsersController{
+class EmpleadoController{
     constructor(){
 
     }
@@ -20,48 +20,48 @@ class UsersController{
 
             // Encriptar la contraseña
             const hashedPassword = await bcrypt.hash(password, 10); 
-            const userData = {nombre, apellido, edad, email, empleado, password: hashedPassword};
-            const user = await UserModelo.create(userData);
+            const empleadoData = {nombre, apellido, edad, email, empleado, password: hashedPassword};
+            const empleadoCreado = await EmpleadoModelo.create(empleadoData);
             
 
             //Generar token
-            const token = jwt.sign({id: user._id}, process.env.TOKEN_SECRET, {
+            const token = jwt.sign({id: empleadoCreado._id}, process.env.TOKEN_SECRET, {
                 expiresIn: '1h'});
 
-            if(req.files?.image){
-                const result =  await uploadImage(req.files.image.tempFilePath);
-                user.image ={
-                public_id : result.public_id,
-                secure_url: result.secure_url
-                }
-                await user.save();
-               await fs.unlink(req.files.image.tempFilePath); // eliminar archivos del local cuando se sube a clodinary
-            }
+            // if(req.files?.image){
+            //     const result =  await uploadImage(req.files.image.tempFilePath);
+            //     empleadoCreado.image ={
+            //     public_id : result.public_id,
+            //     secure_url: result.secure_url
+            //     }
+            //     await empleadoCreado.save();
+            //    await fs.remove(req.files.image.tempFilePath); // eliminar archivos del local cuando se sube a clodinary
+            // }
             
-            res.status(201).json({user, token});
+            res.status(201).json({empleado: empleadoCreado, token});
 
         }catch(error){
             console.log(error);
-            res.status(500).json({message: 'Error creating user', error})
+            res.status(500).json({message: 'Error creating empleado', error})
         }
     };
 
     async login(req, res){
         try{
             const {email, password} = req.body;
-            const user = await UserModelo.login(email);
-            console.log('user', user);
-            if (!user){
+            const empleado = await EmpleadoModelo.login(email);
+            console.log('Empleado', empleado);
+            if (!empleado){
                 return res.status(404).json({message: 'Incorrect Email or passsword'});
             }
 
-            const isMacth = await bcrypt.compare(password, user.password);
+            const isMacth = await bcrypt.compare(password, empleado.password);
             console.log('isMacth', isMacth);
             if(!isMacth){
                 return res.status(404).json({message: 'Incorrect Email or passsword'});
             }
             //Generar token
-            const token = jwt.sign({id: user._id}, process.env.TOKEN_SECRET, {
+            const token = jwt.sign({id: empleado._id}, process.env.TOKEN_SECRET, {
                 expiresIn: '1h'
             });
 
@@ -78,12 +78,12 @@ class UsersController{
     async getPerfil(req, res){
         try{
             
-            const userId = req.user.id; // esta es la forma de obtener el id del usuario que se encuentra en el token
-            console.log('Request user', userId);
-            const user = await UserModelo.getOne(userId);
-            console.log('user', user);
-            if(!user) return res.status(404).json({message: 'Usuario no encontrado'});
-            res.json(user);
+            const empleadoId = req.empleado.id; // esta es la forma de obtener el id del usuario que se encuentra en el token
+            console.log('Request user', empleadoId);
+            const empleado = await EmpleadoModelo.getOne(empleadoId);
+            console.log('empleado', empleado);
+            if(!empleado) return res.status(404).json({message: 'empleado no encontrado'});
+            res.json(empleado);
 
         } catch(err){
             console.log(err)
@@ -98,9 +98,9 @@ class UsersController{
             const {nombre, apellido, edad} = req.body;
             const updates = {nombre, apellido, edad};
             console.log('UPDATES',updates);
-            const user = await UserModelo.update(id, updates, {new:true, runValidators:true});
-            if (!user){
-                return res.status(404).json({message: 'User not found'});
+            const empleado = await EmpleadoModelo.update(id, updates, {new:true, runValidators:true});
+            if (!empleado){
+                return res.status(404).json({message: 'Empleado not found'});
             };
 
             if(req.files && req.files.image){
@@ -115,11 +115,11 @@ class UsersController{
 
                 try{
                     const result = await uploadImage(req.files.image.tempFilePath);
-                    user.image = {
+                    empleado.image = {
                         public_id: result.public_id,
                         secure_url: result.secure_url
                     }
-                    await user.save();
+                    await empleado.save();
                     if(req.files?.image?.tempFilePath){
                         await fs.unlink(req.files.image.tempFilePath);// eliminar archivos del local cuando se sube a clodinary
                     }else{
@@ -131,78 +131,78 @@ class UsersController{
                     return res.status(500).json({message: 'Error uploading image', uploadError});
                 }
             } 
-                res.status(200).json(user);
+                res.status(200).json(empleado);
         }catch(error){
             console.log('error during update', error);
-            res.status(500).json({message: 'Error updating user', error});  
+            res.status(500).json({message: 'Error updating Empleado', error});  
         }
     };
 
     async delete(req, res){
         try{
             const {id} = req.params;
-            const data = await UserModelo.delete(id);
+            const data = await EmpleadoModelo.delete(id);
             if(!data){
-                return res.status(404).json({message: 'User not found'})
+                return res.status(404).json({message: 'Empleado not found'})
             }
             
             if(data.image?.public_id){
                 await deleteImage(data.image.public_id);
             }
-            res.status(201).json({message: 'User deleted succesfully'});
+            res.status(201).json({message: 'Empleado deleted succesfully'});
         }catch(error){
-            res.status(500).json({message: 'Error deleting user', error});
+            res.status(500).json({message: 'Error deleting Empleado', error});
         }
     };
 
     async getAll(req, res){
         try{
-            const data = await UserModelo.getAll(req.body);
+            const data = await EmpleadoModelo.getAll(req.body);
             // orden de obtencion de datos 
-            const formttedData = data.map(user => ({
-                _id: user._id,
-                nombre: user.nombre,
-                apellido: user.apellido,
-                edad: user.edad,
-                image: user.image,
-                createdAt: user.createdAt, // Agregamos createdAt si es necesario  
-                updatedAt: user.updatedAt, // Agregamos updatedAt si es necesario  
-                __v: user.__v
+            const formttedData = data.map(empleado => ({
+                _id: empleado._id,
+                nombre: empleado.nombre,
+                apellido: empleado.apellido,
+                edad: empleado.edad,
+                image: empleado.image,
+                createdAt: empleado.createdAt, // Agregamos createdAt si es necesario  
+                updatedAt: empleado.updatedAt, // Agregamos updatedAt si es necesario  
+                __v: empleado.__v
             }))
              res.status(200).json(formttedData);
         }catch(error){
-            res.status(500).json({message: 'Error finding users', error});
+            res.status(500).json({message: 'Error finding empleado', error});
         }
     };
 
     async getFilter(req, res){
         try{
             const {nombre} = req.params;
-            const data = await UserModelo.getFilter(nombre);
+            const data = await EmpleadoModelo.getFilter(nombre);
 
             if(data.length == 0 || !data){
-                console.log('No user found');
-                return res.status(404).json({message:'No user found'});
+                console.log('No empleado found');
+                return res.status(404).json({message:'No empleado found'});
             }
             res.status(200).json(data);
 
         }catch(error){
-            res.status(500).json({message: 'Error finding users', error});
+            res.status(500).json({message: 'Error finding Empleado', error});
         }
     };
 
     async getOne(req, res){
         try{
             const id = req.params.id;
-            const data = await UserModelo.getOne(id);
+            const data = await EmpleadoModelo.getOne(id);
             if(!data){
-                return res.status(404).json({message: 'User not found'})
+                return res.status(404).json({message: 'Empleado not found'})
             }
             res.status(200).json(data);
         }catch(error){
-            res.status(500).json({message: 'Error finding user', error});
+            res.status(500).json({message: 'Error finding Empleado', error});
         }
     };
 }
 
-export default new UsersController();
+export default new EmpleadoController();

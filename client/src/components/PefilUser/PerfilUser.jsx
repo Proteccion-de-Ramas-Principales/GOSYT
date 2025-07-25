@@ -23,7 +23,7 @@ const DashboardPerfilUser = () => {
         formData.append('evidence', evidencia);
         
         try {
-            const response = await fetch('http://localhost:4000/usuario/evidence', {
+            const response = await fetch('http://localhost:4000/evidence/postevidence', {
                 method: 'POST',
                 headers:{
                     'Authorization': `Bearer ${localStorage.getItem('token')}`,

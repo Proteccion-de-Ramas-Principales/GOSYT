@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 
-const UserShema = new mongoose.Schema(
+const empleadoShema = new mongoose.Schema(
     {
         nombre:{
             type:String,
@@ -35,6 +35,6 @@ const UserShema = new mongoose.Schema(
     },{timestamps:true}
 );
 
-const User = mongoose.model('Usuario', UserShema);
+const Empleado = mongoose.model('Empleado', empleadoShema);
 
-export default User;
+export default Empleado;

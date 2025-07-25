@@ -89,6 +89,23 @@ class messageController {
             res.status(500).json({ error: 'Internal Server Error' });
             
         }
+    };
+
+    // delete message for id
+    async deleteMessage(req, res){
+        try {
+            const {id} = req.params;
+            const deleteMessage = await messageModelo.delete(id);
+            if(!deleteMessage){
+                return res.status(404).json({message: 'Messsage nor found'})
+            }
+            res.status(200).json({messasge: 'Message deleted succefully', deleteMessage});
+            console.log('Message deleted successfully:', deleteMessage);
+            
+        } catch (error) {
+            console.error('Errror deleting message;', error);
+            res.status(500).json({error: 'Internal Server Error' });
+        }
     }
 }
 

@@ -21,6 +21,8 @@ routeMessage.get('/getallmessages', authenticateToken, messageControllers.getAll
 routeMessage.get('/getonemessage/:id', authenticateToken, messageControllers.getOneMessages);
 // Route to update a message by ID
 routeMessage.put('/updatemessage/:id', authenticateToken, messageControllers.updateMessage);
+// Route to delete a message by id 
+routeMessage.delete('/deletemessage/:id', authenticateToken, messageControllers.deleteMessage);
 
 
 export default routeMessage;
