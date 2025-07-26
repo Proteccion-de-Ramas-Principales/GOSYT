@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import OrdenesTareas from "../models/ordenes.tareas.js";
+import registreUsuarios from "../models/registre.usuarios.js";
 
 
 
@@ -12,18 +13,35 @@ class OrdenTareaController {
 
         try {
             console.log('Datos recibidos:', req.body);
-            const { numeroOrden, description, remitente, destinario, estado, prioridad, comentarios } = req.body;
+            const { numeroOrden, description, remitente, destinarioEmail, estado, prioridad, comentarios } = req.body;
+             
+
             // Validaciones básicas
-            if (!numeroOrden || !description || !remitente || !destinario || !estado || !prioridad) {
+            if (!numeroOrden || !description || !remitente || !destinarioEmail || !estado || !prioridad) {
                 console.log('Faltan datos necesarios');
                 return res.status(400).json({ message: 'Faltan datos necesarios' });
             }
+            // verificar que el destinario sea empleado
+           
+            const empleadoEcontrados = await registreUsuarios.buscarUsuario(destinarioEmail);
+            const empleado = empleadoEcontrados && empleadoEcontrados.length > 0 ? empleadoEcontrados[0] : null;
+            console.log('observando', empleado)
+
+            if(!empleado){
+                console.log('El destinario no esta en la base de datos');
+                return res.status(400).json({ message: 'El destinario no es un empleado de la empresa'})
+            }
+            if(empleado.rol !== 'empleado'){
+                console.log('destinario no es empleado');
+                return res.status(400).json({ message: 'El destinario no es un empleado'})
+            }
+
             console.log('Antes de crear la orden de tarea');
             const ordenTareaData = {
                 numeroOrden,
                 description,
                 remitente,
-                destinario,
+                destinarioEmail,
                 estado,
                 prioridad,
                 comentarios: comentarios || []

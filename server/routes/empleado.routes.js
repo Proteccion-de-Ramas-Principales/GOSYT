@@ -32,7 +32,7 @@ routeEmpleado.delete('/:id', EmpleadoController.delete);
 
 
 // Ruta para obtener las órdenes de tarea asignadas al empleado autenticado
-routeEmpleado.get('/ordenes/:id', authenticateToken, EmpleadoController.getOrdenesTareas);
+routeEmpleado.get('/ordenes/:email',  EmpleadoController.getOrdenesTareas);
 
 
 

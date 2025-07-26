@@ -17,13 +17,13 @@ const ordenesTareasSchema = new mongoose.Schema({
     // Id del jefe que creó la orden
     remitente:{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Jefe', // Referencia al modelo Jefe
+        ref: 'Usuario', // Referencia al modelo Jefe
         required: true,
     },
     // Id del empleado asignado a la orden
-    destinario:{
-        type: mongoose.Schema.Types.ObjectId,   
-        ref: 'Empleado', // Referencia al modelo Empleado
+    destinarioEmail:{
+        type: String,   
+        ref: 'Usuario', // Referencia al modelo Empleado
         required: true,
     },
     // Estado de la orden (pendiente, en progreso, completada)
@@ -41,7 +41,7 @@ const ordenesTareasSchema = new mongoose.Schema({
     comentarios: [{
         fecha:{type: Date, default: Date.now},
         texto: {type: String, required: true},
-        remitente: { type: mongoose.Schema.Types.ObjectId, ref: 'Jefe', required: true }
+        remitente: { type: mongoose.Schema.Types.ObjectId, ref: 'Jefe', required: false }
     }]
 })
 

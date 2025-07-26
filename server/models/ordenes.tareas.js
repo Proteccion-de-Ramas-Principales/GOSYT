@@ -24,8 +24,8 @@ class OrdenesTareasModelo{
     }
 
     // metodo obtener ordenes de tarea por empleado el empleado es el que va consultar las ordenes de tarea
-    async findByEmpleado(empleadoId) {
-        return await OrdenesTareas.find({destinario: new mongoose.Types.ObjectId(empleadoId)});
+    async findByEmpleado(email) {
+        return await OrdenesTareas.find({destinarioEmail: email});
     }
 }
 
