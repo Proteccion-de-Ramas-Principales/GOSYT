@@ -1,11 +1,11 @@
 import Swal from 'sweetalert2';
 
-const API_BASE_URL = 'http://localhost:4000/usuario/';
+const API_BASE_URL = 'http://localhost:4000/empleado/';
 
 
 // Función obtener el perfil del usuario
 // Esta función hace una petición GET a la API para obtener el perfil del usuario
-export const getPerfil = (token) => {
+export const getPerfil = async (token) => {
     return fetch (`${API_BASE_URL}perfil`, {
         headers: {
             'Authorization': `Bearer ${token}`
