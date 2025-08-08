@@ -22,7 +22,7 @@ class OrdenTareaController {
                 return res.status(400).json({ message: 'Faltan datos necesarios' });
             }
             // verificar que el destinario sea empleado
-           
+        
             const empleadoEcontrados = await registreUsuarios.buscarUsuario(destinarioEmail);
             const empleado = empleadoEcontrados && empleadoEcontrados.length > 0 ? empleadoEcontrados[0] : null;
             console.log('observando', empleado)

@@ -118,7 +118,7 @@ const DashboardPerfilUser = () => {
             <Sidebar  user={perfil}/>
              {/* Aquí la sección principal */}
             <div className="bg-blue-200 h-[58rem] md:h-full p-2  w-full ">
-                <Header rol={perfil} />
+                <Header rol={perfil.rol} />
                 <div className="flex flex-col gap-2 p-2 w-50">
                      {
                         tareas.map((tarea) => (

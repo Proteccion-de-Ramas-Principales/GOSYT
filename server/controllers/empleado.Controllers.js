@@ -1,10 +1,11 @@
 
 import OrdenesTareasModelo from '../models/ordenes.tareas.js';
 import { uploadImage, deleteImage } from '../cloudinay.js';
+import UsuarioModelo from '../models/registre.usuarios.js';
 import fs from 'fs-extra'
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import mongoose from 'mongoose';
+
 
 
 class EmpleadoController{
@@ -80,9 +81,9 @@ class EmpleadoController{
     async getPerfil(req, res){
         try{
             
-            const empleadoId = req.empleado.id; // esta es la forma de obtener el id del usuario que se encuentra en el token
+            const empleadoId = req.usuario.id; // esta es la forma de obtener el id del usuario que se encuentra en el token
             console.log('Request user', empleadoId);
-            const empleado = await EmpleadoModelo.getOne(empleadoId);
+            const empleado = await UsuarioModelo.buscarPerfil(empleadoId);
             console.log('empleado', empleado);
             if(!empleado) return res.status(404).json({message: 'empleado no encontrado'});
             res.json(empleado);

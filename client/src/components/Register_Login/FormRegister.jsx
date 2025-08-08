@@ -5,10 +5,12 @@ import { NavLink } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
 export default function FormUser() {
+ 
 
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
   const [edad, setEdad] = useState(0);
+  const [rol, setRol] = useState("");
   const [email, setEmail] = useState("");
   const [confirEmail, setConfirmEmail] = useState(null);
   const [image, setImage] = useState(null);
@@ -18,8 +20,9 @@ export default function FormUser() {
   // funcion para manejar el submit del formulario
   // y enviar los datos al servidor
   const handleSubmit =  async (e) => {
-
+     console.log('entrando al componente FormRegister');
     e.preventDefault();
+    
     // validaciones para el formulario
     if(password !== confirmPassword || email !== confirEmail){
       Swal.fire({
@@ -28,28 +31,38 @@ export default function FormUser() {
         text: "Contraseñas o Email no coinciden",
         timer: 4000
       });
+      return;
     }
 
     // crear un objeto FormData para enviar los datos del formulario
     const formData = new FormData();
     formData.append('nombre', nombre);
     formData.append('apellido', apellido);
-    formData.append('edad', edad);
+    formData.append('edad', String(edad));
+    formData.append('rol', rol);
     formData.append('email', email);
-    formData.append('image', image);
+    if (image) formData.append('image', image);
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
     formData.append('confirmEmail', confirEmail);
+    console.log('Datos del formulario:', formData);
 
     // enviar los datos al servidor
     // y manejar la respuesta
+    
     try {
-      const response = await fetch('http://localhost:4000/usuario/create', {
+      const response = await fetch('http://localhost:4000/usuario/register',{
         method: 'POST',
+       
         body: formData,
+        // headers: {
+        //   'Content-Type': 'application/json',
+        // },
+        // body: JSON.stringify({nombre, apellido, edad, rol, email, confirmEmail: confirEmail, password, confirmPassword}),
       });
       if (response.ok) {
         const data = await response.json();
+        console.log(data);
         Swal.fire({
           title: " <h1>Registro Exitoso!!</h1>",
               html: "Hola <strong>"+nombre+"</strong> te has registrado con exito!!",
@@ -57,13 +70,13 @@ export default function FormUser() {
               timer : 4000
         })
         console.log(data);
-      // }else {
-      //   Swal.fire({
-      //     icon: "error",
-      //     title: "Oops...",
-      //     text: "No se logro registrar, intenta más tarde",
-      //     timer: 4000
-      //   });
+      }else {
+        Swal.fire({
+          icon: "error",
+          title: "Oops...",
+          text: "No se logro registrar, intenta más tarde",
+          timer: 4000
+        });
       }
 
     }catch {
@@ -134,6 +147,16 @@ export default function FormUser() {
                 accept='image/*'
               />
             </div>
+            <div className="input-container">
+              
+              <input 
+                onChange={(e) => {setRol(e.target.value)}}
+                type="text" 
+                className='icon-input'  
+                placeholder='escriba jefe o empleado' 
+                name='rol'
+              />
+            </div>
             {/* Email*/}
             <div className="input-container">
               <input 
@@ -153,7 +176,7 @@ export default function FormUser() {
                 type="email" 
                 className='icon-input'  
                 placeholder='Confirm Email' 
-                name='email' 
+                name='confirmEmail' 
                 autoComplete='new-email'
                 required
               />

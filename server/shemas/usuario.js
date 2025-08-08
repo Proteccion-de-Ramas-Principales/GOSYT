@@ -9,6 +9,9 @@ const usuarioSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    edad: {
+        type: String,
+    },
     email: {
         type: String,
         required: true,
@@ -20,7 +23,7 @@ const usuarioSchema = new mongoose.Schema({
     },
     cargo: {
         type: String,
-        required: true
+        //required: true
     },
     rol: {
         type: String,

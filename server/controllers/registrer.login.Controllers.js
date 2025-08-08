@@ -8,11 +8,11 @@ class UsuarioControllers {
         console.log('Inicio registrar - req.body:', req.body);
 
         try {
-            const { nombre, apellido, email, confirmEmail, password, confirmPassword, cargo, rol } = req.body;
+            const { nombre, apellido, edad, rol, email, confirmEmail, password, confirmPassword} = req.body;
             console.log('Datos recibidos:', req.body);
 
             // Validaciones básicas
-            if (!nombre || !apellido || !email  || !confirmEmail || !password || !confirmPassword || !cargo || !rol) {
+            if (!nombre || !apellido || !rol || !edad || !email  || !confirmEmail || !password || !confirmPassword  ) {
                 console.log('Faltan datos necesarios');
                 return res.status(400).json({ message: 'Faltan datos necesarios' });
             }
@@ -30,7 +30,7 @@ class UsuarioControllers {
             }
 
             if (rol === 'jefe') {
-                const jefeData = { nombre, apellido, email, password: hashedPassword, cargo, rol };
+                const jefeData = { nombre, apellido, email, password: hashedPassword, rol };
                 const jefeCreado = await UsuarioModelo.create(jefeData);
                 console.log('Jefe creado en la base de datos:', jefeCreado);
 
@@ -40,7 +40,7 @@ class UsuarioControllers {
 
                 res.status(201).json({ jefe: jefeCreado, token });
             } else if (rol == 'empleado'){
-                const empleadoData = {nombre, apellido, email, password: hashedPassword, cargo, rol};
+                const empleadoData = {nombre, apellido, email, password: hashedPassword, rol};
 
                 const empleadoCreado = await UsuarioModelo.create(empleadoData);
                 console.log('Empleado creado en la base de datos:', empleadoCreado);

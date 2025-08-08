@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 export default function Sidebar({user}) {
   return (
     <>
-      <aside className="w-64 bg-white p-4 border-r border-gray-300  md:h-full">
+      <aside className="w-64 bg-white p-4 border-r border-gray-300  ">
       {/* Perfil */}
         <div className="flex flex-col items-center mb-8">
           {user.image? <img src= {`${user.image.secure_url}`} alt='Perfil' /> : <img src='avatar.png' alt='Perfil por defecto' />}

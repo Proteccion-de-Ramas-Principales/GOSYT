@@ -11,9 +11,14 @@ class UsuarioModelo {
         return await Usuario.findOne({email});
     }
 
-    // busqueda de ususarios
+    // busqueda de ususarios para ordenes
     async buscarUsuario(email) {
         return await Usuario.find({email});
+    }
+
+    // busqueda de usuarios para obtener perfil
+    async buscarPerfil(id) {
+        return  await Usuario.findById(id);
     }
 }
 
