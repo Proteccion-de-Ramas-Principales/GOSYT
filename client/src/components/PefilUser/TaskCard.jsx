@@ -11,7 +11,7 @@ export default function TaskCard({orden}) {
         
   return (
     <>
-        <div className="bg-white p-4 rounded-lg shadow hover:shadow-lg transition-shadow duration-300  w-100%">
+        {/* <div className="bg-white p-4 rounded-lg shadow hover:shadow-lg transition-shadow duration-300  w-100%">
            
             <div>
                     {
@@ -49,6 +49,16 @@ export default function TaskCard({orden}) {
 
                     </ul>
                 </div>
+            </div>
+        </div> */}
+        <div className='max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700 p-2'>
+            <a>
+                <img className='rounded-t-lg' src={orden.image ? `${orden.image.secure_url}` : 'avatar.png'} alt="imagen de la tarea" />
+            </a>
+            <div className='p-5 bg-blue-100'>
+                <h3 className="text-lg font-semibold">{orden.description}</h3>
+                <p className="text-sm text-gray-600">Número de Orden: {orden.numeroOrden}</p>
+                    <ButtonEstado>{'Ver mas'}</ButtonEstado>
             </div>
         </div>
     </>

@@ -119,7 +119,7 @@ const DashboardPerfilUser = () => {
              {/* Aquí la sección principal */}
             <div className="bg-blue-200 h-[58rem] md:h-full p-2  w-full ">
                 <Header rol={perfil.rol} />
-                <div className="flex flex-col gap-2 p-2 w-50">
+                <div className="flex gap-2   ">
                      {
                         tareas.map((tarea) => (
                             <TaskCard key={tarea.id} orden={tarea} />
