@@ -93,17 +93,17 @@ export default function FormUser() {
     
     return (
     <>
-      <form  onSubmit={handleSubmit} className="container-form">
-        <h1>Registro</h1>
+      <form  onSubmit={handleSubmit} className="bg-black p-5 rounded-lg shadow-md ">
+        <h1 className='text-3xl text-green-600'>Registro</h1>
        
-        <div className='form'>
+        <div className='flex flex-col bg-amber-300 p-5'>
             {/* Nombre*/}
-            <div className="input-container">
-              <FcBusinessman  className='input-icon' />
+            <div className="bg-white w-full rounded-md shadow-md">
+              <FcBusinessman  className='absolute ' />
               <input 
                 onChange={(e) => {setNombre(e.target.value)}}
                 type="text"  
-                className='icon-input' 
+                className='w-full p-2 border border-gray-300 rounded-md ' 
                 placeholder='Nombre' 
                 name='nombre' 
                 autoComplete='new-name'

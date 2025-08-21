@@ -2,11 +2,11 @@ import propTypes from 'prop-types';
 import ButtonEstado from './ButtonEstado';
 
 export default function TaskCard({orden}) {
-    const childrenButton = {
-        pendiente:'pendiente',
-        enProceso:'en proceso',
-        completado:'completado',
-    };
+    // const childrenButton = {
+    //     pendiente:'pendiente',
+    //     enProceso:'en proceso',
+    //     completado:'completado',
+    // };
 
         
   return (
