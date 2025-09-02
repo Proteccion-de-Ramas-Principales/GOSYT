@@ -1,0 +1,14 @@
+/*Enlaces del footer*/
+.footerenlace {
+    color: gray;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+/*Terminos y condiciones*/
+.terminos {
+    color: gray;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+

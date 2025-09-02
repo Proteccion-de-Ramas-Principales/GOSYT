@@ -5,10 +5,14 @@ import Footer from "../Footer";
 export const Layout = ({children, titleHeader}) => {
     return (
         <>
+            {/** Contenido del layout */}
+            {/** Header */}
             <Header titleHeader={titleHeader} />
+            {/** Contenido principal */}
             <main>
                 {children}
             </main>
+            {/** Footer */}
             <Footer />
         </>
     );
