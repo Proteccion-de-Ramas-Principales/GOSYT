@@ -1,7 +1,8 @@
-// import "./NavBar.css";
+import "./NavBar.css";
 import {Dialog, DialogPanel, } from '@headlessui/react';
 import { Bars3Icon, XMarkIcon} from '@heroicons/react/24/outline'
 import { useState } from 'react';
+  
 
 const navigations = [
     { name: "Home", href: "#" },
@@ -15,22 +16,19 @@ export const NavBar = () => {
 
     return (
         <>
-         <nav aria-label="Global" className="bg-white/20 backdrop-blur shadow transition-all duration-500 ease-in-out w-full fixed top-10 ">
-          <div className='  flex justify-center items-center  gap-12 p-8'>
+         <nav aria-label="Global" className="bg-white/20 backdrop-blur shadow transition-all duration-500 ease-in-out w-full   ">
+          <div className='  flex justify-center items-center  lg:gap-40 p-8  md:gap-120  sm:gap-100 max-[439px]:gap-42 min-[439px]:gap-50'>
             <div className="flex mr-2.5 ">
               <a href="#" className="flex items-center gap-2 group" aria-label='Ir a la pagina principal de GOSYT'>
                
                 <img
                   alt="Logo oficial de GOSYT"
-                  src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
+                  src='gosyt.png'
                   decoding='async'
                   className='w-6  h-auto sm:w-8 lg:w-[42px] transition-transform duration-300 group-hover:scale-105'
-                  style={{ width: '50px', height: '500px', color:'transparent' }}
+                  style={{ width: '120px', color:'transparent' }}
                 />
-                <hr className='w-[0.5rem] sm:w-[0.08rem] lg:w-[0.1rem] h-6 sm:h-8 lg:h-[2.65rem] bg-gray-300 border-none' aria-hidden="true" />
-                <h1>
-                  GOSYT
-                </h1>
+              
                  <span className="sr-only">Your Company</span>
               </a>
             </div>
@@ -46,42 +44,34 @@ export const NavBar = () => {
             </div>
             <div className="hidden  lg:flex  lg:gap-x-10">
               {navigations.map((item) => (
-                <div key={item.name} className='p-2 rounded-lg lg:hover:bg-gray-700 transition-colors duration-300 lg:hover:text-blue-500'>
-                  <a key={item.name} href={item.href} className=" text-2xl  font-bold text-white">
+                <div key={item.name} className='boxnav'>
+                  <a key={item.name} href={item.href} className="listnav">
                     {item.name}
                   </a>
                 </div>
               ))}
             </div>
-            <div className="hidden ml-3.5 lg:flex  gap-4 lg:justify-center lg:gap-x-5">
-               <a href="#" className="text-2xl  text-white font-semibold">
-                Sign Up <span aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="#" className="text-2xl text-white font-semibold">
-                Login <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
           </div>  
         </nav>
-        <Dialog open={mobileMenuOpen} onClose={setMobileMenuOpen} className='w-full'>
+        <Dialog open={mobileMenuOpen} onClose={setMobileMenuOpen} className='transition-all duration-500 ease-in-out'>
           <div className="fixed inset-0 z-50" />
-          <DialogPanel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white p-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
+          <DialogPanel className="fixed inset-y-0 right-0 z-50 w-[300px] overflow-y-auto bg-[#01C3C3] p-6  ">
             <div className="flex items-center justify-between">
               <a href="#" className="-m-1.5 p-1.5">
                 <span className="sr-only">Your Company</span>
                 <img
                   alt=""
-                  src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-                  className="h-8 w-auto"
+                  src="/gosyt.png"
+                  className="h-20 rounded-3xl w-auto"
                 />
               </a>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="-m-2.5 rounded-md p-2.5 text-gray-700 cursor-pointer"
+                className="-m-2.5 rounded-md p-2.5 cursor-pointer"
               >
                 <span className="sr-only">Close menu</span>
-                <XMarkIcon aria-hidden="true" className="size-6" />
+                <XMarkIcon aria-hidden="true" className="size-6 h-10 w-20  text-white" />
               </button>
             </div>
             <div className="mt-6 flow-root">
@@ -91,7 +81,7 @@ export const NavBar = () => {
                     <a
                       key={item.name}
                       href={item.href}
-                      className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50"
+                      className="-mx-3 block rounded-lg px-3 py-2 text-[18px] text-decoration-none font-semibold text-white hover:bg-blue-300"
                     >
                       {item.name}
                     </a>
@@ -100,7 +90,7 @@ export const NavBar = () => {
                 <div className="py-6">
                   <a
                     href="#"
-                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-gray-900 hover:bg-gray-50"
+                    className="-mx-3 block rounded-lg px-3 py-2.5 text-[25px] font-semibold text-white text-decoration-none hover:bg-blue-300"
                   >
                     Log in
                   </a>
