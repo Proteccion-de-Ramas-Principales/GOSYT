@@ -1,30 +1,28 @@
-
-import {Routes, Route} from 'react-router-dom'
+import {Routes, Route, BrowserRouter, Outlet} from 'react-router-dom'
+import Layout from './layout/layout'
 import Home from './components/Home/Home'
-// import {Productos} from './components/Dummy/Productos.jsx'
-// import { BuscarUsuarios } from './components/BuscarUsuarios/BuscarUsuarios.jsx'
-// import MyApi from './components/MyApi/MyApi.jsx'
+import RegistreDemo from './assets/Auth/Registre.Demo'
+import LoginDemo from './assets/Auth/Login.Demo'
+import './App.css'
 
-// import FormLogin from './components/Register_Login/login.jsx'
-// import PerfilUser from './components/PefilUser/PerfilUser.jsx'
-import { Layout } from './components/Home/Layout/Layout.jsx'
+
 
 function App() {
-  
+
 
   return (
-
-    <>
+    <BrowserRouter>
       <Routes>
-            <Route path="/" element={<Layout titleHeader="Home"><Home/></Layout>} />
-            {/* <Route path="/miapi" element={<Layout><MyApi/></Layout>} />
-            <Route path="/login" element={<Layout><FormLogin/></Layout>} />
-            <Route path='/play' element={<Layout><BuscarUsuarios/></Layout>}/>
-            <Route path="/Dummy" element={<Layout><Productos /></Layout>} />
-            <Route path="/perfil" element={<Layout><PerfilUser/></Layout>} /> */}
+        <Route path='/' element={<Layout/>}> 
+          <Route index element={<Home/>}/>
+          <Route path='demo' element={<RegistreDemo/>}/>
+          <Route path='login' element={<LoginDemo/>}/>
+        </Route>
+        <Route path='*' element={<h1>404 Not Found</h1>}/>
       </Routes>
-    </>
+    </BrowserRouter>
   )
+    
 }
 
 export default App
