@@ -1,0 +1,104 @@
+import React from 'react'
+import { useState } from "react";
+import {
+  RiMailLine,
+  RiLockLine,
+  RiEyeOffLine,
+  RiEyeLine,
+  
+} from "react-icons/ri";
+import { Link } from "react-router-dom";
+
+export default function RegistreDemo() {
+  const [showPassword, setShowPassword] = useState(false);
+  return (
+    <>
+        <div className='min-h-screen overflow-hidden'>
+          {/** seccion Titulo principal Demo */}
+            <div className=" lg:h-30 md:h-25 bg-blue-400 text-white p-6 rounded-lg shadow-md mt-0 mx-2 text-center">
+              <h1 className="lg:text-2xl md:text-[17px] font-bold  tracking-[5px]">
+                Prueba la Demo de  <span className="text-primary">14 Dias </span>
+                para gestionar Todas las ordenes de trabajo desde un solo lugar.
+                Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
+              </h1>
+            </div>
+          {/** seccion Formulario Registro Demo */}
+          <section 
+              className=" flex flex-col md:flex-row items-center justify-center p-6 gap-4  mx-2  "
+          >
+            <div className="bg-blue-400 p-8 rounded-xl shadow-2xl w-full max-w-md ">
+                {/* Título del formulario de Inicio sesion Demo */}
+                <h2 className="lg:text-3xl text-center uppercase font-bold tracking-[5px] mb-4">
+                  Iniciar<span className="text-primary">Demo</span>
+                </h2>
+              {/* Formulario de Inicio sesion Demo */}  
+              <form className="space-y-4">
+                {/* Campo de nombre */}
+                <div className="relative ">
+                  <RiMailLine className=" absolute top-1/2 -translate-y-1/2 left-3
+                  "/>
+                  <input
+                    type="text"
+                    placeholder="Email"
+                    autoComplete="email"
+                    className="py-2 pl-10 w-full bg-amber-50  outline-none rounded-lg"
+                  />
+                </div>
+                  {/** Campo contraseña */}
+                  {/*  Icono para mostrar/ocultar la contraseña */}
+                <div className="relative">
+                  <RiLockLine className=" absolute top-1/2 -translate-y-1/2 left-3 text-black
+                  "/>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Contraseña"
+                    autoComplete="new-password"
+                    className="py-3 pl-10 pr-4 bg-amber-50 w-full outline-none rounded-lg"
+                  />
+                  {
+                    showPassword ? (
+                      <RiEyeOffLine
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute top-1/2 -translate-y-1/2 right-3 hover:cursor-pointer text-black"
+                      />
+                    ):(
+                      <RiEyeLine
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute top-1/2 -translate-y-1/2 right-3 hover:cursor-pointer text-black"
+                      />    
+                    )      
+                  } 
+                </div>
+                  {/** Boton para Iniciar Demo*/}
+                <div>
+                  <button
+                    type="submit"
+                    className="bg-blue-600 text-white font-bold uppercase text-sm w-full py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
+                  >
+                    Iniciar Demo
+                  </button>
+                </div>       
+              </form>
+              <span className="flex items-center justify-center gap-2 mt-4">
+                ¿No tienes una cuenta Demo?{" "}
+                <Link
+                  to="/demo"
+                  className="font-bold hover:text-gray-100 transition-colors"
+                >
+                  Regístrate
+                </Link>
+              </span>
+            </div>
+              {/* Imagen lateral del formulario de Inicio Demo */}
+            <div className="block text-center bg-amber-200">
+                <img
+                  src="https://img.freepik.com/vector-premium/gerentes-supervisores-personal-oficina-sala-reuniones-personajes-dibujos-animados-3d_94753-877.jpg"
+                  alt="Imagen de registro"
+                  className="rounded-lg   object-cover "
+                />
+            </div>    
+          </section>
+        </div>    
+    </>
+  );
+}

@@ -74,6 +74,40 @@ export default function Example() {
               </div>
             </div>
           </div>
+
+           {/* Panel móvil como Sidebar desde la derecha (drawer) */}
+                  <DisclosurePanel className="md:hidden">
+                    {/* Overlay opcional */}
+                    <div className="fixed inset-0 bg-black opacity-40" aria-hidden="true" />
+                    {/* Sidebar real */}
+                    <div className="fixed top-0 right-0 h-full w-80 bg-blue-500 shadow-xl z-50 transform transition-transform duration-300 
+                                    translate-x-0">
+                      {/* Botón de cerrar dentro del panel (arriba derecha) */}
+                      <div className="flex justify-end p-3">
+                        <DisclosureButton className="p-2 rounded-md border-2  text-white hover:bg-blue-600 cursor-pointer ">
+                          <XMarkIcon className="h-10 w-10 shadow-2xl" />
+                        </DisclosureButton>
+                      </div>
+          
+                      {/* Contenido del sidebar */}
+                      <nav className="px-4 py-2 space-y-2">
+                        {navigation.map((item) => (
+                          <a
+                            key={item.name}
+                            href={item.href}
+                            className="block px-3 py-2 rounded-md text-white hover:bg-blue-600"
+                          >
+                            {item.name}
+                          </a>
+                        ))}
+                        {/* Puedes añadir más contenido aquí: logo, formulario, etc. */}
+                      </nav>
+          
+                      <div className="absolute p-4 text-sm text-white/90">
+                        Contenido adicional en el sidebar
+                      </div>
+                    </div>
+                  </DisclosurePanel>
         </Disclosure> 
       </div>
     </>
