@@ -1,5 +1,6 @@
 import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { Bars3Icon, BellIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { Link } from 'react-router-dom'
 
 
 
@@ -25,7 +26,7 @@ export default function Example() {
         <body class="h-full">
         ```
       */}
-      <div className="min-h-full">
+      <div className="min-h-full px-2">
         <Disclosure as="nav" className="bg-white h-[140px]">
           <div className=" mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className=" flex h-auto  items-center  justify-between">
@@ -56,12 +57,17 @@ export default function Example() {
                 </div>
               </div>
               <div className=" w-96 flex gap-8 justify-center max-md:hidden">
-                    <button  className=" text-gray-400 font-bold  hover:bg-gray-100 rounded-md px-3 py-2 text-xl ">
+                    <Link 
+                      to="/login"
+                      className=" text-gray-400 font-bold  hover:bg-gray-100 rounded-md px-3 py-2 text-xl ">
                       Iniciar Sesion
-                    </button>
-                    <button className="bg-blue-400   text-white font-bold h-15 p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
+                    </Link> 
+                    <Link  
+                      to="/demo"
+                      className="bg-blue-400   text-white font-bold text-center p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
                       Pruebalo gratis
-                    </button>
+                    </Link>
+                    
               </div>
               <div className="-mr-2 flex md:hidden  w-20 h-10 rounded-lg items-center justify-center">
                 {/* Mobile menu button */}
@@ -103,13 +109,24 @@ export default function Example() {
                         {/* Puedes añadir más contenido aquí: logo, formulario, etc. */}
                       </nav>
           
-                      <div className="absolute p-4 text-sm text-white/90">
-                        Contenido adicional en el sidebar
+                      <div className="absolute p-4 text-sm text-white/90 flex flex-col gap-2">
+                          <Link 
+                            to="/login"
+                            className=" text-gray-400 font-bold  hover:bg-gray-100 rounded-md px-3 py-2 text-xl ">
+                            Iniciar Sesion
+                          </Link> 
+                          <Link  
+                            to="/demo"
+                            className="bg-blue-400   text-white font-bold text-center p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
+                            Pruebalo gratis
+                          </Link>
                       </div>
                     </div>
                   </DisclosurePanel>
         </Disclosure> 
+         <div className='bg-gray-400 w-full h-0.5'/>
       </div>
+     
     </>
   )
 }

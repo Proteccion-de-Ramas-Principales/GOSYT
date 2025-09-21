@@ -1,10 +1,10 @@
 export default function Footer() {
   return (
-    <footer className="h-[210px] footer bg-blue-400 sm:footer-horizontal  text-neutral-content items-center p-4">
+    <footer className=" w-auto footer bg-blue-400 sm:footer-horizontal  text-neutral-content items-center p-2">
       <aside className="grid-flow-col items-center ">
         <img
           alt="GOSYT" 
-          width={100}
+          width={50}
           className=""
           src="./gosyt.png"
         />

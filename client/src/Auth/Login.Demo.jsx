@@ -1,4 +1,5 @@
 import React from 'react'
+import Footer from '../components/Home/Footer';
 import { useState } from "react";
 import {
   RiMailLine,
@@ -15,7 +16,7 @@ export default function RegistreDemo() {
     <>
         <div className='min-h-screen overflow-hidden'>
           {/** seccion Titulo principal Demo */}
-            <div className=" lg:h-30 md:h-25 bg-blue-400 text-white p-6 rounded-lg shadow-md mt-0 mx-2 text-center">
+            <div className=" lg:h-30 md:h-25 bg-blue-400 text-white p-6 rounded-lg shadow-md mt-5 mx-2 text-center">
               <h1 className="lg:text-2xl md:text-[17px] font-bold  tracking-[5px]">
                 Prueba la Demo de  <span className="text-primary">14 Dias </span>
                 para gestionar Todas las ordenes de trabajo desde un solo lugar.
@@ -98,7 +99,43 @@ export default function RegistreDemo() {
                 />
             </div>    
           </section>
+          <Footer/>
         </div>    
     </>
   );
 }
+
+
+
+
+/* como se debe usar para la peticion con los hook y helper */
+// import React, { useState } from "react";
+// import { useAuthApi } from "./useAuthApi";
+
+// function Login() {
+//   const { loading, login } = useAuthApi();
+//   const [email, setEmail] = useState("");
+//   const [password, setPassword] = useState("");
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     try {
+//       const data = await login({ email, password }, {
+//         success: "¡Bienvenido!",
+//         errorTitle: "No se pudo iniciar sesión",
+//       });
+//       console.log("Usuario:", data);
+//       // Aquí podrías guardar token, redirigir, etc.
+//     } catch {
+//       // Ya se mostró Swal desde el hook
+//     }
+//   };
+
+//   return (
+//     <form onSubmit={handleSubmit}>
+//       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" type="email" />
+//       <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" type="password" />
+//       <button type="submit" disabled={loading}>{loading ? "Cargando..." : "Iniciar sesión"}</button>
+//     </form>
+//   );
+// }
