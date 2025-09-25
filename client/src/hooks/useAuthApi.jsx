@@ -3,7 +3,7 @@ import Swal from "sweetalert2";
 import { peticion} from "../helper/apiHelper";
 
 export function useAuthApi(){
-    const {loading, setLoading} = useState(false);
+    const [loading, setLoading] = useState(false);
 
     // 1 funcion para generar errores   genericos con Swall
     const mostrarError = useCallback((titulo, mensaje)=>{
@@ -27,7 +27,7 @@ export function useAuthApi(){
                 method: "POST",
                 // 4 Mensajes  personalisados basados en la respuesta de la Api
                 onErrorMessage: (data) => (data?.message ? data.message : "Error de login" ),
-                onSuccessMessage: (data) => mensajes.success ?? "Login exitoso",
+                onSuccessMessage: (data) => (data?.message ?? mensajes.success ?? "Login exitoso")
             });
 
             // 5 Opcion de mostrar un mesnaje de exitoso si se pasa un mensaje 

@@ -1,6 +1,8 @@
 import React from 'react'
 import Footer from '../components/Home/Footer';
 import { useState } from "react";
+import { useAuthApi } from '../hooks/copiauseath';
+
 import {
   RiMailLine,
   RiLockLine,
@@ -8,10 +10,26 @@ import {
   RiEyeLine,
   
 } from "react-icons/ri";
-import { Link } from "react-router-dom";
+import {  Link } from "react-router-dom";
 
 export default function RegistreDemo() {
   const [showPassword, setShowPassword] = useState(false);
+  const {loading, login} = useAuthApi();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = async (e) => {
+    
+    e.preventDefault();
+
+      const data = await login({email, password}, {
+        success: "Bienvenido",
+        errorTitle : "No se pudo Iniciar sesion"
+      })
+
+      console.log("LOGIN", data)
+
+  }
   return (
     <>
         <div className='min-h-screen overflow-hidden'>
@@ -33,8 +51,8 @@ export default function RegistreDemo() {
                   Iniciar<span className="text-primary">Demo</span>
                 </h2>
               {/* Formulario de Inicio sesion Demo */}  
-              <form className="space-y-4">
-                {/* Campo de nombre */}
+              <form className="space-y-4"  onSubmit={handleSubmit}>
+                {/* Campo de Email */}
                 <div className="relative ">
                   <RiMailLine className=" absolute top-1/2 -translate-y-1/2 left-3
                   "/>
@@ -42,6 +60,7 @@ export default function RegistreDemo() {
                     type="text"
                     placeholder="Email"
                     autoComplete="email"
+                    onChange={(e) => setEmail(e.target.value)}
                     className="py-2 pl-10 w-full bg-amber-50  outline-none rounded-lg"
                   />
                 </div>
@@ -54,6 +73,7 @@ export default function RegistreDemo() {
                     type={showPassword ? "text" : "password"}
                     placeholder="Contraseña"
                     autoComplete="new-password"
+                    onChange={(e) => setPassword(e.target.value)}
                     className="py-3 pl-10 pr-4 bg-amber-50 w-full outline-none rounded-lg"
                   />
                   {
@@ -76,7 +96,7 @@ export default function RegistreDemo() {
                     type="submit"
                     className="bg-blue-600 text-white font-bold uppercase text-sm w-full py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
                   >
-                    Iniciar Demo
+                    { loading ? "cargando..." : "Iniciar Demo"}
                   </button>
                 </div>       
               </form>
@@ -135,7 +155,9 @@ export default function RegistreDemo() {
 //     <form onSubmit={handleSubmit}>
 //       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" type="email" />
 //       <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" type="password" />
-//       <button type="submit" disabled={loading}>{loading ? "Cargando..." : "Iniciar sesión"}</button>
+
+//       <button type="submit" disabled={loading}> 
+// {loading ? "Cargando..." : "Iniciar sesión"}</button>
 //     </form>
 //   );
 // }

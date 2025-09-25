@@ -1,5 +1,6 @@
 import React from "react";
 import { useState } from "react";
+import {useAuthApi} from "../hooks/copiauseath"
 import {
   RiUserLine,
   RiMailLine,
@@ -12,7 +13,40 @@ import {
 import { Link } from "react-router-dom";
 
 export default function RegistreDemo() {
+
   const [showPassword, setShowPassword] = useState(false);
+  const {loading, registrar} = useAuthApi();
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [cargo, setCargo] = useState("");
+  const [emailNormalizado, setEmailNormalizado] = useState("");
+  const [confirmEmail , setConfirmEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    console.log("me distes clik")
+    const data = await registrar (
+      {
+        nombre,
+        apellido,
+        cargo,
+        emailNormalizado,
+        confirmEmail,
+        password,
+        confirmPassword
+      },
+      {
+        success: ` ${nombre} Te registrastes con exito disfruta del demo de Gosyt`,
+        errorTitle : "Error en el Resgistro"
+
+      }
+    );
+
+    console.log("Registro", data)
+  }
+
   return (
     <>
         <div className=" bg-blue-400 text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
@@ -29,34 +63,44 @@ export default function RegistreDemo() {
               Crear<span className="text-primary">Demo</span>
             </h2>
           {/* Formulario de registro */}  
-          <form className="mb-8">
+          <form className="mb-8" onSubmit={handleSubmit}>
+            {/* Solicitud de Nombres */}
             <div className="relative  mb-4">
               <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
               <input
                 type="text"
                 placeholder="Nombre(s)"
+                onChange={(e) => setNombre(e.target.value)}
+                name="nombre"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
-             <div className="relative mb-4">
+            {/* Solicitud de Apellidos */}
+            <div className="relative mb-4">
               <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
               <input
                 type="text"
                 placeholder="Apellido(s)"
+                onChange={(e) => setApellido(e.target.value)}
+                name="apellido"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
+            {/* Solicitud de Cargo Jefe/Tecnico */}
             <div className="relative mb-4">
               <RiArchive2Fill className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
               <input
                 type="text"
                 placeholder="Cargo: Jefe/Tecnico"
+                onChange={(e) => setCargo(e.target.value)}
+                name="cargo"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
+            {/* Solicitud de Email */}
             <div className="relative mb-4">
               <RiMailLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
@@ -64,9 +108,12 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Email"
                 autoComplete="email"
+                onChange={(e) => setEmailNormalizado(e.target.value)}
+                name="emailNormalizado"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
+            {/* Solicitud de confirmar Email */}
             <div className="relative mb-4">
               <RiMailLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
@@ -74,10 +121,11 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Confirmar_Email"
                 autoComplete="email"
+                onChange={(e) => setConfirmEmail(e.target.value)}
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
-           
+            {/* Solicitud de Password */}
             <div className="relative mb-4">
               <RiLockLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
@@ -85,8 +133,11 @@ export default function RegistreDemo() {
                 type={showPassword ? "text" : "password"}
                 placeholder="Contraseña"
                 autoComplete="new-password"
+                onChange={(e) => setPassword(e.target.value)}
+                name="password"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
+              {/*  Icono para mostrar/ocultar la contraseña */} 
               {
                 showPassword ? (
                   <RiEyeOffLine
@@ -101,7 +152,7 @@ export default function RegistreDemo() {
                 )      
               } 
             </div>
-             {/*  Icono para mostrar/ocultar la contraseña */} 
+            {/* Solicitud confirmacion de password */} 
             <div className="relative mb-4">
               <RiLockLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
@@ -109,8 +160,10 @@ export default function RegistreDemo() {
                 type={showPassword ? "text" : "password"}
                 placeholder="Confirmar_Contraseña"
                 autoComplete="current-password"
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
+              {/*  Icono para mostrar/ocultar la contraseña */} 
               {
                 showPassword ? (
                   <RiEyeOffLine 
@@ -128,7 +181,7 @@ export default function RegistreDemo() {
                 type="submit"
                 className="bg-blue-600 text-white font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
               >
-                Registrarme
+                { loading ? " Esperando..." : "Registrame" }
               </button>
             </div>       
           </form>

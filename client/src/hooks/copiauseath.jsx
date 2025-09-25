@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
-import { peticion } from "./apiHelper";
+import { peticion } from "../helper/apiHelper";
 
 export function useAuthApi() {
   const [loading, setLoading] = useState(false);
@@ -20,23 +20,31 @@ export function useAuthApi() {
     setLoading(true);
     try {
       // 3. Llamada a la API usando el helper
-      const result = await peticion("/login", payload, {
+      const result = await peticion("/logindemo", payload, {
         method: "POST",
         // 4. Mensajes personalizados basados en la respuesta de la API
-        onErrorMessage: (data) => (data?.message ? data.message : "Error de login"),
-        onSuccessMessage: (data) => mensajes.success ?? "Login exitoso",
+        onErrorMessage: (data) => data?.message ??  "Error de login",
+        onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "Login exitoso",
       });
 
       // 5. Opción de mostrar un toast de éxito si se pasa un mensaje
       if (mensajes?.success) {
-        Swal.fire({ icon: "success", title: mensajes.success, toast: true, position: "top-end", timer: 1500, showConfirmButton: false });
+        Swal.fire({
+          icon: "success", 
+          title: mensajes.success, 
+          toast: true, 
+          position: "top-end", 
+          timer: 1900, 
+          showConfirmButton: false });  
       }
 
       // 6. Devolvemos los datos de la respuesta para que el componente pueda usarlos
       return result.data;
     } catch (err) {
-      // 7. Mostramos un error específico si se proporcionó
-      mostrarError(mensajes?.errorTitle ?? "Error", err.message ?? "Error al login");
+      // 7. Mostramos el mensaje que venga del backend
+      const errorTitle = mensajes?.errorTitle ?? "Error"
+      const errorMessage = err?.message ?? "Error Login"
+      mostrarError(errorTitle , errorMessage);
       throw err; // re-lanzamos para quien llame pueda manejarlo si quiere
     } finally {
       setLoading(false); // 8. Siempre limpiamos el estado de carga
@@ -47,17 +55,25 @@ export function useAuthApi() {
   const registrar = useCallback(async (payload, mensajes = {}) => {
     setLoading(true);
     try {
-      const result = await peticion("/register", payload, {
+      const result = await peticion("/registrodemo", payload, {
         method: "POST",
-        onErrorMessage: (data) => (data?.message ? data.message : "Error de registro"),
-        onSuccessMessage: (data) => mensajes.success ?? "Registro exitoso",
+        onErrorMessage: (data) => data?.message ?? "Error de registro",
+        onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "Registro exitoso",
       });
       if (mensajes?.success) {
-        Swal.fire({ icon: "success", title: mensajes.success, toast: true, position: "top-end", timer: 1500, showConfirmButton: false });
+        Swal.fire({ 
+          icon: "success", 
+          title: mensajes.success, 
+          toast: true, 
+          position: "top-end", 
+          timer: 2800, 
+          showConfirmButton: false });
       }
       return result.data;
     } catch (err) {
-      mostrarError(mensajes?.errorTitle ?? "Error", err.message ?? "Error al registro");
+      const errorTitle = mensajes?.errorTitle ?? "error";
+      const errorMessage = err?.message ?? "Error Registro"
+      mostrarError(errorTitle, errorMessage);
       throw err;
     } finally {
       setLoading(false);

@@ -2,7 +2,7 @@
 
 export async function peticion (enpoint, payload=null, options={}){
 
-    // 1.) desestruturando opciones con valores por defecto
+    // 1.) desestruturando parametro opciones con valores por defecto
     const {method = 'GET', headers = {}, onErrorMessage, onSuccesMessage } = options;
 
     // 2 construccion de url + enpoint
@@ -28,25 +28,28 @@ export async function peticion (enpoint, payload=null, options={}){
     
         // 5 Realizamos la peticion y esperamos la respuesta 
         const res = await fetch(url, fetchOptions);
-        // 6 Intentamos parsear el cuerpo de la repuesta a Json
-        const data = await res.json();
+
+         // Intentar leer JSON, pero no fallar si no es JSON
+        let data = null;
+        try {
+            data = await res.json();
+        } catch (err) {
+          // No es JSON; crear un objeto mínimo para el manejo
+            data = { message: res.statusText || 'Error', err };
+        }
 
         // 7 validacion si la respuesta fue no ok 
-    try {
         
         if(!res.ok){
-            // 8. Permitimos personalizar el mensaje de error desde el componente
-            // - si se proporcionó onErrorMessage, lo usamos para derivar un texto a partir de la data
-            // - si no, usamos data.message o un texto por defecto
-            const errorText = onErrorMessage?.(data) ?? data?.message ?? "Error desconocido";
+            // 8. Priorizamos el mensaje enviado desde el bakend
+            const backendMessage = data?.message;
+            // Permitimos personalizar desde el caller, si quiere, pero si no proporcionas,
+            // usamos el mensaje del backend o un por defecto.
+            const errorText = backendMessage ?? onErrorMessage?.(data) ?? "Error desconocido";
+            // Lanzamos un error con el texto adecuado para que lo capture el catch
             throw new Error(errorText);
         }
-        return {ok: true, data, message: onSuccesMessage?.(data) ?? "operacion exitosa"}
+        const SuccesMessage = onSuccesMessage?.(data) ?? "Operacion exitosa"
+        return {ok: true, data, message: SuccesMessage}
 
-        
-    } catch (err) {
-
-        return err
-    }    
-        
 }
