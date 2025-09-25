@@ -4,13 +4,13 @@ import ordenesTareas from '../controllers/orden.Tarea.js';
 
 
 
-const routerOrdenesTareas = express.Router();
+const routerOrdenesTareasDemo = express.Router();
 
 
 // Ruta para crear una nueva orden de tarea
-routerOrdenesTareas.post('/create',  ordenesTareas.createOrdenTarea);
+routerOrdenesTareasDemo.post('/create',  ordenesTareas.createOrdenTarea);
 
 
 
 
-export default routerOrdenesTareas;
+export default routerOrdenesTareasDemo;

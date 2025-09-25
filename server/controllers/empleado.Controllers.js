@@ -1,7 +1,7 @@
 
 import OrdenesTareasModelo from '../models/ordenes.tareas.js';
 import { uploadImage, deleteImage } from '../cloudinay.js';
-import UsuarioModelo from '../models/registre.usuarios.js';
+import UsuarioDemoModelo from '../models/usuario.demo.modelo.js';
 import fs from 'fs-extra'
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
@@ -15,7 +15,7 @@ class EmpleadoController{
 
     async create(req, res){
         try{
-            const {nombre, apellido, edad, email, confirmEmail, empleado, password, confirmPassword} = req.body;
+            const {nombre, apellido, email, confirmEmail, empleado, password, confirmPassword} = req.body;
             console.log('Request body', req.body);
 
             if(password !== confirmPassword || email !== confirmEmail){
@@ -23,8 +23,8 @@ class EmpleadoController{
 
             // Encriptar la contraseña
             const hashedPassword = await bcrypt.hash(password, 10); 
-            const empleadoData = {nombre, apellido, edad, email, empleado, password: hashedPassword};
-            const empleadoCreado = await EmpleadoModelo.create(empleadoData);
+            const empleadoData = {nombre, apellido,  email, empleado, password: hashedPassword};
+            const empleadoCreado = await UsuarioDemoModelo.create(empleadoData);
             
 
             //Generar token

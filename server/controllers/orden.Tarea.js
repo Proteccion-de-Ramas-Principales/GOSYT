@@ -1,12 +1,13 @@
 import mongoose from "mongoose";
 import OrdenesTareas from "../models/ordenes.tareas.js";
-import registreUsuarios from "../models/registre.usuarios.js";
+import usuarioDemoModelo from "../models/usuario.demo.modelo.js";
+
 
 
 
 
 // Controlador para manejar las operaciones de las órdenes de tareas
-class OrdenTareaController {
+class OrdenTareaDemoController {
     // Método para crear una nueva orden de tarea
     async createOrdenTarea(req, res){
         console.log('Inicio createOrdenTarea - req.body:', req.body);
@@ -23,7 +24,7 @@ class OrdenTareaController {
             }
             // verificar que el destinario sea empleado
         
-            const empleadoEcontrados = await registreUsuarios.buscarUsuario(destinarioEmail);
+            const empleadoEcontrados = await usuarioDemoModelo.buscarUsuario(destinarioEmail);
             const empleado = empleadoEcontrados && empleadoEcontrados.length > 0 ? empleadoEcontrados[0] : null;
             console.log('observando', empleado)
 
@@ -62,7 +63,7 @@ class OrdenTareaController {
 }
 
 
-export default new OrdenTareaController();
+export default new OrdenTareaDemoController();
 // Exporta una instancia del controlador para usar en las rutas
 // Puedes agregar más métodos aquí para manejar otras operaciones como obtener, actualizar, eliminar órdenes de tareas
 // Por ejemplo, podrías agregar métodos para obtener todas las órdenes de tareas, actualizar una orden

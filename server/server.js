@@ -1,7 +1,7 @@
 import express from 'express';
 import 'dotenv/config';
-import routerRegisterLogin from './routes/registre.login.routes.js';
-import routeOrdenesTareas from './routes/orden.Tarea.routes.js';
+import routerRegisterLoginDemo from './routes/registre.login.demo.routes.js';
+import routeOrdenesTareasDemo from './routes/orden.Tarea.routes.js';
 import routeEmpleado from './routes/empleado.routes.js';
 import routeEvidence from './routes/evidence.routes.js';
 import routeMessage from './routes/message.routes.js';
@@ -19,11 +19,11 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// registro e inicio de sesio
-app.use('/usuario', routerRegisterLogin );
+// registro e inicio de sesion Demo
+app.use('/usuario', routerRegisterLoginDemo );
 
 // rutas del jefe
-app.use('/orden-tarea', routeOrdenesTareas);
+app.use('/orden-tarea', routeOrdenesTareasDemo);
 // Rutas de empleado
 app.use('/empleado', routeEmpleado);
 // Rutas de evidencia y mensajes

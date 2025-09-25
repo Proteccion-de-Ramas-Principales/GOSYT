@@ -2,6 +2,7 @@ import express from 'express';
 import EmpleadoController from '../controllers/empleado.Controllers.js';
 import fileUpload from 'express-fileupload';
 import authenticateToken  from './authMiddleware.js';
+import empleadoControllers from '../controllers/empleado.Controllers.js';
 
 // Crear una instancia de Router
 const routeEmpleado = express.Router();
@@ -37,4 +38,3 @@ routeEmpleado.get('/ordenes/:email',  EmpleadoController.getOrdenesTareas);
 
 
 export default routeEmpleado;
-
