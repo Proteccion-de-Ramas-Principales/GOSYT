@@ -8,7 +8,7 @@ class UsuarioDemoModelo {
     }
 
     async login(email) {
-        return await UsuariosDemoShema.findOne({email});
+        return await UsuariosDemoShema.findOne({emailNormalizado: email});
     }
 
     // busqueda de ususarios para ordenes

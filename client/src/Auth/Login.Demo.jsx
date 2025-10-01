@@ -1,35 +1,63 @@
 import React from 'react'
 import Footer from '../components/Home/Footer';
-import { useState } from "react";
-import { useAuthApi } from '../hooks/copiauseath';
+import {RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine} from "react-icons/ri";
+import {  Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useAuthApi } from '../hooks/UseathApi';
+import { useAuth } from '../contexts/AuthContexts';
 
-import {
-  RiMailLine,
-  RiLockLine,
-  RiEyeOffLine,
-  RiEyeLine,
-  
-} from "react-icons/ri";
-import {  Link } from "react-router-dom";
 
-export default function RegistreDemo() {
-  const [showPassword, setShowPassword] = useState(false);
+export default function LoginDemo() {
+  const {isAuthenticated, setToken, setUser} = useAuth() || {isAuthenticated: false}
   const {loading, login} = useAuthApi();
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    
-    e.preventDefault();
+  const handleSubmit = async (e) => {  
+    e.preventDefault();  
 
-      const data = await login({email, password}, {
-        success: "Bienvenido",
-        errorTitle : "No se pudo Iniciar sesion"
-      })
+    try {  
+      // hook useAuthApi devuelve la data de la respuesta en caso de éxito  
+      const data = await login({ email, password }, {  
+        success: "Bienvenido",  
+        errorTitle: "No se pudo Iniciar sesion"  
+      });  
+      console.log("LOGIN", data);  
+      // enviando token al localstorage para que este disponible para el AuthContext
+      if(data?.token){
+        console.log("enviando token", data.token)
+        localStorage.setItem("token", data.token)
+        setToken(data.token);
+      
+      }
+      // enviando ususario parseado al localstorage para que este disponible para el AuthConstext
+      if(data?.usuario){
+        console.log("enviando usuario", data.usuario)
+        localStorage.setItem("user", data.usuario)
+        setUser(data.usuario);
+      
+      }
+      
+      navigate("/perfildemo", {replace: true})
+    } catch (err) {  
+      // Aquí puedes dejar un manejo de error visual si lo prefieres  
+      console.error("Error de login", err);  
+    }  
+  };  
 
-      console.log("LOGIN", data)
 
-  }
+  // Redirección automática si ya está autenticado  
+  useEffect(() => {  
+    if (isAuthenticated ) {  
+      navigate("/perfildemo", { replace: true }); 
+
+    }  
+  }, [isAuthenticated, navigate]);  
+
+
+
   return (
     <>
         <div className='min-h-screen overflow-hidden'>

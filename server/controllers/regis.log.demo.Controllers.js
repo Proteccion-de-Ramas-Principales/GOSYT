@@ -92,7 +92,7 @@ class UsuarioDemoControllers {
             // Generar token
             const token = jwt.sign({ id: usuario._id }, process.env.TOKEN_SECRET, { expiresIn: '1h' });
             console.log('Token generado:', token);
-            res.json({ token, cargo: usuario.cargo });
+            res.json({ token, usuario: usuario });
             
         } catch (error) {
             console.error('Error in login:', error);

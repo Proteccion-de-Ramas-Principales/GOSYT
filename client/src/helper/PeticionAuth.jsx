@@ -1,8 +1,8 @@
 // apiHelper.jsx
 
-export async function peticion (enpoint, payload=null, options={}){
+export async function peticionAuth (enpoint, payload = null, options = {}){
 
-    // 1.) desestruturando parametro opciones con valores por defecto
+    // 1.) desestruturando parametros opciones con valores por defecto
     const {method = 'GET', headers = {}, onErrorMessage, onSuccesMessage } = options;
 
     // 2 construccion de url + enpoint
@@ -29,10 +29,11 @@ export async function peticion (enpoint, payload=null, options={}){
         // 5 Realizamos la peticion y esperamos la respuesta 
         const res = await fetch(url, fetchOptions);
 
-         // Intentar leer JSON, pero no fallar si no es JSON
+        // Intentar leer JSON, pero no fallar si no es JSON
         let data = null;
         try {
             data = await res.json();
+            console.log("enviando data desde la  peticionAuth", data)
         } catch (err) {
           // No es JSON; crear un objeto mínimo para el manejo
             data = { message: res.statusText || 'Error', err };
@@ -43,7 +44,6 @@ export async function peticion (enpoint, payload=null, options={}){
         if(!res.ok){
             // 8. Priorizamos el mensaje enviado desde el bakend
             const backendMessage = data?.message;
-            // Permitimos personalizar desde el caller, si quiere, pero si no proporcionas,
             // usamos el mensaje del backend o un por defecto.
             const errorText = backendMessage ?? onErrorMessage?.(data) ?? "Error desconocido";
             // Lanzamos un error con el texto adecuado para que lo capture el catch

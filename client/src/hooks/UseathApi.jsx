@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
-import { peticion } from "../helper/apiHelper";
+import { peticionAuth } from "../helper/PeticionAuth";
+
 
 export function useAuthApi() {
   const [loading, setLoading] = useState(false);
@@ -19,8 +20,8 @@ export function useAuthApi() {
     // payload: { email, password } u otros campos requeridos por la API
     setLoading(true);
     try {
-      // 3. Llamada a la API usando el helper
-      const result = await peticion("/logindemo", payload, {
+      // 3. Llamada a la API usando el helper peticionAuth
+      const result = await peticionAuth("/logindemo", payload, {
         method: "POST",
         // 4. Mensajes personalizados basados en la respuesta de la API
         onErrorMessage: (data) => data?.message ??  "Error de login",
@@ -39,7 +40,9 @@ export function useAuthApi() {
       }
 
       // 6. Devolvemos los datos de la respuesta para que el componente pueda usarlos
+      
       return result.data;
+
     } catch (err) {
       // 7. Mostramos el mensaje que venga del backend
       const errorTitle = mensajes?.errorTitle ?? "Error"
@@ -55,7 +58,7 @@ export function useAuthApi() {
   const registrar = useCallback(async (payload, mensajes = {}) => {
     setLoading(true);
     try {
-      const result = await peticion("/registrodemo", payload, {
+      const result = await peticionAuth("/registrodemo", payload, {
         method: "POST",
         onErrorMessage: (data) => data?.message ?? "Error de registro",
         onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "Registro exitoso",
@@ -66,7 +69,7 @@ export function useAuthApi() {
           title: mensajes.success, 
           toast: true, 
           position: "top-end", 
-          timer: 2800, 
+          timer: 30000, 
           showConfirmButton: false });
       }
       return result.data;
