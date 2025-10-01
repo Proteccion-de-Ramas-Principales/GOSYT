@@ -13,7 +13,7 @@ export default function DashboardLayout() {
   const closeSidebar = () => setSidebarOpen(false);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row-reverse">
+    <div className="min-h-screen flex flex-col ">
       {/* Sidebar: visible en pantallas grandes, oculto en móviles con botón para abrir */}
       <aside
         className={` shadow-md

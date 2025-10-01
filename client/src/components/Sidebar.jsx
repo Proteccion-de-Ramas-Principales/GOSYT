@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 // Icons
 import {
   RiBarChart2Line,
-  RiEarthLine,
   RiCustomerService2Line,
   RiCalendarTodoLine,
   RiLogoutCircleRLine,
