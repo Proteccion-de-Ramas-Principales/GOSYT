@@ -1,4 +1,5 @@
-
+import { useAuth } from '../contexts/AuthContexts';
+import {  capFirst, fullName } from '../hooks/capitalizing';
 import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';
@@ -9,6 +10,10 @@ import { Link } from 'react-router-dom';
 
 
 export default function HeaderDashboard() {
+  const {user} = useAuth();
+
+
+
   
   return (
     <header className='bg-[#6A89A7] h-[10vh] md:h-[10vh] border-b border-blue-400 p-4 flex items-center justify-end'>
@@ -56,10 +61,10 @@ export default function HeaderDashboard() {
               <MenuButton className="  text-white  font-bold flex items-center gap-x-3 cursor-pointer hover:bg-[#6495ED] p-2 rounded-lg transition-colors">
                 <img 
                   src="./stiven.jpeg" 
-                  alt="stiven felix"
+                  alt={user.nombre}
                   className='w-8 h6 object-cover rounded-full'
                 />
-                <span>Stiven Felix</span>
+                <span>{fullName(user.nombre, user.apellido)}</span>
                 <RiArrowDownSLine/>
               </MenuButton>
             } transition
@@ -78,10 +83,10 @@ export default function HeaderDashboard() {
               />
               <div className=' flex flex-col text-sm '>
                 <span className='text-sm font-bold'>
-                  Stiven felix
+                  {capFirst(user.cargo)}
                 </span>
                 <span className='text-xs'>
-                  felix@gmail.com
+                  {user.emailNormalizado}
                 </span>
               </div>
             </Link>

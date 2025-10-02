@@ -1,15 +1,20 @@
-import React from "react";
+
 import { Link } from "react-router-dom";
-// Icons
+// Icons libreria
 import {
-  RiBarChart2Line,
-  RiCustomerService2Line,
-  RiCalendarTodoLine,
-  RiLogoutCircleRLine,
-  RiAddLargeFill
+    RiBarChart2Line,
+    RiCustomerService2Line,
+    RiCalendarTodoLine,
+    RiLogoutCircleRLine,
+    RiAddLargeFill
 } from "react-icons/ri";
+//context
+import { useAuth } from "../contexts/AuthContexts";
+//hook capitalizing
+import { capFirst } from "../hooks/capitalizing";
 
 const Sidebar = () => {
+    const {user} = useAuth();
   
   return (
     <>
@@ -18,7 +23,7 @@ const Sidebar = () => {
         >
             <div className=" mt-[100px]">
                 <h1 className="text-center text-2xl font-bold text-white mb-10">
-                    Admin<span className="text-white text-4xl">.</span>
+                    Dashboard del <span className=" text-2xl  ">{capFirst(user.cargo)}</span>
                 </h1>
                 <ul>
                     <li>
