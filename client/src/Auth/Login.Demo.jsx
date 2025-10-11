@@ -3,7 +3,7 @@ import Footer from '../components/Home/Footer';
 import {RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine} from "react-icons/ri";
 import {  Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useAuthApi } from '../hooks/UseathApi';
+import { useAuthApi } from '../hooks/UseAuthApi';
 import { useAuth } from '../contexts/AuthContexts';
 
 
@@ -40,7 +40,7 @@ export default function LoginDemo() {
       
       }
       
-      navigate("/perfildemo", {replace: true})
+      navigate("/dashboardemo", {replace: true})
     } catch (err) {  
       // Aquí puedes dejar un manejo de error visual si lo prefieres  
       console.error("Error de login", err);  
@@ -51,7 +51,7 @@ export default function LoginDemo() {
   // Redirección automática si ya está autenticado  
   useEffect(() => {  
     if (isAuthenticated ) {  
-      navigate("/perfildemo", { replace: true }); 
+      navigate("/dashboardemo", { replace: true }); 
 
     }  
   }, [isAuthenticated, navigate]);  
@@ -118,7 +118,7 @@ export default function LoginDemo() {
                     )      
                   } 
                 </div>
-                  {/** Boton para Iniciar Demo*/}
+                {/** Boton para Iniciar Demo*/}
                 <div>
                   <button
                     type="submit"
@@ -153,39 +153,3 @@ export default function LoginDemo() {
   );
 }
 
-
-
-
-/* como se debe usar para la peticion con los hook y helper */
-// import React, { useState } from "react";
-// import { useAuthApi } from "./useAuthApi";
-
-// function Login() {
-//   const { loading, login } = useAuthApi();
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     try {
-//       const data = await login({ email, password }, {
-//         success: "¡Bienvenido!",
-//         errorTitle: "No se pudo iniciar sesión",
-//       });
-//       console.log("Usuario:", data);
-//       // Aquí podrías guardar token, redirigir, etc.
-//     } catch {
-//       // Ya se mostró Swal desde el hook
-//     }
-//   };
-
-//   return (
-//     <form onSubmit={handleSubmit}>
-//       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" type="email" />
-//       <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" type="password" />
-
-//       <button type="submit" disabled={loading}> 
-// {loading ? "Cargando..." : "Iniciar sesión"}</button>
-//     </form>
-//   );
-// }

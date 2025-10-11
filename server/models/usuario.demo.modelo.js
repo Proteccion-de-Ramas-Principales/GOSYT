@@ -20,6 +20,11 @@ class UsuarioDemoModelo {
     async buscarPerfil(id) {
         return  await UsuariosDemoShema.findById(id);
     }
+
+    // Actualizar perfil
+    async actualizarPerfil (id, datosActualizados) {
+        return await UsuariosDemoShema.findByIdAndUpdate(id, datosActualizados, {new: true});
+    }
 }
 
 export default new UsuarioDemoModelo();

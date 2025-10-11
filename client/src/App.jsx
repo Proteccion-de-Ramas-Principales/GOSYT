@@ -4,13 +4,15 @@ import Home from './pages/HomePrincipal'
 import RegistreDemo from './Auth/Registre.Demo'
 import LoginDemo from './Auth/Login.Demo'
 import './App.css'
-import DashboardPerfilDemo from './layout/LayoutDashboard'
+
 import { PrivateRoute } from './utils/PrivateRoutes'
 import { AuthProvider } from './contexts/AuthContexts'
 import HomePrincipal from './pages/HomePrincipal'
 import LayoutPrincipal from './layout/LayoutPrincipal'
 import LayoutDashboard from './layout/LayoutDashboard'
 import HomeDashboard from './pages/HomeDashboard'
+import PerfilDemo from './pages/PerfilDemo'
+import NotFound from './pages/NotFound'
 
 
 
@@ -32,13 +34,14 @@ function App() {
           <Route path='/login' element={<LoginDemo/>}/>
 
           // Pagina de 404
-          <Route path='*' element={<h1>404 Not Found</h1>}/>
+          <Route path='*' element={<NotFound/>}/>
 
           //Paginas protegidas por Autenticacion de usuario
           <Route element={<PrivateRoute/>}>
             //layout DashboardDemo
-            <Route path='/perfildemo' element={<LayoutDashboard/>}>
+            <Route path='/dashboardemo' element={<LayoutDashboard/>}>
               <Route index element={<HomeDashboard/>}/>
+              <Route path='/dashboardemo/perfil' element={<PerfilDemo/>}/>
             </Route>
           </Route>
 

@@ -12,8 +12,16 @@ routerRegisterLoginDemo.post('/registrodemo', fileUpload({
     useTempFiles:true,
     tempFileDir:'./uploads',
 }), UsuarioDemoControllers.registrar);
-// Ruta para iniciar sesión
+
+// Ruta para iniciar sesión usuario Demo
 routerRegisterLoginDemo.post('/logindemo', UsuarioDemoControllers.login);
+
+// Ruta para actualizar perfil ususario Demo
+routerRegisterLoginDemo.put('/updatedemo/:id', fileUpload({
+    useTempFiles: true,
+    tempFileDir: './uploads',
+
+}), UsuarioDemoControllers.updateProfile);
 
 
 export default routerRegisterLoginDemo;

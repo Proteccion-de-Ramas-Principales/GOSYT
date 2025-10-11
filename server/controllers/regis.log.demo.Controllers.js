@@ -6,6 +6,8 @@ import { json } from 'express';
 import UsuarioDemoModelo from '../models/usuario.demo.modelo.js';
 
 class UsuarioDemoControllers {
+
+    //Metodo controlador Registro de usuasrios tanto jefe como tecnico
     async registrar(req, res) {
         try{
             console.log('Inicio registrar - req.body:', req.body);
@@ -70,7 +72,7 @@ class UsuarioDemoControllers {
             return res.status(500).json({message: "Error en el servidor", err})
         }
     };
-
+    // Metodo controlador login de ususarios demo tanto jefe como tecnico
     async login(req,res){
         try {
             const {email, password} = req.body;
@@ -98,6 +100,36 @@ class UsuarioDemoControllers {
             console.error('Error in login:', error);
             res.status(500).json({ message: 'Error en el servidor', error: error.message });
             
+        }
+    }
+
+    // Metodo controlador para actualizar perfil de ususario demo tanto jefe como tecnico
+    async updateProfile(req, res) {
+        try{
+            const {id} = req.params;
+
+            const {nombre, apellido, cargo, emailNormalizado, password} = req.body;
+
+            if (password) {
+                const hashedPassword = await bcrypt.hash(password, 10);
+                req.body.password = hashedPassword;
+                console.log('contraseña actualizada y encriptada: ', hashedPassword);
+
+            }
+
+            if(nombre || apellido || cargo || emailNormalizado || password){
+                const datesToUodate = await UsuarioDemoModelo.actualizarPerfil(id, req.body);
+                console.log('Perfil actualizado:', datesToUodate);
+                return res.status(200).json({message: 'Perfil actualizado', datesToUodate});
+
+                
+            }
+
+
+            console.log('Inicio updateProfile -req.body', req.body)
+        } catch (error){
+            console.error('Error in udateProfile:' , error);
+            res.status(500).json({message: 'Error in the server', error: error.message})
         }
     }
 }

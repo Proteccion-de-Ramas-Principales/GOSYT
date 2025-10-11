@@ -74,7 +74,7 @@ export default function HeaderDashboard() {
               
       >
           <MenuItem>
-            <Link to="/perfil" className=' rounded-lg transition-colors text-gray-600  flex items-center gap-x-4 py-2 px-6 flex-1'>
+            <Link to="/dashboardemo/perfil" className=' rounded-lg transition-colors text-gray-600  flex items-center gap-x-4 py-2 px-6 flex-1'>
               <img 
                 src="./stiven.jpeg" 
                 alt="stiven felix"

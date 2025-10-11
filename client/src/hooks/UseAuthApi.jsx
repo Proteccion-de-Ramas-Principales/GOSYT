@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import { peticionAuth } from "../helper/PeticionAuth";
 
 
+
 export function useAuthApi() {
   const [loading, setLoading] = useState(false);
 
@@ -83,10 +84,42 @@ export function useAuthApi() {
     }
   }, [mostrarError]);
 
-  // 10. Devolvemos lo que el componente necesita
+  // 10 Funcion para actualizar perfil
+  const actualizarPerfil = useCallback(async (id, payload, mensajes = {}) => {
+    setLoading(true); 
+    try{
+      const result = await peticionAuth(`/updatedemo/${id}`, payload, {
+        method: "PUT",
+        onErrorMessage: (data) => data?.message ?? "Error al actualizar Perfil",
+        onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "perfil Actualizado",
+      });
+
+      if(mensajes?.success){
+        Swal.fire({
+          icon: "success",
+          title: mensajes.success,
+          toast: true,
+          timer: 4000,
+          showConfirmButton: true
+        });
+      }
+      return result.data;
+    } catch (error){
+      const errorTitle = mensajes?.errorTitle ?? "Error";
+      const errorMessage = error?.message ?? "Error al actulizar perfil";
+      mostrarError(errorTitle, errorMessage);
+      throw error;
+    } finally {
+      setLoading(false); // LIMPIAMOS EL ESTADO DE CARGA SIEMPRE
+    }
+
+  },[mostrarError]);
+
+  // 11. Devolvemos lo que el componente necesita
   return {
     loading,
     login,
     registrar,
+    actualizarPerfil,
   };
 }

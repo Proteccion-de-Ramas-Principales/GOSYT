@@ -1,6 +1,6 @@
 import React from "react";
 import { useState } from "react";
-import {useAuthApi} from "../hooks/UseathApi"
+import { useAuthApi } from "../hooks/UseAuthApi";
 import {
   RiUserLine,
   RiMailLine,

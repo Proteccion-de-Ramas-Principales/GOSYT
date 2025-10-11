@@ -14,6 +14,10 @@ const UsuarioDemoShema = new mongoose.Schema({
         enum:['jefe', 'tecnico'],
         default: 'jefe'
     },
+    numeroContacto:{
+        type: Number,
+        required: true,
+    },
     emailNormalizado:{
         type:String,
         required:true,
