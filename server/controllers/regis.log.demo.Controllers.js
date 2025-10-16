@@ -14,10 +14,10 @@ class UsuarioDemoControllers {
             //Nomalizacion inicial 
             const emailNormalizado = (req.body.emailNormalizado || "").trim().toLowerCase();
             const confirmEmailNormalizado = (req.body.confirmEmail || "").trim().toLowerCase();
-            const {nombre, apellido, cargo, confirmEmail, password, confirmPassword} = req.body;
+            const {nombre, apellido, cargo, telefono, confirmEmail, password, confirmPassword} = req.body;
 
             // vaidaciones basicas de entradas 
-            if(!nombre || !apellido || !cargo || !emailNormalizado || !confirmEmail || !password || !confirmPassword){
+            if(!nombre || !apellido || !cargo || !telefono || !emailNormalizado || !confirmEmail || !password || !confirmPassword){
                 console.log("Error Datos incompletos");
                 return  res.status(400).json({message: "Faltan campos por llenar"})
             }
@@ -49,6 +49,7 @@ class UsuarioDemoControllers {
                 nombre,
                 apellido,
                 cargo,
+                telefono,
                 emailNormalizado: emailNormalizado,
                 password: hashedPassword
             }
@@ -108,16 +109,20 @@ class UsuarioDemoControllers {
         try{
             const {id} = req.params;
 
-            const {nombre, apellido, cargo, emailNormalizado, password} = req.body;
+            const {nombre, apellido, cargo, telefono, emailNormalizado, password} = req.body;
+            console.log("datos recibidos del body: ", req.body)
 
-            if (password) {
+            if (typeof password == 'string' && password.trim() !="") {
                 const hashedPassword = await bcrypt.hash(password, 10);
                 req.body.password = hashedPassword;
                 console.log('contraseña actualizada y encriptada: ', hashedPassword);
-
+            }
+            else{
+                console.log("cayo aca no habia password:")
+                delete req.body.password
             }
 
-            if(nombre || apellido || cargo || emailNormalizado || password){
+            if(nombre || apellido || cargo || telefono || emailNormalizado || password ){
                 const datesToUodate = await UsuarioDemoModelo.actualizarPerfil(id, req.body);
                 console.log('Perfil actualizado:', datesToUodate);
                 return res.status(200).json({message: 'Perfil actualizado', datesToUodate});

@@ -8,9 +8,11 @@ import {
   RiLockLine,
   RiEyeOffLine,
   RiEyeLine,
+  RiCustomerServiceFill 
   
 } from "react-icons/ri";
 import { Link } from "react-router-dom";
+import CodigoPaisNumero  from "../utils/CodigoPais";
 
 export default function RegistreDemo() {
 
@@ -19,6 +21,8 @@ export default function RegistreDemo() {
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
   const [cargo, setCargo] = useState("");
+  const [telefono, setTelefono] = useState("")
+  const [codigoPais, setCodigoPais] = useState("+57")
   const [emailNormalizado, setEmailNormalizado] = useState("");
   const [confirmEmail , setConfirmEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,12 +30,15 @@ export default function RegistreDemo() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const numeroTelelefonoCompleto = `${codigoPais} ${telefono}`.trim();
     console.log("me distes clik")
     const data = await registrar (
       {
         nombre,
         apellido,
         cargo,
+        telefono: numeroTelelefonoCompleto,
         emailNormalizado,
         confirmEmail,
         password,
@@ -97,6 +104,35 @@ export default function RegistreDemo() {
                 placeholder="Cargo: Jefe/Tecnico"
                 onChange={(e) => setCargo(e.target.value)}
                 name="cargo"
+                className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
+              />
+            </div>
+            {/* Solicitud de Numero Telefono */}
+            <div className="relative mb-4">
+              <RiCustomerServiceFill className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
+              "/>
+              <select 
+                aria-label="Codigo Pais"
+                name="codigoPais"
+                value={codigoPais}
+                onChange={(e) => setCodigoPais(e.target.value)}
+                className="bg-transparent border-none text-sm focus:outline-none"
+              >
+                {
+                  CodigoPaisNumero.map((p) =>(
+                    <option key={p.value} value={p.value}>
+                      {p.label}
+                    </option>
+                  ))
+                }
+              </select>
+              <input
+                type="tel"
+                placeholder="Numero contacto"
+                inputMode="tel"
+                value={telefono}
+                onChange={(e) => setTelefono(e.target.value)}
+                name="numeroTelefono"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
@@ -210,35 +246,3 @@ export default function RegistreDemo() {
   );
 }
 
-// como se debe usar para la api 
-
-// import React, { useState } from "react";
-// import { useAuthApi } from "./useAuthApi";
-
-// function Login() {
-//   const { loading, login } = useAuthApi();
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     try {
-//       const data = await login({ email, password }, {
-//         success: "¡Bienvenido!",
-//         errorTitle: "No se pudo iniciar sesión",
-//       });
-//       console.log("Usuario:", data);
-//       // Aquí podrías guardar token, redirigir, etc.
-//     } catch {
-//       // Ya se mostró Swal desde el hook
-//     }
-//   };
-
-//   return (
-//     <form onSubmit={handleSubmit}>
-//       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" type="email" />
-//       <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Contraseña" type="password" />
-//       <button type="submit" disabled={loading}>{loading ? "Cargando..." : "Iniciar sesión"}</button>
-//     </form>
-//   );
-// }

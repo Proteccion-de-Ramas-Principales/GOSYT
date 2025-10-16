@@ -3,6 +3,7 @@ import { RiEdit2Line } from 'react-icons/ri';
 import { useAuth } from '../../contexts/AuthContexts';
 import { useAuthApi } from '../../hooks/UseAuthApi';
 import { Navigate } from 'react-router-dom';
+import CodigoPaisNumero from '../../utils/CodigoPais';
 
 export default function Perfil() {
   const {user} = useAuth();
@@ -10,18 +11,32 @@ export default function Perfil() {
   const [nombre, setNombre] = useState(user ? user.nombre : '');
   const [apellido, setApellido] = useState(user ? user.apellido : '');
   const [cargo, setCargo ] = useState(user ? user.cargo : '');
-  const [numeroContacto, setNumeroContacto] = useState(user? user.numeroContacto : '');
+  const [codigoPais, setCodigoPais] = useState("+57")
+  const [telefono, setTelefono] = useState(user? user.telefono : '');
   const [emailNormalizado, setEmailNormalizado] = useState(user ? user.emailNormalizado : '');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState("");
   const id = user ? user._id : null;
 
+const numeroTelefonoCompleto = `${codigoPais} ${telefono}`.trim();
 
  const handleSubmit = async (e) => {
   e.preventDefault();
   console.log("me distes click");
   
   // Aquí puedes manejar el envío del formulario, por ejemplo, llamando a actualizarPerfil con los datos del formulario
-  const payload = {nombre, apellido, cargo, numeroContacto, emailNormalizado, password};
+  const payload = {
+    nombre, 
+    apellido, 
+    cargo, 
+    telefono: numeroTelefonoCompleto, 
+    emailNormalizado, 
+    
+  };
+  if(password && password.trim() != ""){
+    payload.password = password;
+  }
+  
+  console.log("datos actalizar", payload)
     
   try {
     console.log("actualizando perfil");
@@ -40,7 +55,7 @@ export default function Perfil() {
  }
 
   return (
-    <div className=" p-8 rounded-xl mb-8">
+    <div className=" p-10 rounded-xl mb-8">
 
 
             {/* // Title */}
@@ -115,6 +130,14 @@ export default function Perfil() {
                       {user? user.emailNormalizado : 'No disponible'}
                     </p>
                   </div>
+                  <div className="flex gap-2">
+                    <span className="font-bold">
+                      Telefono:
+                    </span>
+                    <p className="uppercase">
+                      {user? user.telefono : 'No disponible'}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -184,12 +207,27 @@ export default function Perfil() {
                   </p>
                 </div>
                 <div className="flex-1">
+                  <select 
+                    aria-label="Codigo Pais"
+                    name="codigoPais"
+                    value={codigoPais}
+                    onChange={(e) => setCodigoPais(e.target.value)}
+                    className="bg-transparent border-none text-sm focus:outline-none"
+                  >
+                    {
+                      CodigoPaisNumero.map((p) =>(
+                        <option key={p.value} value={p.value}>
+                          {p.label}
+                        </option>
+                      ))
+                    }
+                  </select>
                   <input
                     type="number"
                     className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50"
                     placeholder="Numero de contacto"
-                    name='numeroContacto'
-                    onChange={(e) => setNumeroContacto(e.target.value)}
+                    name='telefono'
+                    onChange={(e) => setTelefono(e.target.value)}
                   />
                 </div>
               </div>
