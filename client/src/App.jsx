@@ -11,7 +11,7 @@ import HomePrincipal from './pages/HomePrincipal'
 import LayoutPrincipal from './layout/LayoutPrincipal'
 import LayoutDashboard from './layout/LayoutDashboard'
 import HomeDashboard from './pages/HomeDashboard'
-import PerfilDemo from './pages/PerfilDemo'
+import Perfil from './pages/Perfil'
 import NotFound from './pages/NotFound'
 
 
@@ -41,7 +41,7 @@ function App() {
             //layout DashboardDemo
             <Route path='/dashboardemo' element={<LayoutDashboard/>}>
               <Route index element={<HomeDashboard/>}/>
-              <Route path='/dashboardemo/perfil' element={<PerfilDemo/>}/>
+              <Route path='/dashboardemo/perfil' element={<Perfil/>}/>
             </Route>
           </Route>
 

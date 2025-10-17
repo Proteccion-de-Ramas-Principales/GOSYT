@@ -1,5 +1,5 @@
 import React from 'react'
-import Footer from '../components/Home/Footer';
+import Footer from '../components/HomePrincipal/Footer';
 import {RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine} from "react-icons/ri";
 import {  Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";

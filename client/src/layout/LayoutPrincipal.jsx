@@ -1,5 +1,5 @@
-import Nav from "../components/Home/Nav"
-import Footer from "../components/Home/Footer"   
+import Nav from "../components/HomePrincipal/Nav"
+import Footer from "../components/HomePrincipal/Footer"   
 import { Outlet } from "react-router-dom"
 
 export default function LayoutPrincipal() {
