@@ -51,13 +51,13 @@ export default function FormularioUpdate() {
   return (
     <>
       {/* // Formulario para editar el perfil */}
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="max-[640px]:flex max-[640px]:flex-col max-[640px]:p-4">
             {/* // Avatar carga de imagen y Descricion de perfil */}
-            <div className="flex items-center mb-8">
+            <div className="flex items-center mb-8 max-[640px]:flex-col ">
                 <div className="w-1/4">
                     <p className="font-bold">Avatar</p>
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 max-[640px]:m-auto">
                     <div className="relative mb-2">
                         <img
                             src="../stiven.jpeg"
@@ -76,7 +76,7 @@ export default function FormularioUpdate() {
                 </div>
 
                 {/* Datos existentes */}
-                <div className=" bg-gray-400 w-1/2  flex flex-col gap-1 p-4 rounded-lg">
+                <div className=" bg-gray-400 w-1/2  flex flex-col gap-1 p-4 rounded-lg max-[640px]:w-full max-[640px]:p-2 mt-2">
                     <div className="flex gap-2">
                         <span className="font-bold">Nombres:</span>
                             <p className="uppercase">
