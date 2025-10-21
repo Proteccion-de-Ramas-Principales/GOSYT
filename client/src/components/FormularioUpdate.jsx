@@ -1,23 +1,44 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { RiEdit2Line } from "react-icons/ri";
 import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
 import CodigoPaisNumero from "../utils/CodigoPais";
 
 export default function FormularioUpdate() {
-    const { user } = useAuth();
+    const { user, setUser } = useAuth();
     const { actualizarPerfil } = useAuthApi();
-    const [avatar, setAvatar] = useState(null);
-    const [nombre, setNombre] = useState(user ? user.nombre : "");
-    const [apellido, setApellido] = useState(user ? user.apellido : "");
-    const [cargo, setCargo] = useState(user ? user.cargo : "");
-    const [codigoPais, setCodigoPais] = useState("");
-    const [telefono, setTelefono] = useState(user ? user.telefono : "");
-    const [emailNormalizado, setEmailNormalizado] = useState(user ? user.emailNormalizado : "");
-    const [password, setPassword] = useState("");
-    const id = user ? user._id : null;
 
-    const numeroTelefonoCompleto = `${codigoPais} ${telefono}`.trim();
+    // Formulario unificado 
+    const [form, setForm] = useState({
+        nombre: user?.nombre ?? "",
+        apellido: user?.apellido ?? "",
+        cargo: user?.cargo ?? "",
+        codigoPais: "",
+        telefono: user?.telefono ?? "",
+        emailNormalizado: user?.emailNormalizado ?? "",
+        password: "",
+        avatarUrl: user?.avatarUrl ?? ""
+    })
+
+   // Cargar el usuario inicial cuando cambie el usuario contexto
+    useEffect(()=>{
+        if(user){
+            setForm((f) => ({
+                ...f,
+                nombre: user.nombre ?? "",
+                apellido: user.apellido ?? "",
+                cargo: user.cargo ?? "",
+                telefono: user.telefono ?? "",
+                emailNormalizado: user.emailNormalizado ?? "",
+                avatarUrl: user.avatarUrl ?? "",
+            }));
+        }
+    },[user, user?.nombre, user?.apellido, user?.cargo, user?.telefono, user?.emailNormalizado, user?.avatarUrl]);
+
+    const [avatar, setAvatar] = useState(null)
+
+    // manejar el codigo de pais y telefono separado
+    const numeroTelefonoCompleto = `${form.codigoPais ?? ""} ${form.telefono ?? ""}`.trim();
     
 
     // validar archivo avatar
@@ -36,11 +57,11 @@ export default function FormularioUpdate() {
 
         const formData = new FormData();
         
-        formData.append("nombre", nombre);
-        formData.append("apellido", apellido);
-        formData.append("cargo", cargo);
+        formData.append("nombre", form.nombre);
+        formData.append("apellido", form.apellido);
+        formData.append("cargo", form.cargo);
         formData.append("telefono", numeroTelefonoCompleto);
-        formData.append("emailNormalizado", emailNormalizado);
+        formData.append("emailNormalizado", form.emailNormalizado);
 
         console.log("avatar para enviar", avatar, "type", avatar?.type)
 
@@ -48,21 +69,39 @@ export default function FormularioUpdate() {
             formData.append("avatarUrl", avatar)
         }
 
-        if (password && password.trim() != "") {
-            formData.append("password", password)
+        if (form.password && form.password.trim() != "") {
+            formData.append("password", form.password);
         }
 
-        const payload = formData;
-
-        console.log("datos actalizar (formData entries): ", Array.from(payload.entries()));
 
         try {
-            console.log("actualizando perfil");
-            const response = await actualizarPerfil(id, payload, {
+            const id = user?._id;
+
+            const response = await actualizarPerfil(id, formData, {
                 success: "Perfil actualizado con exito",
                 errorTitle: "Error al actualizar el perfil",
             });
-            console.log("Perfil actualizado con exito", response);
+            console.log("enviando response", response)
+            // la API devolvera el ususario actualizado en response.data.user
+            const updatedUser = response?.datesToUodate
+            if(updatedUser){
+                //Actulizar contexto global
+                setUser(updatedUser)
+                // sincronizar el formulario con datos actualizados
+                setForm((f) => ({
+                    ...f,
+                    nombre: updatedUser.nombre ?? f.nombre,
+                    apellido: updatedUser.apellido ?? f.apellido,
+                    cargo: updatedUser.cargo ?? f.cargo,
+                    telefono: updatedUser.telefono ?? f.telefono,
+                    emailNormalizado: updatedUser.emailNormalizado ?? f.emailNormalizado,
+                    avatarUrl: updatedUser.avatarUrl ?? f.avatarUrl
+
+                }));
+            }
+
+            // test de preueba
+            console.log("Perfil actualizado con exito", updatedUser)
         } catch (error) {
             console.error("Error al actualizar el perfil:", error);
         }
@@ -140,7 +179,7 @@ export default function FormularioUpdate() {
                 </div>
             </div>
 
-          {/*Campos para actualizar datos */}
+          {/*Campos para actualizar datos usando form y setForm */}
           {/* Nombre completo */}
             <div className="flex flex-col gap-y-2 md:flex-row md:items-center mb-8">
                 <div className="w-full md:w-1/4">
@@ -154,8 +193,9 @@ export default function FormularioUpdate() {
                             type="text"
                             className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50"
                             placeholder="Nombre(s)"
+                            value={form.nombre}
                             name="nombre"
-                            onChange={(e) => setNombre(e.target.value)}
+                            onChange={(e) => setForm({ ...form,  nombre:  e.target.value})}
                         />
                     </div>
                     <div className="w-full">
@@ -164,7 +204,8 @@ export default function FormularioUpdate() {
                             className="w-full py-2 px-4 outline-none rounded-lg  bg-amber-50"
                             placeholder="Apellido(s)"
                             name="apellido"
-                            onChange={(e) => setApellido(e.target.value)}
+                            value={form.apellido}
+                            onChange={(e) => setForm({...form, apellido: e.target.value})}
                         />
                     </div>
                 </div>
@@ -182,7 +223,8 @@ export default function FormularioUpdate() {
                     <select
                         className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50 appearance-none"
                         name="cargo"
-                        onChange={(e) => setCargo(e.target.value)}
+                        value={form.cargo}
+                        onChange={(e) => setForm({...form, cargo: e.target.value})}
                     >
                         <option value="jefe">Jefe</option>
                         <option value="tecnico">Tecnico</option>
@@ -202,8 +244,8 @@ export default function FormularioUpdate() {
                     <select
                         aria-label="Codigo Pais"
                         name="codigoPais"
-                        value={codigoPais}
-                        onChange={(e) => setCodigoPais(e.target.value)}
+                        value={form.codigoPais}
+                        onChange={(e) => setForm({...form, codigoPais: e.target.value})}
                         className="bg-transparent border-none text-sm focus:outline-none"
                     >
                         {CodigoPaisNumero.map((p) => (
@@ -213,11 +255,12 @@ export default function FormularioUpdate() {
                         ))}
                     </select>
                     <input
-                        type="number"
+                        type="text"
                         className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50"
                         placeholder="Numero de contacto"
                         name="telefono"
-                        onChange={(e) => setTelefono(e.target.value)}
+                        value={form.telefono}
+                        onChange={(e) => setForm({...form, telefono: e.target.value})}
                     />
                 </div>
             </div>
@@ -236,7 +279,8 @@ export default function FormularioUpdate() {
                         placeholder="Correo electronico"
                         name="emailNormalizado"
                         autoComplete="email"
-                        onChange={(e) => setEmailNormalizado(e.target.value)}
+                        value={form.emailNormalizado}
+                        onChange={(e) => setForm({...form, emailNormalizado: e.target.value})}
                     />
                 </div>
             </div>
@@ -255,7 +299,7 @@ export default function FormularioUpdate() {
                         placeholder="Cambiar contraseña"
                         name="password"
                         autoComplete="current-password"
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => setForm({...form, password: e.target.value})}
                     />
                 </div>
             </div>

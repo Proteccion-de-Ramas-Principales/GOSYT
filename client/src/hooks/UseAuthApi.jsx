@@ -103,6 +103,7 @@ export function useAuthApi() {
           showConfirmButton: true
         });
       }
+      console.log("resultado:", result)
       return result.data;
     } catch (error){
       const errorTitle = mensajes?.errorTitle ?? "Error";
