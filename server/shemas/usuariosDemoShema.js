@@ -1,16 +1,5 @@
 import mongoose from 'mongoose'
 
-// const numberTelefonoSchema = new mongoose.Schema({
-//     codigoPais:{
-//         type: String,
-//         required: true
-//     },
-//     numeroTelefono:{
-//         type:String,
-//         required: true
-//     }
-// })
-
 const UsuarioDemoShema = new mongoose.Schema({
     nombre:{
         type: String,
@@ -24,6 +13,14 @@ const UsuarioDemoShema = new mongoose.Schema({
         type: String,
         enum:['jefe', 'tecnico'],
         default: 'jefe'
+    },
+    avatarUrl:{
+        type:String,
+        required:false
+    },
+    avatarPublicId:{
+        type:String,
+        required:false
     },
     telefono:{
         type:String,
