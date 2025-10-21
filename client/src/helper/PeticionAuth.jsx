@@ -9,20 +9,25 @@ export async function peticionAuth (enpoint, payload = null, options = {}){
     const url = 'http://localhost:4000/usuario/' + enpoint;
 
     // 3 configuramos la peticion fecth 
-
+    const isFormData = payload instanceof FormData;
     const fetchOptions = {
         // Metodos HTTP
         method,
         // cabeceras
         headers:{
-            "Content-Type":"application/json",
             ...headers
         },
     };
+    
+    // 3.1 manejo de Content-Type
+    if(!isFormData){
+        // para Json usual
+        fetchOptions.headers['Content-Type'] = 'application/json';
+    }
 
     // 4 si hay payload(datos) se convierte a JSON y se pasa al  cuerpo de la peticion
     if(payload){
-        fetchOptions.body = JSON.stringify(payload);
+        fetchOptions.body = isFormData ? payload :  JSON.stringify(payload);
     }
 
     

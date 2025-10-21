@@ -8,7 +8,8 @@ import {
   RiLockLine,
   RiEyeOffLine,
   RiEyeLine,
-  RiCustomerServiceFill 
+  RiAccountPinCircleLine,
+  RiImageCircleLine
   
 } from "react-icons/ri";
 import { Link } from "react-router-dom";
@@ -21,6 +22,7 @@ export default function RegistreDemo() {
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
   const [cargo, setCargo] = useState("");
+  const [avatar, setAvatar] = useState(null);
   const [telefono, setTelefono] = useState("")
   const [codigoPais, setCodigoPais] = useState("+57")
   const [emailNormalizado, setEmailNormalizado] = useState("");
@@ -28,22 +30,41 @@ export default function RegistreDemo() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+   // manejo de archivo avatar
+    const handleFileChange = (e) => {
+      const file = e.target.files?.[0];
+      if(file){
+        setAvatar(file);
+      }else {
+        setAvatar(null)
+      }
+    }
+  // enviando datos al backkend
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const numeroTelelefonoCompleto = `${codigoPais} ${telefono}`.trim();
     console.log("me distes clik")
+
+    const formData = new FormData();
+
+    //construccion de formData
+    formData.append("nombre", nombre);
+    formData.append("apellido", apellido);  
+    formData.append("cargo", cargo);  
+    formData.append("telefono", numeroTelelefonoCompleto);  
+    formData.append("emailNormalizado", emailNormalizado);  
+    formData.append("confirmEmail", confirmEmail);  
+    formData.append("password", password);  
+    formData.append("confirmPassword", confirmPassword); 
+
+    // avatar Opcional
+    if(avatar){
+      formData.append("avatarUrl", avatar);
+    }
+    
     const data = await registrar (
-      {
-        nombre,
-        apellido,
-        cargo,
-        telefono: numeroTelelefonoCompleto,
-        emailNormalizado,
-        confirmEmail,
-        password,
-        confirmPassword
-      },
+      formData,
       {
         success: ` ${nombre} Te registrastes con exito disfruta del demo de Gosyt`,
         errorTitle : "Error en el Resgistro"
@@ -107,9 +128,21 @@ export default function RegistreDemo() {
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
+            {/* Solicitud de Avatar*/}
+            <div className="relative mb-4">
+              <RiImageCircleLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
+              "/>
+              <input
+                type="file"
+                placeholder="Avatar"
+                onChange={handleFileChange}
+                name="avatarUrl"
+                className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
+              />
+            </div>
             {/* Solicitud de Numero Telefono */}
             <div className="relative mb-4">
-              <RiCustomerServiceFill className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
+              <RiAccountPinCircleLine className=" absolute top-12 -translate-y-1/2 left-2 text-black
               "/>
               <select 
                 aria-label="Codigo Pais"

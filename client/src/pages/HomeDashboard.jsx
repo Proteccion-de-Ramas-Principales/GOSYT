@@ -5,12 +5,12 @@ export default function HomeDashboard() {
     const {user} = useAuth();
   return (
     <>
-        <div className=' m-auto text-center '>
-            <h1 className='text-center font-bold text-2xl'>
+        <div className='bg-gray-500 m-auto text-center h-screen '>
+            <h1 className='text-center text-gray-50 font-bold text-2xl uppercase'>
                 Bienvenido {user.nombre}
             </h1>
-            <p>
-                Eres supervisor de obras con cargo {user.cargo}. 
+            <p className='text-gray-200'>
+                Tienes el cargo de  {user.cargo}. 
             </p>
     
         </div>

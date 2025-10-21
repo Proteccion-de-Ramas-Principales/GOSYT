@@ -19,7 +19,7 @@ const Sidebar = () => {
   return (
     <>
         <div
-            className={` bg-[#6A89A7] xl:h-[100vh] overflow-y-scroll fixed  xl:w-auto h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
+            className={` bg-gray-700 xl:h-[100vh] overflow-y-scroll fixed  xl:w-auto h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
         >
             <div className=" mt-[100px]">
                 <h1 className="text-center text-2xl font-bold text-white mb-10">
@@ -29,35 +29,35 @@ const Sidebar = () => {
                     <li>
                         <Link
                             to="/"
-                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-[#88BDF2]"
+                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                         >
-                            <RiAddLargeFill className="text-primary" /> Crear Orden
+                            <RiAddLargeFill className="text-green-500" /> Crear Orden
                         </Link>
                     </li>
                     <li>
                         <Link
                             to="/"
-                            className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-[#88BDF2]"
+                            className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                         >
-                            <RiBarChart2Line className="text-primary" /> Analíticas
+                            <RiBarChart2Line className="text-green-500" /> Analíticas
                         </Link>
                     </li>
 
                     <li>
                         <Link
                             to="/tickets"
-                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-[#88BDF2]"
+                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                         >
-                            <RiCustomerService2Line className="text-primary" /> Soporte
+                            <RiCustomerService2Line className="text-green-500" /> Soporte
                         técnico
                         </Link>
                     </li>
                     <li>
                         <Link
                             to="/"
-                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-[#88BDF2]"
+                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                         >
-                            <RiCalendarTodoLine className="text-primary" /> Calendario
+                            <RiCalendarTodoLine className="text-green-500" /> Calendario
                         </Link>
                     </li>
                 </ul>
@@ -65,7 +65,7 @@ const Sidebar = () => {
             <nav>
                 <Link
                     to="/"
-                    className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors bg-[#88BDF2] hover:bg-blue-400"
+                    className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors bg-red-500 hover:bg-red-600"
                 >
                     <RiLogoutCircleRLine className="text-primary" /> Cerrar sesión
                 </Link>

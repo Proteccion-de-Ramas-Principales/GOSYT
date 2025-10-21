@@ -28,7 +28,7 @@ export default function DashboardLayout() {
       <div
         className={`fixed inset-y-0  z-50 w-50 max-w-full transform ${
           isSidebarOpen ? "translate-x-1 " : "-translate-x-full"
-        } transition-transform duration-500 ease-in-out border-r border-blue-400 lg:hidden`}
+        } transition-transform duration-500 ease-in-out  lg:hidden`}
       >
         <Sidebar />
       </div>
@@ -45,7 +45,7 @@ export default function DashboardLayout() {
       {/* Botón flotante manejo de cambio del boton */}
       {
         isSidebarOpen ? <button
-                          className="fixed z-50 w-[60px] font-extrabold top-3 left-4 lg:hidden p-3 rounded-full bg-[#88BDF2] text-white shadow-lg cursor-pointer"
+                          className="fixed z-50 w-[60px] font-extrabold top-3 left-4 lg:hidden p-3 rounded-full bg-gray-600 text-white shadow-lg cursor-pointer"
                           onClick={openSidebar}
                           aria-label="Abrir menú de navegación"
                           title="Abrir menú"
@@ -53,7 +53,7 @@ export default function DashboardLayout() {
                           <BsChevronDoubleLeft className="text-2xl font-extrabold ml-[6px]"/>
                         </button>
                       :  <button
-                          className="fixed z-50 w-[60px] top-3 left-4 lg:hidden p-3 rounded-full bg-[#88BDF2] text-white shadow-lg cursor-pointer"
+                          className="fixed z-50 w-[60px] top-3 left-4 lg:hidden p-3 rounded-full bg-gray-600 text-white shadow-lg cursor-pointer"
                           onClick={openSidebar}
                           aria-label="Abrir menú de navegación"
                           title="Abrir menú"

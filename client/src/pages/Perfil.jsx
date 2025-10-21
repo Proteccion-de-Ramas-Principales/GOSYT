@@ -4,10 +4,10 @@ export default function Perfil() {
  
 
   return (
-    <div className=" lg:p-12 rounded-xl mb-8 lg:ml-66 md:p-5 sm:p-8 max-[640px]:flex max-[640px]:flex-col">
+    <div className=" bg-gray-500 lg:p-12    lg:ml-68 md:p-5 sm:p-8 max-[640px]:flex max-[640px]:flex-col">
       {/* // Title */}
-      <h1 className="text-xl text-[#708090] font-bold max-[640px]:text-center mt-2">
-        Perfil
+      <h1 className="text-xl text-white font-extrabold max-[640px]:text-center text-center mt-2">
+        Actualizar Perfil
       </h1>
       <hr className="my-8 border-gray-800/30" />
       <FormularioUpdate/> 
