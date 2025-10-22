@@ -3,6 +3,7 @@ import { RiEdit2Line } from "react-icons/ri";
 import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
 import CodigoPaisNumero from "../utils/CodigoPais";
+import { apellidoCompleto, nombreCompleto, telefonoCompleto } from "../hooks/nombresCompletos";
 
 export default function FormularioUpdate() {
     const { user, setUser } = useAuth();
@@ -10,8 +11,10 @@ export default function FormularioUpdate() {
 
     // Formulario unificado 
     const [form, setForm] = useState({
-        nombre: user?.nombre ?? "",
-        apellido: user?.apellido ?? "",
+        nombreUno: user?.nombreUno ?? "",
+        nombreDos: user?.nombreDos ?? "",
+        apellidoUno: user?.apellidoUno ?? "",
+        apellidoDos: user?.apellidoDos ?? "",
         cargo: user?.cargo ?? "",
         codigoPais: "",
         telefono: user?.telefono ?? "",
@@ -25,21 +28,21 @@ export default function FormularioUpdate() {
         if(user){
             setForm((f) => ({
                 ...f,
-                nombre: user.nombre ?? "",
-                apellido: user.apellido ?? "",
+                nombreUno: user.nombreUno ?? "",
+                nombreDos: user.nombreDos ?? "",
+                apellidoUno: user.apellidoUno ?? "",
+                apellidoDos: user.apellidoDos ?? "",
                 cargo: user.cargo ?? "",
+                codigoPais: user.codigoPais ?? "",
                 telefono: user.telefono ?? "",
                 emailNormalizado: user.emailNormalizado ?? "",
                 avatarUrl: user.avatarUrl ?? "",
             }));
         }
-    },[user, user?.nombre, user?.apellido, user?.cargo, user?.telefono, user?.emailNormalizado, user?.avatarUrl]);
+    },[user, user?.nombreUno, user?.nombreDos, user?.apellidoUno, user?.apellidoDos, user?.cargo, user?.codigoPais, user?.telefono, user?.emailNormalizado, user?.avatarUrl]);
 
     const [avatar, setAvatar] = useState(null)
 
-    // manejar el codigo de pais y telefono separado
-    const numeroTelefonoCompleto = `${form.codigoPais ?? ""} ${form.telefono ?? ""}`.trim();
-    
 
     // validar archivo avatar
     const handleFileChange = (e) => {
@@ -53,14 +56,18 @@ export default function FormularioUpdate() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
         console.log("me distes click");
 
         const formData = new FormData();
         
-        formData.append("nombre", form.nombre);
-        formData.append("apellido", form.apellido);
+        formData.append("nombreUno", form.nombreUno);
+        formData.append("nombreDos", form.nombreDos);
+        formData.append("apellidoUno", form.apellidoUno);
+        formData.append("apellidoDos", form.apellidoDos);
         formData.append("cargo", form.cargo);
-        formData.append("telefono", numeroTelefonoCompleto);
+        formData.append("codigoPais", form.codigoPais);
+        formData.append("telefono", form.telefono);
         formData.append("emailNormalizado", form.emailNormalizado);
 
         console.log("avatar para enviar", avatar, "type", avatar?.type)
@@ -90,12 +97,15 @@ export default function FormularioUpdate() {
                 // sincronizar el formulario con datos actualizados
                 setForm((f) => ({
                     ...f,
-                    nombre: updatedUser.nombre ?? f.nombre,
-                    apellido: updatedUser.apellido ?? f.apellido,
+                    nombreUno: updatedUser.nombreUno ?? f.nombreUno,
+                    nombreDos: updatedUser.nombreDos ?? f.nombreDos,
+                    apellidoUno: updatedUser.apellidoUno ?? f.apellidoUno,
+                    apellidoDos: updatedUser.apellidoDos ?? f.apellidoDos,
                     cargo: updatedUser.cargo ?? f.cargo,
                     telefono: updatedUser.telefono ?? f.telefono,
                     emailNormalizado: updatedUser.emailNormalizado ?? f.emailNormalizado,
-                    avatarUrl: updatedUser.avatarUrl ?? f.avatarUrl
+                    avatarUrl: updatedUser.avatarUrl ?? f.avatarUrl,
+                    codigoPais: updatedUser.codigoPais ?? f.codigoPais
 
                 }));
             }
@@ -123,11 +133,11 @@ export default function FormularioUpdate() {
                         {
                             user.avatarUrl ? <img 
                             src={user.avatarUrl}
-                            alt={user.nombre}
+                            alt={user.nombreUno}
                             className='w-20 h6 object-cover rounded-full'
                             />           : <img 
                             src="/avatarsinperfil.jpg"
-                            alt={user.nombre}
+                            alt={user.nombreUno}
                             className='w-30 h6 object-cover rounded-full'/>
                         }
                         <label
@@ -151,13 +161,13 @@ export default function FormularioUpdate() {
                     <div className=" bg-gray-500 flex gap-2 p-1 rounded ">
                         <span className=" text-white font-bold">Nombres:</span>
                         <p className="text-gray-100 uppercase">
-                            {user ? user.nombre : "No disponible"}
+                            {nombreCompleto(user)}
                         </p>
                     </div>
                     <div className="bg-gray-500 flex gap-2 p-1 rounded">
                         <span className="text-white font-bold">Apellidos:</span>
                         <p className="text-gray-100 uppercase">
-                            {user ? user.apellido : "No disponible"}
+                            {apellidoCompleto(user)}
                         </p>
                     </div>
                     <div className="bg-gray-500 flex gap-2 p-1 rounded">
@@ -173,7 +183,7 @@ export default function FormularioUpdate() {
                     <div className="bg-gray-500 flex gap-2 p-1 rounded">
                         <span className=" text-white font-bold">Telefono:</span>
                         <p className=" text-gray-100 uppercase">
-                            {user ? user.telefono : "No disponible"}
+                            {telefonoCompleto(user)}
                         </p>
                     </div>
                 </div>
@@ -183,29 +193,65 @@ export default function FormularioUpdate() {
           {/* Nombre completo */}
             <div className="flex flex-col gap-y-2 md:flex-row md:items-center mb-8">
                 <div className="w-full md:w-1/4">
-                    <p className=" text-white font-bold">
-                        Nombre completo <span className="text-red-500">*</span>
-                    </p>
+                    <label htmlFor="nombres" className="  text-white font-bold">
+                        Nombres: <span className="text-red-500">*</span>
+                    </label>
                 </div>
                 <div className="flex-1 flex items-center gap-4">
+                    {/* Primer nombre */}
                     <div className="w-full">
                         <input
+                            id="nombres"
+                            name="nombreUno"
                             type="text"
+                            placeholder="Primer Nombre"
+                            aria-required="true"
                             className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50"
-                            placeholder="Nombre(s)"
-                            value={form.nombre}
-                            name="nombre"
-                            onChange={(e) => setForm({ ...form,  nombre:  e.target.value})}
+                            onChange={(e) => setForm({ ...form,  nombreUno:  e.target.value})}
                         />
                     </div>
+                    {/* Segundo nombre */}
                     <div className="w-full">
                         <input
+                            id="nombre"
                             type="text"
                             className="w-full py-2 px-4 outline-none rounded-lg  bg-amber-50"
-                            placeholder="Apellido(s)"
-                            name="apellido"
-                            value={form.apellido}
-                            onChange={(e) => setForm({...form, apellido: e.target.value})}
+                            placeholder="Segundo Nombre"
+                            name="nombre2"
+                            onChange={(e) => setForm({...form, nombreDos: e.target.value})}
+                        />
+                    </div>
+                </div>
+            </div>
+            {/* Apellidos */}
+            <div className="flex flex-col gap-y-2 md:flex-row md:items-center mb-8">
+                <div className="w-full md:w-1/4">
+                    <label htmlFor="apellidos" className="  text-white font-bold">
+                        Apellidos: <span className="text-red-500">*</span>
+                    </label>
+                </div>
+                <div className="flex-1 flex items-center gap-4">
+                    {/* Primer apellido */}
+                    <div className="w-full">
+                        <input
+                            id="nombres"
+                            name="apellidoUno"
+                            type="text"
+                            placeholder="Primer Apellido"
+                            aria-required="true"
+                            className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50"
+                            onChange={(e) => setForm({ ...form,  apellidoUno:  e.target.value})}
+                        />
+                    </div>
+                    {/* Segundo apellido */}
+                    <div className="w-full">
+                        <input
+                            id="nombre"
+                            type="text"
+                            className="w-full py-2 px-4 outline-none rounded-lg  bg-amber-50"
+                            placeholder="Segundo Nombre"
+                            name="apellidoDos"
+                            onChange={(e) => setForm({...form, apellidoDos: e.target.value})}
                         />
                     </div>
                 </div>
@@ -221,9 +267,8 @@ export default function FormularioUpdate() {
                 </div>
                 <div className="flex-1">
                     <select
-                        className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50 appearance-none"
+                        className="w-full py-2 px-4  rounded-lg bg-amber-50 appearance-auto"
                         name="cargo"
-                        value={form.cargo}
                         onChange={(e) => setForm({...form, cargo: e.target.value})}
                     >
                         <option value="jefe">Jefe</option>
@@ -243,7 +288,6 @@ export default function FormularioUpdate() {
                 <div className="flex-1">
                     <select
                         aria-label="Codigo Pais"
-                        name="codigoPais"
                         value={form.codigoPais}
                         onChange={(e) => setForm({...form, codigoPais: e.target.value})}
                         className="bg-transparent border-none text-sm focus:outline-none"
@@ -259,7 +303,6 @@ export default function FormularioUpdate() {
                         className="w-full py-2 px-4 outline-none rounded-lg bg-amber-50"
                         placeholder="Numero de contacto"
                         name="telefono"
-                        value={form.telefono}
                         onChange={(e) => setForm({...form, telefono: e.target.value})}
                     />
                 </div>
@@ -279,7 +322,6 @@ export default function FormularioUpdate() {
                         placeholder="Correo electronico"
                         name="emailNormalizado"
                         autoComplete="email"
-                        value={form.emailNormalizado}
                         onChange={(e) => setForm({...form, emailNormalizado: e.target.value})}
                     />
                 </div>
