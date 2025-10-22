@@ -1,18 +1,27 @@
 import mongoose from 'mongoose'
 
 const UsuarioDemoShema = new mongoose.Schema({
-    nombre:{
+    nombreUno:{
         type: String,
         required:true
     },
-    apellido:{
+    nombreDos:{
+        type: String,
+        required:false
+    },
+    
+    apellidoUno:{
         type:String,
         required:true
+    },
+    apellidoDos:{
+        type:String,
+        required:false
     },
     cargo:{
         type: String,
         enum:['jefe', 'tecnico'],
-        default: 'jefe'
+        default: 'tecnico'
     },
     avatarUrl:{
         type:String,
@@ -21,6 +30,10 @@ const UsuarioDemoShema = new mongoose.Schema({
     avatarPublicId:{
         type:String,
         required:false
+    },
+    codigoPais:{
+        type: String,
+        required: true
     },
     telefono:{
         type:String,
