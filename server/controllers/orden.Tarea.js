@@ -1,5 +1,5 @@
 import OrdenesTareas from "../models/ordenes.tareas.js";
-import usuarioDemoModelo from "../models/usuario.demo.modelo.js";
+import usuarioDemoModelo from "../models/User.modelo.js";
 
 
 

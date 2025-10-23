@@ -1,7 +1,7 @@
 
 import OrdenesTareasModelo from '../models/ordenes.tareas.js';
 import { uploadImage, deleteImage } from '../cloudinay.js';
-import UsuarioDemoModelo from '../models/usuario.demo.modelo.js';
+import UsuarioDemoModelo from '../models/User.modelo.js';
 import fs from 'fs-extra'
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';

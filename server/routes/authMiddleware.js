@@ -4,7 +4,7 @@ export default function authenticateToken(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token  = authHeader && authHeader.split(' ')[1]; // Bearer token extracts the token from the Authorization header
 
-    if (!token) return res.status(401).json({ message: 'Token not provided' });
+    if (!token) return res.status(401).json({ message: 'No viene el token' });
 
     try {
         const payload = jwt.verify(token, process.env.TOKEN_SECRET);
@@ -27,15 +27,15 @@ export default function authenticateToken(req, res, next) {
 
  // middleware para  verifical rol 
     export  const soloJefes = (req, res, next) =>{
-        if (req.usuario.rol !== 'jefe'){
-            return res.status(403).json({mmesage: 'Acesso denegado, solo jefes pueden acceder a esta ruta'});
+        if (req.usuario.rol !== 'admin'){
+            return res.status(403).json({mmesage: 'Acesso denegado, solo administradores pueden acceder a esta ruta'});
         }
         next();
     }
 
     export const soloEmpleados = (req, res, next) =>{
-        if (req.usuario.rol !== 'empleado'){    
-            return res.status(403).json({message: 'Acesso denegado, solo empleados pueden acceder a esta ruta'});
+        if (req.usuario.rol !== 'tecnicos'){    
+            return res.status(403).json({message: 'Acesso denegado, solo tecnicos pueden acceder a esta ruta'});
         }       
         next();
     }
