@@ -13,7 +13,7 @@ import UserModelo from "../models/User.modelo.js";
 import CompanyModelo from "../models/CompanyModelo.js";
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt';
-import validator from "validator"
+
 
 
 const generarToken = (id, role, company) => {
@@ -37,13 +37,13 @@ function normalizarEmail(email){
 export const registerAdmin = async (req, res) => {
     try{
 
-        const{companyName, name, email, password} = req.body;
+        const{companyName, firstName, secondName, firstLastName, secondLastName, email, password} = req.body;
         console.log("recibiendo del body:", req.body )
 
         const lowercase = normalizarEmail(email);
         
         // validar campos
-        if(!companyName || !name || ! lowercase || !password) return res.status(400).json({message: "Faltan campos por llenar."});
+        if(!companyName || !firstName || !firstLastName || ! lowercase || !password) return res.status(400).json({message: "Faltan campos por llenar."});
         // validacion de email
         if(!esEmailValido(lowercase)) return res.status(400).json({message: "Email no valido."});
     
@@ -51,38 +51,48 @@ export const registerAdmin = async (req, res) => {
         if(password.length < 6) return res.status(400).json({message: "Contraseña debe tener mas de 6 caracteres"});
     
         // validacion si nombre de empresa ya existe en la base de datos
-        const existeEmpresa = await CompanyModelo.getCompanyByName(companyName);
-        if(existeEmpresa) return res.status(400).json({message: "Ya existe una empresa con ese nombre"})
+        const existeCompany = await CompanyModelo.getCompanyByName(companyName);
+        if(existeCompany) return res.status(400).json({message: "Ya existe una empresa con ese nombre"});
+        
+        // Validacion si email ya se encuentra registrada
+        const existeEmail  = await UserModelo.getUserByEmail(lowercase);
+        if(existeEmail) return res.status(400).json({message: "Correo electronico ya se encuentra en la base de datos"});  
         
         // hashead el password
         const hasheadPassword = await bcrypt.hash(password, 10);
 
         //Creacion de los datos de usuario admin
         const userData = {
-            name, 
-            email, 
+            firstName, 
+            firstLastName,
+            email: lowercase, 
             password: hasheadPassword, 
             role: "admin"}
+
+        // si viene segundo nombre y apellido ingresarlos  a la base de datos
+        if(secondName) userData.secondName = secondName;
+        if(secondLastName) userData.secondLastName = secondLastName;
+        
         console.log("data antes de enviar:", userData)
 
         let company = [] ;     
         // Crear empresa si los demas datos salen bien 
-        if(userData.name && userData.email && userData.password){
+        if(userData.firstName && userData.email && userData.password){
             company = await CompanyModelo.createCompany({name: companyName});
             userData.company = company._id;
             console.log("creando company:", company)
         };
 
-        const user = await UserModelo.createUser(userData);
+        const data = await UserModelo.createUser(userData);
 
-        console.log("Creando Usuario", user)
+        console.log("Creando Usuario", data)
 
-        const token = generarToken(user._id, user.role, user.company)
+        const token = generarToken(data._id, data.role, data.company)
 
         return res.status(201).json({
             message: "Administrador y empresa creados correctamente",
             company,
-            user:{id: user._id, name: user.name, email: user.email, role: user.role},
+            data,
             token,
         });
     }catch(err){
@@ -90,6 +100,39 @@ export const registerAdmin = async (req, res) => {
         return res.status(500).json({message: "Error en el servidor", err});
     }
 }
+
+
+export const login = async (req, res) => {
+
+    try {
+
+        const {email, password} = req.body;
+
+        // Normalizar email 
+        const lowercase = normalizarEmail(email);
+
+        // validaciones campos vacios
+        if (!lowercase || ! password) return res.status(400).json({message: "Faltan campos por llenar."});
+
+        // Buscar si usuario se encuentra en la BD
+        const userExists = await UserModelo.getUserByEmail(lowercase);
+        if(!userExists) return res.status(400).json({message: "Email or Passwor Incorrect"});
+
+        // comparar las contreñas 
+        const passwordIsEqual = await bcrypt.compare(password, userExists.password);
+        if(!passwordIsEqual) return res.status(400).json({message: "Email or Password Incorrect"});
+
+        // Genear Token 
+        const token =  jwt.sign({id: userExists._id}, process.env.JWT_SECRET, {expiresIn: "2h"});
+
+        return res.status(201).json({token,  user: userExists });
+
+    }catch(err){
+        return res.status(500).json({message: "Error: Error de servidor", err});
+    };
+
+};
+
 
 // Crear usuario jefe,tecnico solo lo podra hacer el rol de Admin
 export const createUser = async (req, res) => {
@@ -114,6 +157,33 @@ export const createUser = async (req, res) => {
         res.status(201).json({message:"Usuario creado correctamente", user});
     }catch(err){
         res.status(5000).json({message: "Error: error de servidor", err})
+    }
+}
+
+export const updateUser = async (req, res) => {
+    try {
+
+        const {id} = req.params;    
+        const { 
+            nameCompany, 
+            firstName, 
+            secondName, 
+            firstLastName, 
+            secondLastName,
+            role,
+            email,
+            phoneNumber,
+            countryCode,
+            password,
+        } = req.body;
+
+        // validar si la  contraseña se va actualizar
+        
+
+        
+    } catch (error) {
+        return res.status(500).json({message: "Error de servidor"})
+        
     }
 }
 

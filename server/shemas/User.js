@@ -9,9 +9,21 @@ const userSchema= new mongoose.Schema(
             ref:"Company",
             required: [true, "El usuario debe pertenecer a una empresa"],
         },
-        name:{
+        firstName:{
             type: String,
             required: [true, "El nombre es obligatorio"],
+        },
+        secondName:{
+            type: String,
+            required: false,
+        },
+        firstLastName: {
+            type: String,
+            required: false
+        },
+        secondLastName: {
+            type: String,
+            required: false,
         },
         email:{
             type: String,
@@ -29,6 +41,14 @@ const userSchema= new mongoose.Schema(
             enum: ['admin', 'jefe', 'tecnico'],
             default: 'tecnico',
         },
+        telefono:{
+            type: String,
+            required: false,
+        },
+        codigoPais: {
+            type: String,
+            required: false
+        }
     },
     {timestamps: true}
 )

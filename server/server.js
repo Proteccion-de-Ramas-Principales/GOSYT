@@ -1,5 +1,6 @@
 import express from 'express';
 import 'dotenv/config';
+import multer from 'multer';
 // import routerRegisterLoginDemo from './routes/registre.login.demo.routes.js';
 // import routeOrdenesTareasDemo from './routes/orden.Tarea.routes.js';
 // import routeEmpleado from './routes/empleado.routes.js';
@@ -15,13 +16,14 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 const app = express();
+const uploadMulter = multer();
 app.use(express.json());
 app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// registro de admin
-app.use('/gosyt', routeAuth);
+// registro de admin y inicios de sesion usuarios 
+app.use('/gosyt', uploadMulter.none(), routeAuth);
 
 // registro e inicio de sesion Demo
 //app.use('/usuario', routerRegisterLoginDemo );
