@@ -6,7 +6,8 @@ import {
     RiCustomerService2Line,
     RiCalendarTodoLine,
     RiLogoutCircleRLine,
-    RiAddLargeFill
+    RiAddLargeFill,
+    RiHome4Line
 } from "react-icons/ri";
 //context
 import { useAuth } from "../contexts/AuthContexts";
@@ -14,7 +15,9 @@ import { useAuth } from "../contexts/AuthContexts";
 import { capFirst } from "../hooks/capitalizing";
 
 const Sidebar = () => {
-    const {user} = useAuth();
+    const {user, logout} = useAuth();
+
+    const handleSubmit = logout;
   
   return (
     <>
@@ -26,6 +29,14 @@ const Sidebar = () => {
                     Dashboard del <span className=" text-2xl  ">{capFirst(user.cargo)}</span>
                 </h1>
                 <ul>
+                    <li>
+                        <Link
+                            to="/dashboardemo"
+                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                        >
+                            <RiHome4Line className="text-green-500" /> Inicio
+                        </Link>
+                    </li>
                     <li>
                         <Link
                             to="/"
@@ -63,12 +74,12 @@ const Sidebar = () => {
                 </ul>
             </div>
             <nav>
-                <Link
-                    to="/"
+                <button
+                    onClick={handleSubmit}
                     className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors bg-red-500 hover:bg-red-600"
                 >
                     <RiLogoutCircleRLine className="text-primary" /> Cerrar sesión
-                </Link>
+                </button>
             </nav>
         </div>
     </>

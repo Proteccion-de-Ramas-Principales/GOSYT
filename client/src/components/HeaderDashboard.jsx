@@ -62,15 +62,15 @@ export default function HeaderDashboard() {
                 {
                   user.avatarUrl ? <img 
                   src={user.avatarUrl}
-                  alt={user.nombreUno}
+                  alt={user.name}
                   className='w-8 h6 object-cover rounded-full'
                 /> : <img 
                   src="./public/avatarsinperfil.jpg"
-                  alt={user.nombreUno}
+                  alt={user.name}
                   className='w-8 h6 object-cover rounded-full'/>
                 }
                 
-                <span>{fullName(user.nombreUno, user.apellidoUno)}</span>
+                <span>{fullName(user.firstName, user.firstLastName)}</span>
                 <RiArrowDownSLine/>
               </MenuButton>
             } transition
@@ -84,20 +84,20 @@ export default function HeaderDashboard() {
                 {
                   user.avatarUrl ? <img 
                   src={user.avatarUrl}
-                  alt={user.nombreUno}
+                  alt={user.name}
                   className='w-8 h6 object-cover rounded-full'
                   /> : <img 
                   src="./public/avatarsinperfil.jpg"
-                  alt={user.nombreUno}
+                  alt={user.name}
                   className='w-8 h6 object-cover rounded-full'
                   />
                 }
               <div className=' flex flex-col text-sm '>
                 <span className='text-sm font-bold'>
-                  {capFirst(user.cargo)}
+                  {capFirst(user.role)}
                 </span>
                 <span className='text-xs'>
-                  {user.emailNormalizado}
+                  {user.email}
                 </span>
               </div>
             </Link>

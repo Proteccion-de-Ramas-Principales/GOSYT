@@ -1,7 +1,7 @@
 
 export const nombreCompleto = (u) => {
-    const n1 = u?.nombreUno ?? "";
-    const n2 = u?.nombreDos ?? "";
+    const n1 = u?.firstName ?? "";
+    const n2 = u?.secondName ?? "";
     const full = `${n1} ${n2}`
 
     return full || "Nombre no asignado"
@@ -9,8 +9,8 @@ export const nombreCompleto = (u) => {
 }
 
 export const apellidoCompleto = (u) =>{
-    const p1 = u?.apellidoUno ?? "";
-    const p2 = u?.apellidoDos ?? "";
+    const p1 = u?.firstLastName ?? "";
+    const p2 = u?.secondLastName ?? "";
     const full = `${p1} ${p2}`;
     return full || "Apellido no asignado"
 

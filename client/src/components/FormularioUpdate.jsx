@@ -11,14 +11,14 @@ export default function FormularioUpdate() {
 
     // Formulario unificado 
     const [form, setForm] = useState({
-        nombreUno: user?.nombreUno ?? "",
-        nombreDos: user?.nombreDos ?? "",
-        apellidoUno: user?.apellidoUno ?? "",
-        apellidoDos: user?.apellidoDos ?? "",
-        cargo: user?.cargo ?? "",
+        firstName: user?.firstName ?? "",
+        secondName: user?.secondName ?? "",
+        firstLastName: user?.firstLastName ?? "",
+        secondLastName: user?.secondLastName ?? "",
+        role: user?.role ?? "",
         codigoPais: "",
         telefono: user?.telefono ?? "",
-        emailNormalizado: user?.emailNormalizado ?? "",
+        email: user?.email ?? "",
         password: "",
         avatarUrl: user?.avatarUrl ?? ""
     })
@@ -28,18 +28,18 @@ export default function FormularioUpdate() {
         if(user){
             setForm((f) => ({
                 ...f,
-                nombreUno: user.nombreUno ?? "",
-                nombreDos: user.nombreDos ?? "",
-                apellidoUno: user.apellidoUno ?? "",
-                apellidoDos: user.apellidoDos ?? "",
-                cargo: user.cargo ?? "",
+                firstName: user.firstName ?? "",
+                secondName: user.secondName ?? "",
+                firstLastName: user.firstLastName ?? "",
+                secondLastName: user.secondLastName ?? "",
+                role: user.cargo ?? "",
                 codigoPais: user.codigoPais ?? "",
                 telefono: user.telefono ?? "",
-                emailNormalizado: user.emailNormalizado ?? "",
+                email: user.email ?? "",
                 avatarUrl: user.avatarUrl ?? "",
             }));
         }
-    },[user, user?.nombreUno, user?.nombreDos, user?.apellidoUno, user?.apellidoDos, user?.cargo, user?.codigoPais, user?.telefono, user?.emailNormalizado, user?.avatarUrl]);
+    },[user, user?.firstName, user?.secondName, user?.firstLastName, user?.secondLastName, user?.role, user?.codigoPais, user?.telefono, user?.email, user?.avatarUrl]);
 
     const [avatar, setAvatar] = useState(null)
 
@@ -61,14 +61,14 @@ export default function FormularioUpdate() {
 
         const formData = new FormData();
         
-        formData.append("nombreUno", form.nombreUno);
-        formData.append("nombreDos", form.nombreDos);
-        formData.append("apellidoUno", form.apellidoUno);
-        formData.append("apellidoDos", form.apellidoDos);
-        formData.append("cargo", form.cargo);
+        formData.append("firstName", form.firstName);
+        formData.append("secondName", form.secondName);
+        formData.append("firstLastName", form.firstLastName);
+        formData.append("secondLastName", form.secondLastName);
+        formData.append("role", form.role);
         formData.append("codigoPais", form.codigoPais);
         formData.append("telefono", form.telefono);
-        formData.append("emailNormalizado", form.emailNormalizado);
+        formData.append("email", form.email);
 
         console.log("avatar para enviar", avatar, "type", avatar?.type)
 
@@ -97,13 +97,13 @@ export default function FormularioUpdate() {
                 // sincronizar el formulario con datos actualizados
                 setForm((f) => ({
                     ...f,
-                    nombreUno: updatedUser.nombreUno ?? f.nombreUno,
-                    nombreDos: updatedUser.nombreDos ?? f.nombreDos,
-                    apellidoUno: updatedUser.apellidoUno ?? f.apellidoUno,
-                    apellidoDos: updatedUser.apellidoDos ?? f.apellidoDos,
-                    cargo: updatedUser.cargo ?? f.cargo,
+                    firstName: updatedUser.firstName ?? f.firstName,
+                    secondName: updatedUser.secondName ?? f.secondName,
+                    firstLastName: updatedUser.firstLastName ?? f.firstLastName,
+                    secondLastName: updatedUser.secondLastName ?? f.secondLastName,
+                    role: updatedUser.role ?? f.role,
                     telefono: updatedUser.telefono ?? f.telefono,
-                    emailNormalizado: updatedUser.emailNormalizado ?? f.emailNormalizado,
+                    email: updatedUser.email ?? f.email,
                     avatarUrl: updatedUser.avatarUrl ?? f.avatarUrl,
                     codigoPais: updatedUser.codigoPais ?? f.codigoPais
 
@@ -133,11 +133,11 @@ export default function FormularioUpdate() {
                         {
                             user.avatarUrl ? <img 
                             src={user.avatarUrl}
-                            alt={user.nombreUno}
+                            alt={user.firstName}
                             className='w-20 h6 object-cover rounded-full'
                             />           : <img 
                             src="/avatarsinperfil.jpg"
-                            alt={user.nombreUno}
+                            alt={user.firstName}
                             className='w-30 h6 object-cover rounded-full'/>
                         }
                         <label
@@ -172,12 +172,12 @@ export default function FormularioUpdate() {
                     </div>
                     <div className="bg-gray-500 flex gap-2 p-1 rounded">
                         <span className="text-white font-bold">Cargo:</span>
-                        <p className="text-gray-100 uppercase">{user ? user.cargo : "No disponible"}</p>
+                        <p className="text-gray-100 uppercase">{user ? user.role : "No disponible"}</p>
                     </div>
                     <div className="bg-gray-500 flex gap-2 p-1 rounded">
                         <span className="text-white font-bold">Correo electronico:</span>
                         <p className="text-gray-100 uppercase">
-                            {user ? user.emailNormalizado : "No disponible"}
+                            {user ? user.email : "No disponible"}
                         </p>
                     </div>
                     <div className="bg-gray-500 flex gap-2 p-1 rounded">

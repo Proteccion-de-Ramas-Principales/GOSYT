@@ -33,10 +33,10 @@ export default function LoginDemo() {
       
       }
       // enviando ususario parseado al localstorage para que este disponible para el AuthConstext
-      if(data?.usuario){
-        console.log("enviando usuario", data.usuario)
-        localStorage.setItem("user", data.usuario)
-        setUser(data.usuario);
+      if(data?.user){
+        console.log("enviando usuario", data.user)
+        localStorage.setItem("user", data.user)
+        setUser(data.user);
       
       }
       

@@ -1,37 +1,30 @@
-import React from "react";
+
 import { useState } from "react";
 import { useAuthApi } from "../hooks/UseAuthApi";
 import {
   RiUserLine,
   RiMailLine,
-  RiArchive2Fill,
   RiLockLine,
   RiEyeOffLine,
   RiEyeLine,
-  RiAccountPinCircleLine,
-  RiImageCircleLine
   
 } from "react-icons/ri";
 import { Link } from "react-router-dom";
-import CodigoPaisNumero  from "../utils/CodigoPais";
+
 
 export default function RegistreDemo() {
 
   const [showPassword, setShowPassword] = useState(false);
   const {loading, registrar} = useAuthApi();
   const [form, setForm] = useState({
-    nombreUno: "",
-    nombreDos: "",
-    apellidoUno: "",
-    apellidoDos: "",
-    cargo: "tecnico",
-    avatar: null,
-    telefono: "",
-    codigoPais:"+57",
-    emailNormalizado:"",
-    confirmEmail: "",
+    companyName: "",
+    firstName: "",
+    secondName: "",
+    firstLastName: "",
+    secondLastName: "",
+    email: "",
     password: "",
-    confirmPassword: "",
+
   });
 
   // //Manjeo de inputs generico
@@ -44,86 +37,70 @@ export default function RegistreDemo() {
   // }
 
    // manejo de archivo avatar
-    const handleFileChange = (e) => {
-      const file = e.target.files?.[0] ?? ""; 
-      setForm((f) => ({
-        ...f,
-        avatar: file,
-      }));
-    }
+    // const handleFileChange = (e) => {
+    //   const file = e.target.files?.[0] ?? ""; 
+    //   setForm((f) => ({
+    //     ...f,
+    //     avatar: file,
+    //   }));
+    // }
 
 
-    // construccion de form-Data
-    const construirFormData = () => {
-      const fd = new FormData();
-      //construccion de formData
-      fd.append("nombreUno", form.nombreUno);
-      if(form.nombreDos) fd.append("nombreDos", form.nombreDos)
-      fd.append("apellidoUno", form.apellidoUno);
-      if(form.apellidoDos) fd.append("apellidoDos", form.apellidoDos);   
-      fd.append("cargo", form.cargo);  
-      fd.append("codigoPais", form.codigoPais);
-      fd.append("telefono", form.telefono);  
-      fd.append("emailNormalizado", form.emailNormalizado);  
-      fd.append("confirmEmail", form.confirmEmail);  
-      fd.append("password", form.password);  
-      fd.append("confirmPassword", form.confirmPassword); 
-
-      if(form.avatar){
-        fd.append("avatarUrl", form.avatar);
-      }
-
-      return fd;
-    }
+  
 
 
   // enviando datos al backend
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("me distes clik")
+    const fd = new FormData();
 
-    const dataToSend = construirFormData();
+      //construccion de formData
+      fd.append("companyName",form.companyName);
+      fd.append("firstName", form.firstName);
+      fd.append("secondName", form.secondName);
+      fd.append("firstLastName", form.firstLastName);
+      fd.append("secondLastName", form.secondLastName);
+      fd.append("email", form.email);
+      fd.append("password", form.password);
+
+    console.log("me distes clik", Array.from(fd.entries()));
+
     try {
         const data = await registrar (
-        dataToSend,
+        fd,
         {
-          success: ` ${form.nombreUno} Te registrastes con exito disfruta del demo de Gosyt`,
+          success: ` ${form.companyName} Te registrastes con exito disfruta del demo de Gosyt`,
           errorTitle : "Error en el Resgistro"
 
         });
 
         console.log("Respuesta de registrar:", data);
         if(data?.token || data?.message){
-          console.log("entrando en limpiesa")
+          console.log("entrando en limpiesa");
           clean();
         }else{
-          console.log("registro faliido o repsuesta inesperada", data)
-        }
+          console.log("registro faliido o repuesta inesperada", data);
+        };
 
         
     } catch (err) {
-      console.log("Error al registrar", err)
+      console.log("Error al registrar", err);
     }
   };
 
   // limpieza de campos
   const clean = () => {
     setForm({
-      nombreUno: "",
-      nombreDos: "",
-      apellidoUno: "",
-      apellidoDos: "",
-      cargo: "tecnico",
-      avatar: null,
-      telefono: "",
-      codigoPais:"+57",
-      emailNormalizado:"",
-      confirmEmail: "",
+      companyName: "",
+      firstName: "",
+      secondName: "",
+      firstLastName: "",
+      secondLastName: "",
+      email: "",
       password: "",
-      confirmPassword: "",
     })
-  }
+  };
 
   return (
     <>
@@ -146,119 +123,71 @@ export default function RegistreDemo() {
             <div className="relative  mb-4">
               <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
-              <label htmlFor="nombreUno" className="sr-only">Primer Nombre</label>
+              <label htmlFor="companyName" className="sr-only">Nombre de compañia/empresa:</label>
               <input
-                id="nombreUno"
+                id="CompnayName"
                 type="text"
-                placeholder="Primer Nombre"
-                value={form.nombreUno}
-                onChange={(e) => setForm({...form, nombreUno: e.target.value})}
-                name="nombreUno"
-                required="true"
+                placeholder="Nombre de la compañia/empresa."
+                value={form.companyName}
+                onChange={(e) => setForm({...form, companyName: e.target.value})}
+                name="companyName"
+                required={true}
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
             <div className="relative  mb-4">
               <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
-              <label htmlFor="nombreDos" className="sr-only">Segundo Nombre</label>
+              <label htmlFor="firstName" className="sr-only">Primer Nombre:</label>
               <input
-                id="nombreDos"
+                id="firstName"
                 type="text"
-                placeholder="Segundo Nombre"
-                value={form.nombreDos}
-                onChange={(e) => setForm({...form, nombreDos: e.target.value})}
-                name="nombreDos"
+                placeholder="Primer Nombre."
+                value={form.firstName}
+                onChange={(e) => setForm({...form, firstName: e.target.value})}
+                name="firstName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
-            {/* Solicitud de Apellidos */}
-            <div className="relative mb-4">
+            <div className="relative  mb-4">
               <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
-              <label htmlFor="apellidoUno" className="sr-only">Primer Apellido</label>
+              <label htmlFor="secondName" className="sr-only">Segundo Nombre:</label>
               <input
-                id="apellidoUno"
+                id="secondName"
                 type="text"
-                placeholder="Primer Apellido"
-                value={form.apellidoUno}
-                onChange={(e) => setForm({...form, apellidoUno:  e.target.value})}
-                name="apellidoUno"
-                required="true"
+                placeholder="Segundo Nombre."
+                value={form.secondName}
+                onChange={(e) => setForm({...form, secondName: e.target.value})}
+                name="seconName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
-            <div className="relative mb-4">
+            <div className="relative  mb-4">
               <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
-              <label htmlFor="apellidoDos" className="sr-only">Segundo Apellido</label>
+              <label htmlFor="firstLastName" className="sr-only">Primer Apellido:</label>
               <input
-                id="apellidoDos"
+                id="firstLastName"
                 type="text"
-                value={form.apellidoDos}
-                placeholder="Segundo Apellido"
-                onChange={(e) => setForm({...form, apellidoDos: e.target.value})}
-                name="apellidoDos"
+                placeholder="Primer apellido."
+                value={form.firstLastName}
+                onChange={(e) => setForm({...form, firstLastName: e.target.value})}
+                name="firstLastName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
-            {/* Solicitud de Cargo Jefe/Tecnico */}
-            <div className="relative mb-4">
-              <RiArchive2Fill className=" absolute top-1/2 -translate-y-1/2 left-2 text-black"/>
-              <select 
-                name="cargo" 
-                id="cargo"
-                value={form.cargo}
-                onChange={(e) => setForm({...form, cargo: e.target.value})} 
-                className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
-              >
-                <option value="tecnico">Tecnico</option>
-                <option value="jefe">Jefe</option>
-              </select>
-            </div>
-            {/* Solicitud de Avatar*/}
-            <div className="relative mb-4">
-              <label htmlFor="avatar" className="font-bold">Avatar</label>
-              <RiImageCircleLine className=" absolute top-[50px] -translate-y-1/2 left-2 text-black
+            <div className="relative  mb-4">
+              <RiUserLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
+              <label htmlFor="secondLastName" className="sr-only">Segundo Apellido:</label>
               <input
-                id="avatar"
-                type="file"
-                placeholder="Avatar"
-                
-                onChange={handleFileChange}
-                name="avatarUrl"
-                className=" py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
-              />
-            </div>
-            {/* Solicitud de Numero Telefono */}
-            <div className="relative mb-4">
-              <RiAccountPinCircleLine className=" absolute top-12 -translate-y-1/2 left-2 text-black
-              "/>
-              <select 
-                aria-label="Codigo Pais"
-                name="codigoPais"
-                value={form.codigoPais}
-                onChange={(e) => setForm({...form, codigoPais:  e.target.value})}
-                className="bg-transparent border-none text-sm focus:outline-none font-bold mb-1"
-              >
-                {
-                  CodigoPaisNumero.map((p) =>(
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))
-                }
-              </select>
-              <label htmlFor="telefono" className="sr-only">telefono</label>
-              <input
-                id="telefono"
-                type="tel"
-                placeholder="Numero contacto"
-                value={form.telefono}
-                inputMode="tel"
-                onChange={(e) => setForm({...form, telefono: e.target.value})}
-                name="numeroTelefono"
+                id="secondLastName"
+                type="text"
+                placeholder="Segundo Apellido."
+                value={form.secondLastName}
+                onChange={(e) => setForm({...form, secondLastName: e.target.value})}
+                name="secondLastName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
@@ -268,30 +197,15 @@ export default function RegistreDemo() {
               </div>
               <RiMailLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
               "/>
-              <label htmlFor="email" className="sr-only">Email</label>
+              <label htmlFor="email" className="sr-only">Correo Electronico</label>
               <input
                 id="email"
                 type="email"
-                placeholder="Email"
+                placeholder="ejemplo@dominio.com"
                 autoComplete="email"
-                value={form.emailNormalizado}
-                onChange={(e) => setForm({...form, emailNormalizado: e.target.value})}
-                name="emailNormalizado"
-                className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
-              />
-            </div>
-            {/* Solicitud de confirmar Email */}
-            <div className="relative mb-4">
-              <RiMailLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
-              "/>
-              <label htmlFor="confirmEmail" className="sr-only">Confirmar email:</label>
-              <input
-                id="confirmEmail"
-                type="text"
-                placeholder="Confirmar_Email"
-                value={form.confirmEmail}
-                autoComplete="email"
-                onChange={(e) => setForm({...form, confirmEmail: e.target.value})}
+                value={form.email}
+                onChange={(e) => setForm({...form, email: e.target.value})}
+                name="email"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
             </div>
@@ -325,33 +239,6 @@ export default function RegistreDemo() {
                 )      
               } 
             </div>
-            {/* Solicitud confirmacion de password */} 
-            <div className="relative mb-4">
-              <RiLockLine className=" absolute top-1/2 -translate-y-1/2 left-2 text-black
-              "/>
-              <label htmlFor="confirmPassword" className="sr-only">confirmar Contarseña:</label>
-              <input
-                id="confirmPassword"
-                type={showPassword ? "text" : "password"}
-                placeholder="Confirmar_Contraseña"
-                value={form.confirmPassword}
-                autoComplete="current-password"
-                onChange={(e) => setForm({...form, confirmPassword: e.target.value})}
-                className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
-              />
-              {/*  Icono para mostrar/ocultar la contraseña */} 
-              {
-                showPassword ? (
-                  <RiEyeOffLine 
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute top-1/2 -translate-y-1/2 right-2 hover:cursor-pointer text-black" />
-                ): (
-                  <RiEyeLine
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute top-1/2 -translate-y-1/2 right-2 hover:cursor-pointer text-black" />
-                )
-              }
-            </div>
             <div>
               <button
                 type="submit"
@@ -361,6 +248,8 @@ export default function RegistreDemo() {
               </button>
             </div>       
           </form>
+
+
           <span className="flex items-center justify-center gap-2">
             ¿Ya tienes una cuenta Demo?{" "}
             <Link

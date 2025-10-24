@@ -22,7 +22,7 @@ export function useAuthApi() {
     setLoading(true);
     try {
       // 3. Llamada a la API usando el helper peticionAuth
-      const result = await peticionAuth("/logindemo", payload, {
+      const result = await peticionAuth("/login-users", payload, {
         method: "POST",
         // 4. Mensajes personalizados basados en la respuesta de la API
         onErrorMessage: (data) => data?.message ??  "Error de login",
@@ -59,7 +59,7 @@ export function useAuthApi() {
   const registrar = useCallback(async (payload, mensajes = {}) => {
     setLoading(true);
     try {
-      const result = await peticionAuth("/registrodemo", payload, {
+      const result = await peticionAuth("register-admin", payload, {
         method: "POST",
         onErrorMessage: (data) => data?.message ?? "Error de registro",
         onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "Registro exitoso",
@@ -70,7 +70,7 @@ export function useAuthApi() {
           title: mensajes.success, 
           toast: true, 
           position: "top-end", 
-          timer: 30000, 
+          timer: 2000, 
           showConfirmButton: false });
       }
       return result.data;
