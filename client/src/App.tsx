@@ -1,18 +1,15 @@
-import {Routes, Route, BrowserRouter, Outlet} from 'react-router-dom'
-import Layout from './layout/LayoutPrincipal'
-import Home from './pages/HomePrincipal'
+import { Routes, Route } from 'react-router-dom'
+import LayoutPrincipal from './layout/LayoutPrincipal'
+import HomePrincipal from './pages/HomePrincipal'
 import RegistreDemo from './Auth/Registre.Demo'
 import LoginDemo from './Auth/Login.Demo'
-import './App.css'
-
-import { PrivateRoute } from './utils/PrivateRoutes'
-import { AuthProvider } from './contexts/AuthContexts'
-import HomePrincipal from './pages/HomePrincipal'
-import LayoutPrincipal from './layout/LayoutPrincipal'
 import LayoutDashboard from './layout/LayoutDashboard'
 import HomeDashboard from './pages/HomeDashboard'
 import Perfil from './pages/Perfil'
 import NotFound from './pages/NotFound'
+import { PrivateRoute } from './utils/PrivateRoutes'
+import { AuthProvider } from './contexts/AuthContexts'
+import './App.css'
 
 
 
@@ -24,21 +21,20 @@ function App() {
     <AuthProvider >
       
         <Routes>
-          //Pagina principal GOSYT
+           {/* Página principal GOSYT */}
           <Route path='/' element={<LayoutPrincipal/>}> 
             <Route index element={<HomePrincipal/>}/>
           </Route>
 
-          // Paginas de Registro e incio de sesion Ususarios Demo
+           {/* Páginas de Registro e Inicio de sesión */}
           <Route path='/demo' element={<RegistreDemo/>}/>
           <Route path='/login' element={<LoginDemo/>}/>
 
-          // Pagina de 404
+          {/* Página 404 */}
           <Route path='*' element={<NotFound/>}/>
 
-          //Paginas protegidas por Autenticacion de usuario
+          {/* Páginas protegidas por autenticación */}
           <Route element={<PrivateRoute/>}>
-            //layout DashboardDemo
             <Route path='/dashboardemo' element={<LayoutDashboard/>}>
               <Route index element={<HomeDashboard/>}/>
               <Route path='/dashboardemo/perfil' element={<Perfil/>}/>

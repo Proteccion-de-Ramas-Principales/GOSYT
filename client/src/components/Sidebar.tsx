@@ -26,7 +26,7 @@ const Sidebar = () => {
         >
             <div className=" mt-[100px]">
                 <h1 className="text-center text-2xl font-bold text-white mb-10">
-                    Dashboard del <span className=" text-2xl  ">{capFirst(user.cargo)}</span>
+                    Dashboard del <span className=" text-2xl  ">{capFirst(user?.role)}</span>
                 </h1>
                 <ul>
                     <li>

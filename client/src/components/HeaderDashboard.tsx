@@ -60,17 +60,17 @@ export default function HeaderDashboard() {
       <Menu menuButton={
               <MenuButton className="  text-white  font-bold flex items-center gap-x-3 cursor-pointer hover:bg-[#6495ED] p-2 rounded-lg transition-colors">
                 {
-                  user.avatarUrl ? <img 
-                  src={user.avatarUrl}
-                  alt={user.name}
+                  user?.avatar ? <img 
+                  src={user?.avatar}
+                  alt={user?.firstName}
                   className='w-8 h6 object-cover rounded-full'
                 /> : <img 
                   src="./public/avatarsinperfil.jpg"
-                  alt={user.name}
+                  alt={user?.firstName}
                   className='w-8 h6 object-cover rounded-full'/>
                 }
                 
-                <span>{fullName(user.firstName, user.firstLastName)}</span>
+                <span>{fullName(user?.firstName, user?.firtsLastName)}</span>
                 <RiArrowDownSLine/>
               </MenuButton>
             } transition
@@ -82,22 +82,22 @@ export default function HeaderDashboard() {
           <MenuItem>
             <Link to="/dashboardemo/perfil" className=' rounded-lg transition-colors text-gray-600  flex items-center gap-x-4 py-2 px-6 flex-1'>
                 {
-                  user.avatarUrl ? <img 
-                  src={user.avatarUrl}
-                  alt={user.name}
+                  user?.avatar ? <img 
+                  src={user?.avatar}
+                  alt={user?.firstName}
                   className='w-8 h6 object-cover rounded-full'
                   /> : <img 
                   src="./public/avatarsinperfil.jpg"
-                  alt={user.name}
+                  alt={user?.firstName}
                   className='w-8 h6 object-cover rounded-full'
                   />
                 }
               <div className=' flex flex-col text-sm '>
                 <span className='text-sm font-bold'>
-                  {capFirst(user.role)}
+                  {capFirst(user?.role)}
                 </span>
                 <span className='text-xs'>
-                  {user.email}
+                  {user?.email}
                 </span>
               </div>
             </Link>

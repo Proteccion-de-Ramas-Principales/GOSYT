@@ -1,14 +1,91 @@
 import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
-import { peticionAuth } from "../helper/PeticionAuth";
+import {peticionAuth} from "../services/PeticionAuth";
+
+// Tipos de mensajes personalizados opcionales
+interface Mensajes{
+  success?: string,
+  errorTitle?: string,
+  error?: string
+};
+
+// Tipos para el resultado que devuelve el helper peticionSuth
+interface ApiResponse<T = any>{
+  ok: boolean,
+  data: T,
+  message?: string,
+};
+
+interface ApiResponseLogin {
+  token: string,
+  user: {
+    _id: string,
+    firstName: string,
+    seconName?: string,
+    firstLastName?: string,
+    secondLastName?: string,
+    role?: string,
+    codigoPais?: string,
+    telefono?: string,
+    email?: string,
+    password?:string,
+    avatar? :  string,
+  }
+}
+
+// Payloads para  login 
+interface loginPayload{
+  email: string,
+  password: string,
+};
+
+interface registerPayload{
+  firstName: string,
+  secondName?: string,
+  firstLastName: string,
+  secondLastName?: string,
+  role?: string,
+  email: string,
+  password:string,
+};
+
+interface updatePayload{
+  id: string,
+  firstName: string,
+  secondName?: string,
+  firstLastName?: string,
+  secondLastName?: string,
+  role?: string,
+  codigoPais?: string,
+  telefono?: string,
+  email?: string,
+  password?:string,
+  avatar? : string,
+};
+
+interface updateResponse{
+  user: {
+    _id: string,
+    firstName: string,
+    secondName?: string,
+    firstLastName?: string,
+    secondLastName?: string,
+    role?: string,
+    codigoPais?: string,
+    telefono?: string,
+    email?: string,
+    password?:string,
+    avatar? : string,
+  }
+};
 
 
 
 export function useAuthApi() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   // 1. Función para mostrar errores genéricos con Swal
-  const mostrarError = useCallback((titulo, mensaje) => {
+  const mostrarError = useCallback((titulo: string, mensaje: string) => {
     Swal.fire({
       icon: "error",
       title: titulo,
@@ -17,7 +94,7 @@ export function useAuthApi() {
   }, []);
 
   // 2. Función de login
-  const login = useCallback(async (payload, mensajes = {}) => {
+  const login = useCallback(async (payload: loginPayload, mensajes: Mensajes = {}): Promise<ApiResponseLogin> => {
     // payload: { email, password } u otros campos requeridos por la API
     setLoading(true);
     try {
@@ -31,7 +108,7 @@ export function useAuthApi() {
 
       // 5. Opción de mostrar un toast de éxito si se pasa un mensaje
       if (mensajes?.success) {
-        Swal.fire({
+        Swal.mixin({
           icon: "success", 
           title: mensajes.success, 
           toast: true, 
@@ -44,10 +121,10 @@ export function useAuthApi() {
       
       return result.data;
 
-    } catch (err) {
+    } catch (err: unknown) {
       // 7. Mostramos el mensaje que venga del backend
       const errorTitle = mensajes?.errorTitle ?? "Error"
-      const errorMessage = err?.message ?? "Error Login"
+      const errorMessage = err instanceof Error ? err.message : "Error Login";
       mostrarError(errorTitle , errorMessage);
       throw err; // re-lanzamos para quien llame pueda manejarlo si quiere
     } finally {
@@ -56,10 +133,10 @@ export function useAuthApi() {
   }, [mostrarError]);
 
   // 9. Función de registrar (registro)
-  const registrar = useCallback(async (payload, mensajes = {}) => {
+  const registrar = useCallback(async (payload: registerPayload, mensajes: Mensajes = {}): Promise<ApiResponse<any>> => {
     setLoading(true);
     try {
-      const result = await peticionAuth("register-admin", payload, {
+      const result  = await peticionAuth("register-admin", payload , {
         method: "POST",
         onErrorMessage: (data) => data?.message ?? "Error de registro",
         onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "Registro exitoso",
@@ -74,9 +151,9 @@ export function useAuthApi() {
           showConfirmButton: false });
       }
       return result.data;
-    } catch (err) {
+    } catch (err: unknown) {
       const errorTitle = mensajes?.errorTitle ?? "error";
-      const errorMessage = err?.message ?? "Error Registro"
+      const errorMessage = err instanceof Error ? err.message : "Error Registro"
       mostrarError(errorTitle, errorMessage);
       throw err;
     } finally {
@@ -85,10 +162,10 @@ export function useAuthApi() {
   }, [mostrarError]);
 
   // 10 Funcion para actualizar perfil
-  const actualizarPerfil = useCallback(async (id, payload, mensajes = {}) => {
+  const actualizarPerfil = useCallback(async (id: string | undefined, payload: updatePayload | FormData, mensajes:Mensajes = {}): Promise<updateResponse> => {
     setLoading(true); 
     try{
-      const result = await peticionAuth(`/updatedemo/${id}`, payload, {
+      const result = await peticionAuth(`update-user/${id}`, payload, {
         method: "PUT",
         onErrorMessage: (data) => data?.message ?? "Error al actualizar Perfil",
         onSuccessMessage: (data) => data?.message ?? mensajes.success ?? "perfil Actualizado",
@@ -105,9 +182,9 @@ export function useAuthApi() {
       }
       console.log("resultado:", result)
       return result.data;
-    } catch (error){
+    } catch (error: unknown){
       const errorTitle = mensajes?.errorTitle ?? "Error";
-      const errorMessage = error?.message ?? "Error al actulizar perfil";
+      const errorMessage = error instanceof Error? error.message : "Error al actulizar perfil";
       mostrarError(errorTitle, errorMessage);
       throw error;
     } finally {

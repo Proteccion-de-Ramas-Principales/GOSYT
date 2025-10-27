@@ -1,4 +1,4 @@
-import React from 'react'
+
 import Footer from '../components/HomePrincipal/Footer';
 import {RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine} from "react-icons/ri";
 import {  Link, useNavigate } from "react-router-dom";
@@ -8,18 +8,21 @@ import { useAuth } from '../contexts/AuthContexts';
 
 
 export default function LoginDemo() {
-  const {isAuthenticated, setToken, setUser} = useAuth() || {isAuthenticated: false}
+  const {isAuthenticated, setToken, setUser} = useAuth(); 
   const {loading, login} = useAuthApi();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {  
+  const handleSubmit = async (e: any) => {  
     e.preventDefault();  
 
     try {  
-      // hook useAuthApi devuelve la data de la respuesta en caso de éxito  
+      // hook useAuthApi devuelve la data de la respuesta en caso de éxito
+      
+      
+      
       const data = await login({ email, password }, {  
         success: "Bienvenido",  
         errorTitle: "No se pudo Iniciar sesion"  
@@ -35,7 +38,7 @@ export default function LoginDemo() {
       // enviando ususario parseado al localstorage para que este disponible para el AuthConstext
       if(data?.user){
         console.log("enviando usuario", data.user)
-        localStorage.setItem("user", data.user)
+        localStorage.setItem("user", JSON.stringify(data.user))
         setUser(data.user);
       
       }

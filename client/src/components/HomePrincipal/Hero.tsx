@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const Higlight = ({ children, bgClass }) => (
+const Higlight = ({ children  , bgClass }) => (
   <span
     className={`font-semibold ${bgClass} rounded-md px-2`}
     style={{
