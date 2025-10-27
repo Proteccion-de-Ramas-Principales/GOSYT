@@ -1,5 +1,4 @@
 import express, {Application} from 'express';
-import multer from 'multer';
 // import routerRegisterLoginDemo from './routes/registre.login.demo.routes.js';
 // import routeOrdenesTareasDemo from './routes/orden.Tarea.routes.js';
 // import routeEmpleado from './routes/empleado.routes.js';
@@ -10,6 +9,7 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import dotenv from 'dotenv';
+import fileUpload from 'express-fileupload';
 import { errorHandler } from './middlewares/errorHandler';
 
 
@@ -17,16 +17,20 @@ import { errorHandler } from './middlewares/errorHandler';
 
 dotenv.config();
 const app: Application = express();
+app.use(fileUpload({
+    useTempFiles: true,
+    tempFileDir: "./uploads",
+}));
 
-const uploadMulter = multer();
-
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cors());
 app.use(express.json());
 app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+
+
 
 // registro de admin y inicios de sesion usu 
-app.use('/gosyt', uploadMulter.none(), routeAuth);
+app.use('/gosyt',  routeAuth);
 
 // registro e inicio de sesion Demo
 //app.use('/usuario', routerRegisterLoginDemo );
@@ -45,6 +49,7 @@ const PORT = parseInt(process.env.PORT || '4000', 10);
 
 app.listen(PORT, "0.0.0.0", ()=>{
     console.log(`✅ Server is running on port ${PORT}`);
+   
 });
 
 

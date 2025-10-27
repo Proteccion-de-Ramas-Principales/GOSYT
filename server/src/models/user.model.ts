@@ -14,6 +14,8 @@ export interface IUser extends Document{
     role: "admin" | "jefe" | "tecnico";
     telefono?: string;
     codigoPais?: string;
+    avatar?: string;
+    avatarPublicId?: string,
     createdAt: Date;
     updateAt: Date;
 }
@@ -38,6 +40,8 @@ const userSchema = new Schema<IUser>(
         },
         telefono:{ type: String},
         codigoPais:{type: String},
+        avatar:{type: String},
+        avatarPublicId: {type: String},
 
     },
     {timestamps: true}

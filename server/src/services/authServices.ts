@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import  Jwt  from 'jsonwebtoken';
 import UserRepository from '../repositories/UserRepository';
 import CompanyRepository from '../repositories/CompanyRepository';
+import {uploadImage, deleteImage} from'../services/cloudinay'
 import { IUser } from '../models/user.model';
 import { BadRequest, Nofound } from '../utils/httpError';
 
@@ -116,6 +117,80 @@ class AuthService{
         return {token, user: user}
     };
 
+    // Update User 
+    async updateUser (idUser: string, data: any, files: any){
+    
+
+        const {
+            firstName, 
+            secondName, 
+            firstLastName, 
+            secondLastName,
+            role,
+            codigoPais,
+            telefono,
+            email,
+            password,
+        } = data;
+
+        console.log("Datos rebidos: " , data)
+        console.log("Archivo recibido: ", files)
+    
+        // Normalizar si viene el email
+        if(typeof email == "string" && email.trim() != ""){
+            const normalizarEmail = this.normalizarEmail(email)
+            data.email = normalizarEmail;
+        }
+
+        // Validaciones si viene la contraseña hacemos hasd 
+        if(typeof password == "string" && password.trim() != ""){
+            const hasdhedPassword = await bcrypt.hash(password, 10);
+            data.password = hasdhedPassword
+            //test
+            console.log("Contraseña cambiada y encriptada:", hasdhedPassword);
+
+        }else{
+            // test 
+            console.log("no se cambio contraseña:")
+            delete data.password
+        }
+
+    
+
+        // Mantener nombre como viene del cliente-frotend
+        if(files && files.avatar){
+
+            const archivos = Array.isArray(files.avatar) ? files.avatar : [files.avatar];
+
+            const archivo = archivos[0];
+            const filePath = archivo.tempFilePath || archivo.path;
+            // test 
+            console.log("Ruta del avatar para subir;",filePath);
+
+        if( filePath){
+            const result = await uploadImage(filePath);
+            //test
+            console.log("Resultado de cloudinary: ", result)
+            if(result && result.secure_url){
+                data.avatar = result.secure_url;
+                data.avatarPublicId = result.public_id;
+                
+            };
+        };
+        };
+
+
+        
+        // si no viene ningun campo 
+        if(Object.keys(data).length == 0) throw BadRequest("No se proporcionaron campos")
+        
+        // creacion del objecto con los campos ya actaulizados
+        
+        // enviando los datos actualizar
+        const dataUpdate = await UserRepository.updateUser(idUser, data);
+        console.log("resultado de la actualizascion: " ,dataUpdate)
+        return dataUpdate
+    }
 
 };
 

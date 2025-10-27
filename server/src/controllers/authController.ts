@@ -47,6 +47,24 @@ class AuthController {
             
         }
     };
+
+    async updateUser ( req: Request, res: Response, next: NextFunction){
+        try {
+
+            const {id} = req.params;
+            const data = req.body;
+            const files = req.files;
+        
+
+            const result = await authServices.updateUser(id, data, files);
+
+            res.status(201).json({message: "Perfil Actualizadp", user: result})
+        
+        } catch (error: any) {
+            
+            next(error);
+        }
+    }
 };
 
 export const authController = new AuthController();

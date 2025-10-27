@@ -1,4 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
+import dotenv from 'dotenv'
+
+dotenv.config()
 
 cloudinary.config({
     cloud_name: process.env.CLOUD_NAME,
@@ -9,13 +12,15 @@ cloudinary.config({
 });
 
 
-export async function uploadImage(filepath){
+export async function uploadImage(filepath: any){
     return await cloudinary.uploader.upload(filepath, {
         folder: 'users' // crear carpeta en cloudinary
     });
 }
 
-export async function deleteImage(publicId) {
+
+
+export async function deleteImage(publicId: any) {
     return await cloudinary.uploader.destroy(publicId);
     
 }
