@@ -1,19 +1,41 @@
-    import express  from "express";
-    import { authController} from "../controllers/authController";
-    import {uploadImage} from '../services/cloudinay'
-    import fileUpload from 'express-fileupload'
+import express  from "express";
+import { Request, Response } from "express";
+import {uploadImage} from '../services/cloudinay'
+import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
+import { authController} from "../controllers/auth.Controller";
+import { userController } from "../controllers/user.controller";
 
 
-    const routeAuth = express.Router();
 
-    //Registro de administrador
-    routeAuth.post("/register-admin", (req, res, next) => authController.registerAdmin(req, res, next))
 
-    // Inicio de sesion (Adm, jefes, tecnicos)
-    routeAuth.post("/login-users", (req, res, next) => authController.login(req, res, next) );
+const routeAuth = express.Router();
 
-    // Update de user
-    routeAuth.put("/update-user/:id", (req, res, next) => authController.updateUser(req, res, next) )
+//Registro de administrador
+routeAuth.post("/register-admin", (req, res, next) => authController.registerAdmin(req, res, next))
+
+// Inicio de sesion (Adm, jefes, tecnicos)
+routeAuth.post("/login-users", (req, res, next) => authController.login(req, res, next) );
+
+// Update de user
+routeAuth.put("/update-user/:id", (req, res, next) => authController.updateUser(req, res, next) )
+
+// Rutas con verificacion de roles y authenticacion jwt
+
+// Ruta Admin Crea Usuarios(empleados)
+routeAuth.post("/register-user", AuthenticateToken, VerifyRole("admin"), (req, res, next) => userController.createUserByAdmin(req, res, next));
+
+// Rutas con verificacion de roles y authenticacion jwt
+routeAuth.get("/jefe",  VerifyRole("jefe"), (req: Request, res: Response) =>{
+    res.json({message: "binevenido jefe"})
+});
+
+// Rutas con verificacion de roles y authenticacion jwt
+routeAuth.get("/adm",  VerifyRole("tecnico"), (req: Request, res: Response) =>{
+    res.json({message: "binevenido tecnico"})
+})
+
+
+
 
 
 

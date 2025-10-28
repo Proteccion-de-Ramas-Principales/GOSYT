@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import  Jwt  from 'jsonwebtoken';
 import UserRepository from '../repositories/UserRepository';
 import CompanyRepository from '../repositories/CompanyRepository';
-import {uploadImage, deleteImage} from'../services/cloudinay'
+import {uploadImage, deleteImage} from'./cloudinay'
 import { IUser } from '../models/user.model';
 import { BadRequest, Nofound } from '../utils/httpError';
 
@@ -44,6 +44,8 @@ class AuthService{
     // 🔓 Métodos públicos (accesibles desde controllers)
     // =============================
 
+
+
     //Registro de administrador
     async registerAdmin (data: any){
 
@@ -69,14 +71,14 @@ class AuthService{
         if(existeCompany) throw BadRequest("La empresa ya existe");
 
         // validar si correo electronico  ya esta registrado
-        const exiteEmail = await UserRepository.getUserByEmail(normalizedEmail);
-        if(exiteEmail) throw BadRequest("El correo ya esta registrado");
+        const existeEmail = await UserRepository.getUserByEmail(normalizedEmail);
+        if(existeEmail) throw BadRequest("El correo ya esta registrado");
 
         // validar longitud de contraseña
         if(password.length < 6) throw BadRequest("Contraseña debe tener minimo 6 caracteres");
 
         // seguir a haseas la contraseña
-        const hashed = await bcrypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         // crear empresa
         const company = await CompanyRepository.createCompany(companyName);
@@ -88,7 +90,7 @@ class AuthService{
             firstLastName,
             secondLastName,
             email: normalizedEmail,
-            password: hashed,
+            password: hashedPassword,
             role: "admin",
             company: company._id,
         };
@@ -96,14 +98,13 @@ class AuthService{
         // crear el usuario admin
         const user = await UserRepository.createUser(userData);
 
-        const token = this.generarToken(user._id.toString(), user.role, user.company._id.toString());
+        const token = this.generarToken(user._id.toString(), user.role, user.company?._id.toString());
 
         return {company, user, token};
 
     };
 
-    // login 
-
+    // login de 
     async login (email: string, password:string){
         const normalizedEmail = this.normalizarEmail(email);
         const user = await UserRepository.getUserByEmail(normalizedEmail);
@@ -112,39 +113,30 @@ class AuthService{
         const validPassword = await bcrypt.compare(password, user.password);
         if(!validPassword) throw Nofound("Email o contraseña incorrecta");
 
-        const token = this.generarToken(user._id.toString(), user.role, user.company._id.toString());
+        const token = this.generarToken(user._id.toString(), user.role, user.company?._id.toString());
 
-        return {token, user: user}
+        return {
+            message:"Incio de sesion exitoso",
+            user,
+            token
+        }
     };
 
-    // Update User 
+    // Update Users Company (admin. jefes, tecnicos) 
     async updateUser (idUser: string, data: any, files: any){
     
-
-        const {
-            firstName, 
-            secondName, 
-            firstLastName, 
-            secondLastName,
-            role,
-            codigoPais,
-            telefono,
-            email,
-            password,
-        } = data;
-
         console.log("Datos rebidos: " , data)
         console.log("Archivo recibido: ", files)
     
         // Normalizar si viene el email
-        if(typeof email == "string" && email.trim() != ""){
-            const normalizarEmail = this.normalizarEmail(email)
+        if(typeof data.email == "string" && data.email.trim() != ""){
+            const normalizarEmail = this.normalizarEmail(data.email)
             data.email = normalizarEmail;
         }
 
         // Validaciones si viene la contraseña hacemos hasd 
-        if(typeof password == "string" && password.trim() != ""){
-            const hasdhedPassword = await bcrypt.hash(password, 10);
+        if(typeof data.password == "string" && data.password.trim() != ""){
+            const hasdhedPassword = await bcrypt.hash(data.password, 10);
             data.password = hasdhedPassword
             //test
             console.log("Contraseña cambiada y encriptada:", hasdhedPassword);
@@ -190,6 +182,65 @@ class AuthService{
         const dataUpdate = await UserRepository.updateUser(idUser, data);
         console.log("resultado de la actualizascion: " ,dataUpdate)
         return dataUpdate
+    }
+
+    // Creacion de empleados por el admin (Jefes,Tecnicos)
+    async createUserByAdmin (data: any, adminId: any, companyId: any){
+
+        // desectructuracion de parametro data
+        const {
+            firstName,
+            secondName,
+            firstLastName,
+            secondLastName,
+            role,
+            telefono,
+            email,
+            password,
+        } = data;
+
+        // Validaciones de campos obligatorios
+        if( !firstName || !firstLastName || !role || !telefono || !email || !password ) throw BadRequest("Faltan campos por llenar")
+
+        // Normalizar email
+        const emailNormalizado = this.normalizarEmail(email);
+        // validar email
+        if(!this.esEmailValido(emailNormalizado)) throw BadRequest("Email no valido");
+
+        // validar si el mismo ususario correo esta registrado
+        const existeEmail = await UserRepository.getUserByEmail(emailNormalizado);
+        if(existeEmail) throw BadRequest("Email ya esta registrado");
+
+        // validar longitud de password
+        if(password.length < 6) throw BadRequest("Contraseña mimino 6 caracteres")
+        
+        // encriptar contraseña
+        const hasdhedPassword = await bcrypt.hash(password, 10);
+
+        if(!["jefe", "tecnico"].includes(role)) BadRequest("Rol no permitido");
+
+        const newUser: Partial<IUser> = {
+            firstName,
+            secondName,
+            firstLastName,
+            secondLastName,
+            role,
+            email:emailNormalizado,
+            password: hasdhedPassword,
+            company: companyId,
+            createBy: adminId,
+        };
+        
+        const user = await UserRepository.createUser(newUser);
+ 
+        // crear Token
+        const token = this.generarToken(user._id.toString(), user.role, user.company._id.toString());
+
+        return {
+            message: "Empleado creado correctamente",
+            user,
+            token,
+        }
     }
 
 };

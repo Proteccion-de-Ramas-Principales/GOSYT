@@ -4,7 +4,6 @@ import {Schema, model, Document, Types} from 'mongoose'
 
 export interface IUser extends Document{
     _id:Types.ObjectId,
-    company: Types.ObjectId;
     firstName: string;
     secondName?: string;
     firstLastName: string;
@@ -16,17 +15,14 @@ export interface IUser extends Document{
     codigoPais?: string;
     avatar?: string;
     avatarPublicId?: string,
+    company: Types.ObjectId,
+    createBy?: Types.ObjectId,
     createdAt: Date;
     updateAt: Date;
 }
 
 const userSchema = new Schema<IUser>(
     {
-        company:{
-            type: Schema.Types.ObjectId,
-            ref: "Company",
-            required: true,
-        },
         firstName:{type: String, required: true},
         secondLastName:{type: String},
         firstLastName:{type: String, required: true},
@@ -42,6 +38,14 @@ const userSchema = new Schema<IUser>(
         codigoPais:{type: String},
         avatar:{type: String},
         avatarPublicId: {type: String},
+        company:{
+            type: Schema.Types.ObjectId,
+            ref: "Company" // referencia al modelo de empresa
+        },
+        createBy:{
+            type: Schema.Types.ObjectId,
+            ref: "User" //referencia al usuario po Ej: Adm cuien crea usuarios 
+        },
 
     },
     {timestamps: true}

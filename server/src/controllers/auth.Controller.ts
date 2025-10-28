@@ -11,7 +11,7 @@
 
 
 import { Request, Response, NextFunction } from "express";
-import authServices from "../services/authServices";
+import authServices from "../services/auth.services";
 
 
 
