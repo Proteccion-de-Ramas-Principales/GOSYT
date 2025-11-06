@@ -1,0 +1,25 @@
+# 1️⃣ Usa una imagen base oficial de Node (ligera)
+FROM node:20
+
+# 2️⃣ Crea y usa el directorio de trabajo dentro del contenedor
+WORKDIR /app
+
+# Copiar package.json y package-lock.json
+# 3️⃣ Copia los archivos de dependencias (solo los necesarios para instalar)
+COPY package*.json ./
+
+# 4️⃣ Instala dependencias dentro del contenedor
+# Instalar dependencias (incluyendo dev)
+RUN npm install -g nodemon ts-node && npm install --legacy-peer-deps
+
+# Copiar el resto del código fuente
+# 5️⃣ Copia el resto del código fuente del backend
+COPY . .
+
+# Exponer puerto
+# 6️⃣ Expón el puerto del servidor (asegúrate que coincida con el usado en app)
+EXPOSE 4000
+
+# Comando para desarrollo
+# 7️⃣ Comando por defecto para desarrollo (con nodemon)
+CMD ["npm", "run", "dev"]
