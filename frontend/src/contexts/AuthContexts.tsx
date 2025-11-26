@@ -1,9 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
-import  React, { createContext, useContext, useMemo, useState, useEffect } from 'react';
+import React, { createContext, useContext, useMemo, useState, useEffect, use } from 'react';
+import { useAuthApi } from '../hooks/UseAuthApi.js';
 
 
 interface User {
     _id: string,
+    company: {
+        _id: string,
+        name: string,
+    }
     firstName: string,
     secondName?: string,
     firstLastName?: string,
@@ -12,15 +17,17 @@ interface User {
     codigoPais?: string,
     telefono?: string,
     email?: string,
-    password?:string,
-    avatar? : string,
+    password?: string,
+    avatar?: string,
 }
 
-interface AuthContextType{
+interface AuthContextType {
     user: User | null;
+    employess: User[];
     token: string | null;
     isAuthenticated: boolean;
     setUser: (user: User | null) => void;
+    setEmployess: (employess: User[]) => void;
     setToken: (token: string | null) => void;
     logout: () => void;
 }
@@ -29,50 +36,65 @@ interface AuthContextType{
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-interface AuthProviderProps{
+interface AuthProviderProps {
     children: React.ReactNode;
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const [user, setUser] = useState<User | null>(null);
-    const [token, setToken] = useState<string |null>(null);
+    const [employess, setEmployess] = useState<User[]>([]);
+    const [token, setToken] = useState<string | null>(null);
+    const { getAllUsersByCompany } = useAuthApi();
 
     // Obtener token y usuario del localstorage enviado del login.Demo
-    useEffect(() => { 
-        const t = localStorage.getItem('token');    
-        const u = localStorage.getItem('user'); 
-        if (t && u) {   
-            setToken(t);  
-            try { 
-            setUser(JSON.parse(u)); 
-            } catch { 
-            setUser(null);  
-            } 
+    useEffect(() => {
+        const t = localStorage.getItem('token');
+        const u = localStorage.getItem('user');
+        if (t && u) {
+            setToken(t);
+            try {
+                setUser(JSON.parse(u));
+            } catch {
+                setUser(null);
+            }
         }
     }, []);
+
+    // Obtener todos los empleados de la empresa 
+    useEffect(() => {
+        if (user?.company?._id && user?.role === 'admin') {
+            getAllUsersByCompany(user?.company._id)
+                .then(setEmployess)
+                .catch(err => console.error("Error cargando empleados", err));
+        }
+    }, [user]);
 
     // Borrar del localstorage y cerrar sesion
     const logout = () => {
         setUser(null);
         setToken(null);
+        setEmployess([]);
         localStorage.removeItem('token');
         localStorage.removeItem('user');
     };
 
     // Saber si hay sesión activa
-    const isAuthenticated  = !!token || !!user;
+    const isAuthenticated = !!token || !!user;
+
 
     // useMemo: evita recalcular el valor del contexto en cada render
     const value = useMemo(
         () => ({
             user,
+            employess,
             token,
             isAuthenticated,
             logout,
+            setEmployess,
             setUser,
             setToken,
         }),
-            [user, token, isAuthenticated]
+        [user, employess, token, isAuthenticated]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -81,7 +103,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 export const useAuth = (): AuthContextType => {
 
     const context = useContext(AuthContext);
-    if(!context){
+    if (!context) {
         throw new Error("useAuth debe usarse dentro de un AuthProvider")
     };
     return context

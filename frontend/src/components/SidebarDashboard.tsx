@@ -14,7 +14,7 @@ import { useAuth } from "../contexts/AuthContexts";
 //hook capitalizing
 import { capFirst } from "../hooks/capitalizing";
 
-const Sidebar = () => {
+const SidebarDashboard = () => {
     const {user, logout} = useAuth();
 
     const handleSubmit = logout;
@@ -25,9 +25,12 @@ const Sidebar = () => {
             className={` bg-gray-700 xl:h-[100vh] overflow-y-scroll fixed  xl:w-auto h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
         >
             <div className=" mt-[100px]">
-                <h1 className="text-center text-2xl font-bold text-white mb-10">
-                    Dashboard del <span className=" text-2xl  ">{capFirst(user?.role)}</span>
+                <h1 className="text-center text-2xl font-extrabold text-white mb-10">
+                    {user?.company?.name}
                 </h1>
+                <h4 className="text-center text-2xl font-bold text-white mb-10">
+                    Dashboard del <span className=" text-2xl  ">{capFirst(user?.role)}</span>
+                </h4>
                 <ul>
                     <li>
                         <Link
@@ -37,31 +40,35 @@ const Sidebar = () => {
                             <RiHome4Line className="text-green-500" /> Inicio
                         </Link>
                     </li>
-                    <li>
-                        <Link
-                            to="/"
-                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
-                        >
-                            <RiAddLargeFill className="text-green-500" /> Crear Orden
-                        </Link>
-                    </li>
-                    <li>
-                        <Link
-                            to="/dashboard/created-empleado"
-                            className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
-                        >
-                            <RiAddLargeFill className="text-green-500" /> Crear empleado
-                        </Link>
-                    </li>
-                    <li>
-                        <Link
-                            to="/"
-                            className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
-                        >
-                            <RiBarChart2Line className="text-green-500" /> Analíticas
-                        </Link>
-                    </li>
-
+                    { user?.role == "admin" ?
+                        <>
+                            <li>
+                                <Link
+                                    to="/"
+                                    className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                >
+                                <RiAddLargeFill className="text-green-500" /> Crear Orden
+                                </Link>
+                            </li>                       
+                            <li>
+                                <Link
+                                    to="/dashboard/created-empleado"
+                                    className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                >
+                                    <RiAddLargeFill className="text-green-500" /> Crear empleado
+                                </Link>
+                            </li>
+                            <li>
+                            <Link
+                                to="/"
+                                className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                            >
+                                <RiAddLargeFill className="text-green-500" /> Crear Orden
+                            </Link>
+                            </li>
+                        </>
+                            : ""
+                    }    
                     <li>
                         <Link
                             to="/tickets"
@@ -94,4 +101,4 @@ const Sidebar = () => {
 );
 };
 
-export default Sidebar;
+export default SidebarDashboard;

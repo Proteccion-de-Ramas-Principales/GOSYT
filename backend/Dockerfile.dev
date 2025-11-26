@@ -1,25 +1,26 @@
-# 1️⃣ Usa una imagen base oficial de Node (ligera)
-FROM node:20
+# Usa una imagen base oficial de Node (ligera)
+FROM node:20-alpine
 
-# 2️⃣ Crea y usa el directorio de trabajo dentro del contenedor
+# Instalar dependencias del sistema necesarias
+RUN apk add --no-cache python3 make g++
+
+# Crear y usar el directorio de trabajo dentro del contenedor
 WORKDIR /app
 
-# Copiar package.json y package-lock.json
-# 3️⃣ Copia los archivos de dependencias (solo los necesarios para instalar)
-COPY package*.json ./
+# Copiar package.json
+COPY package.json ./
 
-# 4️⃣ Instala dependencias dentro del contenedor
-# Instalar dependencias (incluyendo dev)
-RUN npm install -g nodemon ts-node && npm install --legacy-peer-deps
+# Instalar dependencias globales
+RUN npm install -g nodemon ts-node typescript
 
 # Copiar el resto del código fuente
-# 5️⃣ Copia el resto del código fuente del backend
 COPY . .
 
+# Instalar dependencias del proyecto (si no existen)
+RUN if [ ! -d "node_modules" ]; then npm install; fi
+
 # Exponer puerto
-# 6️⃣ Expón el puerto del servidor (asegúrate que coincida con el usado en app)
 EXPOSE 4000
 
 # Comando para desarrollo
-# 7️⃣ Comando por defecto para desarrollo (con nodemon)
 CMD ["npm", "run", "dev"]

@@ -1,10 +1,9 @@
 
 import React, { use, useEffect, useState } from "react"
-import { RiEdit2Line } from "react-icons/ri";
 import { INPUT_CONFIG } from "../constants/inputConfing";
 import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
-import { Files } from "lucide-react";
+
 
 
 interface FormEmpleadoProps{
@@ -15,11 +14,11 @@ interface FormEmpleadoProps{
 }
 
 
-export  function FormEmpleado({mode="create"} : FormEmpleadoProps){
+export  function MainForm({mode="create"} : FormEmpleadoProps){
 
 
     const {user, setUser} = useAuth();
-    const {actualizarPerfil, registerEmployee} = useAuthApi();
+    const {updateProfile, registerEmployee} = useAuthApi();
     const [form, setForm] = useState<Record<string, string | File | null>>({});
     const [loading, setLoading] = useState<boolean>(false);
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -95,13 +94,13 @@ export  function FormEmpleado({mode="create"} : FormEmpleadoProps){
                 if(!id) throw new Error("El Usuario no esta Autenticado")
 
                 if(data instanceof FormData){
-                    const response = await actualizarPerfil(id, data, {
+                    const response = await updateProfile(id, data, {
                         success:"Perfil Actualizado",
                         errorTitle:"Error al actualizar perfil"
                     });
-                    if(response?.user) setUser(response.user);
+                    if(response?.user) setUser(response.user );
                 }else{
-                    const response = await actualizarPerfil(id, data,{
+                    const response = await updateProfile(id, data,{
                         success:"Perfil Actualizado",
                         errorTitle:"Error al actualizar perfil"
                     });
@@ -156,7 +155,7 @@ export  function FormEmpleado({mode="create"} : FormEmpleadoProps){
     }
 
     return (
-        <form onSubmit={handleSubmit} className=" lg:w-[800px] m-auto  grid bg-white shadow-lg p-4 rounded-2xl grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+        <form onSubmit={handleSubmit} className=" w-[80%] m-auto  grid bg-white shadow-lg p-4 rounded-2xl grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
             
             {/**Input Dinamicos */}
             {Object.values(INPUT_CONFIG)

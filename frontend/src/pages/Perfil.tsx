@@ -1,4 +1,4 @@
-import FormularioUpdate from "../components/FormularioUpdate"
+import FormularioUpdate from "./UpdateData"
 
 export default function Perfil() {
  

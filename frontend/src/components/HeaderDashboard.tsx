@@ -10,9 +10,9 @@ import { Link } from 'react-router-dom';
 
 
 export default function HeaderDashboard() {
-  const {user} = useAuth();
+  const {user, logout} = useAuth();
 
-
+  const handleSubmit = logout;
 
   
   return (
@@ -110,10 +110,13 @@ export default function HeaderDashboard() {
             </Link>
           </MenuItem>
           <MenuItem>
-            <Link to="/configuracion" className=' rounded-lg transition-colors text-gray-600  flex items-center gap-x-4 py-2 px-6 flex-1'>
+            <button  
+              className='  rounded-lg transition-colors text-gray-600  flex items-center gap-x-4 py-2 px-6 flex-1 cursor-pointer'
+              onClick={handleSubmit}
+            >
               <RiLogoutCircleRLine/>
               <span>Cerrar sesion</span>
-            </Link>
+            </button>
           </MenuItem>
       </Menu>
       </nav>

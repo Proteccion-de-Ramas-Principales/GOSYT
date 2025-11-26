@@ -1,0 +1,20 @@
+export interface Iuser{
+    _id: string;
+    firstName: string;
+    secondName?: string;
+    firstLastName: string;
+    secondLastName?: string;
+    email: string;
+    role: "admin" | "jefe" | "tecnico";
+    company: {
+        name:string;
+    };
+    codigoPais?: string;
+    telefono?: string;
+    avatar?: string;
+}
+
+export interface ILoginResponse {
+    token: string;
+    user: Iuser;
+}

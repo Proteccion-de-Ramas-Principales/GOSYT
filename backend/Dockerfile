@@ -1,5 +1,5 @@
 #Imagen base de Node
-FROM node:18 AS build
+FROM node:20-alpine AS build
 
 #Directorio de trabajo dentro del contenedor
 WORKDIR /app

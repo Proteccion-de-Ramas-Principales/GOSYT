@@ -1,9 +1,9 @@
-import {Schema, model, Document, Types} from 'mongoose'
-
+import { Schema, model, Document, Types } from 'mongoose'
+import bcrypt from 'bcryptjs'
 // Creacion y vinculacion de cada usuario a una empresa y control de los roles
 
-export interface IUser extends Document{
-    _id:Types.ObjectId,
+export interface IUser extends Document {
+    _id: Types.ObjectId,
     firstName: string;
     secondName?: string;
     firstLastName: string;
@@ -23,33 +23,41 @@ export interface IUser extends Document{
 
 const userSchema = new Schema<IUser>(
     {
-        firstName:{type: String, required: true},
-        secondLastName:{type: String},
-        firstLastName:{type: String, required: true},
-        secondName:{type: String},
-        email:{type: String, required: true, unique: true, lowercase: true},
-        password:{type:String, required:true, minLength: 6},
-        role:{
-            type:String,
+        firstName: { type: String, required: true },
+        secondLastName: { type: String },
+        firstLastName: { type: String, required: true },
+        secondName: { type: String },
+        email: { type: String, required: true, unique: true, lowercase: true },
+        password: { type: String, required: true, minLength: 6 },
+        role: {
+            type: String,
             enum: ["admin", "jefe", "tecnico"],
             default: "tecnico",
         },
-        telefono:{ type: String},
-        codigoPais:{type: String},
-        avatar:{type: String},
-        avatarPublicId: {type: String},
-        company:{
+        telefono: { type: String },
+        codigoPais: { type: String },
+        avatar: { type: String },
+        avatarPublicId: { type: String },
+        company: {
             type: Schema.Types.ObjectId,
             ref: "Company" // referencia al modelo de empresa
         },
-        createBy:{
+        createBy: {
             type: Schema.Types.ObjectId,
             ref: "User" //referencia al usuario po Ej: Adm cuien crea usuarios 
         },
 
     },
-    {timestamps: true}
+    { timestamps: true }
 );
+
+// Metodo para comparar contraseñas
+userSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
+    return await bcrypt.compare(candidatePassword, this.password);
+};
+
+
+
 
 export const User = model<IUser>("User", userSchema);
 

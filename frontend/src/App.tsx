@@ -6,7 +6,7 @@ import {LoginDemo} from './Auth/Login.Demo'
 import LayoutDashboard from './layout/LayoutDashboard'
 import HomeDashboard from './pages/HomeDashboard'
 import Perfil from './pages/Perfil'
-import { CreatedEmpleado } from './pages/CreatedEmpleado'
+import { CreatedEmployee } from './pages/CreatedEmployee'
 import NotFound from './pages/NotFound'
 import { PrivateRoute } from './utils/PrivateRoutes'
 
@@ -36,7 +36,7 @@ function App() {
             <Route path='/dashboard' element={<LayoutDashboard/>}>
               <Route index element={<HomeDashboard/>}/>
               <Route path='/dashboard/perfil' element={<Perfil/>}/>
-              <Route path='/dashboard/created-empleado' element={<CreatedEmpleado/>}/>
+              <Route path='/dashboard/created-empleado' element={<CreatedEmployee/>}/>
             </Route>
           </Route>
 

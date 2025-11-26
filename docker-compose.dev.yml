@@ -1,27 +1,35 @@
 services:
   mongo:
-    image: mongo
+    image: mongo:7
     container_name: mongo_db_dev
     ports:
       - "27017:27017"
     volumes:
-      - ./data:/data/db
-
+      - mongo_dev_data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
   backend:
-    build: 
+    build:
       context: ./backend
-      dockerfile: Dockerfile.dev 
+      dockerfile: Dockerfile.dev
     container_name: backend_dev
     ports:
       - "4000:4000"
     env_file:
       - ./backend/.env
     volumes:
-      - ./backend/src:/app/src
+      - ./backend:/app
       - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - NODE_ENV=development
     command: npm run dev
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
 
   frontend:
     build:
@@ -37,3 +45,5 @@ services:
     depends_on:
       - backend
 
+volumes:
+  mongo_dev_data:

@@ -1,10 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { RiEdit2Line } from "react-icons/ri";
+
 import { useAuth } from "../contexts/AuthContexts";
-import { useAuthApi } from "../hooks/UseAuthApi";
-import { INPUT_CONFIG } from "../constants/inputConfing";
-import DetailProfile from "./DetailProfile";
-import { FormEmpleado } from "./FormEmpleado";
+import DetailProfile from "../components/DetailProfile";
+import { MainForm } from "../components/MainForm";
 
 
 
@@ -41,18 +38,18 @@ import { FormEmpleado } from "./FormEmpleado";
 
 // }
 
-interface FormState{
-    [key: string]: string | File | null;
-}
+// interface FormState{
+//     [key: string]: string | File | null;
+// }
 
 
-export default function FormularioUpdate() {
-    const { user, setUser } = useAuth();
+export default function UpdateData() {
+    const { user} = useAuth();
 
     // Formulario unificado
     // ✅ 2. Estado inicial del form (puede venir vacío si user no está cargado aún) 
-    const [form, setForm] = useState<FormState>({});
-    const [loading, setLoading] = useState<boolean>(false);
+    // const [form, setForm] = useState<FormState>({});
+    // const [loading, setLoading] = useState<boolean>(false);
 
    // Cargar el usuario inicial cuando cambie el usuario contexto
    // ✅ 3. Sincroniza el form si el user cambia (por ejemplo, después de actualizar perfil o login)
@@ -203,27 +200,26 @@ export default function FormularioUpdate() {
             </div>
             <div className=" lg:w-2xs max-[640px]:m-auto ">
                 <div className="relative mb-2">
-                            <img 
-                                src={
-                                    user?.avatar ? user.avatar : "./public/avatarsinperfil.jpg"
-                                }
-                                alt={user?.firstName}
-                                className='w-40 h-40 h6 object-cover rounded-full '
-                            /> 
+                    <img 
+                        src={
+                            user?.avatar ? user.avatar : "./public/avatarsinperfil.jpg"
+                        }
+                        alt={user?.firstName}
+                        className='w-40 h-40 h6 object-cover rounded-full '
+                    /> 
                 </div>
                     <p className="text-gray-500 text-sm">file types: png, jpg, jpeg.</p>
             </div>
-
             {/* // Card detalles de perfil */}
             <DetailProfile/>
-
         </div>
 
         <hr className="my-8 border-gray-800/30 " />                             
         
-            <FormEmpleado
+            <MainForm
                 mode="edit"
             />
+            
         <hr className="my-8 border-gray-800/30 " />           
     </>
     );

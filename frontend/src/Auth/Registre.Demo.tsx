@@ -15,7 +15,7 @@ import { Link } from "react-router-dom";
 export default function RegistreDemo() {
 
   const [showPassword, setShowPassword] = useState(false);
-  const {loading, registrarAdmin} = useAuthApi();
+  const {loading, registerAdmin} = useAuthApi();
   const [form, setForm] = useState({
     companyName: "",
     firstName: "",
@@ -67,7 +67,7 @@ export default function RegistreDemo() {
     console.log("me distes clik", Array.from(fd.entries()));
 
     try {
-        const data = await registrarAdmin (
+        const data = await registerAdmin (
         fd,
         {
           success: ` ${form.companyName} Te registrastes con exito disfruta del demo de Gosyt`,

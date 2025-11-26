@@ -2,23 +2,38 @@
 
 import { Request, Response, NextFunction } from "express";
 import authServices from "../services/auth.services";
+import userServices from "../services/user.services";
 
 
 class UserController {
 
-    async createUserByAdmin (req: Request, res:Response, nex: NextFunction){
+    // Crear empleado por admin
+    async createUserByAdmin(req: Request, res: Response, next: NextFunction) {
 
         try {
             const adminId = (req as any).user._id;
             const companyId = (req as any).user.company._id;
 
             const result = await authServices.createUserByAdmin(req.body, adminId, companyId);
-            res.status(201).json({result});
+            res.status(201).json({ result });
             console.log("dastos recibidos del servidor: ", result)
         } catch (error: any) {
-            nex(error);
+            next(error);
         }
 
+    }
+
+    // obtener todos los empleados de una empresa
+    async getAllUserByCompany(req: Request, res: Response, next: NextFunction) {
+        try {
+            const companyId = (req as any).params.companyId;
+            console.log("id de la empresa desde el controller:", companyId)
+            const result = await userServices.getAllUsersByCompnay(companyId);
+            res.status(200).json({ result });
+            console.log("resultado", result);
+        } catch (error: any) {
+            next(error);
+        }
     }
 }
 

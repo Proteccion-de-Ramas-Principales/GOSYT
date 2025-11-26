@@ -1,0 +1,9 @@
+{
+    "compilerOptions": {
+        "transpileOnly": true
+    },
+    "ts-node": {
+        "transpileOnly": true,
+        "files": true
+    }
+}

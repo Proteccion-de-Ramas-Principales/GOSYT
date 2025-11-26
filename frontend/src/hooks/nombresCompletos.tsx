@@ -1,4 +1,3 @@
-import type { A } from "framer-motion/dist/types.d-DsEeKk6G";
 
 export const nombreCompleto = (u: any) => {
     const n1 = u?.firstName ?? "";
@@ -9,7 +8,7 @@ export const nombreCompleto = (u: any) => {
 
 }
 
-export const apellidoCompleto = (u: any) =>{
+export const apellidoCompleto = (u: any) => {
     const p1 = u?.firstLastName ?? "";
     const p2 = u?.secondLastName ?? "";
     const full = `${p1} ${p2}`;

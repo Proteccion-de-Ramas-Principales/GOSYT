@@ -7,33 +7,34 @@ class UserRepository {
     //Crear ususario (ADM, JEFE, TECNICO)
     async createUser(data: Partial<IUser>): Promise<IUser> {
         const user = new User(data);
-        return await user.save();
+        const savedUser = await user.save();
+        return savedUser.populate("company", "name");
     }
 
     // obtener usuario por id
     async getUserById(id: string): Promise<IUser | null>  {
-        return await User.findById(id);
+        return await User.findById(id).populate("company", "name");
     }
 
     // obtener todos los usuarios de una empresa
     async getAllUserByCompany(companyId: string): Promise<IUser[]>{
-        return await User.find({company: companyId});
+        return await User.find({company: companyId}).populate("company", "name");
     }
 
     // Buscar por correo
     async getUserByEmail(email: string): Promise<IUser | null>{
-        return await User.findOne({email})
+        return await User.findOne({email}).populate("company", "name");
     }
 
     // Actualizar Usuario 
 
     async updateUser(id: string, data: Partial<IUser>): Promise<IUser | null>{
-        return await User.findByIdAndUpdate(id, data, {new: true});
+        return await User.findByIdAndUpdate(id, data, {new: true}).populate("company", "name");
     }
 
     // Eliminar usuario
     async deleteUser(id: string): Promise<IUser | null>{
-    return await User.findByIdAndDelete(id);
+    return await User.findByIdAndDelete(id).populate("company", "name");
     }
 }
 
