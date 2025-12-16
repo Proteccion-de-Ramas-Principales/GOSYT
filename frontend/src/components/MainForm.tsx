@@ -1,178 +1,179 @@
 
-import React, { use, useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import { INPUT_CONFIG } from "../constants/inputConfing";
 import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
 
 
 
-interface FormEmpleadoProps{
-//     id?: string;
-// initialData?: Record<string, any>  | null; //Datos iniciales (opcional)
-//     onSubmit: (data: FormData | Record<string, any>) => Promise<void>; //funcion externa para enviar los datos
+interface FormEmpleadoProps {
+    //     id?: string;
+    // initialData?: Record<string, any>  | null; //Datos iniciales (opcional)
+    //     onSubmit: (data: FormData | Record<string, any>) => Promise<void>; //funcion externa para enviar los datos
     mode?: "create" | "edit";  // modo del formulario
 }
 
 
-export  function MainForm({mode="create"} : FormEmpleadoProps){
+export function MainForm({ mode = "create" }: FormEmpleadoProps) {
 
 
-    const {user, setUser} = useAuth();
-    const {updateProfile, registerEmployee} = useAuthApi();
+    const { user, setUser } = useAuth();
+    const { updateProfile, registerEmployee } = useAuthApi();
     const [form, setForm] = useState<Record<string, string | File | null>>({});
     const [loading, setLoading] = useState<boolean>(false);
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
 
-      // Crear el evento Onchange que utilizara cada input para obtenre nombre:valor
-        const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const {name, value} = e.target;
+    // Crear el evento Onchange que utilizara cada input para obtenre nombre:valor
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
 
-            setForm((prev) => ({...prev, [name]: value}));
-        };
+        setForm((prev) => ({ ...prev, [name]: value }));
+    };
 
-        // Crear el evento change de files para avatar 
-        const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const file = e.target.files?.[0];
-            if (file){
-                setAvatarFile(file);
-                setForm((prev) => ({...prev, avatar: file}));
+    // Crear el evento change de files para avatar 
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setAvatarFile(file);
+            setForm((prev) => ({ ...prev, avatar: file }));
+        }
+    };
+
+    // Cargar los datos inciales si los hay (para modo editar)
+    if (mode == "edit") {
+        useEffect(() => {
+            if (user) {
+                setForm({
+                    id: user?._id || "",
+                    firstName: user?.firstName || '',
+                    secondName: user?.secondName || '',
+                    firstLastName: user?.firstLastName || '',
+                    secondLastName: user?.secondLastName || '',
+                    // NO cargar email ni password para que aparezcan vacíos
+                    email: '',
+                    role: user?.role || '',
+                    telefono: user?.telefono || '',
+                    password: '',
+                    avatar: user?.avatar || null,
+                })
             }
-        };
+        }, [user]);
+    }
 
-           // Cargar los datos inciales si los hay (para modo editar)
-        if(mode == "edit"){
-            useEffect(()=>{
-                if(user){
-                    setForm({
-                        id: user?._id || "",
-                        firstName: user?.firstName || '',
-                        secondName: user?.secondName || '',
-                        firstLastName: user?.firstLastName || '',
-                        secondLastName: user?.secondLastName || '',
-                        email: user?.email || '',
-                        role: user?.role || '',
-                        telefono: user?.telefono || '',
-                        password: '',
-                        avatar: user?.avatar || null,
-                    })
-                }    
-            },[user]);
-        }   
-        
     // Carga de datos recoleccion
-    const builFormData = (): FormData | Record<string, string | File | null>  => {
+    const builFormData = (): FormData | Record<string, string | File | null> => {
         const hisFile = form.avatar instanceof File;
-        if(hisFile){
+        if (hisFile) {
             const formData = new FormData;
-            Object.entries(form).forEach(([key, value])=>{
-                if(value !== null && value !== ""){
+            Object.entries(form).forEach(([key, value]) => {
+                if (value !== null && value !== "") {
                     formData.append(key, value as any);
 
                 }
             });
             return formData;
-        }else {
-            const payload = {...form};
+        } else {
+            const payload = { ...form };
             delete payload.avatar;
             return payload;
         }
     }
-    
 
-        // logica para enviar datos
 
-    const handleSubmit = async (e: React.FormEvent)=>{
+    // logica para enviar datos
 
-        if(mode === "edit"){    
+    const handleSubmit = async (e: React.FormEvent) => {
+
+        if (mode === "edit") {
             e.preventDefault();
             setLoading(true);
             console.log("entramos en actualizar")
             try {
                 const data = builFormData();
                 const id = user?._id;
-                if(!id) throw new Error("El Usuario no esta Autenticado")
+                if (!id) throw new Error("El Usuario no esta Autenticado")
 
-                if(data instanceof FormData){
+                if (data instanceof FormData) {
                     const response = await updateProfile(id, data, {
-                        success:"Perfil Actualizado",
-                        errorTitle:"Error al actualizar perfil"
+                        success: "Perfil Actualizado",
+                        errorTitle: "Error al actualizar perfil"
                     });
-                    if(response?.user) setUser(response.user );
-                }else{
-                    const response = await updateProfile(id, data,{
-                        success:"Perfil Actualizado",
-                        errorTitle:"Error al actualizar perfil"
+                    if (response?.user) setUser(response.user);
+                } else {
+                    const response = await updateProfile(id, data, {
+                        success: "Perfil Actualizado",
+                        errorTitle: "Error al actualizar perfil"
                     });
-                    if(response?.user) setUser(response.user);
+                    if (response?.user) setUser(response.user);
 
-                }  
-                    
+                }
+
             } catch (error) {
                 console.log("error al enviar formulario")
-            }finally{
+            } finally {
                 setLoading(false)
             }
-        }else {
+        } else {
 
             e.preventDefault();
             console.log("estado actual de form", form)
-        
+
 
             try {
                 const data = builFormData();
                 console.log("Datos contruidos: ", data)
-                if(data instanceof FormData){
-                    for(let par of data.entries()){
+                if (data instanceof FormData) {
+                    for (let par of data.entries()) {
                         console.log("for", par[0], par[1])
 
                     }
                     const response = await registerEmployee(data, {
-                        success:"Empleado Creado",
-                        errorTitle:"Error al crear empleado"
+                        success: "Empleado Creado",
+                        errorTitle: "Error al crear empleado"
                     });
 
                     console.log("respuesta del servidor: ", response)
-                    
-                }else{
+
+                } else {
                     const response = await registerEmployee(data, {
-                        success:"Empleado Creado",
-                        errorTitle:"Error al crear empleado"
+                        success: "Empleado Creado",
+                        errorTitle: "Error al crear empleado"
                     });
                     console.log("respuesta del servidor: ", response)
                 }
-                
+
             } catch (error) {
                 console.log("Error al enviar formulario")
                 console.log("se recibio datos", builFormData())
-                
-            } finally{
+
+            } finally {
                 setLoading(false);
             }
-            
+
 
         }
     }
 
     return (
         <form onSubmit={handleSubmit} className=" w-[80%] m-auto  grid bg-white shadow-lg p-4 rounded-2xl grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-            
+
             {/**Input Dinamicos */}
             {Object.values(INPUT_CONFIG)
-                .filter((input) => input.name !== "avatar" )
+                .filter((input) => input.name !== "avatar")
                 .map((input) => (
                     <div key={input.name} className="flex flex-col">
                         <label htmlFor={input.name} className="text-gray-500 font-semibold mb-1 flex items-center gap-1">
-                            {input.label} <span className="text-red-500">*</span>    
+                            {input.label} <span className="text-red-500">*</span>
                         </label>
                         <input
-                            id={input.name} 
+                            id={input.name}
                             type={input.type}
                             name={input.name}
                             placeholder={input.placeholder}
                             required={input.required}
                             value={form[input.name] as string || ""}
-                            autoComplete={input.name == "password" ? "current-password": "on"}
+                            autoComplete={input.name == "password" ? "new-password" : "off"}
                             onChange={handleChange}
                             className="p-3 bg-amber-50 rounded-lg text-gray-800 border border-transparent focus:border-amber-500 focus:ring-2 focus:ring-green-600 transition-all placeholder:text-gray-300"
                         />
@@ -180,16 +181,16 @@ export  function MainForm({mode="create"} : FormEmpleadoProps){
                 ))
             }
             <div className="flex flex-col">
-                <label 
+                <label
                     htmlFor="avatar"
                     className="text-gray-500 font-semibold mb-1 flex items-center gap-1"
                 >
                     foto perfil
                 </label>
-                <input 
+                <input
                     id="avatar"
                     type="file"
-                    name="avatar" 
+                    name="avatar"
                     onChange={handleFileChange}
                     className="p-3 bg-amber-50 rounded-lg text-gray-800 border border-transparent focus:border-amber-500 focus:ring-2 focus:ring-green-600 transition-all placeholder:text-gray-300"
                 />

@@ -44,15 +44,15 @@ import { MainForm } from "../components/MainForm";
 
 
 export default function UpdateData() {
-    const { user} = useAuth();
+    const { user } = useAuth();
 
     // Formulario unificado
     // ✅ 2. Estado inicial del form (puede venir vacío si user no está cargado aún) 
     // const [form, setForm] = useState<FormState>({});
     // const [loading, setLoading] = useState<boolean>(false);
 
-   // Cargar el usuario inicial cuando cambie el usuario contexto
-   // ✅ 3. Sincroniza el form si el user cambia (por ejemplo, después de actualizar perfil o login)
+    // Cargar el usuario inicial cuando cambie el usuario contexto
+    // ✅ 3. Sincroniza el form si el user cambia (por ejemplo, después de actualizar perfil o login)
     // useEffect(()=>{
     //     if(user){
     //         setForm((f) => ({
@@ -98,16 +98,16 @@ export default function UpdateData() {
     //         setLoading(false);
     //         return;
     //     }//🔹Seguridad extra si no viene _id del user
-  
 
-    
+
+
     //  // ✅ 5. Evento del submit enviando al bakend
     // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) =>  {
     //     e.preventDefault();
 
     //     console.log("me distes click");
     //     setLoading(true);
-        
+
     //     const id = user?._id;
     //     if (!id) {
     //         console.warn("El usuario no tiene ID, no se puede actualizar");
@@ -117,7 +117,7 @@ export default function UpdateData() {
 
 
     //     const formData = new FormData();
-        
+
     //     // 🔹 ingreso de campos al formDato clasico
     //     // formData.append("firstName", form.firstName);
     //     // formData.append("secondName", form.secondName);
@@ -143,13 +143,13 @@ export default function UpdateData() {
     //     console.log("form.avatar:", form.avatar);
     //     console.log("Es File:", form.avatar instanceof File);
     //     console.log("formdata para enviar; ", [...formData.entries()])
-        
+
     //     // 🔹 Añadir avatar si se cambió
     //     //if(avatarFile) formData.append("avatar", avatarFile)
-        
+
     //     // // 🔹 Añadir contraseña si se cambió
     //     // if (form.password && form.password.trim() != "") formData.append("password", form.password);
-        
+
     //     try {
 
     //         const response = await actualizarPerfil(
@@ -187,40 +187,40 @@ export default function UpdateData() {
     //         </div>
     //     );
     // };
-    
+
 
     return (
-    <>
-        {/* // Avatar carga de imagen y informacion de perfil */}
-        <div className="flex items-center mb-8   gap-3 max-[640px]:flex max-[640px]:flex-col max-[640px]:p-4 ">
-            <div className="w-1/4">
-                <p className="text-gray-500 text-2xl font-bold">
-                    Avatar
-                </p>
-            </div>
-            <div className=" lg:w-2xs max-[640px]:m-auto ">
-                <div className="relative mb-2">
-                    <img 
-                        src={
-                            user?.avatar ? user.avatar : "./public/avatarsinperfil.jpg"
-                        }
-                        alt={user?.firstName}
-                        className='w-40 h-40 h6 object-cover rounded-full '
-                    /> 
+        <>
+            {/* // Avatar carga de imagen y informacion de perfil */}
+            <div className="flex items-center mb-8   gap-3 max-[640px]:flex max-[640px]:flex-col max-[640px]:p-4 ">
+                <div className="w-1/4">
+                    <p className="text-gray-500 text-2xl font-bold">
+                        Avatar
+                    </p>
                 </div>
+                <div className=" lg:w-2xs max-[640px]:m-auto ">
+                    <div className="relative mb-2">
+                        <img
+                            src={
+                                user?.avatar ? user.avatar : "./public/avatarsinperfil.jpg"
+                            }
+                            alt={user?.firstName}
+                            className='w-40 h-40 h6 object-cover rounded-full '
+                        />
+                    </div>
                     <p className="text-gray-500 text-sm">file types: png, jpg, jpeg.</p>
+                </div>
+                {/* // Card detalles de perfil */}
+                <DetailProfile />
             </div>
-            {/* // Card detalles de perfil */}
-            <DetailProfile/>
-        </div>
 
-        <hr className="my-8 border-gray-800/30 " />                             
-        
+            <hr className="my-8 border-gray-800/30 " />
+
             <MainForm
                 mode="edit"
             />
-            
-        <hr className="my-8 border-gray-800/30 " />           
-    </>
+
+            <hr className="my-8 border-gray-800/30 " />
+        </>
     );
 }

@@ -58,25 +58,26 @@ export function CreatedEmployee() {
         <>
             {/* Section crear empleados y lista de empleados existentes */}
 
-            <section className="h-full lg:ml-[295px] sm:ml-[5px] grid lg:grid-cols-2 sm:grid-cols-1 gap-2.5 mt-2">
-                <button onClick={toggleEmployeeList}> {showEmployeeList ? "Ocultar Empleados" : "Mostrar Empleados"} </button>
-                <div className="p-4 w-full h-auto">
-                    <div>
-                        <h2 className="font-bold">Lista empleados existentes</h2>
-                    </div>
-                    <div className="mb-2 flex gap-2 p-2 items-center justify-center">
-                        <label htmlFor="buscar">Buscar empleado:</label>
-                        <input
-                            id="buscar"
-                            type="text"
-                            placeholder="Nombre de empleado..."
-                            className="bg-white p-2 rounded-2xl"
-                        />
-                    </div>
+            <section className="flex w-full bg-amber-200 lg:ml-[295px] sm:ml-[5px]  gap-2.5 mt-2">
+                <button
+                    onClick={toggleEmployeeList}
+                    className="w-[700px] h-[50px] bg-blue-500 text-white p-2 rounded-2xl cursor-pointer hover:bg-blue-600 transition-colors">
+                    {showEmployeeList ? "Ocultar Empleados" : "Mostrar todos los empleados"}
+                </button>
+                <div className="mb-2 w-auto flex gap-2 p-2 items-center justify-center">
+                    <label htmlFor="buscar">Buscar empleado:</label>
+                    <input
+                        id="buscar"
+                        type="text"
+                        placeholder="Nombre de empleado..."
+                        className="bg-white p-2 rounded-2xl"
+                    />
+                </div>
+                <div className="p-4 w-full h-auto flex">
                     {/* Aqui va el componentes card lista de empleados si showEmployeeList es true */}
                     {
                         showEmployeeList && (
-                            <div className="overflow-y-scroll h-full lg:max-h-[600px] max-[1023px]:h-[350px] ">
+                            <div className="overflow-y-scroll h-full shadow-2xl bg-black/50 rounded-2xl p-2 lg:max-h-[600px] max-[1023px]:h-[350px] ">
                                 <ol className="">
                                     {employess?.map((employee: any) => (
                                         <li key={employee._id} className="mb-1">
@@ -97,13 +98,13 @@ export function CreatedEmployee() {
                     }
 
                 </div>
-                <div>
-                    <h2 className="text-center font-bold text-2xl mb-4">Crear Nuevo Empleado para {user?.company.name}</h2>
-                    <MainForm
-                        mode="create"
-                    />
-                </div>
             </section>
+            <div>
+                <h2 className="text-center font-bold text-2xl mb-4">Crear Nuevo Empleado para {user?.company.name}</h2>
+                <MainForm
+                    mode="create"
+                />
+            </div>
         </>
     )
 }

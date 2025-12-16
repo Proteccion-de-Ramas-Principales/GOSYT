@@ -1,4 +1,4 @@
-export interface Iuser{
+export interface Iuser {
     _id: string;
     firstName: string;
     secondName?: string;
@@ -7,8 +7,9 @@ export interface Iuser{
     email: string;
     role: "admin" | "jefe" | "tecnico";
     company: {
-        name:string;
-    };
+        _id: string,
+        name: string,
+    }
     codigoPais?: string;
     telefono?: string;
     avatar?: string;

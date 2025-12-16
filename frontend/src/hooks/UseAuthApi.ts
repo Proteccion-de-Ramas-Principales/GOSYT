@@ -36,7 +36,7 @@ interface registerPayload extends Iuser { };
 
 // respuesta esparada par actulizar perfil
 interface updateResponse {
-  user: Iuser,
+  user?: Iuser,
 };
 
 

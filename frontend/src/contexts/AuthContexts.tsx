@@ -1,24 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useMemo, useState, useEffect, use } from 'react';
+import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
 import { useAuthApi } from '../hooks/UseAuthApi.js';
 
 
+
 interface User {
-    _id: string,
+    _id: string;
+    firstName: string;
+    secondName?: string;
+    firstLastName: string;
+    secondLastName?: string;
+    email: string;
+    role: "admin" | "jefe" | "tecnico";
     company: {
         _id: string,
         name: string,
     }
-    firstName: string,
-    secondName?: string,
-    firstLastName?: string,
-    secondLastName?: string,
-    role?: string,
-    codigoPais?: string,
-    telefono?: string,
-    email?: string,
-    password?: string,
-    avatar?: string,
+    codigoPais?: string;
+    telefono?: string;
+    avatar?: string;
 }
 
 interface AuthContextType {
