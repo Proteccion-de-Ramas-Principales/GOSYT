@@ -2,7 +2,7 @@
 import Button from './Button'
 
 export function CardEmpleados({
-    firtsName,
+    firstName,
     secondName,
     firstLastName,
     secondLastName,
@@ -10,7 +10,7 @@ export function CardEmpleados({
     role,
     telefono,
 }: {
-    firtsName: string,
+    firstName: string,
     secondName: string,
     firstLastName: string,
     secondLastName: string,
@@ -28,7 +28,7 @@ export function CardEmpleados({
             <div className="flex  w-full justify-between max-[400px]:flex-col  max-[1159px]:gap-2">
                 <div className=" flex flex-col h-full w-full ">
                     <p className="text-[12px]">
-                        <span>Nombre:</span> {firtsName} {secondName} {firstLastName} {secondLastName}
+                        <span>Nombre:</span> {firstName} {secondName} {firstLastName} {secondLastName}
                     </p>
                     <p className="text-[12px]" >
                         <span>Cargo:</span> {role}

@@ -17,7 +17,7 @@ interface FormEmpleadoProps {
 export function MainForm({ mode = "create" }: FormEmpleadoProps) {
 
 
-    const { user, setUser } = useAuth();
+    const { user, setUser, employess, setEmployess } = useAuth();
     const { updateProfile, registerEmployee } = useAuthApi();
     const [form, setForm] = useState<Record<string, string | File | null>>({});
     const [loading, setLoading] = useState<boolean>(false);
@@ -133,14 +133,26 @@ export function MainForm({ mode = "create" }: FormEmpleadoProps) {
                         errorTitle: "Error al crear empleado"
                     });
 
-                    console.log("respuesta del servidor: ", response)
+                    console.log("respuesta del servidor desde el frotend: ", response)
+                    if (response) {
+                        setEmployess([...employess, response]);
+                        setForm({});
+                        setAvatarFile(null);
+                    }
 
                 } else {
                     const response = await registerEmployee(data, {
                         success: "Empleado Creado",
                         errorTitle: "Error al crear empleado"
                     });
-                    console.log("respuesta del servidor: ", response)
+                    console.log("respuesta del servidor desde el frontend: ", response)
+                    // Agregar el nuevo empleado a la lista existente
+                    if (response) {
+                        setEmployess([...employess, response]);
+                        // Limpiar el formulario después de crear
+                        setForm({});
+                        setAvatarFile(null);
+                    }
                 }
 
             } catch (error) {

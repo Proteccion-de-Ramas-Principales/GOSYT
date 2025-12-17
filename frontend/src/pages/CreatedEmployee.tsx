@@ -58,10 +58,10 @@ export function CreatedEmployee() {
         <>
             {/* Section crear empleados y lista de empleados existentes */}
 
-            <section className="flex w-full bg-amber-200 lg:ml-[295px] sm:ml-[5px]  gap-2.5 mt-2">
+            <section className="flex justify-center mb-2 w-full lg:ml-[295px] sm:ml-[5px]  gap-2.5 mt-2">
                 <button
                     onClick={toggleEmployeeList}
-                    className="w-[700px] h-[50px] bg-blue-500 text-white p-2 rounded-2xl cursor-pointer hover:bg-blue-600 transition-colors">
+                    className="w-[250px] h-[50px] bg-blue-500 text-white p-2 rounded-2xl cursor-pointer hover:bg-blue-600 transition-colors">
                     {showEmployeeList ? "Ocultar Empleados" : "Mostrar todos los empleados"}
                 </button>
                 <div className="mb-2 w-auto flex gap-2 p-2 items-center justify-center">
@@ -73,6 +73,9 @@ export function CreatedEmployee() {
                         className="bg-white p-2 rounded-2xl"
                     />
                 </div>
+
+            </section>
+            <section className="w-full ">
                 <div className="p-4 w-full h-auto flex">
                     {/* Aqui va el componentes card lista de empleados si showEmployeeList es true */}
                     {
@@ -82,7 +85,7 @@ export function CreatedEmployee() {
                                     {employess?.map((employee: any) => (
                                         <li key={employee._id} className="mb-1">
                                             <CardEmpleados
-                                                firtsName={employee.firtsName}
+                                                firstName={employee.firstName}
                                                 secondName={employee.secondName}
                                                 firstLastName={employee.firstLastName}
                                                 secondLastName={employee.secondLastName}

@@ -158,7 +158,7 @@ export function useAuthApi() {
   }, [showError]);
 
   // 3) Funcion hook para registrar empleados(registro)
-  const registerEmployee = useCallback(async (payload: FormData | Record<string, string | File | null>, mensajes: Messages = {}): Promise<ApiResponse<any>> => {
+  const registerEmployee = useCallback(async (payload: FormData | Record<string, string | File | null>, mensajes: Messages = {}): Promise<Iuser> => {
 
     setLoading(true);
     console.log("entrando al hook :")
@@ -178,7 +178,7 @@ export function useAuthApi() {
           showConfirmButton: false
         });
       }
-      return result.data;
+      return result?.data?.result?.user;
     } catch (err: unknown) {
       const errorTitle = mensajes?.errorTitle ?? "Error";
       const errorMessage = err instanceof Error ? err.message : "Error registro";
