@@ -92,6 +92,7 @@ export function CreatedEmployee() {
                                                 email={employee.email}
                                                 role={employee.role}
                                                 telefono={employee.telefono}
+                                                avatar={employee.avatar}
                                             />
                                         </li>
                                     ))}

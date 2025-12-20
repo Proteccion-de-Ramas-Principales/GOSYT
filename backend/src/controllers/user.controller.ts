@@ -13,8 +13,9 @@ class UserController {
         try {
             const adminId = (req as any).user._id;
             const companyId = (req as any).user.company._id;
+            const file = req.files;
 
-            const result = await authServices.createUserByAdmin(req.body, adminId, companyId);
+            const result = await authServices.createUserByAdmin(req.body, adminId, companyId, file);
             res.status(201).json({ result });
             console.log("dastos recibidos del servidor: ", result)
         } catch (error: any) {

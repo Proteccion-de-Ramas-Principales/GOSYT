@@ -9,6 +9,7 @@ export function CardEmpleados({
     email,
     role,
     telefono,
+    avatar
 }: {
     firstName: string,
     secondName: string,
@@ -17,14 +18,26 @@ export function CardEmpleados({
     email: string,
     role: string,
     telefono: string,
+    avatar: string,
 }) {
     return (
         <div className="bg-white  w-full flex   p-2 rounded-lg">
-            <img
-                src="../avatarsinperfil.jpg"
-                alt="nombre empleado"
-                className="w-[70px] "
-            />
+            {avatar ? (
+                <img
+                    src={avatar}
+                    alt="nombre empleado"
+                    className="w-[70px] h-[70px] rounded-full mr-2"
+                />
+
+            ) : (
+                <img
+                    src="../avatarsinperfil.jpg"
+                    alt="nombre empleado"
+                    className="w-[70px] h-[70px] rounded-full mr-2"
+                />
+            )
+            }
+
             <div className="flex  w-full justify-between max-[400px]:flex-col  max-[1159px]:gap-2">
                 <div className=" flex flex-col h-full w-full ">
                     <p className="text-[12px]">
