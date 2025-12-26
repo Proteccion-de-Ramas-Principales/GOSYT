@@ -16,10 +16,17 @@ export function CreatedEmployee() {
     // Estado para saber si ya se hizo el fetch de los empleados
     const [employeesFetched, setEmployeesFetched] = useState<boolean>(false);
 
+    // Estado para saber si se esta editando un empledo:
+    const [editingEmployeeId, setEditingEmployeeId] = useState<string | null>(null);
 
     // Funcion toggle para mostrar/ocultar
     const toggleEmployeeList = () => {
         setShowEmployeeList(!showEmployeeList);
+    }
+
+    // funcion para cerrar el modal de editar y enviarlo al hijo MainForm
+    const closedModal = () => {
+        setEditingEmployeeId(null);
     }
 
     // useEffct escucha para cargar los empleados
@@ -54,6 +61,18 @@ export function CreatedEmployee() {
         }
     }
 
+    const handleEditEmployee = (employeeId: string) => {
+        // Si el id del empleado que se le dio click es el mismo que el que esta editando, se le da click denuevo para salir del modod editar
+        // si No esta editando, se activa y guardamos el id del empleado que se le dio click
+        if (editingEmployeeId === employeeId) {
+            setEditingEmployeeId(null);
+            console.log("salimos de edit");
+        } else {
+            setEditingEmployeeId(employeeId);
+            console.log("entramos a edit");
+        }
+    }
+
     return (
         <>
             {/* Section crear empleados y lista de empleados existentes */}
@@ -85,6 +104,7 @@ export function CreatedEmployee() {
                                     {employess?.map((employee: any) => (
                                         <li key={employee._id} className="mb-1">
                                             <CardEmpleados
+                                                id={employee._id}
                                                 firstName={employee.firstName}
                                                 secondName={employee.secondName}
                                                 firstLastName={employee.firstLastName}
@@ -93,6 +113,8 @@ export function CreatedEmployee() {
                                                 role={employee.role}
                                                 telefono={employee.telefono}
                                                 avatar={employee.avatar}
+                                                isEditing={editingEmployeeId === employee._id}
+                                                onEditing={handleEditEmployee}
                                             />
                                         </li>
                                     ))}
@@ -102,6 +124,24 @@ export function CreatedEmployee() {
                     }
 
                 </div>
+                {
+                    editingEmployeeId && (
+                        <div className="fixed top-0 left-0 w-full h-full bg-black/50 flex items-center justify-center">
+                            <button
+                                onClick={() => setEditingEmployeeId(null)}
+                                className="absolute top-10 right-21 bg-red-500 text-white p-2 rounded-2xl cursor-pointer hover:bg-red-600 transition-colors"
+                            >
+                                X
+                            </button>
+                            <MainForm
+                                mode="edit"
+                                employeeId={editingEmployeeId}
+                                onCloseModal={closedModal}
+
+                            />
+                        </div>
+                    )
+                }
             </section>
             <div>
                 <h2 className="text-center font-bold text-2xl mb-4">Crear Nuevo Empleado para {user?.company.name}</h2>
