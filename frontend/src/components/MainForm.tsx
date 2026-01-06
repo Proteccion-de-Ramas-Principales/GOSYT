@@ -5,6 +5,8 @@ import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
 import { Iuser } from "../types/auth"
 import Swal from "sweetalert2";
+import { showConfirmDialog, showErrorDialog } from "@/services/swalAlert";
+import { Edit } from "lucide-react";
 
 
 
@@ -15,10 +17,11 @@ interface FormEmpleadoProps {
     mode?: "create" | "edit";  // modo del formulario
     employeeId?: string;
     onCloseModal?: () => void;
+    className?: string;
 }
 
 
-export function MainForm({ mode = "create", employeeId, onCloseModal }: FormEmpleadoProps) {
+export function MainForm({ mode = "create", employeeId, onCloseModal, className }: FormEmpleadoProps) {
 
 
     const { employess, setEmployess } = useAuth();
@@ -93,140 +96,79 @@ export function MainForm({ mode = "create", employeeId, onCloseModal }: FormEmpl
         }
     }
 
+    // Helper fucnion para limpiar el formulario y cerrrar modal
+    const clearFormAndCloseModal = () => {
+        setForm({});
+        setAvatarFile(null);
+        onCloseModal?.();
+    }
+
 
     // logica para enviar datos en modo create y edit
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleFormSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
 
-        if (mode === "edit") {
-            e.preventDefault();
-            console.log("entramos en actualizar")
-            Swal.fire({
-                title: "¿Estas seguro de actualizar el perfil?",
-                text: "No podrás revertir esto!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Sí, actualizar!",
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    setLoading(true);
-                    console.log("entramos en actualizar");
-                    try {
-                        const data = buildFormData();
-                        const id = employeeId;
-                        if (!id) throw new Error("El Usuario no existe")
+        const confirmMessage = mode === "edit"
+            ? "¿Estas seguro de actualizar el perfil?"
+            : "¿Estas seguro de crear el empleado?";
+        const confirmButton = mode === "edit" ? "Si, actualizar!" : "Si, Crear!";
 
-                        if (data instanceof FormData) {
-                            const response = await updateProfile(id, data, {
-                                success: "Perfil Actualizado",
-                                errorTitle: "Error al actualizar perfil"
-                            });
-                            if (response?.user) {
-                                updatedEmployeeInList(response.user);
-                                if (onCloseModal) {
-                                    console.log("llamando a oncloseModal")
-                                    onCloseModal();
-                                }
-                            };
-                        } else {
-                            const response = await updateProfile(id, data, {
-                                success: "Perfil Actualizado",
-                                errorTitle: "Error al actualizar perfil"
-                            });
-                            if (response?.user) {
-                                updatedEmployeeInList(response.user);
-                                if (onCloseModal) {
-                                    console.log("llamando a oncloseModal")
-                                    onCloseModal();
-                                }
-                            }
-                        }
-                    } catch (error) {
-                        console.log("error al enviar formulario");
-                        console.error("Error al enviar formulario:", error);
-                        Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Error al enviar formulario",
-                        });
-                    } finally {
-                        setLoading(false);
-                        setForm({});
+        const result = await showConfirmDialog(confirmMessage, confirmButton);
 
-                    }
-                }
-            });
-        } else if (mode === "create") {
+        if (!result.isConfirmed) return;
 
-            e.preventDefault();
-            console.log("estado actual de form", form)
+        setLoading(true);
 
-            Swal.fire({
-                title: "¿Estas seguro de crear el empleado?",
-                text: "No podrás revertir esto!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Sí, crear!",
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    setLoading(true);
-                    console.log("entramos en crear");
-                    try {
-                        const data = buildFormData();
-                        if (data instanceof FormData) {
-                            for (let par of data.entries()) {
-                                console.log("for", par[0], par[1])
-                            }
-                            const response = await registerEmployee(data, {
-                                success: "Empleado Creado",
-                                errorTitle: "Error al crear empleado"
-                            });
+        try {
 
-                            console.log("respuesta del servidor desde el frotend: ", response)
-                            if (response) {
-                                setEmployess([...employess, response]);
-                                setForm({});
-                                setAvatarFile(null);
-                            }
+            const data = buildFormData();
 
-                        } else {
-                            const response = await registerEmployee(data, {
-                                success: "Empleado Creado",
-                                errorTitle: "Error al crear empleado"
-                            });
-                            console.log("respuesta del servidor desde el frontend: ", response)
-                            // Agregar el nuevo empleado a la lista existente
-                            if (response) {
-                                setEmployess([...employess, response]);
-                                // Limpiar el formulario después de crear
-                                setForm({});
-                                setAvatarFile(null);
-                            }
-                        }
+            if (mode === "edit") {
+                const id = employeeId;
+                if (!id) throw new Error("El usuario no existe");
 
-                    } catch (error) {
-                        console.log("Error al enviar formulario");
-                        console.error("Error al enviar formulario:", error);
-                        Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Error al enviar formulario",
-                        });
+                const response = await updateProfile(id, data, {
+                    success: "Perfil actualizado exitosamente",
+                    errorTitle: "Error al actualizar el perfil",
+                });
 
-                    } finally {
-                        setLoading(false);
-                    }
-                }
-            });
-        }
-    }
+                if (response?.user) {
+                    updatedEmployeeInList(response.user);
+                    clearFormAndCloseModal();
+                };
+
+            } else {
+                // para depurar el formulario si tiene todos los datos en modo desarollo
+                if (data instanceof FormData) {
+                    for (const [key, value] of data.entries()) {
+                        console.log("key: ", key + "value: ", value);
+                    };
+                };
+                const response = await registerEmployee(data, {
+                    success: "Empleado creado exitosamente",
+                    errorTitle: "Error al crear el empleado",
+                });
+                if (response) {
+                    setEmployess([...employess, response]);
+                    clearFormAndCloseModal();
+                };
+
+            };
+
+        } catch (error) {
+            console.error("Error al enviar formulario: ", error);
+            showErrorDialog(
+                "Error"
+                , mode === "edit" ? "Error al actualizar el perfil" : "Error al crear el empleado"
+            );
+        } finally {
+            setLoading(false);
+        };
+    };
 
     return (
-        <form onSubmit={handleSubmit} className=" w-[80%] m-auto  grid bg-white shadow-lg p-4 rounded-2xl grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+        <form onSubmit={handleFormSubmit} className={className ? `${className}` : ` w-[80%] m-auto  grid bg-white shadow-lg p-4 rounded-2xl grid-cols-2 md:grid-cols-2 gap-x-10 gap-y-6`}>
 
             {/**Input Dinamicos */}
             {Object.values(INPUT_CONFIG)
@@ -265,7 +207,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal }: FormEmpl
                     className="p-3 bg-amber-50 rounded-lg text-gray-800 border border-transparent focus:border-amber-500 focus:ring-2 focus:ring-green-600 transition-all placeholder:text-gray-300"
                 />
             </div>
-            <button className="bg-red-300 text-gray-800 font-bold cursor-pointer w-1xl">
+            <button className="bg-red-400 text-gray-800 px-6 rounded-lg font-bold cursor-pointer w-1xl">
                 {
                     mode == "create" ? "Crear Empleado" : "Actualizar Empleado"
                 }
