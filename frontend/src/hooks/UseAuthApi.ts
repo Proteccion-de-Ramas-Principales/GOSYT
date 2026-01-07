@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
 import { peticionAuth } from "../utils/PeticionAuth.js";
 import type { Iuser } from "../types/auth.js"
-import { data } from "react-router-dom";
+
 
 
 // Tipos de mensajes personalizados opcionales
