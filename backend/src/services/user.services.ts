@@ -4,7 +4,7 @@ import UserRepository from "../repositories/UserRepository";
 
 class UserSevices {
     // Traer todos los usuarios de una empresa
-    async getAllUsersByCompnay(companyId: string) {
+    async getAllUsersByCompany(companyId: string) {
 
         const users = await UserRepository.getAllUserByCompany(companyId);
 

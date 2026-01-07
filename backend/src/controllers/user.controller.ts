@@ -29,7 +29,7 @@ class UserController {
         try {
             const companyId = (req as any).params.companyId;
             console.log("id de la empresa desde el controller:", companyId)
-            const result = await userServices.getAllUsersByCompnay(companyId);
+            const result = await userServices.getAllUsersByCompany(companyId);
             res.status(200).json({ result });
             console.log("resultado", result);
         } catch (error: any) {

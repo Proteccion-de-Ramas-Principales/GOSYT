@@ -65,7 +65,7 @@ export default function HeaderDashboard() {
                 alt={user?.firstName}
                 className='w-8 h6 object-cover rounded-full'
               /> : <img
-                src="./public/avatarsinperfil.jpg"
+                src="../avatarsinperfil.jpg"
                 alt={user?.firstName}
                 className='w-8 h6 object-cover rounded-full' />
             }

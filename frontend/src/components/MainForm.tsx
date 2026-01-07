@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react";
 import { INPUT_CONFIG } from "../constants/inputConfing";
 import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
@@ -23,7 +23,7 @@ interface FormEmpleadoProps {
 export function MainForm({ mode = "create", employeeId, onCloseModal, className }: FormEmpleadoProps) {
 
 
-    const { employess, setEmployess } = useAuth();
+    const { user, employess, setEmployess, setUser } = useAuth();
     const { updateProfile, registerEmployee } = useAuthApi();
     const [form, setForm] = useState<Record<string, string | File | null>>({});
     const [loading, setLoading] = useState<boolean>(false);
@@ -34,7 +34,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
 
-        setForm((prev) => ({ ...prev, [name]: value }));
+        setForm((prev: any) => ({ ...prev, [name]: value }));
     };
 
     // Crear el evento change de files para avatar 
@@ -42,7 +42,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
         const file = e.target.files?.[0];
         if (file) {
             setAvatarFile(file);
-            setForm((prev) => ({ ...prev, avatar: file }));
+            setForm((prev: any) => ({ ...prev, avatar: file }));
         }
     };
 
@@ -74,6 +74,12 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
     const updatedEmployeeInList = (updatedUser: Iuser) => {
         const updatedEmployees = employess.map((emp) => emp._id === employeeId ? updatedUser : emp);
         setEmployess(updatedEmployees);
+
+        //  Si el usuario actualizado es el mismo que el usuario logeado, actualizar el usuario 
+        if (employeeId === user?._id) {
+            setUser(updatedUser);
+            localStorage.setItem("user", JSON.stringify(updatedUser));
+        }
     }
 
     // Construccion de datos recoleccion.
@@ -167,6 +173,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
     };
 
     return (
+
         <form onSubmit={handleFormSubmit} className={className ? `${className}` : ` w-[80%] m-auto  grid bg-white shadow-lg p-4 rounded-2xl grid-cols-2 md:grid-cols-2 gap-x-10 gap-y-6`}>
 
             {/**Input Dinamicos */}
@@ -212,5 +219,6 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
                 }
             </button>
         </form>
+
     )
 }

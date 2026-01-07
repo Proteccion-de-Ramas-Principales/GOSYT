@@ -82,7 +82,7 @@ export async function peticionAuth<T = any>(
         data = { message: res.statusText || 'Error', err };
     }
     if (!res.ok) {
-        // 8. Priorizamos el mensaje enviado desde el bakend
+        // 8. Priorizamos el mensaje enviado desde el backend
         const backendMessage = data?.message;
         // usamos el mensaje del backend o un por defecto.
         const errorText = backendMessage ?? onErrorMessage?.(data) ?? "Error desconocido";

@@ -202,7 +202,7 @@ export default function UpdateData() {
                     <div className="relative mb-2">
                         <img
                             src={
-                                user?.avatar ? user.avatar : "./public/avatarsinperfil.jpg"
+                                user?.avatar ? user.avatar : "../avatarsinperfil.jpg"
                             }
                             alt={user?.firstName}
                             className='w-40 h-40 h6 object-cover rounded-full '
@@ -218,6 +218,7 @@ export default function UpdateData() {
 
             <MainForm
                 mode="edit"
+                employeeId={user?._id}
             />
 
             <hr className="my-8 border-gray-800/30 " />
