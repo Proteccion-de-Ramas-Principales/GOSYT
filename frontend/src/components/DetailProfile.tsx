@@ -1,10 +1,10 @@
 
 import { useAuth } from '../contexts/AuthContexts'
-import { nombreCompleto, apellidoCompleto, telefonoCompleto } from '../hooks/nombresCompletos';
+import { nombreCompleto, apellidoCompleto, telefonoCompleto } from '../services/nombresCompletos';
 
 export default function DetailProfile() {
 
-    const {user} = useAuth();
+    const { user } = useAuth();
 
     return (
         <>

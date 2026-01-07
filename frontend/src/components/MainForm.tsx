@@ -4,9 +4,8 @@ import { INPUT_CONFIG } from "../constants/inputConfing";
 import { useAuth } from "../contexts/AuthContexts";
 import { useAuthApi } from "../hooks/UseAuthApi";
 import { Iuser } from "../types/auth"
-import Swal from "sweetalert2";
 import { showConfirmDialog, showErrorDialog } from "@/services/swalAlert";
-import { Edit } from "lucide-react";
+
 
 
 

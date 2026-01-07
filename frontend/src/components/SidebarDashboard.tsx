@@ -11,7 +11,7 @@ import {
 //context
 import { useAuth } from "../contexts/AuthContexts";
 //hook capitalizing
-import { capFirst } from "../hooks/capitalizing";
+import { capFirst } from "../services/capitalizing";
 
 const SidebarDashboard = () => {
     const { user, logout } = useAuth();
