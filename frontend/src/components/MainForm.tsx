@@ -70,7 +70,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
         }
     }, [employeeId, employess, mode]);
 
-    //Funcion para la actualizacion de Empleados
+    //Funcion para la actualizacion de Empleados de la lista
     const updatedEmployeeInList = (updatedUser: Iuser) => {
         const updatedEmployees = employess.map((emp) => emp._id === employeeId ? updatedUser : emp);
         setEmployess(updatedEmployees);
@@ -155,6 +155,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
                     errorTitle: "Error al crear el empleado",
                 });
                 if (response) {
+                    console.log("response desde mainform create perfil:", response)
                     setEmployess([...employess, response]);
                     clearFormAndCloseModal();
                 };

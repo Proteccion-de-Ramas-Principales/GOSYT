@@ -1,6 +1,6 @@
 
 import Button from './Button'
-import { useState } from 'react'
+
 
 export function CardEmpleados({
     id,
@@ -14,30 +14,25 @@ export function CardEmpleados({
     avatar,
     isEditing,
     onEditing,
+    onDelete,
 }: {
     id: string,
     firstName: string,
-    secondName: string,
+    secondName: string | null | undefined,
     firstLastName: string,
-    secondLastName: string,
+    secondLastName: string | null | undefined,
     email: string,
     role: string,
-    telefono: string,
-    avatar: string,
+    telefono: string | null | undefined,
+    avatar: string | null | undefined,
     isEditing: boolean,
     onEditing: (employeeId: string) => void,
+    onDelete: (employeeId: string) => void,
 }) {
 
-    const [editMode, setEditMode] = useState<boolean>(false);
 
-    const handleEdit = () => {
-        setEditMode(!editMode);
-        if (editMode) {
-            console.log("Entramos en modo editar");
-        } else {
-            console.log("Salimos de modo editar");
-        }
-    }
+
+
 
     return (
         <div className="bg-white  w-full flex   p-2 rounded-lg">
@@ -79,7 +74,9 @@ export function CardEmpleados({
                     >
                         {isEditing ? "Cancelar" : "Editar"}
                     </Button>
-                    <Button>Eliminar</Button>
+                    <Button
+                        name='Eliminar'
+                        onClick={() => onDelete(id)}>Eliminar</Button>
                 </div>
             </div>
         </div>

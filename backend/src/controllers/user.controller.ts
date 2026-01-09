@@ -16,7 +16,7 @@ class UserController {
             const file = req.files;
 
             const result = await authServices.createUserByAdmin(req.body, adminId, companyId, file);
-            res.status(201).json({ result });
+            res.status(201).json(result);
             console.log("dastos recibidos del servidor: ", result)
         } catch (error: any) {
             next(error);
@@ -32,6 +32,18 @@ class UserController {
             const result = await userServices.getAllUsersByCompany(companyId);
             res.status(200).json({ result });
             console.log("resultado", result);
+        } catch (error: any) {
+            next(error);
+        }
+    }
+
+    // Eliminar usuario (empleado: jefe, tecnico)
+    async deleteUser(req: Request, res: Response, next: NextFunction) {
+        try {
+            const userId = (req as any).params.id;
+            const result = await userServices.deleteUser(userId);
+            res.status(200).json({ result });
+            console.log("usuario eliminado:", result)
         } catch (error: any) {
             next(error);
         }

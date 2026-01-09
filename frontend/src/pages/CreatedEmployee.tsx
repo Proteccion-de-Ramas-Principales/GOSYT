@@ -3,12 +3,13 @@ import { useAuth } from "../contexts/AuthContexts"
 import { CardEmpleados } from "../components/CardEmpleados";
 import { useEffect, useState } from "react";
 import { useServices } from "@/hooks/UseServices";
+import { Iuser } from "@/types/auth";
 
 
 
 export function CreatedEmployee() {
     const { user, employess } = useAuth();
-    const { fetchEmployees } = useServices();
+    const { fetchEmployees, deleteEmployee } = useServices();
 
     // Estado para mostrar la lista de empleados
     const [showEmployeeList, setShowEmployeeList] = useState<boolean>(false);
@@ -18,6 +19,7 @@ export function CreatedEmployee() {
     const [editingEmployeeId, setEditingEmployeeId] = useState<string | null>(null);
     // Estado para saber si se esta creando un empleado:
     const [creatingEmployee, setCreatingEmployee] = useState<boolean>(false);
+
     // Funcion toggle para mostrar/ocultar lista de empleados
     const toggleEmployeeList = () => {
         setShowEmployeeList(!showEmployeeList);
@@ -52,6 +54,11 @@ export function CreatedEmployee() {
             setEditingEmployeeId(employeeId);
             console.log("entramos a edit");
         }
+    };
+
+    // Funcion para elminar un empleado
+    const handleDeleteEmployee = async (employeeId: string) => {
+        await deleteEmployee(employeeId);
     }
 
     return (
@@ -90,7 +97,7 @@ export function CreatedEmployee() {
                         showEmployeeList && (
                             <div className="overflow-y-scroll h-full w-full shadow-2xl bg-black/50 rounded-2xl lg:ml-[295px]  p-2 lg:max-h-[600px] max-[1023px]:h-[350px] ">
                                 <ol className="">
-                                    {employess?.map((employee: any) => (
+                                    {employess?.map((employee: Iuser) => (
                                         <li key={employee._id} className="mb-1">
                                             <CardEmpleados
                                                 id={employee._id}
@@ -104,6 +111,7 @@ export function CreatedEmployee() {
                                                 avatar={employee.avatar}
                                                 isEditing={editingEmployeeId === employee._id}
                                                 onEditing={handleEditEmployee}
+                                                onDelete={() => handleDeleteEmployee(employee._id)}
                                             />
                                         </li>
                                     ))}

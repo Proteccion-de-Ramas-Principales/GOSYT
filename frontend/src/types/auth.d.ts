@@ -1,7 +1,7 @@
 export interface Iuser {
     _id: string;
     firstName: string;
-    secondName?: string;
+    secondName?: string | null;
     firstLastName: string;
     secondLastName?: string;
     email: string;

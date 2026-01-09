@@ -38,7 +38,8 @@ export async function peticionAuth<T = any>(
         onSuccessMessage,
     } = options;
     // 2 Construccion de url + enpoint y obtener token 
-    const url = 'http://localhost:4000/gosyt/' + enpoint;
+    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+    const url = `${API_URL}/gosyt/${enpoint}`;
     const token = localStorage.getItem("token");
     //3 Validamos si los datos enviados son FormData
     const isFormData = payload instanceof FormData;

@@ -1,33 +1,34 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
 import { useAuthApi } from '../hooks/UseAuthApi.js';
+import { Iuser } from '@/types/auth.js';
 
 
 
-interface User {
-    _id: string;
-    firstName: string;
-    secondName?: string;
-    firstLastName: string;
-    secondLastName?: string;
-    email: string;
-    role: "admin" | "jefe" | "tecnico";
-    company: {
-        _id: string,
-        name: string,
-    }
-    codigoPais?: string;
-    telefono?: string;
-    avatar?: string;
-}
+// interface User {
+//     _id: string;
+//     firstName: string;
+//     secondName?: string;
+//     firstLastName: string;
+//     secondLastName?: string;
+//     email: string;
+//     role: "admin" | "jefe" | "tecnico";
+//     company: {
+//         _id: string,
+//         name: string,
+//     }
+//     codigoPais?: string;
+//     telefono?: string;
+//     avatar?: string;
+// }
 
 interface AuthContextType {
-    user: User | null;
-    employess: User[];
+    user: Iuser | null;
+    employess: Iuser[];
     token: string | null;
     isAuthenticated: boolean;
-    setUser: (user: User | null) => void;
-    setEmployess: (employess: User[]) => void;
+    setUser: (user: Iuser | null) => void;
+    setEmployess: (employess: Iuser[]) => void;
     setToken: (token: string | null) => void;
     logout: () => void;
 }
@@ -41,8 +42,8 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-    const [user, setUser] = useState<User | null>(null);
-    const [employess, setEmployess] = useState<User[]>([]);
+    const [user, setUser] = useState<Iuser | null>(null);
+    const [employess, setEmployess] = useState<Iuser[]>([]);
     const [token, setToken] = useState<string | null>(null);
     const { getAllUsersByCompany } = useAuthApi();
 

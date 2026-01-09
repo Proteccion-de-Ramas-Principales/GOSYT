@@ -17,6 +17,7 @@ class dbClient {
         const queryString = `mongodb+srv://${userName}:${password}@${dbHost}/${dbName}?retryWrites=true&w=majority&appName=Cluster0`;
         // this.client = new MongoClient(queryString );
         try {
+            console.log("Entrando a conectarBaseDatos")
             await mongoose.connect(queryString, {
                 maxPoolSize: 10,
                 serverSelectionTimeoutMS: 5000,
@@ -24,7 +25,7 @@ class dbClient {
             });
             console.log(" ✅ Conexion a la base de Datos exitosa");
         } catch (error) {
-            console.error(' ❌ Error a la conexion base de Daos', error)
+            console.error(' ❌ Error a la conexion base de Datos', error)
         }
 
 

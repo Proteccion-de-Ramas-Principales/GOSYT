@@ -62,11 +62,11 @@ export function useAuthApi() {
     payload?: any,
     method?: 'GET' | 'POST' | 'PUT' | 'DELETE',
     mensajes?: Messages | undefined,
-    dataExtractor?: (result: any) => T,
+    dataExtractor?: (response: any) => T,
   ): Promise<T> => {
     setLoading(true);
     try {
-      const result = await peticionAuth(endpoint, payload, {
+      const response = await peticionAuth(endpoint, payload, {
         method,
         onErrorMessage: (data) => data?.message ?? mensajes?.error ?? "Error inesperado",
         onSuccessMessage: (data) => data?.message ?? mensajes?.success ?? "Operacion exitosa",
@@ -83,7 +83,7 @@ export function useAuthApi() {
         });
       }
       // Delvoler extraccion personalizada de datos
-      return dataExtractor ? dataExtractor(result) : result.data;
+      return dataExtractor ? dataExtractor(response) : response.data;
 
     } catch (error: unknown) {
       const errorTitle = mensajes?.errorTitle ?? "Error";
@@ -117,7 +117,7 @@ export function useAuthApi() {
       payload,
       "POST",
       mensajes,
-      (result: ApiResponse<any>) => result?.data // Extractor de datos personalizado
+      (response: ApiResponse<any>) => response?.data // Extractor de datos personalizado
     )
 
   }, [executeApiCall])
@@ -129,7 +129,7 @@ export function useAuthApi() {
       payload,
       "PUT",
       mensajes,
-      (result: any) => result?.data
+      (response: any) => response?.data
     )
   }, [executeApiCall]);
 
@@ -137,14 +137,14 @@ export function useAuthApi() {
   const registerEmployee = useCallback(async (
     payload: FormData | Record<string, string | File | null>,
     mensajes: Messages = {}
-  ): Promise<Iuser> => {
+  ) => {
 
     return executeApiCall(
       "register-user",
       payload,
       "POST",
       mensajes,
-      (result: ApiResponse<Iuser>) => result?.data
+      (response) => response?.data.user
     )
 
   }, [executeApiCall])
@@ -153,16 +153,27 @@ export function useAuthApi() {
   const getAllUsersByCompany = useCallback(async (
     companyId: string,
     mensajes: Messages = {}
-  ) => {
+  ): Promise<Iuser[]> => {
     return executeApiCall(
       `users-company/${companyId}`,
       null,
       "GET",
       mensajes,
-      (result) => result?.data?.result ?? result?.data
+      (response) => response?.data?.result ?? response?.data
     )
 
   }, [executeApiCall])
+
+  // 5) Funcion hook para eliminar un usuario
+  const deleteUser = useCallback(async (id: string, mensajes: Messages = {}) => {
+    return executeApiCall(
+      `/delete-user/${id}`,
+      null,
+      "DELETE",
+      mensajes,
+      (response: any) => response?.data
+    )
+  }, [executeApiCall]);
 
 
 
@@ -174,5 +185,6 @@ export function useAuthApi() {
     updateProfile,
     registerEmployee,
     getAllUsersByCompany,
+    deleteUser,
   };
 }
