@@ -73,11 +73,11 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
 export const VerifyRole = (...rolesPermitidos: string[]) => {
     return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
         if (!req.user) {
-            res.status(401).json({ messsage: "No hay usuario autenticado" });
+            return res.status(401).json({ message: "No hay usuario autenticado" });
         };
 
         if (!rolesPermitidos.includes(req.user.role)) {
-            res.status(401).json({ messsage: "Acceso denegado no tienes permisos" });
+            return res.status(403).json({ message: "Acceso denegado no tienes permisos" });
         };
 
         return next();
@@ -88,7 +88,7 @@ export const VerifyRole = (...rolesPermitidos: string[]) => {
 
 // middleware para  verifical rol 
 export const soloAdmin = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    if (req.user.role !== 'admin') {
+    if (req.user.role !== 'administrador') {
         res.status(403).json({ mmesage: 'Acesso denegado, solo administradores pueden acceder' });
     }
     return next();

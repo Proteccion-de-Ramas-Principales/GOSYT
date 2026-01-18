@@ -6,6 +6,7 @@ import CompanyRepository from '../repositories/CompanyRepository';
 import { uploadImage, deleteImage } from './cloudinay'
 import { IUser } from '../models/user.model';
 import { BadRequest, Nofound } from '../utils/httpError';
+import message from '../models/message';
 
 
 
@@ -128,8 +129,21 @@ class AuthService {
         console.log("Datos rebidos: ", data)
         console.log("Archivo recibido: ", files)
 
+        // validar si viene el correo y si existe se envia error
+        const existEmail = await UserRepository.getUserByEmail(data.email);
+        if (existEmail) throw BadRequest("El correo ya esta registrado");
+
+        // validar si viene el telefono y si existe se envia error
+        const existTelefono = await UserRepository.getUserByTelofono(data.telefono);
+        if (existTelefono) throw BadRequest("El telefono ya esta registrado");
+
+        //Validar si el rol es valido (Jefe, Tecnico)
+        const upperCaseRole = data.role.toUpperCase();
+        if (data.role && !["JEFE", "TECNICO", "ADMINISTRADOR"].includes(upperCaseRole)) throw BadRequest("El rol debe ser Jefe O Tecnico");
+
         // Normalizar si viene el email
         if (typeof data.email == "string" && data.email.trim() != "") {
+            if (!this.esEmailValido(data.email)) throw BadRequest("Email invalido")
             const normalizarEmail = this.normalizarEmail(data.email)
             data.email = normalizarEmail;
         }
@@ -180,7 +194,7 @@ class AuthService {
 
         // enviando los datos actualizar
         const dataUpdate = await UserRepository.updateUser(idUser, data);
-        console.log("resultado de la actualizascion: ", dataUpdate)
+        console.log("resultado de la actualizacion: ", dataUpdate)
         return dataUpdate
     }
 
@@ -256,11 +270,7 @@ class AuthService {
         // crear Token
         const token = this.generarToken(user._id.toString(), user.role, user.company._id.toString());
 
-        return {
-            message: "Empleado creado correctamente",
-            user,
-            token,
-        }
+        return { message: "Usuario creado correctamenete", user, token }
     }
 
 };

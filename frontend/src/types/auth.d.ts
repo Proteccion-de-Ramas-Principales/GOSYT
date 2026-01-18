@@ -5,7 +5,7 @@ export interface Iuser {
     firstLastName: string;
     secondLastName?: string;
     email: string;
-    role: "admin" | "jefe" | "tecnico";
+    role: "administrador" | "JEFE" | "TECNICO";
     company: {
         _id: string,
         name: string,

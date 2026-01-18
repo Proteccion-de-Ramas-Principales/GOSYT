@@ -23,7 +23,7 @@ interface FormEmpleadoProps {
 export function MainForm({ mode = "create", employeeId, onCloseModal, className }: FormEmpleadoProps) {
 
 
-    const { user, employess, setEmployess, setUser } = useAuth();
+    const { user, employees, setEmployees, setUser } = useAuth();
     const { updateProfile, registerEmployee } = useAuthApi();
     const [form, setForm] = useState<Record<string, string | File | null>>({});
     const [loading, setLoading] = useState<boolean>(false);
@@ -48,9 +48,9 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
 
     // Cargar los datos inciales si los hay (para modo editar)
     useEffect(() => {
-        if (mode === "edit" && employeeId && employess) {
+        if (mode === "edit" && employeeId && employees) {
             // 1. Buscar el empleado en la lista de empleados
-            const employeeToEdit = employess.find((emp) => emp._id === employeeId)
+            const employeeToEdit = employees.find((emp) => emp._id === employeeId)
             if (employeeToEdit) {
                 setForm({
                     firstName: employeeToEdit.firstName || '',
@@ -68,32 +68,36 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
         } else {
             setForm({});
         }
-    }, [employeeId, employess, mode]);
+    }, [employeeId, employees, mode]);
 
     //Funcion para la actualizacion de Empleados de la lista
     const updatedEmployeeInList = (updatedUser: Iuser) => {
-        const updatedEmployees = employess.map((emp) => emp._id === employeeId ? updatedUser : emp);
-        setEmployess(updatedEmployees);
+        const updatedEmployees = employees.map((emp) => emp._id === employeeId ? updatedUser : emp);
+        setEmployees(updatedEmployees);
 
         //  Si el usuario actualizado es el mismo que el usuario logeado, actualizar el usuario 
         if (employeeId === user?._id) {
             setUser(updatedUser);
+            // Actualizar el usuario en el localStorage
             localStorage.setItem("user", JSON.stringify(updatedUser));
         }
     }
 
     // Construccion de datos recoleccion.
     const buildFormData = (): FormData | Record<string, string | File | null> => {
+
         const hisFile = form.avatar instanceof File;
+        // Si el avatar es un archivo, crear un FormData
         if (hisFile) {
             const formData = new FormData;
             Object.entries(form).forEach(([key, value]) => {
                 if (value !== null && value !== "") {
                     formData.append(key, value as any);
-
                 }
             });
+
             return formData;
+
         } else {
             const payload = { ...form };
             delete payload.avatar;
@@ -101,7 +105,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
         }
     }
 
-    // Helper fucnion para limpiar el formulario y cerrrar modal
+    // Helper funcion para limpiar el formulario y cerrrar modal
     const clearFormAndCloseModal = () => {
         setForm({});
         setAvatarFile(null);
@@ -112,37 +116,42 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
     // logica para enviar datos en modo create y edit
 
     const handleFormSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
 
+        e.preventDefault();
+        // Mensaje de confirmacion
         const confirmMessage = mode === "edit"
             ? "¿Estas seguro de actualizar el perfil?"
             : "¿Estas seguro de crear el empleado?";
+        // Boton de confirmacion                                    
         const confirmButton = mode === "edit" ? "Si, actualizar!" : "Si, Crear!";
-
+        // Mostrar dialogo de confirmacion
         const result = await showConfirmDialog(confirmMessage, confirmButton);
-
+        // Si el usuario no confirma, retornar
         if (!result.isConfirmed) return;
 
+        // Si el usuario confirma, establecer loading en true y seguir con la logica
         setLoading(true);
 
         try {
-
+            // Construir los datos de formulario
             const data = buildFormData();
-
+            // Si el modo es edit, actulizar el perfil
             if (mode === "edit") {
+                // Si el id no existe, retornar
                 const id = employeeId;
                 if (!id) throw new Error("El usuario no existe");
-
+                // Si el id existe, utilizar la funcion updateProfile para actualizar el perfil
                 const response = await updateProfile(id, data, {
                     success: "Perfil actualizado exitosamente",
                     errorTitle: "Error al actualizar el perfil",
                 });
-
+                // Si la respuesta tiene un usuario, actualizar la lista de empleado y cerrar el modal
+                console.log("response desde mainform edit perfil:", response?.user)
                 if (response?.user) {
                     updatedEmployeeInList(response.user);
                     clearFormAndCloseModal();
                 };
-
+                // Si el modo es create, crear el empleado
             } else {
                 // para depurar el formulario si tiene todos los datos en modo desarollo
                 if (data instanceof FormData) {
@@ -150,23 +159,25 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
                         console.log("key: ", key + "value: ", value);
                     };
                 };
+                // Si el modo es create, utilizar la funcion registerEmployee para crear el empleado
                 const response = await registerEmployee(data, {
                     success: "Empleado creado exitosamente",
                     errorTitle: "Error al crear el empleado",
                 });
-                if (response) {
-                    console.log("response desde mainform create perfil:", response)
-                    setEmployess([...employess, response]);
+                // Si la respuesta tiene un usuario, agregarlo a la lista de empleados y cerrar el modal
+                console.log("response desde mainform create perfil:", response.user);
+                if (response?.user) {
+                    setEmployees([...employees, response.user]);
                     clearFormAndCloseModal();
                 };
 
             };
 
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error al enviar formulario: ", error);
             showErrorDialog(
-                "Error"
-                , mode === "edit" ? "Error al actualizar el perfil" : "Error al crear el empleado"
+                "problema"
+                , mode === "edit" ? `${error.message}` : error.message
             );
         } finally {
             setLoading(false);

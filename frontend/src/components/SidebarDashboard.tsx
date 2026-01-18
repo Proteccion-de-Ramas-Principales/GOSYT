@@ -21,7 +21,7 @@ const SidebarDashboard = () => {
     return (
         <>
             <div
-                className={` bg-gray-700 xl:h-[100vh] overflow-y-scroll fixed  xl:w-auto h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
+                className={` bg-gray-700 xl:h-[100vh] overflow-y-scroll fixed  w-[224px] h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
             >
                 <div className=" mt-[100px]">
                     <h1 className="text-center text-2xl font-extrabold text-white mb-10">
@@ -39,7 +39,9 @@ const SidebarDashboard = () => {
                                 <RiHome4Line className="text-green-500" /> Inicio
                             </Link>
                         </li>
-                        {user?.role == "admin" ?
+
+                        {/** Permisos para ADMINISTRADOR */}
+                        {user?.role == "administrador" ?
                             <>
                                 <li>
                                     <Link

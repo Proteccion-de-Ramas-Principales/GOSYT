@@ -1,3 +1,4 @@
+import { Console, error } from "console";
 
 
 
@@ -78,7 +79,7 @@ export async function peticionAuth<T = any>(
     try {
         data = await res.json();
         console.log("enviando data desde la  peticionAuth", data)
-    } catch (err) {
+    } catch (err: any) {
         // No es JSON; crear un objeto mínimo para el manejo
         data = { message: res.statusText || 'Error', err };
     }

@@ -22,13 +22,13 @@ routeAuth.put("/update-user/:id", (req, res, next) => authController.updateUser(
 // Rutas con verificacion de roles y authenticacion jwt
 
 // Ruta Admin Crea Usuarios(empleados: Jefes, Tecnicos)
-routeAuth.post("/register-user", AuthenticateToken, VerifyRole("admin"), (req, res, next) => userController.createUserByAdmin(req, res, next));
+routeAuth.post("/register-user", AuthenticateToken, VerifyRole("administrador"), (req, res, next) => userController.createUserByAdmin(req, res, next));
 
 // Ruta para obtener todos los empleados de una empresa
-routeAuth.get("/users-company/:companyId", AuthenticateToken, VerifyRole("admin"), (req: Request, res: Response, next) => userController.getAllUserByCompany(req, res, next));
+routeAuth.get("/users-company/:companyId", AuthenticateToken, VerifyRole("administrador"), (req: Request, res: Response, next) => userController.getAllUserByCompany(req, res, next));
 
 // Ruta para eliminar un usuario (Empleado: Jefe, Tecnico)
-routeAuth.delete("/delete-user/:id", AuthenticateToken, VerifyRole("admin"), (req, res, next) => userController.deleteUser(req, res, next))
+routeAuth.delete("/delete-user/:id", AuthenticateToken, VerifyRole("administrador"), (req, res, next) => userController.deleteUser(req, res, next))
 
 // Rutas con verificacion de roles y authenticacion jwt
 routeAuth.get("/jefe", VerifyRole("jefe"), (req: Request, res: Response) => {

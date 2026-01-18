@@ -1,5 +1,5 @@
 
-import {User, IUser} from "../models/user.model";
+import { User, IUser } from "../models/user.model";
 
 
 
@@ -12,29 +12,34 @@ class UserRepository {
     }
 
     // obtener usuario por id
-    async getUserById(id: string): Promise<IUser | null>  {
+    async getUserById(id: string): Promise<IUser | null> {
         return await User.findById(id).populate("company", "name");
     }
 
     // obtener todos los usuarios de una empresa
-    async getAllUserByCompany(companyId: string): Promise<IUser[]>{
-        return await User.find({company: companyId}).populate("company", "name");
+    async getAllUserByCompany(companyId: string): Promise<IUser[]> {
+        return await User.find({ company: companyId }).populate("company", "name");
     }
 
-    // Buscar por correo
-    async getUserByEmail(email: string): Promise<IUser | null>{
-        return await User.findOne({email}).populate("company", "name");
+    // Buscar Usuario por correo
+    async getUserByEmail(email: string): Promise<IUser | null> {
+        return await User.findOne({ email }).populate("company", "name");
+    }
+
+    // Buscar Usuario por telefono
+    async getUserByTelofono(telefono: string): Promise<IUser | null> {
+        return await User.findOne({ telefono }).populate("company", "name");
     }
 
     // Actualizar Usuario 
 
-    async updateUser(id: string, data: Partial<IUser>): Promise<IUser | null>{
-        return await User.findByIdAndUpdate(id, data, {new: true}).populate("company", "name");
+    async updateUser(id: string, data: Partial<IUser>): Promise<IUser | null> {
+        return await User.findByIdAndUpdate(id, data, { new: true }).populate("company", "name");
     }
 
     // Eliminar usuario
-    async deleteUser(id: string): Promise<IUser | null>{
-    return await User.findByIdAndDelete(id).populate("company", "name");
+    async deleteUser(id: string): Promise<IUser | null> {
+        return await User.findByIdAndDelete(id).populate("company", "name");
     }
 }
 

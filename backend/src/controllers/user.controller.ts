@@ -5,6 +5,7 @@ import authServices from "../services/auth.services";
 import userServices from "../services/user.services";
 
 
+
 class UserController {
 
     // Crear empleado por admin
@@ -30,7 +31,7 @@ class UserController {
             const companyId = (req as any).params.companyId;
             console.log("id de la empresa desde el controller:", companyId)
             const result = await userServices.getAllUsersByCompany(companyId);
-            res.status(200).json({ result });
+            res.status(200).json(result);
             console.log("resultado", result);
         } catch (error: any) {
             next(error);
@@ -42,7 +43,7 @@ class UserController {
         try {
             const userId = (req as any).params.id;
             const result = await userServices.deleteUser(userId);
-            res.status(200).json({ result });
+            res.status(200).json(result);
             console.log("usuario eliminado:", result)
         } catch (error: any) {
             next(error);

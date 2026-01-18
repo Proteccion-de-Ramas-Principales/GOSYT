@@ -14,9 +14,10 @@ import { Request, Response, NextFunction } from "express";
 import authServices from "../services/auth.services";
 
 
-
+// Controlador de registro y login
 class AuthController {
-
+    
+    // Registro de administrador
     async registerAdmin( req: Request, res: Response, next: NextFunction){
         try {
 
@@ -30,7 +31,8 @@ class AuthController {
             next(error);           
         }
     };
-
+    
+    // Login de todos los usuarios
     async login(req: Request, res: Response, next: NextFunction ){
         try {
 
@@ -39,7 +41,7 @@ class AuthController {
             const result = await authServices.login(email, password);
 
              // devuelve el mensaje más los campos de resultado del servicio
-            res.status(200).json(result);
+            res.status(200).json({message: "Login exitoso.", result});
 
         } catch (error: any) {
 
@@ -48,6 +50,7 @@ class AuthController {
         }
     };
 
+    // Actualizar usuario
     async updateUser ( req: Request, res: Response, next: NextFunction){
         try {
 
@@ -58,7 +61,7 @@ class AuthController {
 
             const result = await authServices.updateUser(id, data, files);
 
-            res.status(201).json({message: "Perfil Actualizadp", user: result})
+            res.status(201).json({message: "Perfil Actualizado: ", user: result})
         
         } catch (error: any) {
             

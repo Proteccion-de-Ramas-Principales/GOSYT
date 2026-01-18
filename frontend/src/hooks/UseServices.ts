@@ -5,7 +5,7 @@ import { showConfirmDialog, showErrorDialog } from "@/services/swalAlert";
 
 
 export const useServices = () => {
-    const { user, employess, setEmployess } = useAuth();
+    const { user, employees, setEmployees } = useAuth();
     const { getAllUsersByCompany, deleteUser } = useAuthApi();
 
     // funcion para obtener los empleados
@@ -13,8 +13,13 @@ export const useServices = () => {
 
         try {
             const companyId = user?.company._id;
+            const role = user?.role;
             if (!companyId) {
                 console.log("No se encontro id de la empresa");
+                return;
+            }
+            if (role !== "administrador") {
+                console.log("No tienes permiso");
                 return;
             }
             const response = await getAllUsersByCompany(companyId, {
@@ -22,9 +27,9 @@ export const useServices = () => {
                 errorTitle: "Error al cargar empleados"
             });
             return response;
-        } catch (error) {
-            console.error(error);
-            return;
+        } catch (error: any) {
+            console.error("Error al caragr empleados", error);
+            throw error.message;
         }
 
     }
@@ -45,14 +50,14 @@ export const useServices = () => {
                 success: "Empleado eliminado",
                 errorTitle: "Error al eliminar empleado"
             });
-            const updatedEmployees = employess.filter((employee) => employee._id !== employeeId);
-            setEmployess(updatedEmployees);
+            const updatedEmployees = employees.filter((employee) => employee._id !== employeeId);
+            setEmployees(updatedEmployees);
             return true;
-        } catch (error: unknown) {
+        } catch (error: any) {
             console.error(error);
             showErrorDialog(
                 "Error",
-                "Error al eliminar empleado"
+                error.message
             )
             return false;
         }

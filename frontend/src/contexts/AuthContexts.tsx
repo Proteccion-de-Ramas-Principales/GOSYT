@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
-import { useAuthApi } from '../hooks/UseAuthApi.js';
+import { useAuthApi } from '@/hooks/UseAuthApi';
 import { Iuser } from '@/types/auth.js';
+
 
 
 
@@ -24,11 +25,11 @@ import { Iuser } from '@/types/auth.js';
 
 interface AuthContextType {
     user: Iuser | null;
-    employess: Iuser[];
+    employees: Iuser[];
     token: string | null;
     isAuthenticated: boolean;
     setUser: (user: Iuser | null) => void;
-    setEmployess: (employess: Iuser[]) => void;
+    setEmployees: (employees: Iuser[]) => void;
     setToken: (token: string | null) => void;
     logout: () => void;
 }
@@ -43,7 +44,7 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const [user, setUser] = useState<Iuser | null>(null);
-    const [employess, setEmployess] = useState<Iuser[]>([]);
+    const [employees, setEmployees] = useState<Iuser[]>([]);
     const [token, setToken] = useState<string | null>(null);
     const { getAllUsersByCompany } = useAuthApi();
 
@@ -63,10 +64,19 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     // Obtener todos los empleados de la empresa 
     useEffect(() => {
-        if (user?.company?._id && user?.role === 'admin') {
-            getAllUsersByCompany(user?.company._id)
-                .then(setEmployess)
-                .catch(err => console.error("Error cargando empleados", err));
+        if (user?.company?._id && user?.role === 'administrador') {
+            const getAllEmployees = async () => {
+
+                const employees = await getAllUsersByCompany(user.company._id, {
+                    success: "Empleados cargados",
+                    errorTitle: "Error al cargar empleados"
+                });
+                if (employees) {
+                    setEmployees(employees);
+                }
+
+            };
+            getAllEmployees();
         }
     }, [user]);
 
@@ -74,7 +84,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const logout = () => {
         setUser(null);
         setToken(null);
-        setEmployess([]);
+        setEmployees([]);
         localStorage.removeItem('token');
         localStorage.removeItem('user');
     };
@@ -87,15 +97,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const value = useMemo(
         () => ({
             user,
-            employess,
+            employees,
             token,
             isAuthenticated,
             logout,
-            setEmployess,
+            setEmployees,
             setUser,
             setToken,
         }),
-        [user, employess, token, isAuthenticated]
+        [user, employees, token, isAuthenticated]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

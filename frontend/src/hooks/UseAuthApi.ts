@@ -35,8 +35,8 @@ interface loginPayload {
 //Payload para rgistros de usuarion como admn,jefes, tecnicos
 interface registerPayload extends Iuser { };
 
-// respuesta esparada par actulizar perfil
-interface updateResponse {
+// respuesta esparada para crear y  actualizar perfil
+interface registerResponse {
   user?: Iuser,
 };
 
@@ -101,7 +101,8 @@ export function useAuthApi() {
       "login-users",
       payload,
       "POST",
-      mensajes
+      mensajes,
+      (response) => response?.data?.result
     );
   }, [executeApiCall]);
 
@@ -123,7 +124,10 @@ export function useAuthApi() {
   }, [executeApiCall])
 
   // 2 Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos
-  const updateProfile = useCallback(async (id: string | undefined, payload: FormData | Record<string, string | File | null>, mensajes: Messages = {}): Promise<updateResponse> => {
+  const updateProfile = useCallback(async (
+    id: string | undefined,
+    payload: FormData | Record<string, string | File | null>,
+    mensajes: Messages = {}): Promise<registerResponse> => {
     return executeApiCall(
       `update-user/${id}`,
       payload,
@@ -131,20 +135,21 @@ export function useAuthApi() {
       mensajes,
       (response: any) => response?.data
     )
+
   }, [executeApiCall]);
 
   // 3) Funcion hook para registrar empleados(registro)
   const registerEmployee = useCallback(async (
     payload: FormData | Record<string, string | File | null>,
     mensajes: Messages = {}
-  ) => {
+  ): Promise<registerResponse> => {
 
     return executeApiCall(
       "register-user",
       payload,
       "POST",
       mensajes,
-      (response) => response?.data.user
+      (response: any) => response?.data
     )
 
   }, [executeApiCall])
@@ -159,7 +164,7 @@ export function useAuthApi() {
       null,
       "GET",
       mensajes,
-      (response) => response?.data?.result ?? response?.data
+      (response) => response?.data ?? []
     )
 
   }, [executeApiCall])
