@@ -4,13 +4,16 @@ Sistema de gestión empresarial con control de acceso basado en roles (RBAC), de
 
 ## 🚀 Características Principales
 
-- ✅ Autenticación JWT
-- ✅ Control de acceso por roles (Admin, Jefe, Técnico)
-- ✅ Gestión de empleados
-- ✅ Gestión de órdenes y tareas
-- ✅ Sistema de mensajería
-- ✅ Carga de evidencias
+- ✅ Autenticación JWT con refresh tokens
+- ✅ Control de acceso basado en roles (RBAC)
+- ✅ Gestión completa de empleados
+- ✅ Dashboard responsivo con diseño mobile-first
+- ✅ Perfil de usuario editable
+- ✅ Carga de imágenes con Cloudinary
+- ✅ Validación de formularios
+- ✅ Notificaciones con SweetAlert2
 - ✅ Docker para desarrollo y producción
+- ✅ Arquitectura escalable y organizada por features
 
 ## 🛠️ Stack Tecnológico
 
@@ -19,22 +22,25 @@ Sistema de gestión empresarial con control de acceso basado en roles (RBAC), de
 - **TypeScript**
 - **MongoDB** + **Mongoose**
 - **JWT** para autenticación
+- **Cloudinary** para gestión de imágenes
 - **Docker** para containerización
 
 ### Frontend
-- **React** + **TypeScript**
+- **React 18** + **TypeScript**
 - **Vite** como bundler
+- **Tailwind CSS** para estilos
 - **Context API** para estado global
 - **SweetAlert2** para notificaciones
+- **Arquitectura basada en features**
 
 ## 📁 Estructura del Proyecto
 
 ```
-GOSYT/
+RedConectada/
 ├── backend/
 │   ├── src/
-│   │   ├── config/         # Configuración (DB, etc.)
-│   │   ├── controllers/    # Controladores
+│   │   ├── config/         # Configuración (DB, Cloudinary, etc.)
+│   │   ├── controllers/    # Controladores de rutas
 │   │   ├── middlewares/    # Middleware (auth, errors)
 │   │   ├── models/         # Modelos de Mongoose
 │   │   ├── repositories/   # Patrón Repository
@@ -45,12 +51,30 @@ GOSYT/
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/     # Componentes React
-│   │   ├── contexts/       # Context API
-│   │   ├── hooks/          # Custom Hooks
-│   │   ├── pages/          # Páginas
-│   │   ├── utils/          # Utilidades
-│   │   └── types/          # Tipos TypeScript
+│   │   ├── components/     # Componentes organizados por feature
+│   │   │   ├── common/     # Componentes reutilizables (Button, etc.)
+│   │   │   ├── dashboard/  # Componentes del dashboard (Sidebar, Header)
+│   │   │   ├── employees/  # Componentes de empleados (EmployeeCard, etc.)
+│   │   │   └── forms/      # Componentes de formularios
+│   │   ├── config/         # Configuraciones (countries, inputs, etc.)
+│   │   ├── contexts/       # Context API (AuthContext)
+│   │   ├── features/       # Features organizadas por dominio
+│   │   │   └── auth/       # Feature de autenticación
+│   │   │       └── pages/  # Páginas de auth (LoginPage)
+│   │   ├── hooks/          # Custom Hooks (useAuthApi, useServices)
+│   │   ├── layouts/        # Layouts (DashboardLayout)
+│   │   ├── pages/          # Páginas principales
+│   │   │   └── dashboard/  # Páginas del dashboard
+│   │   │       ├── EmployeesPage.tsx
+│   │   │       ├── ProfilePage.tsx
+│   │   │       └── DashboardHome.tsx
+│   │   ├── routes/         # Configuración de rutas (PrivateRoute)
+│   │   ├── services/       # Servicios de API
+│   │   │   └── api/        # Servicios organizados (auth.service.ts)
+│   │   ├── types/          # Tipos TypeScript (auth.d.ts, etc.)
+│   │   └── utils/          # Utilidades
+│   │       ├── formatters/ # Formateadores (names, index)
+│   │       └── http/       # Utilidades HTTP (request.ts)
 │   ├── Dockerfile.dev
 │   └── package.json
 ├── docs/                   # 📚 Documentación
@@ -60,6 +84,7 @@ GOSYT/
 ├── docker-compose.dev.yml  # Docker Compose desarrollo
 └── docker-compose.yml      # Docker Compose producción
 ```
+
 
 ## 🚦 Inicio Rápido
 
@@ -198,5 +223,7 @@ Desarrollado con el apoyo de IA para aprendizaje y mejora continua.
 
 ---
 
-**Versión:** 1.0.0  
-**Última actualización:** 2025-11-25
+**Versión:** 1.1.0  
+**Última actualización:** 2026-01-27  
+**Estado:** En desarrollo activo 🚧
+
