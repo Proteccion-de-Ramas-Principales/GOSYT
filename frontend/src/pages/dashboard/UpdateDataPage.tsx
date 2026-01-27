@@ -1,7 +1,8 @@
 
-import { useAuth } from "../contexts/AuthContexts";
-import DetailProfile from "../components/DetailProfile";
-import { MainForm } from "../components/MainForm";
+
+import { useAuth } from "@/contexts/AuthContexts";
+import DetailProfile from "@/components/profile/DetailProfile";
+import { MainForm } from "@/components/profile/MainForm";
 
 
 

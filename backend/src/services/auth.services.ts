@@ -3,10 +3,10 @@ import bcrypt from 'bcryptjs';
 import Jwt from 'jsonwebtoken';
 import UserRepository from '../repositories/UserRepository';
 import CompanyRepository from '../repositories/CompanyRepository';
-import { uploadImage, deleteImage } from './cloudinay'
+import { uploadImage } from './cloudinay'
 import { IUser } from '../models/user.model';
 import { BadRequest, Nofound } from '../utils/httpError';
-import message from '../models/message';
+
 
 
 
@@ -128,14 +128,6 @@ class AuthService {
 
         console.log("Datos rebidos: ", data)
         console.log("Archivo recibido: ", files)
-
-        // validar si viene el correo y si existe se envia error
-        const existEmail = await UserRepository.getUserByEmail(data.email);
-        if (existEmail) throw BadRequest("El correo ya esta registrado");
-
-        // validar si viene el telefono y si existe se envia error
-        const existTelefono = await UserRepository.getUserByTelofono(data.telefono);
-        if (existTelefono) throw BadRequest("El telefono ya esta registrado");
 
         //Validar si el rol es valido (Jefe, Tecnico)
         const upperCaseRole = data.role.toUpperCase();

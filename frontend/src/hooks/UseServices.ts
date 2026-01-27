@@ -1,7 +1,7 @@
 import { useAuthApi } from "@/hooks/UseAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
 import { Iuser } from "@/types/auth";
-import { showConfirmDialog, showErrorDialog } from "@/services/swalAlert";
+import { showConfirmDialog, showErrorDialog } from "@/lib/swal";
 
 
 export const useServices = () => {

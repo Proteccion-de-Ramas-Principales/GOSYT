@@ -1,10 +1,11 @@
 
+
 import React, { useEffect, useState } from "react";
-import { INPUT_CONFIG } from "../constants/inputConfing";
-import { useAuth } from "../contexts/AuthContexts";
-import { useAuthApi } from "../hooks/UseAuthApi";
-import { Iuser } from "../types/auth"
-import { showConfirmDialog, showErrorDialog } from "@/services/swalAlert";
+import { INPUT_CONFIG } from "../../config/inputs";
+import { useAuth } from "../../contexts/AuthContexts";
+import { useAuthApi } from "../../hooks/UseAuthApi";
+import { Iuser } from "../../types/auth"
+import { showConfirmDialog, showErrorDialog } from "../../lib/swal";
 
 
 

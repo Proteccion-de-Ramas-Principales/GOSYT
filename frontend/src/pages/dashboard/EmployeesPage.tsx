@@ -1,14 +1,14 @@
-import { MainForm } from "../components/MainForm"
-import { useAuth } from "../contexts/AuthContexts"
-import { CardEmpleados } from "../components/CardEmpleados";
+import { MainForm } from "@/components/profile/MainForm"
+import { useAuth } from "@/contexts/AuthContexts"
+import EmployeeCard from "@/components/employees/EmployeeCard";
 import { useEffect, useState } from "react";
 import { useServices } from "@/hooks/UseServices";
 import { Iuser } from "@/types/auth";
 
 
 
-export function CreatedEmployee() {
-    const { user, employees } = useAuth();
+export default function EmployeesPage() {
+    const { employees } = useAuth();
     const { fetchEmployees, deleteEmployee } = useServices();
 
     // Estado para mostrar la lista de empleados
@@ -109,7 +109,7 @@ export function CreatedEmployee() {
                         <ol className="space-y-2">
                             {employees?.map((employee: Iuser) => (
                                 <li key={employee._id} className="animate-fadeIn">
-                                    <CardEmpleados
+                                    <EmployeeCard
                                         id={employee._id}
                                         firstName={employee.firstName}
                                         secondName={employee.secondName}

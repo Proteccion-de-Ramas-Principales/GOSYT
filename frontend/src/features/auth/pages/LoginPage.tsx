@@ -1,13 +1,13 @@
 
-import Footer from '../components/HomePrincipal/Footer';
+import Footer from '@/components/landing/Footer';
 import { RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine } from "react-icons/ri";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useAuthApi } from '../hooks/UseAuthApi';
-import { useAuth } from '../contexts/AuthContexts';
+import { useAuthApi } from '@/hooks/UseAuthApi';
+import { useAuth } from '@/contexts/AuthContexts';
 
 
-export function LoginDemo() {
+export default function LoginPage() {
   const { isAuthenticated, setToken, setUser } = useAuth();
   const { loading, login } = useAuthApi();
   const [showPassword, setShowPassword] = useState(false);

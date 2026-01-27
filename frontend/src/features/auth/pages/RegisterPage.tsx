@@ -1,21 +1,21 @@
 
 import React, { useState } from "react";
-import { useAuthApi } from "../hooks/UseAuthApi.js";
+import { useAuthApi } from "../../../hooks/UseAuthApi";
 import {
   RiUserLine,
   RiMailLine,
   RiLockLine,
   RiEyeOffLine,
   RiEyeLine,
-  
+
 } from "react-icons/ri";
 import { Link } from "react-router-dom";
 
 
-export default function RegistreDemo() {
+export default function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false);
-  const {loading, registerAdmin} = useAuthApi();
+  const { loading, registerAdmin } = useAuthApi();
   const [form, setForm] = useState({
     companyName: "",
     firstName: "",
@@ -36,17 +36,17 @@ export default function RegistreDemo() {
   //   }))
   // }
 
-   // manejo de archivo avatar
-    // const handleFileChange = (e) => {
-    //   const file = e.target.files?.[0] ?? ""; 
-    //   setForm((f) => ({
-    //     ...f,
-    //     avatar: file,
-    //   }));
-    // }
+  // manejo de archivo avatar
+  // const handleFileChange = (e) => {
+  //   const file = e.target.files?.[0] ?? ""; 
+  //   setForm((f) => ({
+  //     ...f,
+  //     avatar: file,
+  //   }));
+  // }
 
 
-  
+
 
 
   // enviando datos al backend
@@ -55,35 +55,35 @@ export default function RegistreDemo() {
 
     const fd = new FormData();
 
-      //construccion de formData
-      fd.append("companyName",form.companyName);
-      fd.append("firstName", form.firstName);
-      fd.append("secondName", form.secondName);
-      fd.append("firstLastName", form.firstLastName);
-      fd.append("secondLastName", form.secondLastName);
-      fd.append("email", form.email);
-      fd.append("password", form.password);
+    //construccion de formData
+    fd.append("companyName", form.companyName);
+    fd.append("firstName", form.firstName);
+    fd.append("secondName", form.secondName);
+    fd.append("firstLastName", form.firstLastName);
+    fd.append("secondLastName", form.secondLastName);
+    fd.append("email", form.email);
+    fd.append("password", form.password);
 
     console.log("me distes clik", Array.from(fd.entries()));
 
     try {
-        const data = await registerAdmin (
+      const data = await registerAdmin(
         fd,
         {
           success: ` ${form.companyName} Te registrastes con exito disfruta del demo de Gosyt`,
-          errorTitle : "Error en el Resgistro"
+          errorTitle: "Error en el Resgistro"
 
         });
 
-        console.log("Respuesta de registrar:", data);
-        if(data?.token || data?.message){
-          console.log("entrando en limpiesa");
-          clean();
-        }else{
-          console.log("registro faliido o repuesta inesperada", data);
-        };
+      console.log("Respuesta de registrar:", data);
+      if (data?.token || data?.message) {
+        console.log("entrando en limpiesa");
+        clean();
+      } else {
+        console.log("registro faliido o repuesta inesperada", data);
+      };
 
-        
+
     } catch (err) {
       console.log("Error al registrar", err);
     }
@@ -104,20 +104,20 @@ export default function RegistreDemo() {
 
   return (
     <>
-        <div className=" bg-blue-400 text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
-          <h1 className="text-2xl font-bold mb-2 tracking-[5px]">
-            Prueba la Demo de  <span className="text-primary">14 Dias </span>
-            para gestionar Todas las ordenes de trabajo desde un solo lugar.
-            Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
-          </h1>
-        </div>
+      <div className=" bg-blue-400 text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
+        <h1 className="text-2xl font-bold mb-2 tracking-[5px]">
+          Prueba la Demo de  <span className="text-primary">14 Dias </span>
+          para gestionar Todas las ordenes de trabajo desde un solo lugar.
+          Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
+        </h1>
+      </div>
       <section className=" flex items-center justify-center  p-6 rounded-lg shadow-md mt-10 mb-10 w-auto gap-20 max-[1000px]:flex-col max-[1000px]:flex-reverse">
         <div className="bg-blue-400 p-8 rounded-xl shadow-2xl w-auto ">
-            {/* Título del formulario de registro */}
-            <h2 className="text-3xl text-center uppercase font-bold tracking-[5px] mb-8">
-              Crear<span className="text-primary">Demo</span>
-            </h2>
-          {/* Formulario de registro */}  
+          {/* Título del formulario de registro */}
+          <h2 className="text-3xl text-center uppercase font-bold tracking-[5px] mb-8">
+            Crear<span className="text-primary">Demo</span>
+          </h2>
+          {/* Formulario de registro */}
           <form className="mb-8" onSubmit={handleSubmit}>
             {/* Solicitud de Nombres */}
             <div className="relative  mb-4">
@@ -129,7 +129,7 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Nombre de la compañia/empresa."
                 value={form.companyName}
-                onChange={(e) => setForm({...form, companyName: e.target.value})}
+                onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                 name="companyName"
                 required={true}
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
@@ -144,7 +144,7 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Primer Nombre."
                 value={form.firstName}
-                onChange={(e) => setForm({...form, firstName: e.target.value})}
+                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
                 name="firstName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
@@ -158,7 +158,7 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Segundo Nombre."
                 value={form.secondName}
-                onChange={(e) => setForm({...form, secondName: e.target.value})}
+                onChange={(e) => setForm({ ...form, secondName: e.target.value })}
                 name="seconName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
@@ -172,7 +172,7 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Primer apellido."
                 value={form.firstLastName}
-                onChange={(e) => setForm({...form, firstLastName: e.target.value})}
+                onChange={(e) => setForm({ ...form, firstLastName: e.target.value })}
                 name="firstLastName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
@@ -186,7 +186,7 @@ export default function RegistreDemo() {
                 type="text"
                 placeholder="Segundo Apellido."
                 value={form.secondLastName}
-                onChange={(e) => setForm({...form, secondLastName: e.target.value})}
+                onChange={(e) => setForm({ ...form, secondLastName: e.target.value })}
                 name="secondLastName"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
@@ -204,7 +204,7 @@ export default function RegistreDemo() {
                 placeholder="ejemplo@dominio.com"
                 autoComplete="email"
                 value={form.email}
-                onChange={(e) => setForm({...form, email: e.target.value})}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 name="email"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
@@ -220,33 +220,33 @@ export default function RegistreDemo() {
                 placeholder="Contraseña"
                 value={form.password}
                 autoComplete="new-password"
-                onChange={(e) => setForm({...form, password: e.target.value})}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
                 name="password"
                 className="py-3 pl-8 pr-4 bg-amber-50 w-full outline-none rounded-lg"
               />
-              {/*  Icono para mostrar/ocultar la contraseña */} 
+              {/*  Icono para mostrar/ocultar la contraseña */}
               {
                 showPassword ? (
                   <RiEyeOffLine
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute top-1/2 -translate-y-1/2 right-2 hover:cursor-pointer text-black"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute top-1/2 -translate-y-1/2 right-2 hover:cursor-pointer text-black"
                   />
-                ):(
+                ) : (
                   <RiEyeLine
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute top-1/2 -translate-y-1/2 right-2 hover:cursor-pointer text-black"
-                  />    
-                )      
-              } 
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute top-1/2 -translate-y-1/2 right-2 hover:cursor-pointer text-black"
+                  />
+                )
+              }
             </div>
             <div>
               <button
                 type="submit"
                 className="bg-blue-600 text-white font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
               >
-                { loading ? " Esperando..." : "Registrame" }
+                {loading ? " Esperando..." : "Registrame"}
               </button>
-            </div>       
+            </div>
           </form>
 
 
@@ -262,11 +262,11 @@ export default function RegistreDemo() {
         </div>
 
         <div className=" w-auto  mb-6 block text-center bg-amber-200">
-            <img
-              src="https://img.freepik.com/vector-premium/gerentes-supervisores-personal-oficina-sala-reuniones-personajes-dibujos-animados-3d_94753-877.jpg"
-              alt="Imagen de registro"
-              className="rounded-lg w-auto  lg:h-[650px] object-cover max-[1000px]:hidden"
-            />
+          <img
+            src="https://img.freepik.com/vector-premium/gerentes-supervisores-personal-oficina-sala-reuniones-personajes-dibujos-animados-3d_94753-877.jpg"
+            alt="Imagen de registro"
+            className="rounded-lg w-auto  lg:h-[650px] object-cover max-[1000px]:hidden"
+          />
         </div>
       </section>
     </>

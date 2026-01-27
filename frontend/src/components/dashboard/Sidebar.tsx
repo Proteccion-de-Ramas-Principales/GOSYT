@@ -9,9 +9,9 @@ import {
     RiHome4Line
 } from "react-icons/ri";
 //context
-import { useAuth } from "../contexts/AuthContexts";
+import { useAuth } from "../../contexts/AuthContexts";
 //hook capitalizing
-import { capFirst } from "../services/capitalizing";
+import { capitalizeFirst as capFirst } from "../../utils/formatters/names";
 
 const SidebarDashboard = () => {
     const { user, logout } = useAuth();

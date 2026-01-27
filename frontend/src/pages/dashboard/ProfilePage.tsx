@@ -1,7 +1,7 @@
-import FormularioUpdate from "./UpdateData"
+import UpdateData from "@/pages/dashboard/UpdateDataPage"
 
 export default function Perfil() {
- 
+
 
   return (
     <div className=" bg-gray-50 lg:p-12    lg:ml-65 md:p-5 sm:p-8 max-[640px]:flex max-[640px]:flex-col">
@@ -10,7 +10,7 @@ export default function Perfil() {
         Actualizar Perfil
       </h1>
       <hr className="my-8 border-gray-800/30" />
-      <FormularioUpdate/> 
+      <UpdateData />
     </div>
   )
 }

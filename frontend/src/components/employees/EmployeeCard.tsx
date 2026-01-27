@@ -1,8 +1,8 @@
 
-import Button from './Button'
+import Button from '@/components/common/Button'
 
 
-export function CardEmpleados({
+export default function EmployeeCard({
     id,
     firstName,
     secondName,

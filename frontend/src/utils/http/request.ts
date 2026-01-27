@@ -1,4 +1,3 @@
-import { Console, error } from "console";
 
 
 
@@ -24,7 +23,7 @@ export interface PeticionResponse<T = any> {
  * @param options - Configuración adicional (método, headers, callbacks)
  */
 
-export async function peticionAuth<T = any>(
+export async function request<T = any>(
     enpoint: string,
     payload: any = null,
     options: PeticionOptions = {}
@@ -96,3 +95,6 @@ export async function peticionAuth<T = any>(
     return { ok: true, data, message: successMessage };
 
 }
+
+// Export alias for backward compatibility
+export { request as peticionAuth };

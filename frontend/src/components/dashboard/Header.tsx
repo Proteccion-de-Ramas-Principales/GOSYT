@@ -1,5 +1,5 @@
-import { useAuth } from '../contexts/AuthContexts';
-import { capFirst, fullName } from '../services/capitalizing';
+import { useAuth } from '../../contexts/AuthContexts';
+import { capitalizeFirst as capFirst, fullName } from '../../utils/formatters/names';
 import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';

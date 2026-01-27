@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
-import { peticionAuth } from "../utils/PeticionAuth.js";
+import { peticionAuth } from "../utils/http/request.js";
 import type { Iuser } from "../types/auth.js"
 
 

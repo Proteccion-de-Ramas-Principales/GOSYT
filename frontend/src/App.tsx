@@ -1,14 +1,14 @@
 import { Routes, Route } from 'react-router-dom'
-import LayoutPrincipal from './layout/LayoutPrincipal'
-import HomePrincipal from './pages/HomePrincipal'
-import RegistreDemo from './Auth/Registre.Demo'
-import {LoginDemo} from './Auth/Login.Demo'
-import LayoutDashboard from './layout/LayoutDashboard'
-import HomeDashboard from './pages/HomeDashboard'
-import Perfil from './pages/Perfil'
-import { CreatedEmployee } from './pages/CreatedEmployee'
-import NotFound from './pages/NotFound'
-import { PrivateRoute } from './utils/PrivateRoutes'
+import MainLayout from './layouts/MainLayout'
+import HomePage from './pages/HomePage'
+import RegisterPage from './features/auth/pages/RegisterPage'
+import LoginPage from './features/auth/pages/LoginPage'
+import DashboardLayout from './layouts/DashboardLayout'
+import DashboardHome from './pages/dashboard/DashboardHome'
+import ProfilePage from './pages/dashboard/ProfilePage'
+import EmployeesPage from './pages/dashboard/EmployeesPage'
+import NotFoundPage from './pages/NotFoundPage'
+import { PrivateRoute } from './routes/PrivateRoute'
 
 import './App.css'
 
@@ -20,33 +20,33 @@ function App() {
 
   return (
 
-      
-        <Routes>
-           {/* Página principal GOSYT */}
-          <Route path='/' element={<LayoutPrincipal/>}> 
-            <Route index element={<HomePrincipal/>}/>
-          </Route>
 
-           {/* Páginas de Registro e Inicio de sesión */}
-          <Route path='/demo' element={<RegistreDemo/>}/>
-          <Route path='/login' element={<LoginDemo/>}/>
+    <Routes>
+      {/* Página principal GOSYT */}
+      <Route path='/' element={<MainLayout />}>
+        <Route index element={<HomePage />} />
+      </Route>
 
-          {/* Páginas protegidas por autenticación */}
-          <Route element={<PrivateRoute/>}>
-            <Route path='/dashboard' element={<LayoutDashboard/>}>
-              <Route index element={<HomeDashboard/>}/>
-              <Route path='/dashboard/perfil' element={<Perfil/>}/>
-              <Route path='/dashboard/created-empleado' element={<CreatedEmployee/>}/>
-            </Route>
-          </Route>
+      {/* Páginas de Registro e Inicio de sesión */}
+      <Route path='/demo' element={<RegisterPage />} />
+      <Route path='/login' element={<LoginPage />} />
 
-          {/* Página 404 */}
-          <Route path='*' element={<NotFound/>}/>
+      {/* Páginas protegidas por autenticación */}
+      <Route element={<PrivateRoute />}>
+        <Route path='/dashboard' element={<DashboardLayout />}>
+          <Route index element={<DashboardHome />} />
+          <Route path='/dashboard/perfil' element={<ProfilePage />} />
+          <Route path='/dashboard/created-empleado' element={<EmployeesPage />} />
+        </Route>
+      </Route>
+
+      {/* Página 404 */}
+      <Route path='*' element={<NotFoundPage />} />
 
 
-        </Routes>
+    </Routes>
   )
-    
+
 }
 
 export default App
