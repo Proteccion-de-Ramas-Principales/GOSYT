@@ -41,11 +41,7 @@ class AuthService {
 
     };
 
-    // =============================
     // 🔓 Métodos públicos (accesibles desde controllers)
-    // =============================
-
-
 
     //Registro de administrador
     async registerAdmin(data: any) {
@@ -92,7 +88,7 @@ class AuthService {
             secondLastName,
             email: normalizedEmail,
             password: hashedPassword,
-            role: "admin",
+            role: "administrador", 
             company: company._id,
         };
 
@@ -101,7 +97,12 @@ class AuthService {
 
         const token = this.generarToken(user._id.toString(), user.role, user.company?._id.toString());
 
-        return { company, user, token };
+        return {
+            message:"Usuario administrador creado exitosamente", 
+            user, 
+            token,
+            company,
+         };
 
     };
 
@@ -187,7 +188,10 @@ class AuthService {
         // enviando los datos actualizar
         const dataUpdate = await UserRepository.updateUser(idUser, data);
         console.log("resultado de la actualizacion: ", dataUpdate)
-        return dataUpdate
+        return {
+            message: "Usuario actualizado exitosamente",
+            user: dataUpdate,
+        }
     }
 
     // Creacion de empleados por el admin (Jefes,Tecnicos)
@@ -240,7 +244,7 @@ class AuthService {
         }
 
         // validar rol
-        if (!["jefe", "tecnico"].includes(role)) BadRequest("Rol no permitido");
+        if (!["jefe", "tecnico"].includes(role)) throw BadRequest("Rol no permitido");
 
         const newUser: Partial<IUser> = {
             firstName,
@@ -262,7 +266,11 @@ class AuthService {
         // crear Token
         const token = this.generarToken(user._id.toString(), user.role, user.company._id.toString());
 
-        return { message: "Usuario creado correctamenete", user, token }
+        return { 
+            message: "Usuario creado correctamenete", 
+            user, 
+            token 
+        }
     }
 
 };

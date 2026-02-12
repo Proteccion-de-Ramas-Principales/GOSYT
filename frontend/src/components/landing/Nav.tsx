@@ -1,5 +1,5 @@
-import { Disclosure, DisclosureButton, DisclosurePanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-import { Bars3Icon, BellIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react'
+import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 import { Link } from 'react-router-dom'
 
 
@@ -18,16 +18,8 @@ function classNames(...classes: any) {
 export default function Example() {
   return (
     <>
-      {/*
-        This example requires updating your template:
-
-        ```
-        <html class="h-full bg-gray-100">
-        <body class="h-full">
-        ```
-      */}
-      <div className="min-h-full px-2">
-        <Disclosure as="nav" className="bg-white h-[140px]">
+      <div>
+        <Disclosure as="nav" className="bg-gray-700 h-[140px]">
           <div className=" mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className=" flex h-auto  items-center  justify-between">
               <div className=" flex items-center w-auto mt-3">
@@ -46,7 +38,7 @@ export default function Example() {
                         href={item.href}
                         aria-current={item.current ? 'page' : undefined}
                         className={classNames(
-                          item.current ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-gray-100',
+                          item.current ? 'bg-gray-900 text-white' : 'text-gray-300 hover:bg-gray-800',
                           'rounded-md px-3 py-2 text-xl font-medium',
                         )}
                       >
@@ -59,19 +51,19 @@ export default function Example() {
               <div className=" w-96 flex gap-8 justify-center max-md:hidden">
                     <Link 
                       to="/login"
-                      className=" text-gray-400 font-bold  hover:bg-gray-100 rounded-md px-3 py-2 text-xl ">
+                      className=" text-gray-300 font-bold  hover:bg-gray-800 rounded-md px-3 py-2 text-xl ">
                       Iniciar Sesion
                     </Link> 
                     <Link  
                       to="/demo"
-                      className="bg-blue-400   text-white font-bold text-center p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
+                      className="bg-blue-700   text-white font-bold text-center p-2 hover:bg-blue-800 rounded-md px-3 py-2 ">
                       Pruebalo gratis
                     </Link>
                     
               </div>
               <div className="-mr-2 flex md:hidden  w-20 h-10 rounded-lg items-center justify-center">
                 {/* Mobile menu button */}
-                <DisclosureButton className="group relative inline-flex items-center justify-center rounded-md p-2 text-gray-400 hover:bg-blue-400 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-indigo-500">
+                <DisclosureButton className="group relative inline-flex items-center justify-center rounded-md p-2 text-gray-300 cursor-pointer hover:bg-blue-700 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-indigo-500">
                   <span className="absolute -inset-0.5" />
                   <span className="sr-only">Open main menu</span>
                   <Bars3Icon aria-hidden="true" className="block size-10 group-data-open:hidden" />
@@ -84,9 +76,9 @@ export default function Example() {
            {/* Panel móvil como Sidebar desde la derecha (drawer) */}
                   <DisclosurePanel className="md:hidden">
                     {/* Overlay opcional */}
-                    <div className="fixed inset-0 bg-black opacity-40" aria-hidden="true" />
+                    <div className="fixed inset-0 bg-black opacity-60" aria-hidden="true" />
                     {/* Sidebar real */}
-                    <div className="fixed top-0 right-0 h-full w-80 bg-blue-500 shadow-xl z-50 transform transition-transform duration-300 
+                    <div className="fixed top-0 right-0 h-full w-80 bg-gray-700 shadow-xl z-50 transform transition-transform duration-300 
                                     translate-x-0">
                       {/* Botón de cerrar dentro del panel (arriba derecha) */}
                       <div className="flex justify-end p-3">
@@ -101,7 +93,7 @@ export default function Example() {
                           <a
                             key={item.name}
                             href={item.href}
-                            className="block px-3 py-2 rounded-md text-white hover:bg-blue-600"
+                            className="block px-4 py-3 text-xl rounded-md text-white hover:bg-blue-600"
                           >
                             {item.name}
                           </a>
@@ -112,12 +104,12 @@ export default function Example() {
                       <div className="absolute p-4 text-sm text-white/90 flex flex-col gap-2">
                           <Link 
                             to="/login"
-                            className=" text-gray-400 font-bold  hover:bg-gray-100 rounded-md px-3 py-2 text-xl ">
+                            className=" text-gray-300 text-center text-xl font-bold  hover:bg-gray-800 rounded-md px-3 py-2 ">
                             Iniciar Sesion
                           </Link> 
                           <Link  
                             to="/demo"
-                            className="bg-blue-400   text-white font-bold text-center p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
+                            className="bg-blue-600   text-white font-bold text-center text-xl p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
                             Pruebalo gratis
                           </Link>
                       </div>

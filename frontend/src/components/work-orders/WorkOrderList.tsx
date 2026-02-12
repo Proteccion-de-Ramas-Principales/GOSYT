@@ -1,4 +1,4 @@
-import  WorkOrderCard  from "./WorkOrderCard";
+import WorkOrderCard from "./WorkOrderCard";
 
 // 🔹 Componente principal que lista varias órdenes
 const WorkOrdersList = () => {

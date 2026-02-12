@@ -24,7 +24,7 @@ class AuthController {
             const result = await authServices.registerAdmin(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
-            res.status(201).json({ message: "Administrador y empresa creado.", ...result });
+            res.status(201).json(result);
 
         } catch (error: any) {
 
@@ -41,7 +41,7 @@ class AuthController {
             const result = await authServices.login(email, password);
 
              // devuelve el mensaje más los campos de resultado del servicio
-            res.status(200).json({message: "Login exitoso.", result});
+            res.status(200).json(result);
 
         } catch (error: any) {
 
@@ -61,7 +61,7 @@ class AuthController {
 
             const result = await authServices.updateUser(id, data, files);
 
-            res.status(201).json({message: "Perfil Actualizado: ", user: result})
+            res.status(201).json(result)
         
         } catch (error: any) {
             

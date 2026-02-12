@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { INPUT_CONFIG } from "../../config/inputs";
 import { useAuth } from "../../contexts/AuthContexts";
-import { useAuthApi } from "../../hooks/UseAuthApi";
+import { useAuthApi } from "../../hooks/useAuthApi";
 import { Iuser } from "../../types/auth"
 import { showConfirmDialog, showErrorDialog } from "../../lib/swal";
 

@@ -2,7 +2,7 @@ import { MainForm } from "@/components/profile/MainForm"
 import { useAuth } from "@/contexts/AuthContexts"
 import EmployeeCard from "@/components/employees/EmployeeCard";
 import { useEffect, useState } from "react";
-import { useServices } from "@/hooks/UseServices";
+import { useServices } from "@/hooks/useServices";
 import { Iuser } from "@/types/auth";
 
 

@@ -1,13 +1,14 @@
 import { Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
-import HomePage from './pages/HomePage'
+import HomePage from './components/landing/HomePage'
 import RegisterPage from './features/auth/pages/RegisterPage'
 import LoginPage from './features/auth/pages/LoginPage'
 import DashboardLayout from './layouts/DashboardLayout'
-import DashboardHome from './pages/dashboard/DashboardHome'
+import DashboardHome from './pages/dashboard/HomeDashboard'
 import ProfilePage from './pages/dashboard/ProfilePage'
+import HomeDashboard from './pages/dashboard/HomeDashboard'
 import EmployeesPage from './pages/dashboard/EmployeesPage'
-import NotFoundPage from './pages/NotFoundPage'
+import NotFoundPage from './components/landing/NotFoundPage'
 import { PrivateRoute } from './routes/PrivateRoute'
 
 import './App.css'
@@ -34,9 +35,10 @@ function App() {
       {/* Páginas protegidas por autenticación */}
       <Route element={<PrivateRoute />}>
         <Route path='/dashboard' element={<DashboardLayout />}>
-          <Route index element={<DashboardHome />} />
-          <Route path='/dashboard/perfil' element={<ProfilePage />} />
-          <Route path='/dashboard/created-empleado' element={<EmployeesPage />} />
+          <Route index element={<HomeDashboard/>} />
+          <Route path='/dashboard/perfil' element={<ProfilePage/>} />
+          <Route path='/dashboard/work-orders' element={<HomeDashboard/>} />
+          <Route path='/dashboard/created-empleado' element={<EmployeesPage/>} />
         </Route>
       </Route>
 

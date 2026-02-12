@@ -2,45 +2,16 @@ import { useCallback, useState } from "react";
 import Swal from "sweetalert2";
 import { peticionAuth } from "../utils/http/request.js";
 import type { Iuser } from "../types/auth.js"
+import { ApiResponse, LoginPayload, RegisterPayload, RegisterUpdateResponse,   } from "../types/auth.js";
 
 
 
 // Tipos de mensajes personalizados opcionales
-interface Messages {
+interface AlertMessages {
   success?: string,
   errorTitle?: string,
   error?: string
 };
-
-// Tipos para el resultado que devuelve el helper peticionSuth
-interface ApiResponse<T = any> {
-  ok: boolean,
-  data: T,
-  message?: string,
-  token?: string,
-};
-
-// Tipo de respuesta expecificamente para login
-interface ApiResponseLogin {
-  token: string,
-  user: Iuser,
-}
-
-// Payloads para  login 
-interface loginPayload {
-  email: string,
-  password: string,
-};
-
-//Payload para rgistros de usuarion como admn,jefes, tecnicos
-interface registerPayload extends Iuser { };
-
-// respuesta esparada para crear y  actualizar perfil
-interface registerResponse {
-  user?: Iuser,
-};
-
-
 
 export function useAuthApi() {
   const [loading, setLoading] = useState<boolean>(false);
@@ -59,23 +30,23 @@ export function useAuthApi() {
   // Funcion helper que encapsula la peticionAuth
   const executeApiCall = useCallback(async <T>(
     endpoint: string,
-    payload?: any,
-    method?: 'GET' | 'POST' | 'PUT' | 'DELETE',
-    mensajes?: Messages | undefined,
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    payload?: FormData | Record<string, any> | null,
+    alertMessages?: AlertMessages | undefined,
     dataExtractor?: (response: any) => T,
   ): Promise<T> => {
     setLoading(true);
     try {
       const response = await peticionAuth(endpoint, payload, {
         method,
-        onErrorMessage: (data) => data?.message ?? mensajes?.error ?? "Error inesperado",
-        onSuccessMessage: (data) => data?.message ?? mensajes?.success ?? "Operacion exitosa",
+        onErrorMessage: (data) => data?.message ?? alertMessages?.error ?? "Error inesperado",
+        onSuccessMessage: (data) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
       });
       // Mostrar toast de exito si se pasa un mensaje
-      if (mensajes?.success) {
+      if (alertMessages?.success) {
         Swal.fire({
           icon: "success",
-          title: mensajes.success,
+          title: alertMessages.success,
           toast: true,
           position: "top-end",
           timer: 1900,
@@ -86,7 +57,7 @@ export function useAuthApi() {
       return dataExtractor ? dataExtractor(response) : response.data;
 
     } catch (error: unknown) {
-      const errorTitle = mensajes?.errorTitle ?? "Error";
+      const errorTitle = alertMessages?.errorTitle ?? "Error";
       const errorMessage = error instanceof Error ? error.message : "Error inesperado";
       showError(errorTitle, errorMessage);
       throw error;
@@ -96,93 +67,98 @@ export function useAuthApi() {
   }, [showError]);
 
   // Funcion para login usando el helper executeApiCall
-  const login = useCallback(async (payload: loginPayload, mensajes: Messages = {}) => {
-    return executeApiCall<ApiResponseLogin>(
+  const login = useCallback(async (
+    payload: LoginPayload,
+    alertMessages: AlertMessages = {}) => {
+
+    return executeApiCall<ApiResponse>(
       "login-users",
-      payload,
       "POST",
-      mensajes,
-      (response) => response?.data?.result
+      payload,
+      alertMessages,
+      (response: any) => response?.data
     );
   }, [executeApiCall]);
 
 
-  // 9. Función de registrar Administradores (registro)
+  // Función de registrar Administradores (registro) usando el helper executeApicall
   const registerAdmin = useCallback(async (
-    payload: registerPayload | FormData | Record<string, string | File | null>,
-    mensajes: Messages = {}
-  ): Promise<ApiResponse<any>> => {
+    payload: RegisterPayload | FormData,
+    alertMessages: AlertMessages = {}
+  ): Promise<ApiResponse> => {
 
     return executeApiCall(
       "register-admin",
-      payload,
       "POST",
-      mensajes,
-      (response: ApiResponse<any>) => response?.data // Extractor de datos personalizado
+      payload,
+      alertMessages,
+      (response: any) => response?.data // Extractor de datos personalizado
     )
 
   }, [executeApiCall])
 
-  // 2 Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos
+  // Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos usando el helper executeApicall
   const updateProfile = useCallback(async (
     id: string | undefined,
-    payload: FormData | Record<string, string | File | null>,
-    mensajes: Messages = {}): Promise<registerResponse> => {
+    payload: RegisterUpdateResponse | FormData,
+    alertMessages: AlertMessages = {}): Promise<RegisterUpdateResponse> => {
     return executeApiCall(
       `update-user/${id}`,
-      payload,
       "PUT",
-      mensajes,
+      payload,
+      alertMessages,
       (response: any) => response?.data
     )
 
   }, [executeApiCall]);
 
-  // 3) Funcion hook para registrar empleados(registro)
+  // Funcion hook para registrar empleados(registro) usando el helper executeApicall
   const registerEmployee = useCallback(async (
-    payload: FormData | Record<string, string | File | null>,
-    mensajes: Messages = {}
-  ): Promise<registerResponse> => {
+    payload: RegisterPayload | FormData | Record<string, any>,
+    alertMessages: AlertMessages = {}
+  ): Promise<RegisterUpdateResponse> => {
 
     return executeApiCall(
       "register-user",
-      payload,
       "POST",
-      mensajes,
+      payload,
+      alertMessages,
       (response: any) => response?.data
     )
 
   }, [executeApiCall])
 
-  // 4 Hook para obtener todos los ususarios de una empresa
+  // funcion para obtener todos los ususarios de una empresa usando el helper executeApicall
   const getAllUsersByCompany = useCallback(async (
     companyId: string,
-    mensajes: Messages = {}
+    alertMessages: AlertMessages = {}
   ): Promise<Iuser[]> => {
     return executeApiCall(
       `users-company/${companyId}`,
-      null,
       "GET",
-      mensajes,
-      (response) => response?.data ?? []
+      null,
+      alertMessages,
+      (response: any) => response?.data ?? []
     )
 
   }, [executeApiCall])
 
-  // 5) Funcion hook para eliminar un usuario
-  const deleteUser = useCallback(async (id: string, mensajes: Messages = {}) => {
+  // Funcion hook para eliminar un usuario usando el helper executeApicall
+  const deleteUser = useCallback(async (
+    id: string, 
+    alertMessages: AlertMessages = {}) => {
     return executeApiCall(
-      `/delete-user/${id}`,
-      null,
+      `delete-user/${id}`,
       "DELETE",
-      mensajes,
+      null,
+      alertMessages,
       (response: any) => response?.data
     )
   }, [executeApiCall]);
 
 
 
-  // 11. Devolvemos lo que el componente necesita
+  // Devolvemos lo que el componente necesita
   return {
     loading,
     login,

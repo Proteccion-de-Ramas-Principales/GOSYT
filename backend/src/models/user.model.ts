@@ -10,13 +10,13 @@ export interface IUser extends Document {
     secondLastName?: string;
     email: string;
     password: string;
-    role: "admin" | "jefe" | "tecnico";
+    role: "administrador" | "jefe" | "tecnico";
     telefono?: string;
     codigoPais?: string;
     avatar?: string;
     avatarPublicId?: string,
-    company: Types.ObjectId,
-    createBy?: Types.ObjectId,
+    company: Types.ObjectId, // nombre de la empresa
+    createBy?: Types.ObjectId, // usuario que crea
     createdAt: Date;
     updateAt: Date;
 }
@@ -31,7 +31,7 @@ const userSchema = new Schema<IUser>(
         password: { type: String, required: true, minLength: 6 },
         role: {
             type: String,
-            enum: ["admin", "jefe", "tecnico"],
+            enum: ["administrador", "jefe", "tecnico"],
             default: "tecnico",
         },
         telefono: { type: String },

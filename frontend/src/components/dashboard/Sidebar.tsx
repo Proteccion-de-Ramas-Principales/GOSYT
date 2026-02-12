@@ -33,7 +33,7 @@ const SidebarDashboard = () => {
                     <ul>
                         <li>
                             <Link
-                                to="/dashboardemo"
+                                to="/dashboard/work-orders"
                                 className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                             >
                                 <RiHome4Line className="text-green-500" /> Inicio
@@ -45,7 +45,7 @@ const SidebarDashboard = () => {
                             <>
                                 <li>
                                     <Link
-                                        to="/"
+                                        to="/dashboard/created-work-order"
                                         className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                                     >
                                         <RiAddLargeFill className="text-green-500" /> Crear Orden
@@ -57,14 +57,6 @@ const SidebarDashboard = () => {
                                         className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
                                     >
                                         <RiAddLargeFill className="text-green-500" /> Crear empleado
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        to="/"
-                                        className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
-                                    >
-                                        <RiAddLargeFill className="text-green-500" /> Crear Orden
                                     </Link>
                                 </li>
                             </>

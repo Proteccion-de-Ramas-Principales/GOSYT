@@ -26,7 +26,7 @@ export default function Hero() {
             <div className="max-w-5xl  mx-auto px-6 text-center md:text-left max-[480px]:w-full">
                 {/* Título principal */}
                 <div className=" w-auto">
-                    <h1 className="text-3xl  sm:text-5xl sm:text-blue-400  font-extrabold tracking-tight mb-6 leading-tight ">
+                    <h1 className="text-3xl  sm:text-5xl sm:text-blue-500 font-extrabold tracking-tight mb-6 leading-tight ">
                       Gestiona tus proyectos desde
                       {/*Subrayado de "un solo software" color naranja */}
                       <Higlight bgClass={"bg-red-500"}>{""}un solo software</Higlight>
@@ -39,10 +39,10 @@ export default function Hero() {
                 </p>
                 {/* Botón con estilo */}
                 <div className=" flex flex-col sm:flex-row gap-4 justify-center sm-justify-start items-center mb-8">
-                    <button className="px-6 py-3 rounded-md bg-blue-500 text-white font-semibold shadow hover:bg-blue-600 transition cursor-pointer">
+                    <button className="px-6 py-3 rounded-md bg-blue-500 text-white text-xl font-semibold shadow hover:bg-blue-600 transition cursor-pointer">
                         <Link to="demo">Comienza tu prueba gratis</Link>
                     </button>
-                    <button className="px-6 py-3 rounded-md bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300 transition">
+                    <button className="px-6 py-3 rounded-md bg-gray-400/50 text-gray-800 text-xl font-semibold hover:bg-gray-300 transition cursor-pointer">
                     Contacta a un consultor
                     </button>
                 </div>

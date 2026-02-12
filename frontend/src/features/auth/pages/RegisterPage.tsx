@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { useAuthApi } from "../../../hooks/UseAuthApi";
+import { useAuthApi } from "../../../hooks/useAuthApi";
 import {
   RiUserLine,
   RiMailLine,
@@ -27,28 +27,6 @@ export default function RegisterPage() {
 
   });
 
-  // //Manjeo de inputs generico
-  // const handleChange = (e) => {
-  //   const {name, value} = e.target;
-  //   setForm((f) =>({
-  //     ...f,
-  //     [name]: value,
-  //   }))
-  // }
-
-  // manejo de archivo avatar
-  // const handleFileChange = (e) => {
-  //   const file = e.target.files?.[0] ?? ""; 
-  //   setForm((f) => ({
-  //     ...f,
-  //     avatar: file,
-  //   }));
-  // }
-
-
-
-
-
   // enviando datos al backend
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +36,7 @@ export default function RegisterPage() {
     //construccion de formData
     fd.append("companyName", form.companyName);
     fd.append("firstName", form.firstName);
-    fd.append("secondName", form.secondName);
+    fd.append("secondName", form.secondName); 
     fd.append("firstLastName", form.firstLastName);
     fd.append("secondLastName", form.secondLastName);
     fd.append("email", form.email);
@@ -67,7 +45,7 @@ export default function RegisterPage() {
     console.log("me distes clik", Array.from(fd.entries()));
 
     try {
-      const data = await registerAdmin(
+      const response = await registerAdmin(
         fd,
         {
           success: ` ${form.companyName} Te registrastes con exito disfruta del demo de Gosyt`,
@@ -75,12 +53,12 @@ export default function RegisterPage() {
 
         });
 
-      console.log("Respuesta de registrar:", data);
-      if (data?.token || data?.message) {
-        console.log("entrando en limpiesa");
+      console.log("Respuesta de registrar:", response);
+      if (response?.token || response?.message) {
+        console.log("entrando en limpiesa"); 
         clean();
       } else {
-        console.log("registro faliido o repuesta inesperada", data);
+        console.log("registro faliido o repuesta inesperada", response);
       };
 
 
@@ -104,7 +82,7 @@ export default function RegisterPage() {
 
   return (
     <>
-      <div className=" bg-blue-400 text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
+      <div className=" bg-gray-700 text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
         <h1 className="text-2xl font-bold mb-2 tracking-[5px]">
           Prueba la Demo de  <span className="text-primary">14 Dias </span>
           para gestionar Todas las ordenes de trabajo desde un solo lugar.
@@ -112,7 +90,7 @@ export default function RegisterPage() {
         </h1>
       </div>
       <section className=" flex items-center justify-center  p-6 rounded-lg shadow-md mt-10 mb-10 w-auto gap-20 max-[1000px]:flex-col max-[1000px]:flex-reverse">
-        <div className="bg-blue-400 p-8 rounded-xl shadow-2xl w-auto ">
+        <div className="bg-gray-700/70 p-8 rounded-xl shadow-2xl w-auto ">
           {/* Título del formulario de registro */}
           <h2 className="text-3xl text-center uppercase font-bold tracking-[5px] mb-8">
             Crear<span className="text-primary">Demo</span>

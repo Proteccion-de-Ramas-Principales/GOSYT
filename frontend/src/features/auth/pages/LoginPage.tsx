@@ -3,7 +3,7 @@ import Footer from '@/components/landing/Footer';
 import { RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine } from "react-icons/ri";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useAuthApi } from '@/hooks/UseAuthApi';
+import { useAuthApi } from '@/hooks/useAuthApi';
 import { useAuth } from '@/contexts/AuthContexts';
 
 
@@ -21,29 +21,29 @@ export default function LoginPage() {
     try {
       // hook useAuthApi devuelve la data de la respuesta en caso de éxito
       console.log("entre")
-      const data = await login({ email, password }, {
+      const  response= await login({ email, password }, {
         success: "Bienvenido",
         errorTitle: "No se pudo Iniciar sesion"
       });
-      console.log("LOGIN DATOS COMPLETOS", data);
-      console.log("data.token", data?.token);
-      console.log("data-users", data?.user);
+      console.log("LOGIN DATOS COMPLETOS", response?.user);
+      console.log("data.token", response?.token);
+      console.log("data-users", response);
       // enviando token al localstorage para que este disponible para el AuthContext
-      if (data?.token) {
-        console.log("enviando token al localS:", data.token)
-        localStorage.setItem("token", data.token)
-        setToken(data.token);
+      if (response?.token) {
+        console.log("enviando token al localS:", response.token)
+        localStorage.setItem("token", response.token)
+        setToken(response.token);
 
       }
       // enviando ususario parseado al localstorage para que este disponible para el AuthConstext
-      if (data?.user) {
-        console.log("enviando datos User al localS:", data.user)
-        localStorage.setItem("user", JSON.stringify(data.user))
-        setUser(data.user);
+      if (response?.user) {
+        console.log("enviando datos User al localS:", response.user)
+        localStorage.setItem("user", JSON.stringify(response.user))
+        setUser(response.user);
 
       }
-      console.log("se inicio sesion: se recibio el user:", data?.user)
-      navigate("/dashboard", { replace: true })
+      console.log("se inicio sesion: se recibio el user:", response?.user)
+      navigate("/dashboard/work-orders", { replace: true })
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres  
       console.error("Error de login", err);
@@ -54,7 +54,7 @@ export default function LoginPage() {
   // Redirección automática si ya está autenticado  
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/dashboard/perfil", { replace: true });
+      navigate("/dashboard/work-orders", { replace: true });
 
     }
   }, [isAuthenticated, navigate]);
@@ -65,7 +65,7 @@ export default function LoginPage() {
     <>
       <div className='min-h-screen overflow-hidden'>
         {/** seccion Titulo principal Demo */}
-        <div className=" lg:h-30 md:h-25 bg-blue-400 text-white p-6 rounded-lg shadow-md mt-5 mx-2 text-center">
+        <div className=" lg:h-30 md:h-25 bg-gray-700 text-white p-6 rounded-lg shadow-md mt-5 mx-2 text-center">
           <h1 className="lg:text-2xl md:text-[17px] font-bold  tracking-[5px]">
             Prueba la Demo de  <span className="text-primary">14 Dias </span>
             para gestionar Todas las ordenes de trabajo desde un solo lugar.
@@ -76,7 +76,7 @@ export default function LoginPage() {
         <section
           className=" flex flex-col md:flex-row items-center justify-center p-6 gap-4  mx-2  "
         >
-          <div className="bg-blue-400 p-8 rounded-xl shadow-2xl w-full max-w-md ">
+          <div className="bg-gray-700/70 p-8 rounded-xl shadow-2xl w-full max-w-md ">
             {/* Título del formulario de Inicio sesion Demo */}
             <h2 className="lg:text-3xl text-center uppercase font-bold tracking-[5px] mb-4">
               Iniciar<span className="text-primary">Demo</span>
