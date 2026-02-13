@@ -1,3 +1,6 @@
+
+
+export type UserRole = "administrador" | "jefe" | "tecnico";
 export interface Iuser {
     _id: string;
     firstName: string;
@@ -5,7 +8,7 @@ export interface Iuser {
     firstLastName: string;
     secondLastName?: string;
     email: string;
-    role: "administrador" | "JEFE" | "TECNICO";
+    role: UserRole;
     company: {
         _id: string,
         name: string,

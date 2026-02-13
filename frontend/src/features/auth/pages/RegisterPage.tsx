@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthApi } from "../../../hooks/useAuthApi";
 import {
   RiUserLine,
@@ -13,6 +14,8 @@ import { Link } from "react-router-dom";
 
 
 export default function RegisterPage() {
+  
+  const navigateTo = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
   const { loading, registerAdmin } = useAuthApi();
@@ -54,9 +57,11 @@ export default function RegisterPage() {
         });
 
       console.log("Respuesta de registrar:", response);
+    
       if (response?.token || response?.message) {
         console.log("entrando en limpiesa"); 
         clean();
+        navigateTo("/login", {replace: true});
       } else {
         console.log("registro faliido o repuesta inesperada", response);
       };

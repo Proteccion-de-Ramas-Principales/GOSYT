@@ -1,10 +1,12 @@
 
 import Footer from '@/components/landing/Footer';
 import { RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine } from "react-icons/ri";
-import { Link, useNavigate } from "react-router-dom";
+import { Link,  useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useAuthApi } from '@/hooks/useAuthApi';
 import { useAuth } from '@/contexts/AuthContexts';
+import { saveAuthData } from '@/utils/auth-storage';
+
 
 
 export default function LoginPage() {
@@ -13,7 +15,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate();
+  const navigateTo = useNavigate();
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
@@ -28,22 +30,20 @@ export default function LoginPage() {
       console.log("LOGIN DATOS COMPLETOS", response?.user);
       console.log("data.token", response?.token);
       console.log("data-users", response);
-      // enviando token al localstorage para que este disponible para el AuthContext
-      if (response?.token) {
+      // enviando token y user al localstorage para que este disponible para el AuthContext
+      if (response?.token && response?.user) {
         console.log("enviando token al localS:", response.token)
-        localStorage.setItem("token", response.token)
+        saveAuthData(response.user, response.token); 
         setToken(response.token);
-
-      }
-      // enviando ususario parseado al localstorage para que este disponible para el AuthConstext
-      if (response?.user) {
-        console.log("enviando datos User al localS:", response.user)
-        localStorage.setItem("user", JSON.stringify(response.user))
         setUser(response.user);
 
       }
-      console.log("se inicio sesion: se recibio el user:", response?.user)
-      navigate("/dashboard/work-orders", { replace: true })
+      
+      console.log("se inicio sesion: se recibio el user:", response?.user);
+      navigateTo("/dashboard/work-orders", {replace: true});
+
+
+
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres  
       console.error("Error de login", err);
@@ -54,10 +54,10 @@ export default function LoginPage() {
   // Redirección automática si ya está autenticado  
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/dashboard/work-orders", { replace: true });
+      navigateTo("/dashboard/work-orders", { replace: true });
 
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigateTo]);
 
 
 

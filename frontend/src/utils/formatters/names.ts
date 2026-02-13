@@ -3,10 +3,6 @@
  * Consolida funciones de capitalizing.ts y nombresCompletos.ts
  */
 
-// ============================================
-// FUNCIONES DE CAPITALIZACIÓN
-// ============================================
-
 /**
  * Capitaliza la primera letra de un string
  * @param s - String a capitalizar
@@ -32,7 +28,6 @@ export const capitalizeWords = (str: string): string => {
 
 /**
  * Formatea nombre completo (primer y segundo nombre)
- * Mantiene compatibilidad con fullName de capitalizing.ts
  * @param first - Primer nombre
  * @param last - Segundo nombre o apellido
  * @returns Nombre formateado
@@ -44,10 +39,7 @@ export const fullName = (first?: string, last?: string): string => {
     return f || l || "";
 };
 
-// ============================================
 // FUNCIONES DE FORMATEO DE USUARIO
-// ============================================
-
 /**
  * Formatea nombre completo de usuario (firstName + secondName)
  * @param user - Objeto usuario con firstName y secondName
@@ -88,9 +80,7 @@ export const nombreCompletoConApellidos = (user: any): string => {
     return `${nombre} ${apellido}`.trim();
 };
 
-// ============================================
 // FUNCIONES DE FORMATEO DE TELÉFONO
-// ============================================
 
 /**
  * Formatea número de teléfono con código de país
@@ -103,10 +93,6 @@ export const telefonoCompleto = (user: any): string => {
     const full = `${codigoPais} ${telefono}`.trim();
     return full || "No hay teléfono";
 };
-
-// ============================================
-// EXPORTS LEGACY (para compatibilidad)
-// ============================================
 
 /**
  * @deprecated Usa capitalizeFirst en su lugar

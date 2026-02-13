@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import Swal from "sweetalert2";
 import { peticionAuth } from "../utils/http/request.js";
+import { showErrorAlert, showSuccessToast } from "../utils/alert.js";
 import type { Iuser } from "../types/auth.js"
 import { ApiResponse, LoginPayload, RegisterPayload, RegisterUpdateResponse,   } from "../types/auth.js";
 
@@ -13,19 +13,18 @@ interface AlertMessages {
   error?: string
 };
 
+
+
 export function useAuthApi() {
   const [loading, setLoading] = useState<boolean>(false);
 
 
   // 1. Función para mostrar errores genéricos con Swal
-  const showError = useCallback((titulo: string, mensaje: string) => {
-    Swal.fire({
-      icon: "error",
-      title: titulo,
-      text: mensaje,
-    });
+  const showError = useCallback((title: string, message: string) => {
+    showErrorAlert(title, message)
   }, []);
 
+  type DataExtractor<T> = (response: any) => T;
 
   // Funcion helper que encapsula la peticionAuth
   const executeApiCall = useCallback(async <T>(
@@ -33,7 +32,7 @@ export function useAuthApi() {
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     payload?: FormData | Record<string, any> | null,
     alertMessages?: AlertMessages | undefined,
-    dataExtractor?: (response: any) => T,
+    dataExtractor?: DataExtractor<T>,
   ): Promise<T> => {
     setLoading(true);
     try {
@@ -44,14 +43,7 @@ export function useAuthApi() {
       });
       // Mostrar toast de exito si se pasa un mensaje
       if (alertMessages?.success) {
-        Swal.fire({
-          icon: "success",
-          title: alertMessages.success,
-          toast: true,
-          position: "top-end",
-          timer: 1900,
-          showConfirmButton: false
-        });
+         showSuccessToast(alertMessages.success);
       }
       // Delvoler extraccion personalizada de datos
       return dataExtractor ? dataExtractor(response) : response.data;

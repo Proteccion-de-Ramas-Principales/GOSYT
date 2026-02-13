@@ -1,7 +1,7 @@
 
 
 
-export interface PeticionOptions {
+export interface RequestOptions {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     headers?: Record<string, string>;
     onErrorMessage?: (data: any) => string;
@@ -26,7 +26,7 @@ export interface PeticionResponse<T = any> {
 export async function request<T = any>(
     enpoint: string,
     payload: any = null,
-    options: PeticionOptions = {}
+    options: RequestOptions
 ): Promise<PeticionResponse<T>> {
 
     console.log("entramos ala peticion")
@@ -41,7 +41,7 @@ export async function request<T = any>(
     const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
     const url = `${API_URL}/gosyt/${enpoint}`;
     const token = localStorage.getItem("token");
-    
+
     //3 Validamos si los datos enviados son FormData
     const isFormData = payload instanceof FormData;
     // 3.1 Configuramos la peticion fecth 

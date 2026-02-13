@@ -2,35 +2,17 @@
 import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
 import { useAuthApi } from '@/hooks/useAuthApi';
 import { Iuser } from '@/types/auth.js';
+import { getAuthData, clearAuthData } from '@/utils/auth-storage';
 
-
-
-
-// interface User {
-//     _id: string;
-//     firstName: string;
-//     secondName?: string;
-//     firstLastName: string;
-//     secondLastName?: string;
-//     email: string;
-//     role: "admin" | "jefe" | "tecnico";
-//     company: {
-//         _id: string,
-//         name: string,
-//     }
-//     codigoPais?: string;
-//     telefono?: string;
-//     avatar?: string;
-// }
 
 interface AuthContextType {
-    user: Iuser | null;
+    user: Iuser | any;
     employees: Iuser[];
-    token: string | null;
+    token: string | any;
     isAuthenticated: boolean;
-    setUser: (user: Iuser | null) => void;
+    setUser: (user: Iuser | any) => void;
     setEmployees: (employees: Iuser[]) => void;
-    setToken: (token: string | null) => void;
+    setToken: (token: string | any) => void;
     logout: () => void;
 }
 
@@ -50,15 +32,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     // Obtener token y usuario del localstorage enviado del login.Demo
     useEffect(() => {
-        const t = localStorage.getItem('token');
-        const u = localStorage.getItem('user');
-        if (t && u) {
-            setToken(t);
-            try {
-                setUser(JSON.parse(u));
-            } catch {
-                setUser(null);
-            }
+        const dataAuthLocal = getAuthData();
+        if (dataAuthLocal?.token && dataAuthLocal?.user) {
+            setToken(dataAuthLocal.token);
+            setUser(dataAuthLocal.user);
         }
     }, []);
 
@@ -85,8 +62,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(null);
         setToken(null);
         setEmployees([]);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        clearAuthData();
     };
 
     // Saber si hay sesión activa
