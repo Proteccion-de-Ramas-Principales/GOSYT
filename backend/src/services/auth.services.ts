@@ -1,47 +1,20 @@
-import dotenv from 'dotenv';
+// importamos las librerias necesarias
 import bcrypt from 'bcryptjs';
-import Jwt from 'jsonwebtoken';
+// importamos los respositorios
 import UserRepository from '../repositories/UserRepository';
 import CompanyRepository from '../repositories/CompanyRepository';
-import { uploadImage } from './cloudinay'
+// importamos los modelos
 import { IUser } from '../models/user.model';
-import { BadRequest, Nofound } from '../utils/httpError';
+// importamos los errores
+import { BadRequest } from '../utils/httpError';
+// importamos los utils
+import { responseBuilder } from '../utils/response-builder';
+import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateToken} from '../utils/validators';
 
 
 
-
-dotenv.config();
-const JWT_SECRET = process.env.JWT_SECRET;
-
+// AuthService registro de administrador, login de usuarios
 class AuthService {
-    /* 
-    * Contiene toda la lógica de autenticación, registro de administrador,
-    * creación de empresa y manejo de usuarios.
-    */
-
-    //Generar token JWT para el usuario
-    private generarToken(id: string, role: string, company: string): string {
-
-        return Jwt.sign({ id, role, company }, JWT_SECRET as string, { expiresIn: "7d" });
-    };
-
-    // Normazilar el crreo electronico (trim y minusculas)
-
-    private normalizarEmail(email: string): string {
-
-        return (email || "").trim().toLowerCase();
-
-    };
-
-    // Validar que el correo tenga el formato correcti
-    private esEmailValido(email: string): boolean {
-
-        const re = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
-        return re.test(email);
-
-    };
-
-    // 🔓 Métodos públicos (accesibles desde controllers)
 
     //Registro de administrador
     async registerAdmin(data: any) {
@@ -56,23 +29,23 @@ class AuthService {
             password,
         } = data;
 
-        //validacion de campos 
-        if (!firstName || !firstLastName || !companyName || !email || !password) throw BadRequest("Faltan campos por llenar.");
+        //validacion de campos
+        validateRequiredFields(data, ["companyName", "firstName", "firstLastName", "email", "password"]);
 
-        //Normalizar email
-        const normalizedEmail = this.normalizarEmail(email);
-        if (!this.esEmailValido(normalizedEmail)) throw BadRequest("Email invalido");
+        //Normalizar email y validar email formato correcto
+        const normalizedEmail = normalizeEmail(email);
+        if (!isEmailValid(normalizedEmail)) throw BadRequest("Email invalido");
 
         // Validar si ya exite compañia
-        const existeCompany = await CompanyRepository.getCompanyByName(companyName);
-        if (existeCompany) throw BadRequest("La empresa ya existe");
+        const companyExists = await CompanyRepository.getCompanyByName(companyName);
+        if (companyExists) throw BadRequest("La empresa ya existe");
 
         // validar si correo electronico  ya esta registrado
-        const existeEmail = await UserRepository.getUserByEmail(normalizedEmail);
-        if (existeEmail) throw BadRequest("El correo ya esta registrado");
+        const emailExists = await UserRepository.getUserByEmail(normalizedEmail);
+        if (emailExists) throw BadRequest("El correo ya esta registrado");
 
         // validar longitud de contraseña
-        if (password.length < 6) throw BadRequest("Contraseña debe tener minimo 6 caracteres");
+        if (!validatePasswordDemo(password)) throw BadRequest("Contraseña debil");
 
         // seguir a haseas la contraseña
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -95,185 +68,41 @@ class AuthService {
         // crear el usuario admin
         const user = await UserRepository.createUser(userData);
 
-        const token = this.generarToken(user._id.toString(), user.role, user.company?._id.toString());
+        const token = generateToken(user._id.toString(), user.role, user.company?._id.toString());
 
-        return {
-            message:"Usuario administrador creado exitosamente", 
-            user, 
-            token,
-            company,
-         };
-
-    };
-
-    // login de usuario (admin, jefe, tecnico)
-    async login(email: string, password: string) {
-        const normalizedEmail = this.normalizarEmail(email);
-        const user = await UserRepository.getUserByEmail(normalizedEmail);
-        if (!user) throw Nofound("Email o contraseña incorrecta.");
-
-        const validPassword = await bcrypt.compare(password, user.password);
-        if (!validPassword) throw Nofound("Email o contraseña incorrecta");
-
-        const token = this.generarToken(user._id.toString(), user.role, user.company?._id.toString());
-
-        return {
-            message: "Incio de sesion exitoso",
+        return responseBuilder(
+            "Usuario administrador creado exitosamente",
             user,
             token
-        }
+        );
     };
 
-    // Update Users Company (admin. jefes, tecnicos) 
-    async updateUser(idUser: string, data: any, files: any) {
+    // Login de usuarios (admin, jefe, tecnico)
+    async login(email: string, password: string) {
 
-        console.log("Datos rebidos: ", data)
-        console.log("Archivo recibido: ", files)
+        // validar campos requeridos
+        validateRequiredFields({email, password}, ["email", "password"]);
 
-        //Validar si el rol es valido (Jefe, Tecnico)
-        const upperCaseRole = data.role.toUpperCase();
-        if (data.role && !["JEFE", "TECNICO", "ADMINISTRADOR"].includes(upperCaseRole)) throw BadRequest("El rol debe ser Jefe O Tecnico");
+        // Normalizar email y buscar si el email Y password esta en la BD
+        const normalizedEmail = normalizeEmail(email);
+        const user = await UserRepository.getUserByEmail(normalizedEmail);
+        if (!user) throw BadRequest("Email o contraseña incorrecta.");
 
-        // Normalizar si viene el email
-        if (typeof data.email == "string" && data.email.trim() != "") {
-            if (!this.esEmailValido(data.email)) throw BadRequest("Email invalido")
-            const normalizarEmail = this.normalizarEmail(data.email)
-            data.email = normalizarEmail;
-        }
+        const validPassword = await bcrypt.compare(password, user.password);
+        if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 
-        // Validaciones si viene la contraseña hacemos hasd 
-        if (typeof data.password == "string" && data.password.trim() != "") {
-            const hasdhedPassword = await bcrypt.hash(data.password, 10);
-            data.password = hasdhedPassword
-            //test
-            console.log("Contraseña cambiada y encriptada:", hasdhedPassword);
+        const token = generateToken(user._id.toString(), user.role, user.company?._id.toString() as string);
+        
+        return responseBuilder(
+            "Inicio de sesion exitoso",
+            user,
+            token
+        );
+    }; 
+    
+    
 
-        } else {
-            // test 
-            console.log("no se cambio contraseña:")
-            delete data.password
-        }
-
-
-
-        // Mantener nombre como viene del cliente-frotend
-        if (files && files.avatar) {
-
-            const archivos = Array.isArray(files.avatar) ? files.avatar : [files.avatar];
-
-            const archivo = archivos[0];
-            const filePath = archivo.tempFilePath || archivo.path;
-            // test 
-            console.log("Ruta del avatar para subir;", filePath);
-
-            if (filePath) {
-                const result = await uploadImage(filePath);
-                //test
-                console.log("Resultado de cloudinary: ", result)
-                if (result && result.secure_url) {
-                    data.avatar = result.secure_url;
-                    data.avatarPublicId = result.public_id;
-
-                };
-            };
-        };
-
-
-
-        // si no viene ningun campo 
-        if (Object.keys(data).length == 0) throw BadRequest("No se proporcionaron campos")
-
-        // creacion del objecto con los campos ya actaulizados
-
-        // enviando los datos actualizar
-        const dataUpdate = await UserRepository.updateUser(idUser, data);
-        console.log("resultado de la actualizacion: ", dataUpdate)
-        return {
-            message: "Usuario actualizado exitosamente",
-            user: dataUpdate,
-        }
-    }
-
-    // Creacion de empleados por el admin (Jefes,Tecnicos)
-    async createUserByAdmin(data: any, adminId: any, companyId: any, file: any) {
-
-        // desectructuracion de parametro data
-        const {
-            firstName,
-            secondName,
-            firstLastName,
-            secondLastName,
-            role,
-            telefono,
-            email,
-            password,
-        } = data;
-
-        console.log("datos recibidos: ", data)
-
-        // Validaciones de campos obligatorios
-        if (!firstName || !firstLastName || !role || !telefono || !email || !password) throw BadRequest("Faltan campos por llenar")
-
-        // Normalizar email
-        const emailNormalizado = this.normalizarEmail(email);
-        // validar email
-        if (!this.esEmailValido(emailNormalizado)) throw BadRequest("Email no valido");
-
-        // validar si el mismo ususario correo esta registrado
-        const existeEmail = await UserRepository.getUserByEmail(emailNormalizado);
-        if (existeEmail) throw BadRequest("Email ya esta registrado");
-
-        // validar longitud de password
-        if (password.length < 6) throw BadRequest("Contraseña mimino 6 caracteres")
-
-        // encriptar contraseña
-        const hasdhedPassword = await bcrypt.hash(password, 10);
-
-        // validar avatar
-        if (file && file.avatar) {
-            const archivos = Array.isArray(file.avatar) ? file.avatar : [file.avatar];
-            const archivo = archivos[0];
-            const filePath = archivo.tempFilePath || archivo.path;
-            if (filePath) {
-                const result = await uploadImage(filePath);
-                if (result && result.secure_url) {
-                    data.avatar = result.secure_url;
-                    data.avatarPublicId = result.public_id;
-                }
-            }
-        }
-
-        // validar rol
-        if (!["jefe", "tecnico"].includes(role)) throw BadRequest("Rol no permitido");
-
-        const newUser: Partial<IUser> = {
-            firstName,
-            secondName,
-            firstLastName,
-            secondLastName,
-            role,
-            email: emailNormalizado,
-            telefono,
-            avatar: data.avatar,
-            avatarPublicId: data.avatarPublicId,
-            password: hasdhedPassword,
-            company: companyId,
-            createBy: adminId,
-        };
-
-        const user = await UserRepository.createUser(newUser);
-
-        // crear Token
-        const token = this.generarToken(user._id.toString(), user.role, user.company._id.toString());
-
-        return { 
-            message: "Usuario creado correctamenete", 
-            user, 
-            token 
-        }
-    }
-
+   
 };
-
 
 export default new AuthService();

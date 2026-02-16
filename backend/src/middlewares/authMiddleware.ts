@@ -4,8 +4,6 @@ import { User } from '../models/user.model';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { IUser } from '../models/user.model';
 
-
-
 dotenv.config();
 
 interface CustomJwtPayload extends JwtPayload {
@@ -28,13 +26,13 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
         const authHeaders = req.header("Authorization");
         console.log("headers", authHeaders)
 
-        //Verificar si viene token el el header
+        //Verificar si viene token en el header
         if (!authHeaders) return res.status(401).json({ message: "Token no proporcionado" });
 
-        // limpiar espacio en blanco seprar beare y token
+        // limpiar espacio en blanco separar beare y token
         const part = authHeaders.split(" ");
 
-        // Verififacar formato correcto -> que venga dos partes y que comeince con Beare
+        // Verificar formato correcto -> que venga dos partes y que comience con Beare
         if (part.length != 2 || part[0] != 'Bearer') return res.status(401).json({ message: "Formato de Token invalido." });
 
         // Obtener el token real
@@ -62,7 +60,7 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
             return res.status(401).json({ message: "Token invalido" })
         }
         console.error('Error in authenticateToken:', error);
-        return res.status(500).json({ message: 'Error de auntenticacion' });
+        return res.status(500).json({ message: "Error de auntenticacion" });
 
     }
 }
@@ -74,11 +72,11 @@ export const VerifyRole = (...rolesPermitidos: string[]) => {
     return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
         if (!req.user) {
             return res.status(401).json({ message: "No hay usuario autenticado" });
-        };
+        }
 
         if (!rolesPermitidos.includes(req.user.role)) {
             return res.status(403).json({ message: "Acceso denegado no tienes permisos" });
-        };
+        }
 
         return next();
     };
@@ -89,14 +87,14 @@ export const VerifyRole = (...rolesPermitidos: string[]) => {
 // middleware para  verifical rol 
 export const soloAdmin = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (req.user.role !== 'administrador') {
-        res.status(403).json({ mmesage: 'Acesso denegado, solo administradores pueden acceder' });
+        return res.status(403).json({ mmesage: 'Acesso denegado, solo administradores pueden acceder' });
     }
     return next();
 }
 
 export const soloEmpleados = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (req.user.role !== 'tecnico') {
-        res.status(403).json({ mmesage: 'Acesso denegado, solo administradores pueden acceder a esta ruta' });
+        return res.status(403).json({ mmesage: 'Acesso denegado, solo administradores pueden acceder a esta ruta' });
     }
     return next()
 }

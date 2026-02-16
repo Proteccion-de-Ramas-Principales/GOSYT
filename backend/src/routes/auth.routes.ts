@@ -17,7 +17,7 @@ routeAuth.post("/register-admin", (req, res, next) => authController.registerAdm
 routeAuth.post("/login-users", (req, res, next) => authController.login(req, res, next));
 
 // Update de user
-routeAuth.put("/update-user/:id", (req, res, next) => authController.updateUser(req, res, next))
+routeAuth.put("/update-user/:id", (req, res, next) => userController.updateUser(req, res, next))
 
 // Rutas con verificacion de roles y authenticacion jwt
 

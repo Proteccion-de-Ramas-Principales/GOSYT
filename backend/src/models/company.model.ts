@@ -10,7 +10,7 @@ export interface ICompany extends Document {
     updatedAt: Date;
 };
 
-const companySchema = new Schema<ICompany>(
+const companySchema: Schema<ICompany> = new Schema<ICompany>(
     {
         name:{
             type: String,

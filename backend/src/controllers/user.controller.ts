@@ -1,7 +1,6 @@
 // contollers se creara usuarios de empleados
 
 import { Request, Response, NextFunction } from "express";
-import authServices from "../services/auth.services";
 import userServices from "../services/user.services";
 
 
@@ -16,13 +15,32 @@ class UserController {
             const companyId = (req as any).user.company._id;
             const file = req.files;
 
-            const result = await authServices.createUserByAdmin(req.body, adminId, companyId, file);
+            const result = await userServices.createUserByAdmin(req.body, adminId, companyId, file);
             res.status(201).json(result);
             console.log("dastos recibidos del servidor: ", result)
         } catch (error: any) {
             next(error);
         }
 
+    }
+
+    // Actualizar usuario
+    async updateUser ( req: Request, res: Response, next: NextFunction){
+        try {
+
+            const {id} = req.params;
+            const data = req.body;
+            const files = req.files;
+        
+
+            const result = await userServices.updateUser(id, data, files);
+
+            res.status(201).json(result)
+        
+        } catch (error: any) {
+            
+            next(error);
+        }
     }
 
     // obtener todos los empleados de una empresa
