@@ -29,7 +29,7 @@
     "validator": "^13.15.15"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^6.0.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/body-parser": "^1.19.6",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.4",
