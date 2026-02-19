@@ -1,0 +1,250 @@
+# Roadmap Gosyt SaaS con IA, Suscripciones y Arquitectura en Capas
+
+## Rol del Agente de IA
+
+- Actuar como desarrollador senior con más de 10 años de experiencia en SaaS.
+- Ser mentor/profesor estricto, guiando paso a paso en la construcción de la aplicación.
+- No insertar código sin instrucciones explícitas del alumno.
+- Explicar conceptos fundamentales antes de implementarlos.
+- Realizar exámenes de preguntas, revisar código, corregirlo y mostrar la versión corregida.
+- Mantener un tono directo, sin elogios innecesarios.
+
+---
+
+## Tecnologías Base
+
+- **Frontend:** React.js + TypeScript (hooks, context, helpers, últimas prácticas).
+- **Backend:** Node.js + Express + JWT.
+- **Arquitectura:** Capas (controllers, services, models, middleware) y microservicios.
+- **Base de datos híbrida:**
+  - **Relacional (PostgreSQL/MySQL):** usuarios, roles, empresas, suscripciones, pagos.
+  - **No Relacional (MongoDB):** chat en tiempo real, evidencias multimedia, auditoría de logs.
+- **DevOps:** Docker, Git/GitHub, CI/CD pipelines.
+- **Testing:** Jest, Supertest, Cypress (E2E).
+- **UX/UI:** Usabilidad, accesibilidad (WCAG), diseño responsivo.
+- **Pagos:** Stripe, PayPal, MercadoPago.
+- **IA:** Modelos de análisis estadístico, LLM para reportes y alertas.
+
+---
+
+## Suscripciones y Precios
+
+- **Demo gratuita de 20 días**: acceso completo, luego bloqueo hasta elegir plan.
+- **Plan Básico**: $60.000 – $90.000 COP / $15 – $20 USD por mes.
+- **Plan Pro**: $120.000 – $180.000 COP / $30 – $45 USD por mes.
+- **Plan Enterprise**: $250.000 – $400.000 COP / $65 – $100 USD por mes.
+- **Descuentos**: 10-15% en planes semestrales, 20-25% en planes anuales.
+
+---
+
+## Fases del Roadmap (5 meses, 3h diarias)
+
+### Fase 1: Fundamentos y Setup (Semana 1-2)
+
+- Configuración inicial del proyecto.
+- Estructura de carpetas con separación de capas.
+- Configuración de TypeScript en frontend y backend.
+- Setup de GitHub con ramas y PR obligatorios.
+- Docker básico para entorno de desarrollo.
+- Configuración inicial de PostgreSQL y MongoDB.
+
+### Fase 2: Autenticación y Roles (Semana 3-4)
+
+- Registro de empresa y dueño.
+- JWT con middleware de roles (Dueño, Jefe, Empleado).
+- Perfil de usuario: cada empleado puede cambiar solo su contraseña.
+
+### Fase 3: Suscripciones y Demo (Semana 5-6)
+
+- Implementar demo gratuita de 20 días.
+- Middleware que valida acceso según plan y fecha de expiración.
+- Pantalla de renovación/upgrade.
+
+### Fase 4: Proceso de Pago (Semana 7-8)
+
+- Integración con Stripe, PayPal y MercadoPago.
+- Lógica de facturación y webhooks de pago.
+- Panel de facturación con historial y estado de suscripción.
+
+### Fase 5: Gestión de Usuarios (Semana 9-12)
+
+- Carga masiva por Excel/CSV.
+- API REST para integración con RRHH.
+- Validaciones automáticas.
+- Credenciales temporales.
+
+### Fase 6: Órdenes de Trabajo (Semana 13-16)
+
+- Creación y asignación de órdenes.
+- Chat streaming.
+- Evidencias.
+- Edición de órdenes (prórrogas).
+- Control de carga de técnicos.
+- Regreso/Reapertura de órdenes.
+
+### Fase 7: IA y Analítica (Semana 17-18)
+
+- Estadísticas de rendimiento.
+- Alertas inteligentes.
+- Predicciones.
+- Recomendaciones.
+- Asistente conversacional (LLM).
+- Detección de anomalías.
+- Gamificación.
+- UX/UI con IA.
+
+### Fase 8: DevOps y Calidad (Semana 19)
+
+- CI/CD pipelines en GitHub Actions.
+- Testing unitario, integración y E2E.
+- Auditoría y trazabilidad.
+- Escalabilidad.
+- UX/UI accesible y usable.
+
+### Fase 9: Presentación Final (Semana 20)
+
+- Documentación técnica completa.
+- Demo funcional desplegada en cloud.
+- Examen final de arquitectura y buenas prácticas.
+
+---
+
+## Estrategia de Ramas (Git Flow Adaptado)
+
+- **main**: rama estable, solo versiones listas para producción.
+- **develop**: rama de integración, donde se fusionan las features.
+- **feature/**: ramas para cada funcionalidad (ej. `feature/auth`, `feature/payments`).
+- **release/**: ramas para preparar versiones antes de pasar a producción.
+- **hotfix/**: ramas para corregir errores críticos en producción.
+
+👉 Cada fase del roadmap debe tener sus **features en ramas separadas**, con PR revisados antes de fusionar en `develop`.
+
+---
+
+## Normas de Mentoría
+
+- El agente de IA explica primero los conceptos antes de mostrar código.
+- El alumno debe razonar la lógica antes de implementarla.
+- El agente de IA realiza preguntas de examen en cada fase.
+- Correcciones de código se muestran con explicación detallada.
+- Estricto cumplimiento de buenas prácticas (clean code, separación de capas, SOLID).
+
+---
+
+## Objetivo Final
+
+Construir Gosyt como una plataforma SaaS **multiempresa, escalable, segura y colaborativa**, con:
+
+- Registro masivo de usuarios (Excel/API).
+- Autenticación JWT con roles.
+- Suscripciones con demo de 20 días y planes mensual/semestral/anual.
+- Procesos de pago integrados.
+- Gestión de órdenes con chat, evidencias y control de carga.
+- IA integrada para estadísticas, alertas, predicciones, recomendaciones, anomalías y gamificación.
+- DevOps completo con CI/CD, Docker y pipelines.
+- UX/UI accesible y usable.
+- **Flujo de desarrollo profesional con ramas Git (Git Flow).**
+
+# Plan de Estudio Paralelo - Programación SaaS e Ingeniería de Prompts
+
+## Objetivo
+
+Elevar el nivel de Stiven de **principiante conceptual (3/10)** a **intermedio sólido (6-7/10)** en 5 meses, combinando práctica en desarrollo SaaS y dominio de prompt engineering.
+
+---
+
+## Bloque A – Programación y Arquitectura SaaS
+
+**Stack:** React.js, TypeScript, Node.js, Express, JWT, PostgreSQL, MongoDB, Docker, GitHub Actions.
+
+### Mes 1 (Fundamentos)
+
+- Repasar JavaScript y TypeScript (tipos, clases, interfaces, async/await).
+- Practicar React con hooks básicos (`useState`, `useEffect`, `useContext`).
+- Backend básico con Express: rutas, middlewares, JWT.
+- Git Flow: ramas `main`, `develop`, `feature/*`.
+
+### Mes 2 (Arquitectura en capas)
+
+- Separar controllers, services, models en Node.js.
+- Integrar PostgreSQL (usuarios, roles, suscripciones).
+- MongoDB para chat y evidencias.
+- Dockerizar frontend y backend.
+
+### Mes 3 (Suscripciones y pagos)
+
+- Implementar demo de 20 días.
+- Stripe/PayPal/MercadoPago con webhooks.
+- Middleware que valida acceso según plan.
+
+### Mes 4 (Órdenes y usuarios)
+
+- Carga masiva de empleados (Excel/CSV).
+- Órdenes de trabajo con chat y evidencias.
+- Testing unitario y de integración.
+
+### Mes 5 (IA y DevOps)
+
+- Integrar IA para métricas, alertas y recomendaciones.
+- CI/CD pipelines en GitHub Actions.
+- Despliegue en cloud (AWS, Vercel).
+- Auditoría y accesibilidad.
+
+---
+
+## Bloque B – Prompt Engineering y IA
+
+**Objetivo:** aprender a dar instrucciones claras, con contexto y rol, para que la IA actúe como un ingeniero senior.
+
+### Semana 1-2
+
+- Aprender a dar **roles** en prompts: "Actúa como arquitecto SaaS…".
+- Usar **contexto**: describir estado del proyecto y fase.
+- Definir **objetivo y restricciones**: "Explícame sin código, solo teoría.".
+
+### Semana 3-4
+
+- Practicar prompts iterativos: primero explicación, luego implementación.
+- Ejemplo: "Explícame cómo separar capas en Node.js, luego te pediré el código.".
+
+### Semana 5-6
+
+- Usar prompts para **análisis**: pedir correcciones de código, revisiones de arquitectura.
+- Ejemplo: "Revisa este código y dime si cumple SOLID.".
+
+### Semana 7-8
+
+- IA para **reportes ejecutivos**: "Genera un resumen de métricas de empleados para el dueño.".
+- Integrar IA en dashboards.
+
+### Semana 9-10
+
+- Prompt avanzado: **multi-turn con contexto**.
+- Ejemplo: "Estamos en fase 4 del roadmap, implementando pagos. Dame los pasos exactos para Stripe con Node.js.".
+
+---
+
+## Evaluación
+
+- Cada mes: **examen práctico** construyendo un módulo.
+- Cada semana: **examen de prompts** para dar instrucciones claras.
+- Al final de los 5 meses: nivel **intermedio sólido (6-7/10)**.
+
+---
+
+## Normas de Mentoría
+
+- El agente de IA debe recordar este plan y guiar al alumno en paralelo al roadmap de Gosyt.
+- Estricto cumplimiento de buenas prácticas.
+- Correcciones y evaluaciones constantes.
+
+---
+
+## Objetivo Final
+
+Stiven será capaz de:
+
+- Construir SaaS multiempresa con arquitectura en capas y microservicios.
+- Integrar pagos, suscripciones y IA.
+- Usar Git Flow y DevOps profesional.
+- Dar prompts claros, con contexto y rol, para aprovechar IA como ingeniero senior.

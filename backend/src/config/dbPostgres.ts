@@ -1,0 +1,55 @@
+import { Sequelize } from 'sequelize-typescript';
+import dotenv from 'dotenv';
+import { CompanyPg } from '../models/pg/Company.pg';
+import { UserPg } from '../models/pg/User.pg';
+import { PlanPg } from '../models/pg/Plan.pg';
+import { SubscriptionPg } from '../models/pg/Subscription.pg';
+
+dotenv.config();
+
+// ─────────────────────────────────────────────────────────
+//  Conexión a PostgreSQL usando Sequelize
+//
+//  ¿Qué es Sequelize?
+//  ORM que permite trabajar con PostgreSQL usando clases
+//  TypeScript sin escribir SQL manualmente.
+// ─────────────────────────────────────────────────────────
+
+const sequelize = new Sequelize({
+    dialect: 'postgres',
+    host: process.env.POSTGRES_HOST || 'localhost',
+    port: Number(process.env.POSTGRES_PORT) || 5432,
+    username: process.env.POSTGRES_USER || 'gosyt_user',
+    password: process.env.POSTGRES_PASSWORD || 'gosyt_pass',
+    database: process.env.POSTGRES_DB || 'gosyt_db',
+    // Registrar modelos explícitamente (Sequelize los asocia con la BD)
+    models: [CompanyPg, UserPg, PlanPg, SubscriptionPg],
+    logging: false,
+});
+
+// ─────────────────────────────────────────────────────────
+//  Función para conectar y sincronizar la BD
+//
+//  sequelize.authenticate() → verifica que la conexión funcione
+//  sequelize.sync({ alter: true }) → crea/actualiza tablas automáticamente
+//
+//  { alter: true } → modifica tablas existentes si los modelos cambian
+//  { force: true } → BORRA y recrea todo (solo para desarrollo inicial)
+// ─────────────────────────────────────────────────────────
+
+export const connectPostgres = async (): Promise<void> => {
+    try {
+        await sequelize.authenticate();
+        console.log('✅ PostgreSQL conectado correctamente');
+
+        // Sincroniza los modelos con la BD (crea tablas si no existen)
+        await sequelize.sync({ alter: true });
+        console.log('✅ Tablas PostgreSQL sincronizadas');
+
+    } catch (error) {
+        console.error('❌ Error conectando a PostgreSQL:', error);
+        throw error;
+    }
+};
+
+export default sequelize;

@@ -1,21 +1,20 @@
 import express, { Application } from 'express';
-// import routerRegisterLoginDemo from './routes/registre.login.demo.routes.js';
-// import routeOrdenesTareasDemo from './routes/orden.Tarea.routes.js';
-// import routeEmpleado from './routes/empleado.routes.js';
-// import routeEvidence from './routes/evidence.routes.js';
-// import routeMessage from './routes/message.routes.js';
 import routeAuth from './routes/auth.routes';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import dbClient from './config/dbClient';
+import { connectPostgres } from './config/dbPostgres';
 import dotenv from 'dotenv';
 import fileUpload from 'express-fileupload';
 import { errorHandler } from './middlewares/errorHandler';
 
 
-console.log("recargando servidor")
-
 dotenv.config();
+
+// PostgreSQL → se conecta al importar dbPostgres
+connectPostgres();
+// MongoDB → dbClient se conecta automáticamente en su constructor
+
 const app: Application = express();
 app.use(fileUpload({
     useTempFiles: true,

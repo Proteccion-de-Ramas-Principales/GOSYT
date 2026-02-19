@@ -31,12 +31,12 @@ routeAuth.get("/users-company/:companyId", AuthenticateToken, VerifyRole("admini
 routeAuth.delete("/delete-user/:id", AuthenticateToken, VerifyRole("administrador"), (req, res, next) => userController.deleteUser(req, res, next))
 
 // Rutas con verificacion de roles y authenticacion jwt
-routeAuth.get("/jefe", VerifyRole("jefe"), (req: Request, res: Response) => {
+routeAuth.get("/jefe", VerifyRole("jefe"), (_req: Request, res: Response) => {
     res.json({ message: "binevenido jefe" })
 });
 
 // Rutas con verificacion de roles y authenticacion jwt
-routeAuth.get("/adm", VerifyRole("tecnico"), (req: Request, res: Response) => {
+routeAuth.get("/adm", VerifyRole("tecnico"), (_req: Request, res: Response) => {
     res.json({ message: "binevenido tecnico" })
 })
 

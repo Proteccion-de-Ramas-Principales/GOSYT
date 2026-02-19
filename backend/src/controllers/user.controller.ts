@@ -56,6 +56,19 @@ class UserController {
         }
     }
 
+    // buscar usuario por filtro
+    async getUserByFilter(req: Request, res: Response, next: NextFunction) {
+
+        try {
+            const {filter} = req.params;
+            const result = await userServices.getUserByFilter(filter);
+            res.status(200).json(result);
+            
+        } catch (error: any) {
+            next(error);
+        }            
+    }
+
     // Eliminar usuario (empleado: jefe, tecnico)
     async deleteUser(req: Request, res: Response, next: NextFunction) {
         try {
