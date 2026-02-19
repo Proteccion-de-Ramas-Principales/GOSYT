@@ -10,43 +10,44 @@ import { errorHandler } from './middlewares/errorHandler';
 
 
 dotenv.config();
-
-// PostgreSQL → se conecta al importar dbPostgres
-connectPostgres();
-// MongoDB → dbClient se conecta automáticamente en su constructor
-
+// inicializacion de express
 const app: Application = express();
 app.use(fileUpload({
     useTempFiles: true,
     tempFileDir: "./uploads",
 }));
 
+// middleware
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cors());
 app.use(express.json());
 app.use(bodyParser.json());
 
-
-
-// registro de admin y inicios de sesion usu 
+// rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);
 
-// registro e inicio de sesion Demo
-//app.use('/usuario', routerRegisterLoginDemo );
-
-// // rutas del jefe
-// app.use('/orden-tarea', routeOrdenesTareasDemo);
-// // Rutas de empleado
-// app.use('/empleado', routeEmpleado);
-// // Rutas de evidencia y mensajes
-// app.use('/evidence', routeEvidence);
-// app.use('/message', routeMessage);
-
+// middleware de error
 app.use(errorHandler)
 
+// puerto
 const PORT = parseInt(process.env.PORT || '4000', 10);
 
+// funcion para iniciar postgres
+const startPostgres = async () => {
+    try {
+        await connectPostgres();
+    } catch (error) {
+        console.error('⚠️ PostgreSQL no disponible:', error);
+        // No crashear — el servidor sigue funcionando sin PG por ahora
+    }
+}    
+
+startPostgres();
+
+// funcion para iniciar el servidor
 app.listen(PORT, "0.0.0.0", () => {
+
+    
     console.log(`✅ Server is running on port ${PORT}`);
 
 }).on("error", (err) => {
@@ -54,7 +55,7 @@ app.listen(PORT, "0.0.0.0", () => {
     process.exit(1);
 })
 
-
+// funcion para cerrar la base de datos
 process.on("SIGINT", async () => {
     try {
         await dbClient.cerrandoBD();
@@ -66,11 +67,3 @@ process.on("SIGINT", async () => {
         process.exit();
     }
 })
-
-
-
-
-// process.on('SIGINT', async()=>{
-//     dbClient.cerrandoBD();
-//     process.exit(0);
-// })

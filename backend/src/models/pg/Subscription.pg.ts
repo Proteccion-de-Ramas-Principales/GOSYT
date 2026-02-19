@@ -79,3 +79,8 @@ export class SubscriptionPg extends Model {
     @UpdatedAt
     updatedAt!: Date;
 }
+
+// ─────────────────────────────────────────────────────────
+//  Modelo: Subscription (Suscripción de una empresa)
+
+
