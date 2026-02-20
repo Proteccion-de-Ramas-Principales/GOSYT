@@ -6,6 +6,10 @@ import { responseBuilder } from '../utils/response-builder';
 import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateToken} from '../utils/validators';
 import { BadRequest } from '../utils/httpError';
 import bcrypt from 'bcryptjs';
+import { PlanPg } from '../models/pg/Plan.pg';
+import { SubscriptionPg } from '../models/pg/Subscription.pg';
+
+
 
 
 // AuthService registro de administrador, login de usuarios
@@ -68,6 +72,29 @@ class AuthService {
                 companyId: company.id,
             }, {transaction: t});
 
+            // 3. Buscar o Crear plan demo (si es crear se crea por una sola vez.)
+            const [demoPlan] = await PlanPg.findOrCreate({
+                where:{name: "demo"},
+                defaults:{
+                    name:"demo",
+                    priceMonthly:0,
+                    maxUsers:5,
+                    description:"Plan demo gratuito por 20 dias"
+                },
+                transaction: t
+            });
+            // 4. Crear suscripcion
+            const subscription = await SubscriptionPg.create({
+                companyId: company.id,
+                planId: demoPlan.id,
+                status:"trial",
+                expiresAt: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000)
+            },
+            {
+                transaction: t
+            });
+            
+
             await t.commit(); // confirma la transaccion
 
 
@@ -81,7 +108,9 @@ class AuthService {
             return responseBuilder(
                 "Empresa registrada exitosamente",
                 user,
-                token
+                token,
+                company,
+                subscription,
             );
             
         } catch (error) {
@@ -103,18 +132,20 @@ class AuthService {
 
         // Normalizar email y buscar si el email Y password esta en la BD
         const normalizedEmail = normalizeEmail(email);
-        const user = await UserRepository.getUserByEmail(normalizedEmail);
+        const user = await UserPg.findOne({where: {email: normalizedEmail}});
         if (!user) throw BadRequest("Email o contraseña incorrecta.");
 
-        const validPassword = await bcrypt.compare(password, user.password);
+        const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 
-        const token = generateToken(user._id.toString(), user.role, user.company?._id.toString() as string);
+        const token = generateToken(user.id.toString(), user.role, user.companyId.toString() as string);
         
         return responseBuilder(
             "Inicio de sesion exitoso",
             user,
-            token
+            token,
+            null,
+            null,
         );
     }; 
     
