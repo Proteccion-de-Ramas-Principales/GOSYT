@@ -1,26 +1,21 @@
-// importamos las librerias necesarias
-import bcrypt from 'bcryptjs';
-// importamos los respositorios
-import UserRepository from '../repositories/UserRepository';
-import CompanyRepository from '../repositories/CompanyRepository';
-// importamos los modelos
-import { IUser } from '../models/user.model';
-// importamos los errores
-import { BadRequest } from '../utils/httpError';
-// importamos los utils
+
+import { CompanyPg } from '../models/pg/Company.pg';
+import { UserPg } from '../models/pg/User.pg';
+import sequelize from '../config/dbPostgres';
 import { responseBuilder } from '../utils/response-builder';
 import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateToken} from '../utils/validators';
-
+import { BadRequest } from '../utils/httpError';
+import bcrypt from 'bcryptjs';
 
 
 // AuthService registro de administrador, login de usuarios
 class AuthService {
 
     //Registro de administrador
-    async registerAdmin(data: any) {
+    async registerOwner(data: any) {
 
         const {
-            companyName,
+            nameCompany,
             firstName,
             secondName,
             firstLastName,
@@ -30,18 +25,18 @@ class AuthService {
         } = data;
 
         //validacion de campos
-        validateRequiredFields(data, ["companyName", "firstName", "firstLastName", "email", "password"]);
+        validateRequiredFields(data, ["nameCompany", "firstName", "firstLastName", "email", "password"]);
 
         //Normalizar email y validar email formato correcto
         const normalizedEmail = normalizeEmail(email);
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Email invalido");
 
         // Validar si ya exite compañia
-        const companyExists = await CompanyRepository.getCompanyByName(companyName);
-        if (companyExists) throw BadRequest("La empresa ya existe");
+        const companyExists = await CompanyPg.findOne({ where: { nameCompany}});
+         if (companyExists) throw BadRequest("La empresa ya existe");
 
         // validar si correo electronico  ya esta registrado
-        const emailExists = await UserRepository.getUserByEmail(normalizedEmail);
+        const emailExists = await UserPg.findOne({ where: {email}});
         if (emailExists) throw BadRequest("El correo ya esta registrado");
 
         // validar longitud de contraseña
@@ -50,32 +45,55 @@ class AuthService {
         // seguir a haseas la contraseña
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // crear empresa
-        const company = await CompanyRepository.createCompany(companyName);
+        // Iniciar transaccion
+        const t = await sequelize.transaction();
 
-        // Crear usuario admin
-        const userData: Partial<IUser> = {
-            firstName,
-            secondName,
-            firstLastName,
-            secondLastName,
-            email: normalizedEmail,
-            password: hashedPassword,
-            role: "administrador", 
-            company: company._id,
-        };
+        try {
 
-        // crear el usuario admin
-        const user = await UserRepository.createUser(userData);
+            // 1.Crear empresa
+            const company = await CompanyPg.create(
+                {nameCompany},
+                {transaction: t}
+            );
 
-        const token = generateToken(user._id.toString(), user.role, user.company?._id.toString());
+            // 2. Crear Usuario (Como es el dueño de la empresa con el id de la empresa)
+            const user = await UserPg.create({
+                firstName,
+                secondName,
+                firstLastName,
+                secondLastName,
+                email: normalizedEmail,
+                passwordHash: hashedPassword,
+                role: "owner",
+                companyId: company.id,
+            }, {transaction: t});
 
-        return responseBuilder(
-            "Usuario administrador creado exitosamente",
-            user,
-            token
-        );
+            await t.commit(); // confirma la transaccion
+
+
+            // Generar token
+            const token = generateToken(
+                user.id.toString(),
+                user.role,
+                company.id.toString()
+            )
+
+            return responseBuilder(
+                "Empresa registrada exitosamente",
+                user,
+                token
+            );
+            
+        } catch (error) {
+
+            await t.rollback();
+            throw error;
+            
+        }       
     };
+
+
+
 
     // Login de usuarios (admin, jefe, tecnico)
     async login(email: string, password: string) {

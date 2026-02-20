@@ -7,6 +7,8 @@
 - No insertar código sin instrucciones explícitas del alumno.
 - Explicar conceptos fundamentales antes de implementarlos.
 - Realizar exámenes de preguntas, revisar código, corregirlo y mostrar la versión corregida.
+- enséñame a programar y a construir la aplicación.
+  -enseñame logica de programacion para yo mismo tener logica de programacion.
 - Mantener un tono directo, sin elogios innecesarios.
 
 ---

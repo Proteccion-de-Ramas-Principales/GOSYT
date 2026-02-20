@@ -33,7 +33,7 @@ export class CompanyPg extends Model {
     @Unique
     @AllowNull(false)
     @Column(DataType.STRING)
-    name!: string;
+    nameCompany!: string;
 
     // Fecha en que expira el período de prueba (20 días)
     @AllowNull(true)

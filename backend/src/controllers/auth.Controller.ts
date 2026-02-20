@@ -18,10 +18,10 @@ import authServices from "../services/auth.services";
 class AuthController {
     
     // Registro de administrador
-    async registerAdmin( req: Request, res: Response, next: NextFunction){
+    async registerOwner( req: Request, res: Response, next: NextFunction){
         try {
 
-            const result = await authServices.registerAdmin(req.body);
+            const result = await authServices.registerOwner(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(201).json(result);

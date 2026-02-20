@@ -11,7 +11,7 @@ import { userController } from "../controllers/user.controller";
 const routeAuth = express.Router();
 
 //Registro de administrador
-routeAuth.post("/register-admin", (req, res, next) => authController.registerAdmin(req, res, next))
+routeAuth.post("/register-owner", (req, res, next) => authController.registerOwner(req, res, next))
 
 // Inicio de sesion (Adm, jefes, tecnicos)
 routeAuth.post("/login-users", (req, res, next) => authController.login(req, res, next));
