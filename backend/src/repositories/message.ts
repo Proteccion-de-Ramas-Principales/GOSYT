@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import Message from "../models/message.js";
 
 class messageModelo {
-    async create(message) {
+    async create(message: unknown) {
         return await Message.create(message);
     }
 
@@ -11,20 +11,21 @@ class messageModelo {
         return await Message.find();
     }
 
-    async getOne(id) {
+    async getOne(id: unknown) {
         return await Message.findById(id);
     }
 
-    async update(id, updates) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async update(id: unknown, updates: Record<string, any>) {
         return await Message.findByIdAndUpdate(
-            { _id: new mongoose.Types.ObjectId(id) },
-            updates,
+            { _id: new mongoose.Types.ObjectId(id as string) },
+            { $set: updates },
             { new: true, runValidators: true }
         );
     }
 
-    async delete(id) {
-        return await Message.findOneAndDelete({ _id: new mongoose.Types.ObjectId(id) });
+    async delete(id: unknown) {
+        return await Message.findOneAndDelete({ _id: new mongoose.Types.ObjectId(id as string) });
     }
 }
 

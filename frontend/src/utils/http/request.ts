@@ -29,7 +29,7 @@ export async function request<T = any>(
     options: RequestOptions
 ): Promise<PeticionResponse<T>> {
 
-    console.log("entramos ala peticion")
+    console.log("entramos ala peticion Request")
     // 1 Desestruturando parametros opciones con valores por defecto
     const {
         method = 'GET',

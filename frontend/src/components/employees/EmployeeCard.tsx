@@ -1,22 +1,10 @@
-
+// components
 import Button from '@/components/common/Button'
 
 
-export default function EmployeeCard({
-    id,
-    firstName,
-    secondName,
-    firstLastName,
-    secondLastName,
-    email,
-    role,
-    telefono,
-    avatar,
-    isEditing,
-    onEditing,
-    onDelete,
-}: {
-    id: string,
+// Interfaces de los props
+interface EmployeeCardProps {
+    id: number,
     firstName: string,
     secondName: string | null | undefined,
     firstLastName: string,
@@ -26,13 +14,25 @@ export default function EmployeeCard({
     telefono: string | null | undefined,
     avatar: string | null | undefined,
     isEditing: boolean,
-    onEditing: (employeeId: string) => void,
-    onDelete: (employeeId: string) => void,
-}) {
+    onEditing: () => void,
+    onDelete: () => void,
 
+}
 
-
-
+export default function EmployeeCard (
+    {
+       firstName,
+       secondName,
+       firstLastName,
+       secondLastName,
+       email,
+       role,
+       telefono,
+       avatar,
+       isEditing,
+       onEditing,
+       onDelete,
+    }: EmployeeCardProps) {
 
     return (
         <div className="bg-white  w-full flex   p-2 rounded-lg">
@@ -70,13 +70,13 @@ export default function EmployeeCard({
                 <div className="flex justify-center items-center gap-2">
                     <Button
                         name="Editar"
-                        onClick={() => onEditing(id)}
+                        onClick={onEditing}
                     >
                         {isEditing ? "Cancelar" : "Editar"}
                     </Button>
                     <Button
                         name='Eliminar'
-                        onClick={() => onDelete(id)}>Eliminar</Button>
+                        onClick={onDelete}>Eliminar</Button>
                 </div>
             </div>
         </div>

@@ -11,113 +11,92 @@ const navigation = [
 ]
 
 
-function classNames(...classes: any) {
-  return classes.filter(Boolean).join(' ')
-}
 
 export default function Example() {
+
   return (
     <>
       <div>
-        <Disclosure as="nav" className="bg-gray-700 h-[140px]">
-          <div className=" mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className=" flex h-auto  items-center  justify-between">
-              <div className=" flex items-center w-auto mt-3">
-                <div className="shrink-0 ">
+        <Disclosure as="nav" className="bg-white border-b border-brand-border h-24 flex items-center">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
+            <div className="flex items-center justify-between">
+              {/* Logo */}
+              <div className="flex items-center shrink-0">
+                <Link to="/">
                   <img
                     alt="GOSYT"
-                    src="./gosyt.png"
-                    className="size-30"
+                    src="./logoGosyt.png"
+                    className="h-16 w-auto"
                   />
-                </div>
-                <div className="hidden md:block justify-center w-lg">
-                  <div className="   flex items-baseline space-x-6 justify-center">
-                    {navigation.map((item) => (
-                      <a
-                        key={item.name}
-                        href={item.href}
-                        aria-current={item.current ? 'page' : undefined}
-                        className={classNames(
-                          item.current ? 'bg-gray-900 text-white' : 'text-gray-300 hover:bg-gray-800',
-                          'rounded-md px-3 py-2 text-xl font-medium',
-                        )}
-                      >
-                        {item.name}
-                      </a>
-                    ))}
-                  </div>
+                </Link>
+                
+                {/* Desktop Menu - Optional as per image but kept minimal */}
+                <div className="hidden lg:ml-10 lg:flex lg:space-x-8">
+                  {navigation.map((item) => (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      className="text-brand-text hover:text-brand px-3 py-2 text-lg font-bold transition-colors"
+                    >
+                      {item.name}
+                    </a>
+                  ))}
                 </div>
               </div>
-              <div className=" w-96 flex gap-8 justify-center max-md:hidden">
-                    <Link 
-                      to="/login"
-                      className=" text-gray-300 font-bold  hover:bg-gray-800 rounded-md px-3 py-2 text-xl ">
-                      Iniciar Sesion
-                    </Link> 
-                    <Link  
-                      to="/demo"
-                      className="bg-blue-700   text-white font-bold text-center p-2 hover:bg-blue-800 rounded-md px-3 py-2 ">
-                      Pruebalo gratis
-                    </Link>
-                    
+
+              {/* Botón Iniciar Sesión - Derecha Desktop */}
+              <div className="hidden md:flex items-center">
+                <Link 
+                  to="/login"
+                  className="border-2 border-brand text-brand font-bold px-6 py-2 rounded-xl text-lg hover:bg-brand hover:text-white transition-all">
+                  Iniciar sesión
+                </Link> 
               </div>
-              <div className="-mr-2 flex md:hidden  w-20 h-10 rounded-lg items-center justify-center">
-                {/* Mobile menu button */}
-                <DisclosureButton className="group relative inline-flex items-center justify-center rounded-md p-2 text-gray-300 cursor-pointer hover:bg-blue-700 hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-indigo-500">
-                  <span className="absolute -inset-0.5" />
+
+              {/* Mobile menu button */}
+              <div className="flex md:hidden">
+                <DisclosureButton className="inline-flex items-center justify-center p-2 rounded-md text-brand hover:text-brand-light hover:bg-brand-bg focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand cursor-pointer transition-colors">
                   <span className="sr-only">Open main menu</span>
-                  <Bars3Icon aria-hidden="true" className="block size-10 group-data-open:hidden" />
-                  <XMarkIcon aria-hidden="true" className="hidden size-6 group-data-open:block" />
+                  <Bars3Icon aria-hidden="true" className="block size-8 group-data-open:hidden" />
+                  <XMarkIcon aria-hidden="true" className="hidden size-8 group-data-open:block" />
                 </DisclosureButton>
               </div>
             </div>
           </div>
 
-           {/* Panel móvil como Sidebar desde la derecha (drawer) */}
-                  <DisclosurePanel className="md:hidden">
-                    {/* Overlay opcional */}
-                    <div className="fixed inset-0 bg-black opacity-60" aria-hidden="true" />
-                    {/* Sidebar real */}
-                    <div className="fixed top-0 right-0 h-full w-80 bg-gray-700 shadow-xl z-50 transform transition-transform duration-300 
-                                    translate-x-0">
-                      {/* Botón de cerrar dentro del panel (arriba derecha) */}
-                      <div className="flex justify-end p-3">
-                        <DisclosureButton className="p-2 rounded-md border-2  text-white hover:bg-blue-600 cursor-pointer ">
-                          <XMarkIcon className="h-10 w-10 shadow-2xl" />
-                        </DisclosureButton>
-                      </div>
-          
-                      {/* Contenido del sidebar */}
-                      <nav className="px-4 py-2 space-y-2">
-                        {navigation.map((item) => (
-                          <a
-                            key={item.name}
-                            href={item.href}
-                            className="block px-4 py-3 text-xl rounded-md text-white hover:bg-blue-600"
-                          >
-                            {item.name}
-                          </a>
-                        ))}
-                        {/* Puedes añadir más contenido aquí: logo, formulario, etc. */}
-                      </nav>
-          
-                      <div className="absolute p-4 text-sm text-white/90 flex flex-col gap-2">
-                          <Link 
-                            to="/login"
-                            className=" text-gray-300 text-center text-xl font-bold  hover:bg-gray-800 rounded-md px-3 py-2 ">
-                            Iniciar Sesion
-                          </Link> 
-                          <Link  
-                            to="/demo"
-                            className="bg-blue-600   text-white font-bold text-center text-xl p-2 hover:bg-blue-700 rounded-md px-3 py-2 ">
-                            Pruebalo gratis
-                          </Link>
-                      </div>
-                    </div>
-                  </DisclosurePanel>
+          {/* Panel móvil */}
+          <DisclosurePanel className="md:hidden fixed inset-0 z-50 bg-white">
+            <div className="p-4 flex flex-col items-center justify-center h-full gap-8">
+              <DisclosureButton className="absolute top-6 right-6 p-2 text-brand">
+                <XMarkIcon className="h-10 w-10 font-bold" />
+              </DisclosureButton>
+              
+              <div className="flex flex-col items-center gap-6">
+                {navigation.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className="text-brand-text text-3xl font-extrabold hover:text-brand"
+                  >
+                    {item.name}
+                  </a>
+                ))}
+                <Link 
+                  to="/login"
+                  className="mt-4 border-2 border-brand text-brand font-bold px-10 py-3 rounded-xl text-2xl hover:bg-brand hover:text-white transition-all">
+                  Iniciar sesión
+                </Link>
+                <Link  
+                  to="/demo"
+                  className="bg-brand text-white font-bold px-10 py-3 rounded-xl text-2xl shadow-lg">
+                  Pruébalo gratis
+                </Link>
+              </div>
+            </div>
+          </DisclosurePanel>
         </Disclosure> 
-         <div className='bg-gray-400 w-full h-0.5'/>
       </div>
+
      
     </>
   )

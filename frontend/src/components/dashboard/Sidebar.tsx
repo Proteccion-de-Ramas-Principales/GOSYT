@@ -5,58 +5,78 @@ import {
     RiCustomerService2Line,
     RiCalendarTodoLine,
     RiLogoutCircleRLine,
-    RiAddLargeFill,
-    RiHome4Line
 } from "react-icons/ri";
+import { TbHeartRateMonitor } from "react-icons/tb";
+import { 
+    AiOutlineTool,
+    AiOutlineUsergroupAdd 
+ } from "react-icons/ai";
 //context
 import { useAuth } from "../../contexts/AuthContexts";
 //hook capitalizing
 import { capitalizeFirst as capFirst } from "../../utils/formatters/names";
 
 const SidebarDashboard = () => {
-    const { user, logout } = useAuth();
+    const { user, company, logout } = useAuth();
 
     const handleSubmit = logout;
 
     return (
         <>
             <div
-                className={` bg-gray-700 xl:h-[100vh] overflow-y-scroll fixed  w-[224px] h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
+                className={` bg-brand xl:h-[100vh] overflow-y-scroll fixed  w-[224px] h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
             >
-                <div className=" mt-[100px]">
-                    <h1 className="text-center text-2xl font-extrabold text-white mb-10">
-                        {user?.company?.name}
-                    </h1>
-                    <h4 className="text-center text-2xl font-bold text-white mb-10">
-                        Dashboard del <span className=" text-2xl  ">{capFirst(user?.role)}</span>
-                    </h4>
+                <h1 className="text-center text-2xl font-extrabold text-white mt-10">
+                    GOSYT
+                </h1> 
+                <hr className="my-5 border-brand-accent"/>
+
+                <div className="flex flex-col items-center">
+                    <img src="https://i.pinimg.com/474x/1d/b6/a5/1db6a53d0dd5bb09efcade27ba019d2d.jpg" className="w-28 rounded-full border-2 border-white" />
+                    <h2 className="text-center text-2xl font-extrabold text-white mb-5">
+                        {capFirst(company?.companyName)}
+                    </h2>
+                </div>
+
+                 <hr className="my-5 border-brand-accent"/>
+
+                <div className="flex flex-col items-center">  
                     <ul>
                         <li>
                             <Link
                                 to="/dashboard/work-orders"
-                                className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-brand-light transition-colors"
                             >
-                                <RiHome4Line className="text-green-500" /> Inicio
+                                <TbHeartRateMonitor className="text-brand-card w-6 h-6" /> Dashboard
                             </Link>
                         </li>
 
                         {/** Permisos para ADMINISTRADOR */}
-                        {user?.role == "administrador" ?
+                        {user?.role == "owner" ?
                             <>
                                 <li>
                                     <Link
                                         to="/dashboard/created-work-order"
-                                        className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                        className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors hover:bg-brand-light"
                                     >
-                                        <RiAddLargeFill className="text-green-500" /> Crear Orden
+                                        <AiOutlineTool className="text-brand-card w-6 h-6" /> Ordenes 
                                     </Link>
                                 </li>
                                 <li>
                                     <Link
                                         to="/dashboard/created-empleado"
-                                        className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                        className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors hover:bg-brand-light"
                                     >
-                                        <RiAddLargeFill className="text-green-500" /> Crear empleado
+                                        <AiOutlineUsergroupAdd className="text-brand-card w-8 h-6" /> Cargar personal
+                                    </Link>
+                                </li> 
+                                <li>
+                                    <Link 
+                                        to="/dashboard/view-employees"
+                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-brand-light"
+                                    >
+                                        <AiOutlineUsergroupAdd className="text-brand-card w-6 h-6"/>
+                                        Ver personal
                                     </Link>
                                 </li>
                             </>
@@ -65,18 +85,18 @@ const SidebarDashboard = () => {
                         <li>
                             <Link
                                 to="/tickets"
-                                className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-brand-light"
                             >
-                                <RiCustomerService2Line className="text-green-500" /> Soporte
+                                <RiCustomerService2Line className="text-brand-card w-6 h-6" /> Soporte
                                 técnico
                             </Link>
                         </li>
                         <li>
                             <Link
                                 to="/"
-                                className=" text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-gray-600"
+                                className=" text-brand-card flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-brand-light"
                             >
-                                <RiCalendarTodoLine className="text-green-500" /> Calendario
+                                <RiCalendarTodoLine className="text-brand-card w-6 h-6" /> Calendario
                             </Link>
                         </li>
                     </ul>
@@ -84,10 +104,10 @@ const SidebarDashboard = () => {
                 <nav>
                     <button
                         onClick={handleSubmit}
-                        className="text-white flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors bg-red-500 hover:bg-red-600"
+                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors bg-accent cursor-pointer hover:bg-accent-content"
                     >
                         <RiLogoutCircleRLine className="text-primary" /> Cerrar sesión
-                    </button>
+                    </button> 
                 </nav>
             </div>
         </>

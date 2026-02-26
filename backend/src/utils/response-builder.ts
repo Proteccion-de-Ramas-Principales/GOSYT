@@ -1,11 +1,17 @@
+import { UserPg } from "../models/pg/User.pg"
+import { CompanyPg } from "../models/pg/Company.pg"
+import { SubscriptionPg } from "../models/pg/Subscription.pg"
 
-import { IUser } from "../models/user.model"
-import { ICompany } from "../models/company.model"
+
 export const responseBuilder = (
     message?: string,
-    user?: IUser | null,
+    user?: UserPg | null,
     token?: string | null,
-    company?: ICompany | null,
+    company?: CompanyPg | null,
+    subscription?: SubscriptionPg | null,
+    
+    
+   
 
 ) => {
 
@@ -14,6 +20,7 @@ export const responseBuilder = (
         user,
         token,
         company,
+        subscription,
     }
 
 }

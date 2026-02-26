@@ -1,15 +1,15 @@
 import UpdateData from "@/pages/dashboard/UpdateDataPage"
 
-export default function Perfil() {
+export default function ProfilePage() {
 
 
   return (
-    <div className=" bg-gray-50 lg:p-12    lg:ml-65 md:p-5 sm:p-8 max-[640px]:flex max-[640px]:flex-col">
+    <div className=" bg-main lg:p-12    lg:ml-65 md:p-5 sm:p-8 max-[640px]:flex max-[640px]:flex-col">
       {/* // Title */}
-      <h1 className="text-xl text-gray-500 font-extrabold max-[640px]:text-center text-center mt-2">
-        Actualizar Perfil
+      <h1 className="text-xl text-brand-text-muted font-extrabold max-[640px]:text-center text-center mt-2">
+        Perfil
       </h1>
-      <hr className="my-8 border-gray-800/30" />
+      <hr className="my-8 border-brand-text" />
       <UpdateData />
     </div>
   )

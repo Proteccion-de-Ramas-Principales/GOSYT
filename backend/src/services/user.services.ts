@@ -142,8 +142,18 @@ class UserServices {
         const users = await UserRepository.getAllUserByCompany(companyId);
 
         if (!users || users.length === 0) throw NotFound("No se encontraton usuarios en esta empresa.");
+        
+        
+
         return users;
     }
+
+    // buscar usuario por filtro
+    async getUserByFilter(filter: string){
+        const users = await UserRepository.getUserByFilter(filter);
+        if (!users || users.length === 0) throw NotFound("No se encontraron usuarios");
+        return users;
+    };
 
     // Eliminar usuario (empleados: jefe, tecnico)
     async deleteUser(id: string) {

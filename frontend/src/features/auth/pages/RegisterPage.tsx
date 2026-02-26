@@ -10,6 +10,7 @@ import {
   RiEyeLine,
 
 } from "react-icons/ri";
+import Footer from "../../../components/landing/Footer";
 import { Link } from "react-router-dom";
 
 
@@ -18,7 +19,7 @@ export default function RegisterPage() {
   const navigateTo = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
-  const { loading, registerAdmin } = useAuthApi();
+  const { loading, registerOwnerAndCompany } = useAuthApi();
   const [form, setForm] = useState({
     companyName: "",
     firstName: "",
@@ -48,7 +49,7 @@ export default function RegisterPage() {
     console.log("me distes clik", Array.from(fd.entries()));
 
     try {
-      const response = await registerAdmin(
+      const response = await registerOwnerAndCompany(
         fd,
         {
           success: ` ${form.companyName} Te registrastes con exito disfruta del demo de Gosyt`,
@@ -87,18 +88,18 @@ export default function RegisterPage() {
 
   return (
     <>
-      <div className=" bg-gray-700 text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
+      <div className=" bg-brand text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
         <h1 className="text-2xl font-bold mb-2 tracking-[5px]">
-          Prueba la Demo de  <span className="text-primary">14 Dias </span>
+          Prueba la Demo de  <span className="text-[#007373]">20 Dias </span>
           para gestionar Todas las ordenes de trabajo desde un solo lugar.
           Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
         </h1>
       </div>
       <section className=" flex items-center justify-center  p-6 rounded-lg shadow-md mt-10 mb-10 w-auto gap-20 max-[1000px]:flex-col max-[1000px]:flex-reverse">
-        <div className="bg-gray-700/70 p-8 rounded-xl shadow-2xl w-auto ">
+        <div className="bg-brand p-8 rounded-xl shadow-2xl w-auto ">
           {/* Título del formulario de registro */}
           <h2 className="text-3xl text-center uppercase font-bold tracking-[5px] mb-8">
-            Crear<span className="text-primary">Demo</span>
+            Crear<span className="text-brand-secondary">Demo</span>
           </h2>
           {/* Formulario de registro */}
           <form className="mb-8" onSubmit={handleSubmit}>
@@ -225,7 +226,7 @@ export default function RegisterPage() {
             <div>
               <button
                 type="submit"
-                className="bg-blue-600 text-white font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
+                className="bg-[#007373] text-white font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
               >
                 {loading ? " Esperando..." : "Registrame"}
               </button>
@@ -244,14 +245,15 @@ export default function RegisterPage() {
           </span>
         </div>
 
-        <div className=" w-auto  mb-6 block text-center bg-amber-200">
+        <div className=" w-auto  mb-6 block text-center ">
           <img
-            src="https://img.freepik.com/vector-premium/gerentes-supervisores-personal-oficina-sala-reuniones-personajes-dibujos-animados-3d_94753-877.jpg"
+            src="./logoGosyt.png"
             alt="Imagen de registro"
             className="rounded-lg w-auto  lg:h-[650px] object-cover max-[1000px]:hidden"
           />
         </div>
       </section>
+      <Footer />
     </>
   );
 }

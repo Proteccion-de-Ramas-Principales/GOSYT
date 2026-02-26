@@ -26,6 +26,11 @@ class UserRepository {
         return await User.findOne({ email }).populate("company", "name");
     }
 
+    // Buscar Usuario por filtro
+    async  getUserByFilter(filter: string): Promise<IUser[]>{
+        return await User.find({firstName: filter}).populate("company", "name")
+    }
+
     // Buscar Usuario por telefono
     async getUserByTelofono(telefono: string): Promise<IUser | null> {
         return await User.findOne({ telefono }).populate("company", "name");

@@ -1,23 +1,24 @@
-// importamos las librerias necesarias
+// Bycrypt
 import bcrypt from 'bcryptjs';
-// importamos los respositorios
-import UserRepository from '../repositories/UserRepository';
-import CompanyRepository from '../repositories/CompanyRepository';
-// importamos los modelos
-import { IUser } from '../models/user.model';
-// importamos los errores
+// Errores perzonalizados
 import { BadRequest } from '../utils/httpError';
-// importamos los utils
+// Utilidades
 import { responseBuilder } from '../utils/response-builder';
 import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateToken} from '../utils/validators';
-
+// Configuraciion de la base de datos postgres
+import sequelize from '../config/dbPostgres';
+// Modelos de postgres
+import { CompanyPg } from '../models/pg/Company.pg';
+import { UserPg } from '../models/pg/User.pg';
+import { PlanPg } from '../models/pg/Plan.pg';
+import { SubscriptionPg } from '../models/pg/Subscription.pg';
 
 
 // AuthService registro de administrador, login de usuarios
 class AuthService {
 
     //Registro de administrador
-    async registerAdmin(data: any) {
+    async registerOwnerAndCompany(data: any) {
 
         const {
             companyName,
@@ -37,11 +38,11 @@ class AuthService {
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Email invalido");
 
         // Validar si ya exite compañia
-        const companyExists = await CompanyRepository.getCompanyByName(companyName);
+        const companyExists = await CompanyPg.findOne({ where: { companyName}});
         if (companyExists) throw BadRequest("La empresa ya existe");
 
         // validar si correo electronico  ya esta registrado
-        const emailExists = await UserRepository.getUserByEmail(normalizedEmail);
+        const emailExists = await UserPg.findOne({ where: {email}});
         if (emailExists) throw BadRequest("El correo ya esta registrado");
 
         // validar longitud de contraseña
@@ -50,31 +51,76 @@ class AuthService {
         // seguir a haseas la contraseña
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // crear empresa
-        const company = await CompanyRepository.createCompany(companyName);
+        // Iniciar transaccion
+        const t = await sequelize.transaction();
 
-        // Crear usuario admin
-        const userData: Partial<IUser> = {
-            firstName,
-            secondName,
-            firstLastName,
-            secondLastName,
-            email: normalizedEmail,
-            password: hashedPassword,
-            role: "administrador", 
-            company: company._id,
-        };
+        try {
 
-        // crear el usuario admin
-        const user = await UserRepository.createUser(userData);
+            // 1.Crear empresa
+            const company = await CompanyPg.create(
+                {companyName},
+                {transaction: t}
+            );
 
-        const token = generateToken(user._id.toString(), user.role, user.company?._id.toString());
+            // 2. Crear Usuario (Como es el dueño de la empresa con el id de la empresa)
+            const user = await UserPg.create({
+                firstName,
+                secondName,
+                firstLastName,
+                secondLastName,
+                email: normalizedEmail,
+                passwordHash: hashedPassword,
+                role: "owner",
+                companyId: company.id,
+            }, {transaction: t});
 
-        return responseBuilder(
-            "Usuario administrador creado exitosamente",
-            user,
-            token
-        );
+            // 3. Buscar o Crear plan demo (si es crear se crea por una sola vez.)
+            const [demoPlan] = await PlanPg.findOrCreate({
+                where:{name: "demo"},
+                defaults:{
+                    name:"demo",
+                    priceMonthly:0,
+                    maxUsers:5,
+                    description:"Plan demo gratuito por 20 dias"
+                },
+                transaction: t
+            });
+            // 4. Crear suscripcion
+            const subscription = await SubscriptionPg.create({
+                companyId: company.id,
+                planId: demoPlan.id,
+                status:"trial",
+                expiresAt: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000)
+            },
+            {
+                transaction: t
+            });
+            
+
+            await t.commit(); // confirma la transaccion
+
+
+            // Generar token
+            const token = generateToken(
+                user.id.toString(),
+                user.role,
+                company.id.toString()
+            )
+
+            return responseBuilder(
+                "Empresa registrada exitosamente",
+                user,
+                token,
+                company,
+                subscription,
+            );
+            
+        } catch (error) {
+
+            await t.rollback();
+            throw error;
+            
+        }       
     };
 
     // Login de usuarios (admin, jefe, tecnico)
@@ -85,18 +131,23 @@ class AuthService {
 
         // Normalizar email y buscar si el email Y password esta en la BD
         const normalizedEmail = normalizeEmail(email);
-        const user = await UserRepository.getUserByEmail(normalizedEmail);
+        const user = await UserPg.findOne({where: {email: normalizedEmail}});
         if (!user) throw BadRequest("Email o contraseña incorrecta.");
-
-        const validPassword = await bcrypt.compare(password, user.password);
+    
+        const company = await CompanyPg.findOne({ where:{id: user?.companyId}})
+        const subscription = await SubscriptionPg.findOne({ where: {companyId: company?.id}});
+        
+        const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 
-        const token = generateToken(user._id.toString(), user.role, user.company?._id.toString() as string);
+        const token = generateToken(user.id.toString(), user.role, user.companyId.toString()); 
         
         return responseBuilder(
             "Inicio de sesion exitoso",
             user,
-            token
+            token,
+            company,
+            subscription,
         );
     }; 
     

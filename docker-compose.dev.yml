@@ -1,4 +1,5 @@
 services:
+  # ─── Base de datos No Relacional (chat, evidencias, logs) ───
   mongo:
     image: mongo:7
     container_name: mongo_db_dev
@@ -11,6 +12,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # ─── Base de datos Relacional (usuarios, roles, pagos) ───
+  postgres:
+    image: postgres:16
+    container_name: postgres_db_dev
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: gosyt_user
+      POSTGRES_PASSWORD: gosyt_pass
+      POSTGRES_DB: gosyt_db
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gosyt_user -d gosyt_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./backend
@@ -30,6 +50,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      postgres:
+        condition: service_healthy
 
   frontend:
     build:
@@ -47,3 +69,4 @@ services:
 
 volumes:
   mongo_dev_data:
+  postgres_dev_data:

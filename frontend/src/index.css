@@ -1,21 +1,30 @@
 @import "tailwindcss";
-@plugon "daisyui" ;
+@plugin "daisyui";
 
+@theme {
+  --color-brand: #00A797;
+  --color-brand-light: #00D1BD;
+  --color-brand-secondary: #4FD5C9;
+  --color-brand-accent: #8AE3DD;
 
+  --color-main: #E0E0E0
 
+  --color-brand-bg: #F0F9F8;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-card: #FFFFFF;
+  --color-brand-border: #BDE8E5;
 
-/* [data-theme="light"] {
-  .my-btn {
-    background-color: #b5350a;
-    border-color: #1EA1F1;
-  }
-  .my-btn:hover {
-    background-color: #1C96E1;
-    border-color: #1C96E1;
-  } */
+  --color-brand-text: #356D69;
+  --color-brand-text-muted: #052C29;
 
+  --color-brand-success: #00CEC9;
+  --color-brand-warning: #0652DD;
+  --color-brand-error: #EA2027;
+  --color-brand-pending: #6D9C9C;
+}
 
-/* @utility btn{
-  
-  @apply bg-red-500 text-white font-bold py-2 px-4 rounded;
-} */
+/* Forzar colores de DaisyUI si es necesario */
+:root {
+  --p: #00A797;
+  --s: #4FD5C9;
+}

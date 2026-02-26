@@ -1,50 +1,56 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
 import { useAuthApi } from '@/hooks/useAuthApi';
-import { Iuser } from '@/types/auth.js';
+import { Iuser, Icompany } from '@/types/auth.js';
 import { getAuthData, clearAuthData } from '@/utils/auth-storage';
 
-
+// interface para el contexto
 interface AuthContextType {
-    user: Iuser | any;
+    user: Iuser | null;
     employees: Iuser[];
-    token: string | any;
+    company: Icompany | null;
+    token: string | null;
     isAuthenticated: boolean;
-    setUser: (user: Iuser | any) => void;
+    setUser: (user: Iuser ) => void;
+    setCompany: (company: Icompany ) => void;
     setEmployees: (employees: Iuser[]) => void;
-    setToken: (token: string | any) => void;
+    setToken: (token: string ) => void;
     logout: () => void;
 }
 
-
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
+// interface para los props
 interface AuthProviderProps {
     children: React.ReactNode;
 }
 
+// crear el contexto
+const AuthContext = createContext<AuthContextType | null>(null);
+
+// provider
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+    // Estados
     const [user, setUser] = useState<Iuser | null>(null);
     const [employees, setEmployees] = useState<Iuser[]>([]);
+    const [company, setCompany] = useState<Icompany | null>(null);
     const [token, setToken] = useState<string | null>(null);
     const { getAllUsersByCompany } = useAuthApi();
 
-    // Obtener token y usuario del localstorage enviado del login.Demo
+    //  UseEffext para obtener token y usuario del localstorage enviado del login.Demo
     useEffect(() => {
         const dataAuthLocal = getAuthData();
         if (dataAuthLocal?.token && dataAuthLocal?.user) {
             setToken(dataAuthLocal.token);
             setUser(dataAuthLocal.user);
+            setCompany(dataAuthLocal.company);
         }
     }, []);
 
-    // Obtener todos los empleados de la empresa 
+    // obtener todos los empleados de la empresa 
     useEffect(() => {
-        if (user?.company?._id && user?.role === 'administrador') {
+        if (company?.id && user?.role === 'owner') {
             const getAllEmployees = async () => {
 
-                const employees = await getAllUsersByCompany(user.company._id, {
+                const employees = await getAllUsersByCompany(company.id, {
                     success: "Empleados cargados",
                     errorTitle: "Error al cargar empleados"
                 });
@@ -55,7 +61,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             };
             getAllEmployees();
         }
-    }, [user]);
+    }, [company?.id, user?.role]);
 
     // Borrar del localstorage y cerrar sesion
     const logout = () => {
@@ -75,11 +81,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             user,
             employees,
             token,
+            company,
             isAuthenticated,
             logout,
             setEmployees,
             setUser,
             setToken,
+            setCompany
         }),
         [user, employees, token, isAuthenticated]
     );

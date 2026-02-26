@@ -5,14 +5,12 @@ import type { Iuser } from "../types/auth.js"
 import { ApiResponse, LoginPayload, RegisterPayload, RegisterUpdateResponse,   } from "../types/auth.js";
 
 
-
 // Tipos de mensajes personalizados opcionales
 interface AlertMessages {
   success?: string,
   errorTitle?: string,
   error?: string
 };
-
 
 
 export function useAuthApi() {
@@ -73,14 +71,14 @@ export function useAuthApi() {
   }, [executeApiCall]);
 
 
-  // Función de registrar Administradores (registro) usando el helper executeApicall
-  const registerAdmin = useCallback(async (
+  // Función de registrar owner y empresa (registro) usando el helper executeApicall
+  const registerOwnerAndCompany = useCallback(async (
     payload: RegisterPayload | FormData,
     alertMessages: AlertMessages = {}
   ): Promise<ApiResponse> => {
 
     return executeApiCall(
-      "register-admin",
+      "register-owner",
       "POST",
       payload,
       alertMessages,
@@ -91,8 +89,8 @@ export function useAuthApi() {
 
   // Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos usando el helper executeApicall
   const updateProfile = useCallback(async (
-    id: string | undefined,
-    payload: RegisterUpdateResponse | FormData,
+    id: number | null,
+    payload: RegisterUpdateResponse | FormData | Record<string, any>,
     alertMessages: AlertMessages = {}): Promise<RegisterUpdateResponse> => {
     return executeApiCall(
       `update-user/${id}`,
@@ -122,7 +120,7 @@ export function useAuthApi() {
 
   // funcion para obtener todos los ususarios de una empresa usando el helper executeApicall
   const getAllUsersByCompany = useCallback(async (
-    companyId: string,
+    companyId: number,
     alertMessages: AlertMessages = {}
   ): Promise<Iuser[]> => {
     return executeApiCall(
@@ -137,7 +135,7 @@ export function useAuthApi() {
 
   // Funcion hook para eliminar un usuario usando el helper executeApicall
   const deleteUser = useCallback(async (
-    id: string, 
+    id: number, 
     alertMessages: AlertMessages = {}) => {
     return executeApiCall(
       `delete-user/${id}`,
@@ -154,7 +152,7 @@ export function useAuthApi() {
   return {
     loading,
     login,
-    registerAdmin,
+    registerOwnerAndCompany,
     updateProfile,
     registerEmployee,
     getAllUsersByCompany,

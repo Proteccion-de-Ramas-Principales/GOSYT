@@ -55,16 +55,16 @@ export const validatePasswordDemo = (password: string): boolean => {
 
 
 // Generar token JWT
-export const generateToken = (id: string, role: string, company: string): string => {
+export const generateToken = (id: string, role: string, companyId: string): string => {
 
-    return Jwt.sign({id, role, company}, JWT_SECRET as string, { expiresIn: "1d"}); 
+    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "1d"}); 
 
 }
 
 // validar rol
 export const isRoleValid = (role: string): boolean => {
-    const validRoles = ["administrador", "jefe", "tecnico"];
-    return validRoles.includes(role.toLowerCase());
+    const validRoles = ["owner", "jefe", "tecnico"];
+    return validRoles.includes(role.toLowerCase()); 
 }
 
 
