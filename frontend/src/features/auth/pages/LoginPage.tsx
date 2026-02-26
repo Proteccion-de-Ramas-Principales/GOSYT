@@ -10,7 +10,7 @@ import { saveAuthData } from '@/utils/auth-storage';
 
 
 export default function LoginPage() {
-  const { isAuthenticated, setToken, setUser } = useAuth();
+  const { isAuthenticated, setToken, setUser, setCompany } = useAuth();
   const { loading, login } = useAuthApi();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -30,12 +30,15 @@ export default function LoginPage() {
       console.log("LOGIN DATOS COMPLETOS", response?.user);
       console.log("data.token", response?.token);
       console.log("data-users", response);
-      // enviando token y user al localstorage para que este disponible para el AuthContext
-      if (response?.token && response?.user) {
-        console.log("enviando token al localS:", response.token)
-        saveAuthData(response.user, response.token); 
+      // enviando token, user y company al localstorage para que este disponible para el AuthContext
+      if (response?.token && response?.user && response?.company) {
+        console.log("enviando token al localS:", response.token);
+        console.log("enviando user al localS:", response.user);
+        console.log("enviando company al localS:", response.company);
+        saveAuthData(response.user, response.token, response.company); 
         setToken(response.token);
         setUser(response.user);
+        setCompany(response.company);
 
       }
       
@@ -63,11 +66,11 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className='min-h-screen overflow-hidden'>
+      <div className='bg-brand-bg min-h-screen overflow-hidden text-brand-text-muted'>
         {/** seccion Titulo principal Demo */}
-        <div className=" lg:h-30 md:h-25 bg-gray-700 text-white p-6 rounded-lg shadow-md mt-5 mx-2 text-center">
-          <h1 className="lg:text-2xl md:text-[17px] font-bold  tracking-[5px]">
-            Prueba la Demo de  <span className="text-primary">14 Dias </span>
+        <div className="lg:h-30 md:h-25 bg-brand text-white p-6 rounded-xl shadow-sm mt-5 mx-4 text-center">
+          <h1 className="lg:text-2xl md:text-[17px] font-bold tracking-[5px]">
+            Prueba la Demo de <span className="text-brand-secondary">20 Dias</span>
             para gestionar Todas las ordenes de trabajo desde un solo lugar.
             Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
           </h1>
@@ -76,10 +79,10 @@ export default function LoginPage() {
         <section
           className=" flex flex-col md:flex-row items-center justify-center p-6 gap-4  mx-2  "
         >
-          <div className="bg-gray-700/70 p-8 rounded-xl shadow-2xl w-full max-w-md ">
+          <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-brand-border">
             {/* Título del formulario de Inicio sesion Demo */}
-            <h2 className="lg:text-3xl text-center uppercase font-bold tracking-[5px] mb-4">
-              Iniciar<span className="text-primary">Demo</span>
+            <h2 className="lg:text-3xl text-center uppercase font-bold tracking-[5px] mb-4 text-brand-text">
+              Iniciar<span className="text-brand">Demo</span>
             </h2>
             {/* Formulario de Inicio sesion Demo */}
             <form className="space-y-4" onSubmit={handleSubmit}>
@@ -92,7 +95,7 @@ export default function LoginPage() {
                   placeholder="Email"
                   autoComplete="email"
                   onChange={(e) => setEmail(e.target.value)}
-                  className="py-2 pl-10 w-full bg-amber-50  outline-none rounded-lg"
+                  className="py-2 pl-10 w-full bg-brand-bg border border-brand-border outline-none rounded-lg text-brand-text placeholder:text-brand-pending"
                 />
               </div>
               {/** Campo contraseña */}
@@ -105,7 +108,7 @@ export default function LoginPage() {
                   placeholder="Contraseña"
                   autoComplete="new-password"
                   onChange={(e) => setPassword(e.target.value)}
-                  className="py-3 pl-10 pr-4 bg-amber-50 w-full outline-none rounded-lg"
+                  className="py-3 pl-10 pr-4 bg-brand-bg border border-brand-border w-full outline-none rounded-lg text-brand-text placeholder:text-brand-pending"
                 />
                 {
                   showPassword ? (
@@ -125,7 +128,7 @@ export default function LoginPage() {
               <div>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white font-bold uppercase text-sm w-full py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
+                  className="bg-brand text-white font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-brand-light transition-colors cursor-pointer shadow-md"
                 >
                   {loading ? "cargando..." : "Iniciar Demo"}
                 </button>
@@ -140,14 +143,6 @@ export default function LoginPage() {
                 Regístrate
               </Link>
             </span>
-          </div>
-          {/* Imagen lateral del formulario de Inicio Demo */}
-          <div className="block text-center bg-amber-200">
-            <img
-              src="https://img.freepik.com/vector-premium/gerentes-supervisores-personal-oficina-sala-reuniones-personajes-dibujos-animados-3d_94753-877.jpg"
-              alt="Imagen de registro"
-              className="rounded-lg   object-cover "
-            />
           </div>
         </section>
         <Footer />

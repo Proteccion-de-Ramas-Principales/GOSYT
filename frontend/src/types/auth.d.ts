@@ -1,21 +1,24 @@
 
 
-export type UserRole = "administrador" | "jefe" | "tecnico";
+
+export type UserRole = "owner" | "jefe" | "tecnico";
 export interface Iuser {
-    _id: string;
+    id: number;
     firstName: string;
     secondName?: string | null;
     firstLastName: string;
     secondLastName?: string;
     email: string;
     role: UserRole;
-    company: {
-        _id: string,
-        name: string,
-    }
     codigoPais?: string;
     telefono?: string;
     avatar?: string;
+}
+
+export interface Icompany {
+  id: number,
+  companyName: string,
+
 }
 
 /**
@@ -31,10 +34,7 @@ export interface ApiResponse{
   message?: string,
   user?:Iuser,
   token?: string,
-  company?:{
-    _id: string,
-    name: string,
-  },
+  company?: Icompany,
   ok:boolean,
 }
 
@@ -51,6 +51,7 @@ export interface RegisterPayload extends Iuser { };
 // respuesta esparada para crear y  actualizar perfil
 export interface RegisterUpdateResponse {
   user?: Iuser,
+  company?: Icompany,
 };
 
 

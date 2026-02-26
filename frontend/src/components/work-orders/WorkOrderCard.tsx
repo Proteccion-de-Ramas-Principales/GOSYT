@@ -14,7 +14,7 @@ import {
 
 
 // 🔹 Card individual
-const WorkOrderCard = ({ order }) => {
+const WorkOrderCard = ({ order }: { order: any }) => {
   const [showComments, setShowComments] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -54,9 +54,9 @@ const WorkOrderCard = ({ order }) => {
 
 
   return (
-    <div className="w-full max-w-3xl mx-auto shadow-lg rounded-xl overflow-hidden border border-gray-200 bg-white">
+    <div className=" w-full max-w-3xl mx-auto shadow-lg rounded-xl overflow-hidden border border-gray-200 bg-white">
       {/* HEADER FIJO */}
-      <div className="sticky top-0 z-10 bg-red-600 text-white flex justify-between items-center px-4 py-2">
+      <div className="sticky top-0 z-10 bg-brand-accent text-brand-text-muted flex justify-between items-center px-4 py-2">
         <p className="font-semibold">
           Demorada desde <span className="font-bold">{order.delayedSince}</span>
         </p>
@@ -68,13 +68,13 @@ const WorkOrderCard = ({ order }) => {
           >
             <Bell size={20} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-yellow-400 text-red-600 text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+              <span className="absolute -top-1 -right-1 bg-brand-bg text-brand-text-muted text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
                 {unreadCount}
               </span>
             )}
           </button>
 
-          <button className="text-sm bg-white text-red-600 font-semibold px-3 py-1 rounded-lg hover:bg-red-100 transition">
+          <button className="text-sm bg-white text-brand-text-muted font-semibold px-3 py-1 rounded-lg hover:bg-red-100 transition">
             Cerrar
           </button>
         </div>

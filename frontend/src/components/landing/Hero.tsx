@@ -22,50 +22,43 @@ export default function Hero() {
   return (
       <>
       
-        <section className="py-12 px-5  overflow-hidden relative lg:flex ">
-            <div className="max-w-5xl  mx-auto px-6 text-center md:text-left max-[480px]:w-full">
-                {/* Título principal */}
-                <div className=" w-auto">
-                    <h1 className="text-3xl  sm:text-5xl sm:text-blue-500 font-extrabold tracking-tight mb-6 leading-tight ">
-                      Gestiona tus proyectos desde
-                      {/*Subrayado de "un solo software" color naranja */}
-                      <Higlight bgClass={"bg-red-500"}>{""}un solo software</Higlight>
+        <section className="py-20 px-5 overflow-hidden relative flex flex-col-reverse lg:flex-row items-center justify-center max-w-7xl mx-auto gap-12">
+            {/* Imagen principal Hero - A la izquierda en desktop */}
+            <div className="flex items-center justify-center w-full lg:w-1/2">
+                <img
+                  src="./logoGosyt.png"
+                  alt="logo gosyt"
+                  className="w-full max-w-md lg:max-w-xl drop-shadow-xl"
+                />
+            </div> 
+
+            {/* Contenido de texto - A la derecha en desktop */}
+            <div className="flex flex-col items-center lg:items-start w-full lg:w-1/2 text-center lg:text-left"> 
+                <div className="max-w-xl">
+                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-brand-text tracking-tight mb-4 leading-tight">
+                      Gestiona tus Ordenes desde un solo {<Higlight bgClass={"bg-red-500"}>{""} Software</Higlight>}
                     </h1>
-                </div>
+                    
+                    <p className="text-xl md:text-2xl font-medium text-brand mb-10">
+                        ¡Sencillo, simple y a buen precio!
+                    </p>
 
-                {/* Subtítulo con énfasis de color azul en "¡Sencillo, eficiente y a buen precio!" */}
-                <p className="text-2xl md:text-2xl font-semibold text-gray-700 mb-8">
-                    ¡<span>Sencillo</span>, eficiente y a buen precio!
-                </p>
-                {/* Botón con estilo */}
-                <div className=" flex flex-col sm:flex-row gap-4 justify-center sm-justify-start items-center mb-8">
-                    <button className="px-6 py-3 rounded-md bg-blue-500 text-white text-xl font-semibold shadow hover:bg-blue-600 transition cursor-pointer">
-                        <Link to="demo">Comienza tu prueba gratis</Link>
-                    </button>
-                    <button className="px-6 py-3 rounded-md bg-gray-400/50 text-gray-800 text-xl font-semibold hover:bg-gray-300 transition cursor-pointer">
-                    Contacta a un consultor
-                    </button>
-                </div>
+                    {/* Botones */}
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center mb-10 w-full">
+                        <button className="w-full sm:w-auto px-10 py-3 rounded-lg bg-brand text-white text-lg font-bold hover:bg-brand-light transition-all cursor-pointer">
+                            <Link to="demo">Registrarse</Link>
+                        </button>
+                        <button className="w-full sm:w-auto px-8 py-3 rounded-lg border border-brand text-brand text-lg font-bold hover:bg-brand/5 transition-all cursor-pointer bg-white">
+                            Comienza la prueba gratis
+                        </button>
+                    </div>
 
-                {/* Nota manuscrita (opcional) */}
-                <div className="mt-6 text-right md:text-left text-sm text-gray-500 relative">
-                    <span className="inline-block bg-white px-2">
-                        US$ 9.25 al mes (mas IVA)
-                    </span>
-                    <span className="block mt-1">Por todas las funciones</span>
+                    {/* Nota de precio */}
+                    <div className="text-sm text-brand-text-muted/70 font-medium">
+                        US $9.25 al mes (más IVA), por todas las funciones
+                    </div>
                 </div>
-
-                {/* Decoración: curva suave inferior (opcional) */}
-
-                </div>
-                {/**Imagen principal Hero */}
-                <div className=" items-center justify-center  md:flex md:mt-5 rounded-lg  bg-white-/50  ">
-                  <img
-                    src="https://img.freepik.com/foto-gratis/celebracion-dia-trabajo-retrato-trabajador-trabajo_23-2151755714.jpg?semt=ais_hybrid&w=740&q=80"
-                    alt="imagen aleatoria"
-                    className="max-w-s rounded-lg  mx-auto md:mx-0"
-                  />
-                </div> 
+            </div>
         </section>
       </>  
   );    

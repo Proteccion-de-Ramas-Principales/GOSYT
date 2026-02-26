@@ -6,7 +6,8 @@ import LoginPage from './features/auth/pages/LoginPage'
 import DashboardLayout from './layouts/DashboardLayout'
 import ProfilePage from './pages/dashboard/ProfilePage'
 import HomeDashboard from './pages/dashboard/HomeDashboard'
-import EmployeesPage from './pages/dashboard/EmployeesPage'
+import UploadEmployees from './pages/dashboard/UploadEmployees'
+import ViewEmployees from './pages/dashboard/ViewEmployees'
 import NotFoundPage from './components/landing/NotFoundPage'
 import { PrivateRoute } from './routes/PrivateRoute'
 
@@ -37,7 +38,8 @@ function App() {
           <Route index element={<HomeDashboard/>} />
           <Route path='/dashboard/perfil' element={<ProfilePage/>} />
           <Route path='/dashboard/work-orders' element={<HomeDashboard/>} />
-          <Route path='/dashboard/created-empleado' element={<EmployeesPage/>} />
+          <Route path='/dashboard/created-empleado' element={<UploadEmployees/>} />
+          <Route path='/dashboard/view-employees' element={<ViewEmployees/>} />
         </Route>
       </Route>
 
