@@ -87,20 +87,15 @@ export const sendFileToCloudinary = async (files: any | undefined) => {
         // validar extension de la imagen
         if (!isValidFileExtension(file.name)) throw BadRequest("Extension de archivo no valida");
         const filePath = file.tempFilePath || file.path;
-        // test
-        console.log("Archivo a subir: ", filePath);
 
         if(!filePath) throw BadRequest("No se encontro el archivo");
 
         const result = await uploadImage(filePath);
 
-        // test 
-        console.log("Resultado de la subida: ", result);
-
         return { secure_url: result.secure_url, public_id: result.public_id };
         
     } catch (error) {
-        console.log("Error al subir la imagen a cloudinary: ", error);
+        console.error("Error al subir la imagen a cloudinary: ", error);
         throw BadRequest("Error al subir la imagen a cloudinary")
         
     }

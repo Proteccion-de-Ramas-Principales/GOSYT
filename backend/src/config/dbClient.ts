@@ -17,13 +17,11 @@ class dbClient {
         const queryString = `mongodb+srv://${userName}:${password}@${dbHost}/${dbName}?retryWrites=true&w=majority&appName=Cluster0`;
         // this.client = new MongoClient(queryString );
         try {
-            console.log("Entrando a conectarBaseDatos")
             await mongoose.connect(queryString, {
                 maxPoolSize: 10,
                 serverSelectionTimeoutMS: 5000,
                 socketTimeoutMS: 45000,
             });
-            console.log(" ✅ Conexion a la base de Datos exitosa");
         } catch (error) {
             console.error(' ❌ Error a la conexion base de Datos', error)
         }
@@ -34,9 +32,8 @@ class dbClient {
     async cerrandoBD() {
         try {
             await mongoose.disconnect();
-            console.log(' ✅ Desconexión de la base de datos exitosa');
         } catch (error) {
-            console.log('❌ Error desconectando la base de datos', error);
+            console.error('❌ Error desconectando la base de datos', error);
         }
     }
 }

@@ -23,7 +23,6 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
 
     try {
         const authHeaders = req.header("Authorization");
-        console.log("headers", authHeaders)
 
         //Verificar si viene token en el header
         if (!authHeaders) return res.status(401).json({ message: "Token no proporcionado" });
