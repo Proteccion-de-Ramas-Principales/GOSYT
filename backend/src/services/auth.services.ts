@@ -1,25 +1,27 @@
-
-import { CompanyPg } from '../models/pg/Company.pg';
-import { UserPg } from '../models/pg/User.pg';
-import sequelize from '../config/dbPostgres';
+// Bycrypt
+import bcrypt from 'bcryptjs';
+// Errores perzonalizados
+import { BadRequest } from '../utils/httpError';
+// Utilidades
 import { responseBuilder } from '../utils/response-builder';
 import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateToken} from '../utils/validators';
-import { BadRequest } from '../utils/httpError';
-import bcrypt from 'bcryptjs';
+// Configuraciion de la base de datos postgres
+import sequelize from '../config/dbPostgres';
+// Modelos de postgres
+import { CompanyPg } from '../models/pg/Company.pg';
+import { UserPg } from '../models/pg/User.pg';
 import { PlanPg } from '../models/pg/Plan.pg';
 import { SubscriptionPg } from '../models/pg/Subscription.pg';
-
-
 
 
 // AuthService registro de administrador, login de usuarios
 class AuthService {
 
     //Registro de administrador
-    async registerOwner(data: any) {
+    async registerOwnerAndCompany(data: any) {
 
         const {
-            nameCompany,
+            companyName,
             firstName,
             secondName,
             firstLastName,
@@ -29,15 +31,15 @@ class AuthService {
         } = data;
 
         //validacion de campos
-        validateRequiredFields(data, ["nameCompany", "firstName", "firstLastName", "email", "password"]);
+        validateRequiredFields(data, ["companyName", "firstName", "firstLastName", "email", "password"]);
 
         //Normalizar email y validar email formato correcto
         const normalizedEmail = normalizeEmail(email);
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Email invalido");
 
         // Validar si ya exite compañia
-        const companyExists = await CompanyPg.findOne({ where: { nameCompany}});
-         if (companyExists) throw BadRequest("La empresa ya existe");
+        const companyExists = await CompanyPg.findOne({ where: { companyName}});
+        if (companyExists) throw BadRequest("La empresa ya existe");
 
         // validar si correo electronico  ya esta registrado
         const emailExists = await UserPg.findOne({ where: {email}});
@@ -56,7 +58,7 @@ class AuthService {
 
             // 1.Crear empresa
             const company = await CompanyPg.create(
-                {nameCompany},
+                {companyName},
                 {transaction: t}
             );
 
@@ -121,9 +123,6 @@ class AuthService {
         }       
     };
 
-
-
-
     // Login de usuarios (admin, jefe, tecnico)
     async login(email: string, password: string) {
 
@@ -134,18 +133,21 @@ class AuthService {
         const normalizedEmail = normalizeEmail(email);
         const user = await UserPg.findOne({where: {email: normalizedEmail}});
         if (!user) throw BadRequest("Email o contraseña incorrecta.");
-
+    
+        const company = await CompanyPg.findOne({ where:{id: user?.companyId}})
+        const subscription = await SubscriptionPg.findOne({ where: {companyId: company?.id}});
+        
         const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 
-        const token = generateToken(user.id.toString(), user.role, user.companyId.toString() as string);
+        const token = generateToken(user.id.toString(), user.role, user.companyId.toString()); 
         
         return responseBuilder(
             "Inicio de sesion exitoso",
             user,
             token,
-            null,
-            null,
+            company,
+            subscription,
         );
     }; 
     

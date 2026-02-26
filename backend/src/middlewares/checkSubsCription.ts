@@ -1,0 +1,32 @@
+import { NextFunction, Response } from "express";
+import { SubscriptionPg } from "../models/pg/Subscription.pg";
+import { BadRequest, Forbidden} from "../utils/httpError";
+
+export const checkSubscription = async (req: any, res: Response, next: NextFunction) => {
+
+    try {
+
+        const companyId = req.user?.companyId;
+
+        if(!companyId) throw BadRequest("No se encontro la empresa");
+
+        const subscription = await SubscriptionPg.findOne({where: {companyId: companyId}});
+
+        if(!subscription) throw BadRequest("No se encontro la suscripcion");
+
+        const currentDate = new Date();
+        const endDate = new Date(subscription.expiresAt!);
+
+        if(currentDate > endDate){
+            subscription.status = "expired";
+            await subscription.save();
+        }
+
+        if(subscription.status === "expired" || subscription.status === "canceled")  throw Forbidden("La suscripcion ha expirado, por favor renueve su suscripcion");
+
+        return next();
+        
+    } catch (error) {
+        return next(error);
+    }
+}

@@ -1,19 +1,18 @@
 import { Request, Response, NextFunction } from 'express';
 import dotenv from 'dotenv'
-import { User } from '../models/user.model';
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import { IUser } from '../models/user.model';
+import { UserPg } from '../models/pg/User.pg';
 
 dotenv.config();
 
 interface CustomJwtPayload extends JwtPayload {
-    id: String;
-    role: String;
-    company: string;
+    id: string;
+    role: string;
+    companyId: string;
 }
 
 interface AuthenticatedRequest extends Request {
-    user?: IUser | null | undefined | any
+    user?: UserPg | null | undefined | any
 }
 
 
@@ -38,11 +37,11 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
         // Obtener el token real
         const token = part[1];
 
-        // Verificar el token y extraer los datos (id, role, company)
+        // Verificar el token y extraer los datos (id, role, companyId)
         const decode = jwt.verify(token, JWT_SECRET as string) as CustomJwtPayload; // forzar el tipo 
 
         // Busqueda de ususario en la base de datos sin la (contraseña)
-        const user = await User.findById(decode.id).select("-password");
+        const user = await UserPg.findOne({where: {id: decode.id}});
 
         if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
 
