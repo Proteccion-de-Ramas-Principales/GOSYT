@@ -17,7 +17,7 @@ COPY . .
 RUN npm run build
 
 #2 estapa 2 : ejecutar el servidor compilado
-FROM node:18
+FROM node:20-alpine AS production
 
 WORKDIR /app
 

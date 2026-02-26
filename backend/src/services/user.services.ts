@@ -28,7 +28,6 @@ class UserServices {
             password,
         } = data;
 
-        console.log("datos recibidos: ", data);
 
         // Validaciones de campos obligatorios
         if (!firstName || !firstLastName || !role || !telefono || !email || !password) throw BadRequest("Faltan campos por llenar");
@@ -89,8 +88,7 @@ class UserServices {
        
        async updateUser(idUser: string, data: any, files: any) {
    
-           console.log("Datos recibidos: ", data)
-           console.log("Archivo recibido: ", files)
+
    
            //Validar si el rol es valido (Jefe, Tecnico)
            const upperCaseRole = data.role.toUpperCase();
@@ -108,11 +106,7 @@ class UserServices {
            if (typeof data.password == "string" && data.password.trim() != "") {
                const hasdhedPassword = await bcrypt.hash(data.password, 10);
                data.password = hasdhedPassword
-               //test
-               console.log("Contraseña cambiada y encriptada:", hasdhedPassword);   
            } else {
-               // test 
-               console.log("no se cambio contraseña:")
                delete data.password
            }
    
@@ -128,7 +122,7 @@ class UserServices {
    
            // enviando los datos actualizar
            const user = await UserRepository.updateUser(idUser, data);
-           console.log("resultado de la actualizacion: ", user);
+
            return responseBuilder(
                "Usuario actualizado exitosamente",
                user
