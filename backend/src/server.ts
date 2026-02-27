@@ -17,9 +17,24 @@ app.use(fileUpload({
     tempFileDir: "./uploads",
 }));
 
-// middleware
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(cors());
+// ─── CORS: permite el frontend según el entorno ───
+const allowedOrigins = [
+    process.env.FRONTEND_URL || "",     // URL de Vercel en producción
+    "http://localhost:5173",             // Desarrollo local con Vite
+    "http://localhost:4000",
+].filter(Boolean); // elimina strings vacíos
+
+app.use(cors({
+    origin: (origin, callback) => {
+        // Sin origin = requests del mismo servidor o herramientas como Postman
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error(`CORS bloqueado para: ${origin}`));
+        }
+    },
+    credentials: true,
+}));
 app.use(express.json());
 app.use(bodyParser.json());
 

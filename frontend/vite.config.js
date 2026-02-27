@@ -33,5 +33,11 @@ export default defineConfig({
         }
       }
     }
+  },
+  ///<reference types="vitest"/>
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: "./src/test/setup.ts",
   }
 })
