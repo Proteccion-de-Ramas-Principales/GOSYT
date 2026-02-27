@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package*.json ./
 
 #Instalar dependencias
-RUN npm install
+RUN npm ci
 
 #copiar todo el codigo
 COPY . .
@@ -26,7 +26,7 @@ COPY --from=build /app/dist ./dist
 COPY package*.json ./
 
 #Inatalar solo dpendencias necesarias para produccion
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 #exponer el puerto
 EXPOSE 4000
