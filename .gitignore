@@ -1,0 +1,36 @@
+# ─── Dependencias ───
+node_modules/
+.npm
+
+# ─── Builds ───
+dist/
+build/
+*.js.map
+
+# ─── Variables de entorno ───
+.env
+.env.local
+.env.production
+.env.*.local
+
+# ─── Archivos temporales ───
+uploads/tmp-*
+*.tmp
+*.log
+npm-debug.log*
+
+# ─── Sistema operativo ───
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Editores ───
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── Docker ───
+docker-data/
+postgres_data/
+mongo_data/
