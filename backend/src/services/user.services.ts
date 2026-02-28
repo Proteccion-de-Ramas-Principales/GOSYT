@@ -79,7 +79,7 @@ class UserServices {
 
         return responseBuilder(
             "Usuario creado correctamenete",
-            user,
+            user as any,
             token
         );
     };
@@ -125,7 +125,7 @@ class UserServices {
 
            return responseBuilder(
                "Usuario actualizado exitosamente",
-               user
+               user as any
            );
        };
 
