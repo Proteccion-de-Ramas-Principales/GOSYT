@@ -163,8 +163,8 @@ describe('EJERCICIO 4: validateRequiredFields', () => {
 describe('EJERCICIO 5: isRoleValid', () => {
     
     // ✅ EJEMPLO RESUELTO
-    it('debe aceptar rol "administrador"', () => {
-        expect(isRoleValid('administrador')).toBe(true);
+    it('debe aceptar rol "owner"', () => {
+        expect(isRoleValid('owner')).toBe(true);
     });
     
     // 🎯 TU TURNO: Completa estos tests

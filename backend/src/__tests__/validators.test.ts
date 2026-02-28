@@ -96,14 +96,14 @@ describe('Validators - validatePasswordStrong', () => {
 
 describe('Validators - isRoleValid', () => {
     it('should return true for valid roles', () => {
-        expect(isRoleValid('administrador')).toBe(true);
+        expect(isRoleValid('owner')).toBe(true);
         expect(isRoleValid('jefe')).toBe(true);
         expect(isRoleValid('tecnico')).toBe(true);
     });
 
     it('should be case-insensitive', () => {
-        expect(isRoleValid('ADMINISTRADOR')).toBe(true);
-        expect(isRoleValid('Jefe')).toBe(true);
+        expect(isRoleValid('OWNER')).toBe(true);
+        expect(isRoleValid('JEFE')).toBe(true);
         expect(isRoleValid('TECNICO')).toBe(true);
     });
 
