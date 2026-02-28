@@ -34,3 +34,4 @@ desktop.ini
 docker-data/
 postgres_data/
 mongo_data/
+data/

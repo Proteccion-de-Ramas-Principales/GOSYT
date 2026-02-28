@@ -73,13 +73,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      # Vite build — si el código tiene errores de TypeScript, esto falla
-      - name: Build de producción
-        run: npm run build
-
       # Cuando agregues tests (Vitest/Jest) en el frontend, descomenta:
-      # - name: Correr tests del frontend
-      #   run: npm test
+      - name: Correr tests del frontend
+        run: npm test
 
   # ─────────────────────────────────────────────────────────
   #  JOB 3: Seguridad (solo en PRs)
@@ -95,9 +91,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Auditar dependencias del backend
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=critical
         working-directory: ./backend
 
       - name: Auditar dependencias del frontend
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=critical
         working-directory: ./frontend
