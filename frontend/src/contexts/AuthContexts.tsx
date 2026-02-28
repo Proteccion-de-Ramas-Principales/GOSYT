@@ -4,6 +4,7 @@ import { useAuthApi } from '@/hooks/useAuthApi';
 import { Iuser, Icompany } from '@/types/auth.js';
 import { getAuthData, clearAuthData } from '@/utils/auth-storage';
 
+
 // interface para el contexto
 interface AuthContextType {
     user: Iuser | null;
