@@ -19,10 +19,10 @@ app.use(fileUpload({
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
-    process.env.FRONTEND_URL || "",     // URL de Vercel en producción
+    process.env.FRONTEND_URL?.trim()|| "",     // URL de Vercel en producción
     "http://localhost:5173",             // Desarrollo local con Vite
     "http://localhost:4000",
-].filter(Boolean); // elimina strings vacíos
+].filter(Boolean) as string[];
 
 app.use(cors({
     origin: (origin, callback) => {
