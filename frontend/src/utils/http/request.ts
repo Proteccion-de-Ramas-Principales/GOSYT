@@ -1,6 +1,4 @@
 
-
-
 export interface RequestOptions {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     headers?: Record<string, string>;
@@ -38,7 +36,7 @@ export async function request<T = any>(
         onSuccessMessage,
     } = options;
     // 2 Construccion de url + enpoint y obtener token 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+    const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL;
     const url = `${API_URL}/gosyt/${enpoint}`;
     const token = localStorage.getItem("token");
 

@@ -23,7 +23,7 @@ const allowedOrigins = [
     "http://localhost:5173",             // Desarrollo local con Vite
     "http://localhost:4000",
 ].filter(Boolean) as string[];
-
+ 
 app.use(cors({
     origin: (origin, callback) => {
         // Sin origin = requests del mismo servidor o herramientas como Postman

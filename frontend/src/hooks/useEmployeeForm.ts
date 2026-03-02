@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContexts";
-import { useServices } from "./useServices";
+import { useServices } from "../services/useServices";
 import { showConfirmDialog } from "@/lib/swal";
 
 // interface para el formulario
