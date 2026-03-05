@@ -11,7 +11,7 @@ description: Arquitectura Docker del proyecto GOSYT. Aplica esta skill al modifi
 GOSYT (docker-compose.dev.yml)
 ├── backend_dev    → Node.js + ts-node (puerto 4000)
 ├── frontend_dev   → Vite React (puerto 5173)
-├── db_postgres    → PostgreSQL (puerto 5432)
+├── postgres_db_dev   → PostgreSQL (puerto 5432)
 └── db_mongo       → MongoDB (puerto 27017)
 ```
 
@@ -25,7 +25,7 @@ docker compose -f docker-compose.dev.yml up --build
 docker logs -f backend_dev
 
 # Ejecutar comando dentro del contenedor de PostgreSQL
-docker exec -it db_postgres psql -U postgres -d gosyt_db
+docker exec -it postgres_db_dev psql -U gosyt_user -d gosyt_db
 
 # Renombrar una columna en PostgreSQL (dentro del contenedor)
 ALTER TABLE companies RENAME COLUMN "nameCompany" TO "companyName";
