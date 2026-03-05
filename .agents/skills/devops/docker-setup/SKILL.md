@@ -12,7 +12,7 @@ GOSYT (docker-compose.dev.yml)
 ├── backend_dev    → Node.js + ts-node (puerto 4000)
 ├── frontend_dev   → Vite React (puerto 5173)
 ├── postgres_db_dev   → PostgreSQL (puerto 5432)
-└── db_mongo       → MongoDB (puerto 27017)
+└── mongo_db_dev      → MongoDB (puerto 27017)
 ```
 
 ## Comandos Frecuentes
