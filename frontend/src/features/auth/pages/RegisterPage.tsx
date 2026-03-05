@@ -46,8 +46,6 @@ export default function RegisterPage() {
     fd.append("email", form.email);
     fd.append("password", form.password);
 
-    console.log("me distes clik", Array.from(fd.entries()));
-
     try {
       const response = await registerOwnerAndCompany(
         fd,
@@ -57,19 +55,15 @@ export default function RegisterPage() {
 
         });
 
-      console.log("Respuesta de registrar:", response);
     
-      if (response?.token || response?.message) {
-        console.log("entrando en limpiesa"); 
+      if (response?.token || response?.message) { 
         clean();
         navigateTo("/login", {replace: true});
       } else {
-        console.log("registro faliido o repuesta inesperada", response);
       };
 
 
     } catch (err) {
-      console.log("Error al registrar", err);
     }
   };
 

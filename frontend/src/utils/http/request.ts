@@ -27,7 +27,7 @@ export async function request<T = any>(
     options: RequestOptions
 ): Promise<PeticionResponse<T>> {
 
-    console.log("entramos ala peticion Request")
+    
     // 1 Desestruturando parametros opciones con valores por defecto
     const {
         method = 'GET',
@@ -76,7 +76,6 @@ export async function request<T = any>(
     let data = null;
     try {
         data = await res.json();
-        console.log("enviando data desde la  peticionAuth", data)
     } catch (err: any) {
         // No es JSON; crear un objeto mínimo para el manejo
         data = { message: res.statusText || 'Error', err };

@@ -22,7 +22,6 @@ export default function LoginPage() {
 
     try {
       // hook useAuthApi devuelve la data de la respuesta en caso de éxito
-      console.log("entre")
       const  response= await login({ email, password }, {
         success: "Bienvenido",
         errorTitle: "No se pudo Iniciar sesion"
