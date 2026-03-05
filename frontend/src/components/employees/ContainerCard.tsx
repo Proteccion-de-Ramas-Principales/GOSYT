@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Iuser } from "@/types/auth";
 // Hooks
 import { useAuth } from "@/contexts/AuthContexts";
-import { useServices } from "@/services/useServices";
+import { useServices } from "@/hooks/useServices";
 // Componentes
 import EmployeeCard from "./EmployeeCard";
 import { MainForm } from "../profile/MainForm";

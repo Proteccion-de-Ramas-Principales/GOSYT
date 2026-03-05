@@ -90,7 +90,6 @@ export const useServices = () => {
             const companyId = company?.id;
 
             if (!companyId) {
-                console.log("No se encontro id de la empresa");
                 return;
             }
             
