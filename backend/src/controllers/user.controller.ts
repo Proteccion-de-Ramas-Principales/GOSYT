@@ -1,7 +1,7 @@
 // contollers se creara usuarios de empleados
 
 import { Request, Response, NextFunction } from "express";
-import userServicePg from "../services/use.services.postg";
+import userServicePg from "../services/user.services.postg";
 
 
 class UserController {

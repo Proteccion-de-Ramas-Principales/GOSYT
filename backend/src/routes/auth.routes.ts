@@ -1,6 +1,7 @@
 import express from "express";
 import { Request, Response } from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
+import { checkSubscription } from "../middlewares/checkSubsCription";
 import { authController } from "../controllers/auth.Controller";
 import { userController } from "../controllers/user.controller";
 
@@ -20,17 +21,17 @@ routeAuth.post("/login-users", (req: Request, res: Response, next) => authContro
 // Rutas con verificacion de roles y authenticacion jwt
 
 // Ruta Admin Crea Usuarios(empleados: Jefes, Tecnicos)
-routeAuth.post("/register-user", AuthenticateToken, VerifyRole("owner"), (req: Request, res: Response, next) => userController.createUserByAdmin(req, res, next));
+routeAuth.post("/register-user", AuthenticateToken, checkSubscription, VerifyRole("owner"), (req: Request, res: Response, next) => userController.createUserByAdmin(req, res, next));
 
 // Update de user
-routeAuth.put("/update-user/:id", AuthenticateToken, VerifyRole("owner", "jefe"), (req: Request, res: Response, next) => userController.updateUser(req, res, next));
+routeAuth.put("/update-user/:id", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req: Request, res: Response, next) => userController.updateUser(req, res, next));
 
 
 // Ruta para obtener todos los empleados de una empresa
-routeAuth.get("/users-company/:companyId", AuthenticateToken, VerifyRole("owner"), (req: Request, res: Response, next) => userController.getAllUserByCompany(req, res, next));
+routeAuth.get("/users-company/:companyId", AuthenticateToken, checkSubscription, VerifyRole("owner"), (req: Request, res: Response, next) => userController.getAllUserByCompany(req, res, next));
 
 // Ruta para eliminar un usuario (Empleado: Jefe, Tecnico)
-routeAuth.delete("/delete-user/:id", AuthenticateToken, VerifyRole("owner"), (req: Request, res: Response, next) => userController.deleteUser(req, res, next))
+routeAuth.delete("/delete-user/:id", AuthenticateToken, checkSubscription, VerifyRole("owner"), (req: Request, res: Response, next) => userController.deleteUser(req, res, next))
 
 // Rutas con verificacion de roles y authenticacion jwt
 routeAuth.get("/jefe", VerifyRole("jefe"), (_req: Request, res: Response) => {

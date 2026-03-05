@@ -7,7 +7,8 @@ import { connectPostgres } from './config/dbPostgres';
 import dotenv from 'dotenv';
 import fileUpload from 'express-fileupload';
 import { errorHandler } from './middlewares/errorHandler';
-
+import routerSubscription from './routes/subscription.routes';
+import {seedPlans}  from '../src/seeds/plans.seed';
 
 dotenv.config();
 // inicializacion de express
@@ -41,6 +42,9 @@ app.use(bodyParser.json());
 // rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);
 
+// rutas de suscripcion
+app.use('/gosyt', routerSubscription);
+
 // middleware de error
 app.use(errorHandler)
 
@@ -51,6 +55,7 @@ const PORT = parseInt(process.env.PORT || '4000', 10);
 const startPostgres = async () => {
     try {
         await connectPostgres();
+        await seedPlans();
     } catch (error) {
         console.error('⚠️ PostgreSQL no disponible:', error);
         // No crashear — el servidor sigue funcionando sin PG por ahora
