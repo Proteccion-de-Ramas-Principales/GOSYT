@@ -1,18 +1,23 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express, { Application } from 'express';
-import routeAuth from './routes/auth.routes';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
-import dotenv from 'dotenv';
 import fileUpload from 'express-fileupload';
 import { errorHandler } from './middlewares/errorHandler';
 import routerSubscription from './routes/subscription.routes';
+import routeAuth from './routes/auth.routes';
+import routerPayment from './routes/payment.routes';
 import {seedPlans}  from '../src/seeds/plans.seed';
 
-dotenv.config();
+
+
 // inicializacion de express
 const app: Application = express();
+
 app.use(fileUpload({
     useTempFiles: true,
     tempFileDir: "./uploads",
@@ -36,22 +41,26 @@ app.use(cors({
     },
     credentials: true,
 }));
+
+//Ruta de payment antes del express.json
+app.use('/gosyt', routerPayment);
+
 app.use(express.json());
 app.use(bodyParser.json());
 
-// rutas de admin y inicios de sesion usuarios 
+//Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);
 
-// rutas de suscripcion
+//Rutas de suscripcion
 app.use('/gosyt', routerSubscription);
 
-// middleware de error
+//Middleware de error
 app.use(errorHandler)
 
-// puerto
+//Puerto
 const PORT = parseInt(process.env.PORT || '4000', 10);
 
-// funcion para iniciar postgres
+//Funcion para iniciar postgres
 const startPostgres = async () => {
     try {
         await connectPostgres();
@@ -64,7 +73,7 @@ const startPostgres = async () => {
 
 startPostgres();
 
-// funcion para iniciar el servidor
+//Funcion para iniciar el servidor
 app.listen(PORT, "0.0.0.0", () => {
 
     
@@ -75,7 +84,7 @@ app.listen(PORT, "0.0.0.0", () => {
     process.exit(1);
 })
 
-// funcion para cerrar la base de datos
+//Funcion para cerrar la base de datos
 process.on("SIGINT", async () => {
     try {
         await dbClient.cerrandoBD();

@@ -1,7 +1,7 @@
 import express from "express";
 import { Request, Response } from "express";
-import { AuthenticateToken } from "../middlewares/authMiddleware";
-import { VerifyRole } from "../middlewares/authMiddleware";
+import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
+
 
 import subscriptionControllerPg from "../controllers/subscription.Controllers";
 
