@@ -41,20 +41,20 @@ export class PaymentPg extends Model {
     @BelongsTo(() => PlanPg)
     plan!: PlanPg;
 
-    @Column(DataType.STRING)
     @AllowNull(false)
+    @Column(DataType.STRING)
     stripeSessionId!: string;
 
-    @Column(DataType.DECIMAL(10, 2))
     @AllowNull(false)
+    @Column(DataType.DECIMAL(10, 2))
     amount!: number;
 
-    @Column(DataType.STRING)
     @AllowNull(false)
+    @Column(DataType.STRING)
     currency!: 'usd' | 'cop';
 
-    @Column(DataType.ENUM('pending', 'completed', 'failed'))
     @AllowNull(false)
+    @Column(DataType.ENUM('pending', 'completed', 'failed'))
     status!: 'pending' | 'completed' | 'failed';
 
     @Column(DataType.DATE)

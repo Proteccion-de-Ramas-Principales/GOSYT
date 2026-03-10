@@ -63,24 +63,35 @@ class PaymentServicePg{
 
         const { rawBody, signature } = data;
 
-        const event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);
-    
-        if(event.type !== 'checkout.session.completed') return;
+        try {
+            const event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+            console.log(`🔔 Webhook recibido: ${event.type}`);
         
-        const session = event.data.object as Stripe.Checkout.Session
+            if(event.type !== 'checkout.session.completed') return;
+            
+            const session = event.data.object as Stripe.Checkout.Session
 
-        await paymentRepositoryPg.updateByStripeSessionId(event.data.object.id, {
-            status: 'completed',
-            paidAt: new Date()
-        });
 
-        await subscriptionRepositoryPg.updateSubscription(
-            Number(session.metadata!.companyId),
-            {
-                status: 'active',
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 )
-            }
-        );
+            if(!session.id) throw new Error("No se encontro la session");
+            await paymentRepositoryPg.updateByStripeSessionId(session.id, {
+                status: 'completed',
+                paidAt: new Date()
+            });
+
+            const companyId = session.metadata?.companyId;
+
+            if(!companyId ) throw new Error("No se encontro la metadata");
+            await subscriptionRepositoryPg.updateSubscription(
+                Number(companyId),
+                {
+                    status: 'active',
+                    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 )
+                }
+            );
+        } catch (err: any) {
+            console.error(`❌ Error en Webhook: ${err.message}`);
+            throw err;
+        }
     }
 }
 
