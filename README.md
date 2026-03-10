@@ -14,18 +14,25 @@ Sistema de gestión empresarial con control de acceso basado en roles (RBAC), de
 - ✅ Notificaciones con SweetAlert2
 - ✅ Docker para desarrollo y producción
 - ✅ Arquitectura escalable y organizada por features
+- ✅ Pagos integrados con Stripe y sistema de suscripciones
 
 ## 🛠️ Stack Tecnológico
 
 ### Backend
+
 - **Node.js** + **Express**
 - **TypeScript**
 - **MongoDB** + **Mongoose**
 - **JWT** para autenticación
 - **Cloudinary** para gestión de imágenes
 - **Docker** para containerización
+- **PostgreSQL** para gestión de suscripciones
+- **Sequelize** para ORM de PostgreSQL
+- **Stripe** para pagos
+- **Stripe SDK** para procesamiento de pagos
 
 ### Frontend
+
 - **React 18** + **TypeScript**
 - **Vite** como bundler
 - **Tailwind CSS** para estilos
@@ -85,10 +92,10 @@ RedConectada/
 └── docker-compose.yml      # Docker Compose producción
 ```
 
-
 ## 🚦 Inicio Rápido
 
 ### Prerrequisitos
+
 - Docker y Docker Compose instalados
 - Node.js 18+ (si ejecutas sin Docker)
 
@@ -109,6 +116,7 @@ docker-compose -f docker-compose.dev.yml up
 ### Desarrollo sin Docker
 
 #### Backend
+
 ```bash
 cd backend
 npm install
@@ -117,6 +125,7 @@ npm run dev
 ```
 
 #### Frontend
+
 ```bash
 cd frontend
 npm install
@@ -126,17 +135,21 @@ npm run dev
 ## 🔐 Roles y Permisos
 
 ### Admin
+
 - ✅ Gestión completa de empleados
-- ✅ Creación de órdenes y tareas
 - ✅ Visualización de todas las actividades
 - ✅ Gestión de la empresa
+- ✅ Gestión de planes
 
 ### Jefe
+
 - ✅ Gestión de su equipo
+- ✅ Creación de órdenes y tareas
 - ✅ Asignación de tareas
 - ✅ Visualización de órdenes de su equipo
 
 ### Técnico
+
 - ✅ Visualización de sus tareas asignadas
 - ✅ Carga de evidencias
 - ✅ Actualización de estado de tareas
@@ -152,14 +165,43 @@ Para documentación detallada, consulta la carpeta [`docs/`](./docs/):
 ## 🔧 Variables de Entorno
 
 ### Backend (.env)
+
 ```env
+
+# ─── Servidor ───
 PORT=4000
-MONGO_URI=mongodb://mongo:27017/gosyt
-JWT_SECRET=tu_secreto_super_seguro_aqui
 NODE_ENV=development
+
+USERDB=gosyt_user
+PASSWORDDB=gosyt_pass
+SERVERDB=localhost
+DB_HOST=localhost
+DB_NAME=testing
+
+JWT_SECRET=testing
+TOKEN_SECRET=testing
+
+CLOUD_NAME=testing
+API_KEY=testing
+API_SECRET=testing
+
+# PostgreSQL
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_USER=gosyt_user
+POSTGRES_PASSWORD=gosyt_pass
+POSTGRES_DB=testing
+
+FRONTEND_URL=https://gosyt.vercel.app
+
+#Stripe
+STRIPE_SECRET_KEY=sk_testing
+STRIPE_WEBHOOK_SECRET=whsec_testing
+
 ```
 
 ### Frontend (.env)
+
 ```env
 VITE_API_URL=http://localhost:4000
 ```
@@ -187,7 +229,9 @@ docker-compose up -d
 ```
 
 ### Variables de entorno de producción
+
 Asegúrate de configurar:
+
 - `JWT_SECRET` con un valor seguro
 - `MONGO_URI` apuntando a tu base de datos de producción
 - `NODE_ENV=production`
@@ -199,16 +243,19 @@ Este es un proyecto de aprendizaje. Las sugerencias y mejoras son bienvenidas.
 ## 📝 Roadmap
 
 ### Prioridad Alta
+
 - [ ] Implementar testing (Jest + Supertest)
 - [ ] Agregar validación con Zod
 - [ ] Mejorar manejo de errores en frontend
 
 ### Prioridad Media
+
 - [ ] Documentación de API con Swagger
 - [ ] Logging con Winston
 - [ ] Monitoring con Sentry
 
 ### Prioridad Baja
+
 - [ ] Caching con Redis
 - [ ] CI/CD con GitHub Actions
 - [ ] Analytics de uso
@@ -226,4 +273,3 @@ Desarrollado con el apoyo de IA para aprendizaje y mejora continua.
 **Versión:** 1.1.0  
 **Última actualización:** 2026-01-27  
 **Estado:** En desarrollo activo 🚧
-

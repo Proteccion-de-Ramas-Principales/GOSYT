@@ -9,21 +9,21 @@ GOSYT es un SaaS de gestión de órdenes de trabajo **multiempresa** orientado a
 
 ## Fase Actual del Proyecto
 
-> **Fase 3: Suscripciones y Demo** (en progreso)
+> **Fase 4: Proceso de pago con Stripe** (Paso: Integracion Frontend)
 
 ## Roadmap de Fases
 
-| Fase | Descripción                          | Estado         |
-| ---- | ------------------------------------ | -------------- |
-| 1    | Fundamentos y Setup                  | ✅ Completo    |
-| 2    | Autenticación y Roles                | ✅ Completo    |
-| 3    | Suscripciones y Demo (20 días)       | 🔄 En progreso |
-| 4    | Proceso de Pago (Stripe/MercadoPago) | ⏳ Pendiente   |
-| 5    | Gestión de Usuarios (bulk)           | ⏳ Pendiente   |
-| 6    | Órdenes de Trabajo + Chat            | ⏳ Pendiente   |
-| 7    | IA y Analítica                       | ⏳ Pendiente   |
-| 8    | DevOps y Calidad                     | ⏳ Pendiente   |
-| 9    | Presentación Final                   | ⏳ Pendiente   |
+| Fase | Descripción                          | Estado                     |
+| ---- | ------------------------------------ | -------------------------- | ------------- |
+| 1    | Fundamentos y Setup                  | ✅ Completo                |
+| 2    | Autenticación y Roles                | ✅ Completo                |
+| 3    | Suscripciones y Demo (20 días)       | ✅ Completo                |
+| 4    | Proceso de Pago (Stripe/MercadoPago) | 🔄 En progreso (Backend ✅ | frontend ⏳ ) |
+| 5    | Gestión de Usuarios (bulk)           | ⏳ Pendiente               |
+| 6    | Órdenes de Trabajo + Chat            | ⏳ Pendiente               |
+| 7    | IA y Analítica                       | ⏳ Pendiente               |
+| 8    | DevOps y Calidad                     | ⏳ Pendiente               |
+| 9    | Presentación Final                   | ⏳ Pendiente               |
 
 ## Guía de Skills por Área
 
