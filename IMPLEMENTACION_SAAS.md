@@ -64,9 +64,21 @@
 
 ### Fase 4: Proceso de Pago (Semana 7-8)
 
-- Integración con Stripe, PayPal y MercadoPago.
+- Integración con Stripe (implementado: card).
 - Lógica de facturación y webhooks de pago.
 - Panel de facturación con historial y estado de suscripción.
+
+> **TODO — Métodos de pago a agregar en iteraciones futuras:**
+>
+> - **PayPal** → vía Stripe o SDK directo de PayPal (requiere cuenta Business + aprobación en dashboard de Stripe)
+> - **Skrill** → pasarela europea, requiere integración directa con su API (no disponible en Stripe)
+> - **Efecty** → Colombia: integrar vía PayU o MercadoPago Colombia (pago en efectivo)
+> - **Nequi** → Colombia: integrar vía Bancolombia API o PayU Local (pago móvil)
+> - **Transferencia bancaria (PSE)** → Colombia: integrar vía PayU o PlacetoPay
+> - **MercadoPago** → LATAM: SDK propio, cubre Efecty + Nequi + tarjetas en Colombia
+>
+> Estrategia recomendada: Stripe para USD (internacional) + MercadoPago para COP (Colombia).
+> Cada pasarela require su propio Service, Repository y webhook separado.
 
 ### Fase 5: Gestión de Usuarios (Semana 9-12)
 
