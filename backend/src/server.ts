@@ -11,6 +11,7 @@ import { errorHandler } from './middlewares/errorHandler';
 import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
+import routerUser from './routes/user.routes';
 import {seedPlans}  from '../src/seeds/plans.seed';
 
 
@@ -53,6 +54,9 @@ app.use('/gosyt', routeAuth);
 
 //Rutas de suscripcion
 app.use('/gosyt', routerSubscription);
+
+//Rutas de usuarios
+app.use('/gosyt/users', routerUser);
 
 //Middleware de error
 app.use(errorHandler)
