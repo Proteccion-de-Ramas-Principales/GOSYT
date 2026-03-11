@@ -18,7 +18,14 @@ export interface Iuser {
 export interface Icompany {
   id: number,
   companyName: string,
+}
 
+export interface Isubscription {
+  id: number;
+  companyId: number;
+  planId: number;
+  status: 'trial' | 'active' | 'expired' | 'canceled';
+  expiresAt: string;
 }
 
 /**
@@ -35,6 +42,7 @@ export interface ApiResponse{
   user?:Iuser,
   token?: string,
   company?: Icompany,
+  subscription?: Isubscription, // Añadido
   ok:boolean,
 }
 
