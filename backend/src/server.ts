@@ -12,7 +12,7 @@ import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
-import {seedPlans}  from '../src/seeds/plans.seed';
+import { seedPlans } from './seeds/plans.seed'; // Corregido el path
 
 
 
@@ -43,11 +43,11 @@ app.use(cors({
     credentials: true,
 }));
 
-//Ruta de payment antes del express.json
-app.use('/gosyt', routerPayment);
-
+// Middleware para parsear JSON (Debe estar antes de las rutas que lo usan)
 app.use(express.json());
-app.use(bodyParser.json());
+
+//Ruta de payment (El webhook usa su propio raw parser internamente)
+app.use('/gosyt', routerPayment);
 
 //Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);
