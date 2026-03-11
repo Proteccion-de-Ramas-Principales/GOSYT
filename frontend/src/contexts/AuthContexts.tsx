@@ -17,6 +17,7 @@ interface AuthContextType {
     setCompany: (company: Icompany ) => void;
     setEmployees: (employees: Iuser[]) => void;
     setToken: (token: string ) => void;
+    setSubscription: (subscription: any) => void;
     logout: () => void;
 }
 
