@@ -18,7 +18,7 @@ import {
 import { responseBuilder } from "../utils/response-builder";
 
 // Repositorio de PostgreSQL (capa de acceso a datos)
-import UserRepositoryPg from "../repositories/UserRepository.pg";
+import UserRepositoryPg from "../repositories/userRepository.pg";
 
 // ─────────────────────────────────────────────────────────
 //  UserServicePg
@@ -129,7 +129,18 @@ class UserServicePg {
     }
 
     // ── Actualizar datos de un empleado ───────────────────
-    async updateEmployee(id: number, data: any, files: any) {
+    async updateEmployee(id: number, data: any, files: any, currentUser: any) {
+
+        // SEGURIDAD: 
+        // 1. Si NO es owner ni jefe, solo puede actualizarse a sí mismo
+        if (currentUser.role !== "owner" && currentUser.role !== "jefe" && currentUser.id != id) {
+            throw BadRequest("Solo puedes actualizar tu propio perfil");
+        }
+
+        // 2. Solo el owner puede cambiar el rol de alguien
+        if (data.role && currentUser.role !== "owner") {
+            delete data.role; // Prevenir escalada de privilegios
+        }
 
         // Si viene contraseña, encriptarla antes de guardar
         if (typeof data.password === "string" && data.password.trim() !== "") {

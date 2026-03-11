@@ -28,8 +28,9 @@ class UserController {
             const id = Number(req.params.id);
             const data = req.body;
             const files = req.files;
+            const currentUser = (req as any).user;
 
-            const result = await userServicePg.updateEmployee(id, data, files);
+            const result = await userServicePg.updateEmployee(id, data, files, currentUser);
             res.status(200).json(result);
         } catch (error: any) {
             next(error);
