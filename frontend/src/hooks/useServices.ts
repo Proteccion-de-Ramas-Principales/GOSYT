@@ -38,7 +38,7 @@ export const useServices = () => {
    };
 
    // Funcion para actualizar un empleado
-   const updateEmployee = async (employeeId: number | null, data: Iuser  | FormData | Record<string, string | File | null>) => {
+   const updateEmployee = async (employeeId: number | undefined, data: Iuser  | FormData | Record<string, string | File | null>) => {
 
      const id = employeeId || user?.id;
         if(!id){

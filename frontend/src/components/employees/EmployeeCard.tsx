@@ -1,5 +1,6 @@
 // components
 import Button from '@/components/common/Button'
+import ImageWithFallback from '@/components/common/ImageWithFallback'
 
 
 // Interfaces de los props
@@ -36,21 +37,11 @@ export default function EmployeeCard (
 
     return (
         <div className="bg-white  w-full flex   p-2 rounded-lg">
-            {avatar ? (
-                <img
-                    src={avatar}
-                    alt="nombre empleado"
-                    className="w-[70px] h-[70px] rounded-full mr-2"
-                />
-
-            ) : (
-                <img
-                    src="../avatarsinperfil.jpg"
-                    alt="nombre empleado"
-                    className="w-[70px] h-[70px] rounded-full mr-2"
-                />
-            )
-            }
+            <ImageWithFallback
+                src={avatar || undefined}
+                alt={`${firstName} ${firstLastName}`}
+                className="w-[70px] h-[70px] rounded-full mr-2 object-cover"
+            />
 
             <div className="flex  w-full justify-between max-[400px]:flex-col  max-[1159px]:gap-2">
                 <div className=" flex flex-col h-full w-full ">
@@ -71,12 +62,19 @@ export default function EmployeeCard (
                     <Button
                         name="Editar"
                         onClick={onEditing}
+                        className='bg-blue-400 p-2 rounded-lg text-white font-bold cursor-pointer hover:bg-blue-500 transition-colors'
                     >
                         {isEditing ? "Cancelar" : "Editar"}
+
                     </Button>
                     <Button
                         name='Eliminar'
-                        onClick={onDelete}>Eliminar</Button>
+                        onClick={onDelete}
+                        className='bg-red-400 p-2 rounded-lg text-white font-bold cursor-pointer hover:bg-red-500 transition-colors'
+                    >
+                        Eliminar
+
+                    </Button>
                 </div>
             </div>
         </div>

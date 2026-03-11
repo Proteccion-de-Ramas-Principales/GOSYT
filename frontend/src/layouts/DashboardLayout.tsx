@@ -18,7 +18,7 @@ export default function DashboardLayout() {
       {/* Sidebar: visible en pantallas grandes, en móviles con botón para abrir */}
       <aside
         className={` shadow-md
-                      min-w-[240px] h-full hidden lg:block
+                      min-w-[220px] h-full hidden lg:block
                     ${isSidebarOpen ? "block" : "hidden"}`
         }
       >

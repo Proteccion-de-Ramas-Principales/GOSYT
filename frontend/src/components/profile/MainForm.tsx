@@ -3,7 +3,7 @@ import { INPUT_CONFIG } from "../../config/inputs";
 
 interface FormEmpleadoProps {
     mode?: "create" | "edit";  // modo del formulario
-    employeeId: number | null;
+    employeeId: number | undefined;
     onCloseModal?: () => void;
     className?: string;
 }

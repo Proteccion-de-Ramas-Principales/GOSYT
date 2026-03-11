@@ -25,7 +25,7 @@ const SidebarDashboard = () => {
     return (
         <>
             <div
-                className={` bg-brand xl:h-[100vh] overflow-y-scroll fixed  w-[224px] h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
+                className={` bg-brand xl:h-[100vh] overflow-y-scroll fixed  w-[225px] h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
             >
                 <h1 className="text-center text-2xl font-extrabold text-white mt-10">
                     GOSYT

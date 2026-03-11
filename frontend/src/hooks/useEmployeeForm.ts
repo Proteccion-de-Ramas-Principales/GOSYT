@@ -6,7 +6,7 @@ import { showConfirmDialog } from "@/lib/swal";
 // interface para el formulario
 interface EmployeeFormProps {
     mode: "create" | "edit";
-    employeeId: number | null;
+    employeeId: number | undefined;
     onCloseModal?: () => void;
 }; 
 

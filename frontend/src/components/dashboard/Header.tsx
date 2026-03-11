@@ -4,6 +4,7 @@ import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';
 import { RiArrowDownSLine, RiLogoutCircleRLine, RiNotification3Line, RiSettings3Line } from 'react-icons/ri';
+import ImageWithFallback from '../common/ImageWithFallback';
 import { Link } from 'react-router-dom';
 
 
@@ -40,7 +41,7 @@ export default function HeaderDashboard() {
               className="text-brand-text-muted flex flex-1 items-center gap-4 py-2 px-4 hover:bg-secondary-900 transition-colors rounded-lg"
             >
               <img
-                src="../avatarsinperfil.jpg"
+                src="/avatarsinperfil.jpg"
                 className="w-8 h-8 object-cover rounded-full"
               />
               <div className="text-sm flex flex-col">
@@ -59,17 +60,12 @@ export default function HeaderDashboard() {
         {/*Navegacion Perfil */}
         <Menu menuButton={
           <MenuButton className="  text-white  font-bold flex items-center gap-x-3 cursor-pointer hover:bg-brand-secondary p-2 rounded-lg transition-colors">
-            {
-              user?.avatar ? <img
-                src={user?.avatar}
-                alt={user?.firstName}
-                className='w-8 h6 object-cover rounded-full'
-              /> : <img
-                src="../avatarsinperfil.jpg"
-                alt={user?.firstName}
-                className='w-8 h6 object-cover rounded-full' />
-            }
-
+            <ImageWithFallback
+              src={user?.avatar}
+              alt={user?.firstName}
+              fallbackSrc={'/avatarsinperfil.jpg'}
+              className='w-8 h6 object-cover rounded-full'
+               />
             <span>{fullName(user?.firstName, user?.firstLastName)}</span>
             <RiArrowDownSLine />
           </MenuButton>
@@ -81,17 +77,12 @@ export default function HeaderDashboard() {
         >
           <MenuItem>
             <Link to="/dashboard/perfil" className=' rounded-lg transition-colors text-brand-text-muted  flex items-center gap-x-4 py-2 px-6 flex-1'>
-              {
-                user?.avatar ? <img
-                  src={user?.avatar}
-                  alt={user?.firstName}
-                  className='w-8 h6 object-cover rounded-full'
-                /> : <img
-                  src="../avatarsinperfil.jpg"
-                  alt={user?.firstName}
-                  className='w-8 h6 object-cover rounded-full'
-                />
-              }
+              <ImageWithFallback
+                src={user?.avatar}
+                alt={user?.firstName}
+                fallbackSrc={'/avatarsinperfil.jpg'}
+                className='w-8 h6 object-cover rounded-full'
+              />
               <div className=' flex flex-col text-sm '>
                 <span className='text-brand-text-muted text-sm font-bold'>
                   {capFirst(user?.role)}

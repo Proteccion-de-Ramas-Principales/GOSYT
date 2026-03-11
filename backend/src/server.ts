@@ -2,7 +2,6 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express, { Application } from 'express';
-import bodyParser from 'body-parser';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
@@ -12,7 +11,7 @@ import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
-import { seedPlans } from './seeds/plans.seed'; // Corregido el path
+import { seedPlans } from './seeds/plans.seed'; 
 
 
 

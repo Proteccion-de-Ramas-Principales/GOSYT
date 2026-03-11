@@ -43,7 +43,7 @@ const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({ status, expires
   const currentStyles = statusStyles[status] || statusStyles.expired;
 
   return (
-    <div className={`p-4 rounded-2xl ${currentStyles.bg} flex items-center justify-between shadow-sm border border-opacity-20`}>
+    <div className={`p-4 rounded-2xl ${currentStyles.bg} flex  flex-col gap-3 items-center justify-between shadow-sm border border-opacity-20`}>
       <div className="flex items-center gap-3">
         <div className="p-2 bg-white rounded-xl shadow-inner">
           {currentStyles.icon}
