@@ -121,7 +121,7 @@ class UserServices {
            if (Object.keys(data).length == 0) throw BadRequest("No se proporcionaron campos");
    
            // enviando los datos actualizar
-           const user = await UserRepository.updateUser(idUser, data);
+           const user = await userRepository.updateUser(idUser, data);
 
            return responseBuilder(
                "Usuario actualizado exitosamente",
