@@ -10,6 +10,7 @@ interface AuthContextType {
     user: Iuser | null;
     employees: Iuser[];
     company: Icompany | null;
+    subscription: any | null; // Añadido
     token: string | null;
     isAuthenticated: boolean;
     setUser: (user: Iuser ) => void;
@@ -33,6 +34,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const [user, setUser] = useState<Iuser | null>(null);
     const [employees, setEmployees] = useState<Iuser[]>([]);
     const [company, setCompany] = useState<Icompany | null>(null);
+    const [subscription, setSubscription] = useState<any | null>(null); // Añadido
     const [token, setToken] = useState<string | null>(null);
     const { getAllUsersByCompany } = useAuthApi();
 
@@ -43,6 +45,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             setToken(dataAuthLocal.token);
             setUser(dataAuthLocal.user);
             setCompany(dataAuthLocal.company);
+            setSubscription(dataAuthLocal.subscription); // Añadido
         }
     }, []);
 
@@ -69,6 +72,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(null);
         setToken(null);
         setEmployees([]);
+        setSubscription(null); // Añadido
         clearAuthData();
     };
 
@@ -83,14 +87,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             employees,
             token,
             company,
+            subscription, // Añadido
             isAuthenticated,
             logout,
             setEmployees,
             setUser,
             setToken,
-            setCompany
+            setCompany,
+            setSubscription // Añadido
         }),
-        [user, employees, token, isAuthenticated]
+        [user, employees, token, company, subscription, isAuthenticated]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

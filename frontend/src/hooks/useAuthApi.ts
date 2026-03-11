@@ -93,7 +93,7 @@ export function useAuthApi() {
     payload: RegisterUpdateResponse | FormData | Record<string, any>,
     alertMessages: AlertMessages = {}): Promise<RegisterUpdateResponse> => {
     return executeApiCall(
-      `update-user/${id}`,
+      `users/${id}`,
       "PUT",
       payload,
       alertMessages,
@@ -109,7 +109,7 @@ export function useAuthApi() {
   ): Promise<RegisterUpdateResponse> => {
 
     return executeApiCall(
-      "register-user",
+      "users/register-employee",
       "POST",
       payload,
       alertMessages,
@@ -124,7 +124,7 @@ export function useAuthApi() {
     alertMessages: AlertMessages = {}
   ): Promise<Iuser[]> => {
     return executeApiCall(
-      `users-company/${companyId}`,
+      `users/company/${companyId}`,
       "GET",
       null,
       alertMessages,
@@ -138,7 +138,7 @@ export function useAuthApi() {
     id: number, 
     alertMessages: AlertMessages = {}) => {
     return executeApiCall(
-      `delete-user/${id}`,
+      `users/${id}`,
       "DELETE",
       null,
       alertMessages,

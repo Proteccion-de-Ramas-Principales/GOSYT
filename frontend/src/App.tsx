@@ -8,6 +8,8 @@ import ProfilePage from './pages/dashboard/ProfilePage'
 import HomeDashboard from './pages/dashboard/HomeDashboard'
 import UploadEmployees from './pages/dashboard/UploadEmployees'
 import ViewEmployees from './pages/dashboard/ViewEmployees'
+import PaymentSuccess from './pages/payment/PaymentSuccess'
+import PaymentCancel from './pages/payment/PaymentCancel'
 import NotFoundPage from './components/landing/NotFoundPage'
 import { PrivateRoute } from './routes/PrivateRoute'
 
@@ -41,6 +43,10 @@ function App() {
           <Route path='/dashboard/created-empleado' element={<UploadEmployees/>} />
           <Route path='/dashboard/view-employees' element={<ViewEmployees/>} />
         </Route>
+        
+        {/* Rutas de Pago (Fuera del layout de dashboard para enfoque total) */}
+        <Route path='/success' element={<PaymentSuccess />} />
+        <Route path='/cancel' element={<PaymentCancel />} />
       </Route>
 
       {/* Página 404 */}

@@ -10,7 +10,7 @@ import { saveAuthData } from '@/utils/auth-storage';
 
 
 export default function LoginPage() {
-  const { isAuthenticated, setToken, setUser, setCompany } = useAuth();
+  const { isAuthenticated, setToken, setUser, setCompany, setSubscription } = useAuth();
   const { loading, login } = useAuthApi();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -34,10 +34,13 @@ export default function LoginPage() {
         console.log("enviando token al localS:", response.token);
         console.log("enviando user al localS:", response.user);
         console.log("enviando company al localS:", response.company);
-        saveAuthData(response.user, response.token, response.company); 
+        console.log("enviando subscription al localS:", response.subscription);
+        
+        saveAuthData(response.user, response.token, response.company, response.subscription); 
         setToken(response.token);
         setUser(response.user);
         setCompany(response.company);
+        setSubscription(response.subscription);
 
       }
       

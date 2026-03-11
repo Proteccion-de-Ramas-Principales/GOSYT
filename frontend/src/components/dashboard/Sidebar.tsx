@@ -15,9 +15,10 @@ import {
 import { useAuth } from "../../contexts/AuthContexts";
 //hook capitalizing
 import { capitalizeFirst as capFirst } from "../../utils/formatters/names";
+import SubscriptionStatus from "./SubscriptionStatus";
 
 const SidebarDashboard = () => {
-    const { user, company, logout } = useAuth();
+    const { user, company, subscription, logout } = useAuth();
 
     const handleSubmit = logout;
 
@@ -101,6 +102,17 @@ const SidebarDashboard = () => {
                         </li>
                     </ul>
                 </div>
+
+                {subscription && (
+                    <div className="mt-auto mb-4">
+                        <SubscriptionStatus 
+                            status={subscription.status} 
+                            expiresAt={subscription.expiresAt} 
+                            planName={subscription.planId === 1 ? 'demo' : 'pro'} // Simplificado para este MVP
+                        />
+                    </div>
+                )}
+
                 <nav>
                     <button
                         onClick={handleSubmit}
