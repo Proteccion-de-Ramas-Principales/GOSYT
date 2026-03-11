@@ -1,5 +1,5 @@
 import { BadRequest, NotFound } from "../utils/httpError";
-import UserRepository from "../repositories/UserRepository";
+import userRepository from "../repositories/userRepository";
 import { generateToken, isEmailValid, isRoleValid, normalizeEmail, sendFileToCloudinary, validatePasswordDemo } from "../utils/validators";
 import bcrypt from "bcryptjs";
 import { responseBuilder } from "../utils/response-builder";
@@ -38,7 +38,7 @@ class UserServices {
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Email no valido");
 
         // validar si el mismo ususario correo esta registrado
-        const existEmail = await UserRepository.getUserByEmail(normalizedEmail);
+        const existEmail = await userRepository.getUserByEmail(normalizedEmail);
         if (existEmail) throw BadRequest("Email ya esta registrado");
 
         // validar longitud de password
@@ -72,7 +72,7 @@ class UserServices {
             createBy: adminId,
         };
 
-        const user = await UserRepository.createUser(newUser);
+        const user = await userRepository.createUser(newUser);
 
         // crear Token
         const token = generateToken(user._id.toString(), user.role, user.company._id.toString());
@@ -133,7 +133,7 @@ class UserServices {
     // Traer todos los usuarios de una empresa
     async getAllUsersByCompany(companyId: string) {
 
-        const users = await UserRepository.getAllUserByCompany(companyId);
+        const users = await userRepository.getAllUserByCompany(companyId);
 
         if (!users || users.length === 0) throw NotFound("No se encontraton usuarios en esta empresa.");
         
@@ -144,14 +144,14 @@ class UserServices {
 
     // buscar usuario por filtro
     async getUserByFilter(filter: string){
-        const users = await UserRepository.getUserByFilter(filter);
+        const users = await userRepository.getUserByFilter(filter);
         if (!users || users.length === 0) throw NotFound("No se encontraron usuarios");
         return users;
     };
 
     // Eliminar usuario (empleados: jefe, tecnico)
     async deleteUser(id: string) {
-        const user = await UserRepository.deleteUser(id);
+        const user = await userRepository.deleteUser(id);
         if (!user) throw NotFound("No se encontro el usuario.");
         return user;
     }
