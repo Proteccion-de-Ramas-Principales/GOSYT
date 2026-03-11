@@ -10,6 +10,7 @@ interface CreateCheckoutSession  {
     priceId: string;
     amount: number;
     currency: string;
+    days: number; // Nueva propiedad para duración dinámica
 }
 
 interface Webhook {
@@ -30,7 +31,8 @@ class PaymentServicePg{
             email,
             priceId,
             amount,
-            currency
+            currency,
+            days
         } = data;
 
         const session = await stripe.checkout.sessions.create({
@@ -38,7 +40,11 @@ class PaymentServicePg{
             mode: 'payment',
             customer_email: email,
             line_items:[{price: priceId, quantity: 1}],
-            metadata:{companyId: String(companyId), planId: String(planId)},
+            metadata:{
+                companyId: String(companyId), 
+                planId: String(planId),
+                days: String(days) // Guardar días en metadata
+            },
             success_url: `${process.env.FRONTEND_URL}/success`,
             cancel_url: `${process.env.FRONTEND_URL}/cancel`,
         });
@@ -79,13 +85,14 @@ class PaymentServicePg{
             });
 
             const companyId = session.metadata?.companyId;
+            const days = Number(session.metadata?.days) || 30; // Por defecto 30 si no viene
 
             if(!companyId ) throw new Error("No se encontro la metadata");
             await subscriptionRepositoryPg.updateSubscription(
                 Number(companyId),
                 {
                     status: 'active',
-                    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 )
+                    expiresAt: new Date(Date.now() + days * 24 * 60 * 60 * 1000 )
                 }
             );
         } catch (err: any) {
