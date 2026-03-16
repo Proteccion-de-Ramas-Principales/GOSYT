@@ -9,7 +9,9 @@ import {
 import { TbHeartRateMonitor } from "react-icons/tb";
 import { 
     AiOutlineTool,
-    AiOutlineUsergroupAdd 
+    AiOutlineUsergroupAdd,
+    AiOutlineCreditCard,
+    AiOutlineThunderbolt
  } from "react-icons/ai";
 //context
 import { useAuth } from "../../contexts/AuthContexts";
@@ -78,6 +80,24 @@ const SidebarDashboard = () => {
                                     >
                                         <AiOutlineUsergroupAdd className="text-brand-card w-6 h-6"/>
                                         Ver personal
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link 
+                                        to="/dashboard/billing"
+                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-brand-light"
+                                    >
+                                        <AiOutlineCreditCard className="text-brand-card w-6 h-6"/>
+                                        Facturación
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link 
+                                        to="/dashboard/upgrade"
+                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-brand-light"
+                                    >
+                                        <AiOutlineThunderbolt className="text-brand-card w-6 h-6"/>
+                                        Mejorar Plan
                                     </Link>
                                 </li>
                             </>

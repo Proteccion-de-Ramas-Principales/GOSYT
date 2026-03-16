@@ -146,6 +146,59 @@ export function useAuthApi() {
     )
   }, [executeApiCall]);
 
+  // Función para obtener los datos del usuario actual (refrescar perfil)
+  const getMe = useCallback(async (
+    alertMessages: AlertMessages = {}
+  ): Promise<ApiResponse> => {
+    return executeApiCall(
+      "me",
+      "GET",
+      null,
+      alertMessages,
+      (response: any) => response?.data
+    )
+  }, [executeApiCall]);
+  
+  // 7. Función para obtener el historial de pagos de la empresa
+  const getPaymentHistory = useCallback(async (
+    alertMessages: AlertMessages = {}
+  ): Promise<any[]> => {
+    return executeApiCall(
+      "payments/history",
+      "GET",
+      null,
+      alertMessages,
+      (response: any) => response?.data ?? []
+    )
+  }, [executeApiCall]);
+
+  // 8. Función para obtener todos los planes disponibles
+  const getAllPlansService = useCallback(async (
+    alertMessages: AlertMessages = {}
+  ): Promise<any[]> => {
+    return executeApiCall(
+      "payments/plans",
+      "GET",
+      null,
+      alertMessages,
+      (response: any) => response?.data ?? []
+    )
+  }, [executeApiCall]);
+
+  // 9. Función para crear una sesión de checkout de Stripe
+  const createCheckoutSession = useCallback(async (
+    payload: { planId: number, priceId: string, amount: number, currency: string, days: number , email: string, companyId: number },
+    alertMessages: AlertMessages = {}
+  ): Promise<{ url: string }> => {
+    return executeApiCall(
+      "payments/create-checkout-session",
+      "POST",
+      payload,
+      alertMessages,
+      (response: any) => response?.data
+    )
+  }, [executeApiCall]);
+
 
 
   // Devolvemos lo que el componente necesita
@@ -157,5 +210,9 @@ export function useAuthApi() {
     registerEmployee,
     getAllUsersByCompany,
     deleteUser,
+    getPaymentHistory,
+    getAllPlansService,
+    createCheckoutSession,
+    getMe,
   };
 }

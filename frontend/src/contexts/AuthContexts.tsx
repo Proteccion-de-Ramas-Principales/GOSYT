@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
 import { useAuthApi } from '@/hooks/useAuthApi';
 import { Iuser, Icompany } from '@/types/auth.js';
-import { getAuthData, clearAuthData } from '@/utils/auth-storage';
+import { getAuthData, clearAuthData, saveAuthData } from '@/utils/auth-storage';
 
 
 // interface para el contexto
@@ -18,6 +18,7 @@ interface AuthContextType {
     setEmployees: (employees: Iuser[]) => void;
     setToken: (token: string ) => void;
     setSubscription: (subscription: any) => void;
+    refreshProfile: () => Promise<void>;
     logout: () => void;
 }
 
@@ -37,7 +38,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const [company, setCompany] = useState<Icompany | null>(null);
     const [subscription, setSubscription] = useState<any | null>(null); // Añadido
     const [token, setToken] = useState<string | null>(null);
-    const { getAllUsersByCompany } = useAuthApi();
+    const { getAllUsersByCompany, getMe } = useAuthApi();
 
     //  UseEffext para obtener token y usuario del localstorage enviado del login.Demo
     useEffect(() => {
@@ -66,7 +67,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             };
             getAllEmployees();
         }
-    }, [company?.id, user?.role]);
+    }, [company?.id, user?.role, getAllUsersByCompany]);
 
     // Borrar del localstorage y cerrar sesion
     const logout = () => {
@@ -75,6 +76,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setEmployees([]);
         setSubscription(null); // Añadido
         clearAuthData();
+    };
+
+    // Función para refrescar el perfil (p. ej. tras un pago)
+    const refreshProfile = async () => {
+        try {
+            const data = await getMe();
+            if (data && data.user) {
+                // Actualizar estados
+                setUser(data.user);
+                if (data.company) setCompany(data.company);
+                if (data.subscription) setSubscription(data.subscription);
+                
+                // Actualizar localStorage para que persista el refresco
+                const currentData = getAuthData();
+                if (currentData) {
+                    saveAuthData(
+                        data.user,
+                        currentData.token,
+                        data.company || currentData.company,
+                        data.subscription || currentData.subscription
+                    );
+                }
+            }
+        } catch (error) {
+            console.error("Error refreshing profile:", error);
+        }
     };
 
     // Saber si hay sesión activa
@@ -95,9 +122,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             setUser,
             setToken,
             setCompany,
-            setSubscription // Añadido
+            setSubscription, // Añadido
+            refreshProfile
         }),
-        [user, employees, token, company, subscription, isAuthenticated]
+        [user, employees, token, company, subscription, isAuthenticated, logout]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

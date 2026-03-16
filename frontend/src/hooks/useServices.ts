@@ -6,7 +6,7 @@ import { showConfirmDialog, showErrorDialog } from "@/lib/swal";
 
 export const useServices = () => {
     const { company, employees, setEmployees, user, setUser } = useAuth();
-    const {  registerEmployee, updateProfile, getAllUsersByCompany, deleteUser, } = useAuthApi();
+    const {  registerEmployee, updateProfile, getAllUsersByCompany, deleteUser, getPaymentHistory, getAllPlansService, createCheckoutSession } = useAuthApi();
     
    // Funcion para crear un empleado
    const createEmployee = async (employee: FormData | Record<string, string | File | null>) => {
@@ -135,11 +135,61 @@ export const useServices = () => {
         }
     };
 
+    // funcion para obtener el historial de pagos
+    const fetchPaymentHistory = async () => {
+        try {
+            return await getPaymentHistory({
+                errorTitle: "Error al cargar historial"
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    // funcion para obtener los planes
+    const fetchPlans = async () => {
+        try {
+            return await getAllPlansService({
+                errorTitle: "Error al cargar planes"
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    // funcion para iniciar checkout
+    const checkoutPlan = async (plan: any) => {
+        try {
+            const payload = {
+                planId: plan.id,
+                planName: plan.name, // Añadido
+                priceId: plan.priceId || "", 
+                amount: plan.priceMonthly,
+                currency: 'usd',
+                days: 30, 
+                email: user?.email || "",
+                companyId: company?.id || 0
+            };
+            const response = await createCheckoutSession(payload, {
+                success: "Redirigiendo a Stripe...",
+                errorTitle: "Error al iniciar pago"
+            });
+            if (response?.url) {
+                window.location.href = response.url;
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
     return {
         createEmployee,
         updateEmployee,
         deleteEmployee,
         fetchEmployees,
+        fetchPaymentHistory,
+        fetchPlans,
+        checkoutPlan
     }
 
 }

@@ -2,11 +2,11 @@ import { Iuser, Icompany } from "@/types/auth";
 
 
 // Guardar datos de autenticacion en LocalStorage
-export const saveAuthData = (user: Iuser, token:string, company:Icompany, subscription: any) => {
-    localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("token", token)
-    localStorage.setItem("company", JSON.stringify(company))
-    localStorage.setItem("subscription", JSON.stringify(subscription))
+export const saveAuthData = (user: Iuser, token: string, company: Icompany, subscription: any) => {
+    if (user) localStorage.setItem("user", JSON.stringify(user));
+    if (token) localStorage.setItem("token", token);
+    if (company) localStorage.setItem("company", JSON.stringify(company));
+    if (subscription) localStorage.setItem("subscription", JSON.stringify(subscription));
 };
 
 // Obtener datos de autenticacion del localstorage
@@ -16,12 +16,12 @@ export const getAuthData = () =>{
     const company: Icompany | any = localStorage.getItem("company");
     const subscription: any = localStorage.getItem("subscription");
 
-    if(user && token && company) {
+    if(user && token && company && subscription) {
         return {
             token,
             user: JSON.parse(user),
             company: JSON.parse(company),
-            subscription: subscription ? JSON.parse(subscription) : null
+            subscription: JSON.parse(subscription),
         }
     }
 
@@ -33,4 +33,5 @@ export const clearAuthData = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     localStorage.removeItem("company");
+    localStorage.removeItem("subscription");
 }

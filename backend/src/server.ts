@@ -42,11 +42,12 @@ app.use(cors({
     credentials: true,
 }));
 
-// Middleware para parsear JSON (Debe estar antes de las rutas que lo usan)
-app.use(express.json());
-
 //Ruta de payment (El webhook usa su propio raw parser internamente)
 app.use('/gosyt', routerPayment);
+//hol
+
+// Middleware para parsear JSON (Importante: después del webhook para no interferir con el raw body)
+app.use(express.json());
 
 //Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);

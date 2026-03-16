@@ -13,6 +13,9 @@ import { UserPg } from '../models/pg/User.pg';
 import { PlanPg } from '../models/pg/Plan.pg';
 import { SubscriptionPg } from '../models/pg/Subscription.pg';
 
+import subscriptionRepositoryPg from '../repositories/subscriptionRepository.pg';
+
+
 
 // AuthService registro de administrador, login de usuarios
 class AuthService {
@@ -135,7 +138,7 @@ class AuthService {
         if (!user) throw BadRequest("Email o contraseña incorrecta.");
     
         const company = await CompanyPg.findOne({ where:{id: user?.companyId}})
-        const subscription = await SubscriptionPg.findOne({ where: {companyId: company?.id}});
+        const subscription = await subscriptionRepositoryPg.getSubscriptionByCompanyId(company?.id || 0);
         
         const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
@@ -150,10 +153,23 @@ class AuthService {
             subscription,
         );
     }; 
-    
-    
 
-   
+    // Obtener perfil actual del usuario (para refrescar datos como la suscripción)
+    async getMe(userId: string) {
+        const user = await UserPg.findByPk(userId);
+        if (!user) throw BadRequest("Usuario no encontrado");
+
+        const company = await CompanyPg.findByPk(user.companyId);
+        const subscription = await subscriptionRepositoryPg.getSubscriptionByCompanyId(user?.companyId);
+
+        return responseBuilder(
+            "Perfil recuperado con éxito",
+            user,
+            null,
+            company,
+            subscription,
+        );
+    } 
 };
 
 export default new AuthService();

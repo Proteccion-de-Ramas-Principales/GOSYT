@@ -29,6 +29,29 @@ class PaymentControllerPg{
         }
     }
 
+    // Obtener historial de pagos por empresa
+    async getHistory(req: Request, res: Response, next: NextFunction) {
+        try {
+            const companyId = Number((req as any).user.companyId);
+            const history = await paymentServicePg.getPaymentHistory(companyId);
+            res.status(200).json(history);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // Obtener todos los planes disponibles
+    async getAllPlans(_req: Request, res: Response, next: NextFunction) {
+        try {
+            // Importación dinámica para evitar ciclos si fuera necesario, 
+            // aunque aquí llamaremos directamente al repo para ser directos.
+            const planRepositoryPg = require("../repositories/planRepository.pg").default;
+            const plans = await planRepositoryPg.getAllPlans();
+            res.status(200).json(plans);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 const PaymentControllerpg = new PaymentControllerPg();

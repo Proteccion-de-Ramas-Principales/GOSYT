@@ -6,11 +6,12 @@ import Stripe from "stripe";
 interface CreateCheckoutSession  {
     companyId: number;
     planId: number;
+    planName: string; // Añadido para mostrar en Stripe
     email: string;
-    priceId: string;
+    priceId?: string; // Ahora es opcional
     amount: number;
     currency: string;
-    days: number; // Nueva propiedad para duración dinámica
+    days: number;
 }
 
 interface Webhook {
@@ -29,21 +30,33 @@ class PaymentServicePg{
             companyId,
             planId,
             email,
-            priceId,
+            planName,
             amount,
             currency,
             days
         } = data;
 
+        console.log("💳 Datos recibidos para Checkout:", { companyId, planId, planName, amount, currency, days });
+
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ['card'],
             mode: 'payment',
             customer_email: email,
-            line_items:[{price: priceId, quantity: 1}],
-            metadata:{
-                companyId: String(companyId), 
+            line_items: [{
+                price_data: {
+                    currency: currency.toLowerCase(),
+                    product_data: {
+                        name: `GOSYT - Plan ${planName.toUpperCase()}`,
+                        description: `Suscripción por ${days} días`,
+                    },
+                    unit_amount: Math.round(amount * 100), // Stripe usa centavos
+                },
+                quantity: 1,
+            }],
+            metadata: {
+                companyId: String(companyId),
                 planId: String(planId),
-                days: String(days) // Guardar días en metadata
+                days: String(days)
             },
             success_url: `${process.env.FRONTEND_URL}/success`,
             cancel_url: `${process.env.FRONTEND_URL}/cancel`,
@@ -85,12 +98,14 @@ class PaymentServicePg{
             });
 
             const companyId = session.metadata?.companyId;
+            const planId = session.metadata?.planId;
             const days = Number(session.metadata?.days) || 30; // Por defecto 30 si no viene
 
             if(!companyId ) throw new Error("No se encontro la metadata");
             await subscriptionRepositoryPg.updateSubscription(
                 Number(companyId),
-                {
+                {   
+                    planId: Number(planId),
                     status: 'active',
                     expiresAt: new Date(Date.now() + days * 24 * 60 * 60 * 1000 )
                 }
@@ -99,6 +114,11 @@ class PaymentServicePg{
             console.error(`❌ Error en Webhook: ${err.message}`);
             throw err;
         }
+    }
+
+    // Obtener historial de pagos
+    async getPaymentHistory(companyId: number) {
+        return await paymentRepositoryPg.getHistoryByCompanyId(companyId);
     }
 }
 

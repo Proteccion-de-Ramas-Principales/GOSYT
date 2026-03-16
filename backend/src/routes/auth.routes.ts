@@ -1,6 +1,6 @@
 import express from "express";
 import { Request, Response } from "express";
-import { VerifyRole } from "../middlewares/authMiddleware";
+import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
 import { authController } from "../controllers/auth.Controller";
 
 
@@ -14,6 +14,9 @@ routeAuth.post("/register-owner", (req: Request, res: Response, next) => authCon
 
 // Inicio de sesion (Adm owner, jefes, tecnicos)
 routeAuth.post("/login-users", (req: Request, res: Response, next) => authController.login(req, res, next));
+
+// Obtener mi perfil (para refrescar datos)
+routeAuth.get("/me", AuthenticateToken, (req: Request, res: Response, next) => authController.getMe(req, res, next));
 
 
 // Rutas con verificacion de roles y authenticacion jwt

@@ -1,4 +1,5 @@
 import { PaymentPg } from "../models/pg/Payment.pg";
+import { PlanPg } from "../models/pg/Plan.pg";
 
 class PaymentRepositoryPg {
     //Crear un pago
@@ -10,6 +11,15 @@ class PaymentRepositoryPg {
     async updateByStripeSessionId(sessionId: string, data: any){
         return await PaymentPg.update( data, {
             where:{stripeSessionId: sessionId}
+        });
+    }
+    
+    // Historial de pagos por empresa
+    async getHistoryByCompanyId(companyId: number) {
+        return await PaymentPg.findAll({
+            where: { companyId },
+            include: [{ model: PlanPg, attributes: ['name'] }],
+            order: [['createdAt', 'DESC']]
         });
     }
 }

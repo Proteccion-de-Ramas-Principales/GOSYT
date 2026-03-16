@@ -10,6 +10,8 @@ import UploadEmployees from './pages/dashboard/UploadEmployees'
 import ViewEmployees from './pages/dashboard/ViewEmployees'
 import PaymentSuccess from './pages/payment/PaymentSuccess'
 import PaymentCancel from './pages/payment/PaymentCancel'
+import UpgradePlanPage from './pages/dashboard/UpgradePlanPage'
+import BillingPanel from './pages/dashboard/BillingPanel'
 import NotFoundPage from './components/landing/NotFoundPage'
 import { PrivateRoute } from './routes/PrivateRoute'
 
@@ -42,6 +44,8 @@ function App() {
           <Route path='/dashboard/work-orders' element={<HomeDashboard/>} />
           <Route path='/dashboard/created-empleado' element={<UploadEmployees/>} />
           <Route path='/dashboard/view-employees' element={<ViewEmployees/>} />
+          <Route path='/dashboard/billing' element={<BillingPanel />} />
+          <Route path='/dashboard/upgrade' element={<UpgradePlanPage />} />
         </Route>
         
         {/* Rutas de Pago (Fuera del layout de dashboard para enfoque total) */}

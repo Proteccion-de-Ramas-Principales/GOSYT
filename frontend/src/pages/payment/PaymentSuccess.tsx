@@ -1,8 +1,18 @@
-import React from 'react';
+import React, { useEffect} from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContexts';
+
 
 const PaymentSuccess: React.FC = () => {
+  const { refreshProfile } = useAuth();
+
+  useEffect(() => {
+    // Al cargar esta página, forzamos la actualización de los datos del usuario
+    // para que la suscripción se vea reflejada inmediatamente.
+    refreshProfile();
+  }, []);
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light p-4">
       <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 text-center animate-fade-in">

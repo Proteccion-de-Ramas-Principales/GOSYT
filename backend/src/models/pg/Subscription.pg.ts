@@ -69,7 +69,7 @@ export class SubscriptionPg extends Model {
     @AllowNull(false)
     @Column(DataType.INTEGER)
     planId!: number;
-
+    
     @BelongsTo(() => PlanPg)
     plan!: PlanPg;
 
