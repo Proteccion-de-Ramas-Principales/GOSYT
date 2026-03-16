@@ -87,6 +87,11 @@ export class UserPg extends Model {
     @Column({ type: DataType.BOOLEAN, defaultValue: true })
     isActive!: boolean;
 
+    // Forzar cambio de contraseña (para usuarios importados)
+    @AllowNull(false)
+    @Column({ type: DataType.BOOLEAN, defaultValue: false })
+    mustChangePassword!: boolean;
+
     // ─── Relación con Company ───
     // @ForeignKey → esta columna apunta a la PK de companies
     @ForeignKey(() => CompanyPg)

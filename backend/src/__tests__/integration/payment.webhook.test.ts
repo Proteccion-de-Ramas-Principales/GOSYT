@@ -15,6 +15,7 @@ describe('Payment Webhook Integration Test', () => {
   beforeEach(() => {
     // Si tenemos alguna variable de entorno que necesitamos mockear:
     process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
+    process.env.STRIPE_SECRET_KEY = 'sk_test_mocked';
   });
 
   it('debe retornar 400 si falta el Stripe-Signature header', async () => {
