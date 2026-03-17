@@ -1,6 +1,5 @@
 import { UserPg } from "../models/pg/User.pg";
 import { CompanyPg } from "../models/pg/Company.pg";
-import { where } from "sequelize";
 
 
 // ─────────────────────────────────────────────────────────
@@ -51,12 +50,22 @@ class UserRepositoryPg {
         return await UserPg.create(data as any);
     }
 
-    // --Crear usuarios en bloque --
+    // --Crear o Actualizar usuarios en bloque (Upsert) --
     async createBulkUsers(users: UserPg[]): Promise<UserPg[]> {
         const createUsers = await UserPg.bulkCreate(users as any, {
             validate: true,
-            ignoreDuplicates: true,
-            fields: ["firstName", "secondName", "firstLastName", "secondLastName", "email", "passwordHash", "role", "telefono", "avatar", "avatarPublicId", "isActive", "mustChangePassword", "companyId"],
+            // Si el correo ya existe, actualiza estos campos (evitamos sobreescribir la contraseña)
+            updateOnDuplicate: [
+                "firstName", 
+                "secondName", 
+                "firstLastName", 
+                "secondLastName", 
+                "role", 
+                "telefono", 
+                "isActive", 
+                "avatar", 
+                "avatarPublicId", 
+            ],
             returning: true,
         });
         return createUsers;
