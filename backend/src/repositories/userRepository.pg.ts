@@ -1,5 +1,7 @@
 import { UserPg } from "../models/pg/User.pg";
 import { CompanyPg } from "../models/pg/Company.pg";
+import { where } from "sequelize";
+
 
 // ─────────────────────────────────────────────────────────
 //  UserRepositoryPg
@@ -49,6 +51,17 @@ class UserRepositoryPg {
         return await UserPg.create(data as any);
     }
 
+    // --Crear usuarios en bloque --
+    async createBulkUsers(users: UserPg[]): Promise<UserPg[]> {
+        const createUsers = await UserPg.bulkCreate(users as any, {
+            validate: true,
+            ignoreDuplicates: true,
+            fields: ["firstName", "secondName", "firstLastName", "secondLastName", "email", "passwordHash", "role", "telefono", "avatar", "avatarPublicId", "isActive", "mustChangePassword", "companyId"],
+            returning: true,
+        });
+        return createUsers;
+    }
+
     // ── Actualizar usuario ────────────────────────────────
     // Recibe campos parciales. Devuelve el usuario actualizado.
     async updateUser(id: number, data: UserPg): Promise<UserPg | null> {
@@ -65,4 +78,5 @@ class UserRepositoryPg {
     }
 }
 
-export default new UserRepositoryPg();
+const userRepositoryPg = new UserRepositoryPg();
+export default userRepositoryPg;

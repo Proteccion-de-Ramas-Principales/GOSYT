@@ -87,7 +87,7 @@ export class UserPg extends Model {
     @Column({ type: DataType.BOOLEAN, defaultValue: true })
     isActive!: boolean;
 
-    // Forzar cambio de contraseña (para usuarios importados)
+    // Forzar cambio de contraseña (para usuarios importados masivamente o creados por RRHH)
     @AllowNull(false)
     @Column({ type: DataType.BOOLEAN, defaultValue: false })
     mustChangePassword!: boolean;
