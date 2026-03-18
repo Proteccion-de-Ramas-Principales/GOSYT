@@ -262,3 +262,39 @@ Stiven será capaz de:
 - Integrar pagos, suscripciones y IA.
 - Usar Git Flow y DevOps profesional.
 - Dar prompts claros, con contexto y rol, para aprovechar IA como ingeniero senior.
+
+---
+
+# Guía de Escalabilidad SaaS (GOSYT)
+
+Este apartado contiene las estrategias y arquitecturas necesarias para evitar que GOSYT colapse cuando la plataforma escale y reciba un volumen masivo de usuarios y peticiones.
+
+## 1. El Problema de la Memoria en Cargas Masivas (Excel)
+Actualmente usamos `multer.memoryStorage()` para leer los Excel.
+- **Riesgo:** Si una empresa sube un Excel de 50MB, se consumirán 50MB de memoria RAM de Node.js. Si 100 empresas lo hacen al mismo tiempo, el servidor se quedará sin RAM y se reiniciará (OOM - Out of Memory).
+- **Solución:**
+  1. Cambiar a **CSV** en lugar de Excel para cargas gigantes (procesar línea por línea mediante *Streams* y no cargando todo el archivo a la vez).
+  2. Guardar temporalmente el archivo en disco (`diskStorage`) o AWS S3/Cloud Storage, y procesarlo poco a poco en lugar de retener en RAM.
+
+## 2. Bloqueo del Event Loop (Node.js)
+Node.js es *Single-Thread* (maneja un solo hilo principal).
+- **Riesgo:** Subir 500 avatares a Cloudinary en un solo ciclo `forEach` bloqueará el hilo principal. Mientras se procesa la subida de la empresa A, la empresa B sentirá que la plataforma "se quedó cargando eternamente".
+- **Solución:** **Colas de Trabajo Multihilo (Message Queues)**
+  - Instalar **Redis** y una librería como **BullMQ**.
+  - Cuando la empresa envíe el Excel masivo, el servidor solo responde "Carga iniciada".
+  - Por debajo, **BullMQ** se encarga de subir a Cloudinary y postgres 1 a 1 en segundo plano sin interrumpir al resto de usuarios de la web.
+  - El frontend hará _polling_ o usará _WebSockets_ para ver que "300/500 usuarios han sido subidos...".
+
+## 3. Escalado Horizontal vs Vertical
+- **Vertical:** Pagarle más a AWS/Azure para tener una máquina con más CPU/RAM. (Tiene un límite físico).
+- **Horizontal:** Poner 5 copias idénticas del servidor Backend GOSYT (5 contenedores Docker).
+- **Riesgo Horizontal:** Si el servidor guarda archivos físicos (carpetas `uploads`), cada servidor tendrá fotos distintas y fallará.
+- **Solución Horizontal (Stateless):**
+  - Como ya implementamos Cloudinary y no guardamos en disco, ¡nuestro servidor ya es _stateless_!
+  - Agregar un **Load Balancer (Nginx / AWS ALB)** para repartir las visitas de los usuarios entre los 5 contenedores.
+
+## 4. Estrés en PostgreSQL
+- **Riesgo:** Demasiadas conexiones simultáneas causan lentitud en la base de datos o el famoso error *Too many clients already*.
+- **Solución:**
+  - Instalar **PgBouncer** como proxy entre el backend y PostgreSQL para reciclar conexiones de manera eficiente.
+  - Implementar réplicas de solo-lectura: Que los reportes y `SELECT` se hagan en un Servidor B, y los `INSERT/UPDATE` en el Servidor A.

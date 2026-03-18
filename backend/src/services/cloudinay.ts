@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
 import dotenv from 'dotenv'
 
+
 dotenv.config()
 
 cloudinary.config({
@@ -12,11 +13,18 @@ cloudinary.config({
 });
 
 
-export async function uploadImage(filepath: any){
-    return await cloudinary.uploader.upload(filepath, {
-        folder: 'users' // crear carpeta en cloudinary
+export const uploadImageFromBuffer: any = (buffer: Buffer): Promise<any> => {
+    return new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+            {folder: 'users'},
+            (error, result) => {
+                if(result) resolve(result);
+                else reject(error);
+            }
+        );
+        uploadStream.end(buffer); // convierte el buffer la ram en un stream de datos para subirlo a cloudinary
     });
-}
+};
 
 
 

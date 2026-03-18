@@ -30,10 +30,12 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     // Onchange para files
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        console.log("file", file)
         if(file) {
             setAvatarFile(file);
             setForm((prev: any)=> ({...prev, avatar: file}));
         }
+        console.log("enviando file a form", form);
     };
     
     // Cargar datos iniciales para modo editar
@@ -62,6 +64,9 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     const buildFormData =(): FormData | Record<string, string | File | null> => {
 
         const hasFile = form.avatar instanceof File;
+        console.log("hasfile", hasFile);
+        console.log("form", form);
+
 
         if(hasFile){
             const formData = new FormData();
@@ -70,6 +75,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
                 if(value !== null && value !== ""){
                     formData.append(Key, value as any);
                 }
+                console.log("formData con file", formData);
             })
             return formData;
         } else {

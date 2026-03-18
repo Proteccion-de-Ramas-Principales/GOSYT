@@ -13,7 +13,7 @@ import {
     UpdatedAt,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
-import { Col } from 'sequelize/types/utils';
+
 
 // ─────────────────────────────────────────────────────────
 //  Modelo: User (Usuario en PostgreSQL)

@@ -5,6 +5,7 @@ import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
 import { checkSubscription } from "../middlewares/checkSubsCription";
 import { userController } from "../controllers/user.controller";
 
+
 const routerUser = express.Router();
 const upload = multer({ storage: multer.memoryStorage()});
 
@@ -44,6 +45,8 @@ routerUser.put(
     "/:id", 
     AuthenticateToken, 
     checkSubscription, 
+    VerifyRole("owner", "jefe", "tecnico"),
+    upload.single("avatar"),
     (req: Request, res: Response, next) => userController.updateUser(req, res, next)
 );
 
