@@ -39,7 +39,7 @@ export interface Isubscription {
 
 export interface ApiResponse{
   message?: string,
-  user?:Iuser,
+  user?:Iuser | Iuser[],
   token?: string,
   company?: Icompany,
   subscription?: Isubscription, // Añadido

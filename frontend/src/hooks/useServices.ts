@@ -3,12 +3,11 @@ import { useAuth } from "@/contexts/AuthContexts";
 import { Iuser } from "@/types/auth";
 import { showConfirmDialog, showErrorDialog } from "@/lib/swal";
 
-
 export const useServices = () => {
     const { company, employees, setEmployees, user, setUser } = useAuth();
-    const {  registerEmployee, updateProfile, getAllUsersByCompany, deleteUser, getPaymentHistory, getAllPlansService, createCheckoutSession } = useAuthApi();
+    const {  registerEmployee, registerEmployeesMassive, updateProfile, getAllUsersByCompany, deleteUser, getPaymentHistory, getAllPlansService, createCheckoutSession } = useAuthApi();
     
-   // Funcion para crear un empleado
+   // Funcion para crear un solo empleado
    const createEmployee = async (employee: FormData | Record<string, string | File | null>) => {
         try {
             const companyId = company?.id;
@@ -36,6 +35,52 @@ export const useServices = () => {
             );
         };
    };
+
+   //Funcion para crear empleados masivamente
+   const createEmployeesMassive = async (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+
+        const companyId = company?.id;
+        if(!companyId){
+            showErrorDialog(
+                "Error",
+                "No se encontro la empresa"
+            );
+            return;
+        }
+
+        const response = await registerEmployeesMassive(formData, {
+            success: "Archivo enviado correctamente",
+            errorTitle: "Error al enviar archivo"
+        });
+
+        if(response && response.user && Array.isArray(response.user)){
+            const newEmployees = response.user;
+
+            const updateList = [...employees];
+            newEmployees.forEach(newEmp => {
+                const existIndex = updateList.findIndex(e => e.id === newEmp.id || e.email === newEmp.email);
+                if(existIndex >=0){
+                    updateList[existIndex] = newEmp //Actualiza el existente
+                }else {
+                    updateList.push(newEmp) // Agrega el nuevo
+                }
+            });
+            setEmployees(updateList);
+        }
+
+        return response;
+        
+    } catch (erro: any) {
+        console.error("Error al enviar archivo", erro);
+        showErrorDialog(
+            "Error",
+            "Error al enviar archivo"
+       );
+    }
+   }
 
    // Funcion para actualizar un empleado
    const updateEmployee = async (employeeId: number | undefined, data: Iuser  | FormData | Record<string, string | File | null>) => {
@@ -184,6 +229,7 @@ export const useServices = () => {
 
     return {
         createEmployee,
+        createEmployeesMassive,
         updateEmployee,
         deleteEmployee,
         fetchEmployees,

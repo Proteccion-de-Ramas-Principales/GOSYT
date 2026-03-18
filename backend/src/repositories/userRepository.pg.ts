@@ -52,7 +52,7 @@ class UserRepositoryPg {
 
     // --Crear o Actualizar usuarios en bloque (Upsert) --
     async createBulkUsers(users: UserPg[]): Promise<UserPg[]> {
-        const createUsers = await UserPg.bulkCreate(users as any, {
+        const createdUsers = await UserPg.bulkCreate(users as any, {
             validate: true,
             // Si el correo ya existe, actualiza estos campos (evitamos sobreescribir la contraseña)
             updateOnDuplicate: [
@@ -60,15 +60,18 @@ class UserRepositoryPg {
                 "secondName", 
                 "firstLastName", 
                 "secondLastName", 
+                "cedula",
+                "tipoDocumento",
                 "role", 
                 "telefono", 
                 "isActive", 
                 "avatar", 
                 "avatarPublicId", 
             ],
+            conflictAttributes: ['email'],
             returning: true,
         });
-        return createUsers;
+        return createdUsers;
     }
 
     // ── Actualizar usuario ────────────────────────────────

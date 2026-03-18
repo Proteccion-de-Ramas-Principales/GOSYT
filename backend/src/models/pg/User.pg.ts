@@ -13,6 +13,7 @@ import {
     UpdatedAt,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
+import { Col } from 'sequelize/types/utils';
 
 // ─────────────────────────────────────────────────────────
 //  Modelo: User (Usuario en PostgreSQL)
@@ -51,6 +52,14 @@ export class UserPg extends Model {
     @AllowNull(true)
     @Column(DataType.STRING)
     secondLastName!: string | null;
+
+    @AllowNull(true)
+    @Column(DataType.STRING)
+    cedula!: string | null;
+
+    @AllowNull(true)
+    @Column(DataType.STRING)
+    tipoDocumento!: string | null;
 
     // Email único en toda la BD (no puede repetirse entre empresas)
     @Unique

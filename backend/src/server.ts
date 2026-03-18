@@ -5,7 +5,7 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
-import fileUpload from 'express-fileupload';
+//import fileUpload from 'express-fileupload';
 import { errorHandler } from './middlewares/errorHandler';
 import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
@@ -18,10 +18,10 @@ import { seedPlans } from './seeds/plans.seed';
 // inicializacion de express
 const app: Application = express();
 
-app.use(fileUpload({
-    useTempFiles: true,
-    tempFileDir: "./uploads",
-}));
+// app.use(fileUpload({
+//     useTempFiles: true,
+//     tempFileDir: "./uploads",
+// }));
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
