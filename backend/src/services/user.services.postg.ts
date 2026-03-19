@@ -19,6 +19,7 @@ import { responseBuilder } from "../utils/response-builder";
 
 // Repositorio de PostgreSQL (capa de acceso a datos)
 import UserRepositoryPg from "../repositories/userRepository.pg";
+import { getIO } from "../sockets/socketServer";
 
 // ─────────────────────────────────────────────────────────
 //  UserServicePg
@@ -170,6 +171,16 @@ class UserServicePg {
 
         const updatedUser = await UserRepositoryPg.updateUser(id, data);
         if (!updatedUser) throw NotFound("No se encontró el usuario");
+
+        // 📡 Emitir evento WebSocket en tiempo real a todos los clientes de la empresa
+        try {
+            const room = `company_${updatedUser.companyId}`;
+            getIO().to(room).emit('employee:updated', updatedUser);
+            console.log(`📡 employee:updated emitido a sala: ${room}`);
+        } catch {
+            // Si el socket aún no está listo no debe romper el flujo HTTP
+            console.warn('⚠️ WebSocket no disponible al emitir employee:updated');
+        }
 
         return responseBuilder("Usuario actualizado exitosamente", updatedUser);
     }
