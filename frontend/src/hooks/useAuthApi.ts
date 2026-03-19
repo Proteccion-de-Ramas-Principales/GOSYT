@@ -1,75 +1,10 @@
-import { useCallback, useState } from "react";
-import { peticionAuth } from "../utils/http/request.js";
-import { showErrorAlert, showSuccessToast } from "../utils/alert.js";
+import { useCallback } from "react";
+import { useApiExecutor, AlertMessages } from "@/hooks/useApiExecutor.js";
 import type { Iuser } from "../types/auth.js"
-import { ApiResponse, LoginPayload, RegisterPayload, RegisterUpdateResponse,   } from "../types/auth.js";
-
-
-// Tipos de mensajes personalizados opcionales
-interface AlertMessages {
-  success?: string,
-  errorTitle?: string,
-  error?: string
-};
-
+import { ApiResponse, LoginPayload, RegisterPayload, RegisterUpdateResponse } from "../types/auth.js";
 
 export function useAuthApi() {
-  const [loading, setLoading] = useState<boolean>(false);
-
-
-  // 1. Función para mostrar errores genéricos con Swal
-  const showError = useCallback((title: string, message: string) => {
-    showErrorAlert(title, message)
-  }, []);
-
-  type DataExtractor<T> = (response: any) => T;
-
-  // Funcion helper que encapsula la peticionAuth
-  const executeApiCall = useCallback(async <T>(
-    endpoint: string,
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
-    payload?: FormData | Record<string, any> | null,
-    alertMessages?: AlertMessages | undefined,
-    dataExtractor?: DataExtractor<T>,
-  ): Promise<T> => {
-    setLoading(true);
-    try {
-      const response = await peticionAuth(endpoint, payload, {
-        method,
-        onErrorMessage: (data) => data?.message ?? alertMessages?.error ?? "Error inesperado",
-        onSuccessMessage: (data) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
-      });
-      // Mostrar toast de exito si se pasa un mensaje
-      if (alertMessages?.success) {
-         showSuccessToast(alertMessages.success);
-      }
-      // Delvoler extraccion personalizada de datos
-      return dataExtractor ? dataExtractor(response) : response.data;
-
-    } catch (error: unknown) {
-      const errorTitle = alertMessages?.errorTitle ?? "Error";
-      const errorMessage = error instanceof Error ? error.message : "Error inesperado";
-      showError(errorTitle, errorMessage);
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  }, [showError]);
-
-  // Funcion para login usando el helper executeApiCall
-  const login = useCallback(async (
-    payload: LoginPayload,
-    alertMessages: AlertMessages = {}) => {
-
-    return executeApiCall<ApiResponse>(
-      "login-users",
-      "POST",
-      payload,
-      alertMessages,
-      (response: any) => response?.data
-    );
-  }, [executeApiCall]);
-
+  const { loading, executeApiCall } = useApiExecutor();
 
   // Función de registrar owner y empresa (registro) usando el helper executeApicall
   const registerOwnerAndCompany = useCallback(async (
@@ -87,19 +22,18 @@ export function useAuthApi() {
 
   }, [executeApiCall])
 
-  // Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos usando el helper executeApicall
-  const updateProfile = useCallback(async (
-    id: number | null,
-    payload: RegisterUpdateResponse | FormData | Record<string, any>,
-    alertMessages: AlertMessages = {}): Promise<RegisterUpdateResponse> => {
-    return executeApiCall(
-      `users/${id}`,
-      "PUT",
+  // Funcion para login usando el helper executeApiCall
+  const login = useCallback(async (
+    payload: LoginPayload,
+    alertMessages: AlertMessages = {}) => {
+
+    return executeApiCall<ApiResponse>(
+      "login-users",
+      "POST",
       payload,
       alertMessages,
       (response: any) => response?.data
-    )
-
+    );
   }, [executeApiCall]);
 
   // Funcion hook para registrar empleados(registro) usando el helper executeApicall
@@ -117,6 +51,36 @@ export function useAuthApi() {
     )
 
   }, [executeApiCall])
+
+  // Funcion hook para registrar y actualizar empleados(masivamente) usando el helper executeApicall
+  const registerEmployeesMassive = useCallback( async (
+    payload: FormData,
+    alertMessages: AlertMessages = {}
+  ): Promise<ApiResponse> => {
+    return executeApiCall(
+      "users/bulk-upload",
+      "POST",
+      payload,
+      alertMessages,
+      (response: any) => response?.data
+    )
+
+  }, [executeApiCall]); 
+
+  // Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos usando el helper executeApicall
+  const updateProfile = useCallback(async (
+    id: number | null,
+    payload: RegisterUpdateResponse | FormData | Record<string, any>,
+    alertMessages: AlertMessages = {}): Promise<RegisterUpdateResponse> => {
+    return executeApiCall(
+      `users/${id}`,
+      "PUT",
+      payload,
+      alertMessages,
+      (response: any) => response?.data
+    )
+
+  }, [executeApiCall]);
 
   // funcion para obtener todos los ususarios de una empresa usando el helper executeApicall
   const getAllUsersByCompany = useCallback(async (
@@ -149,7 +113,7 @@ export function useAuthApi() {
   // Función para obtener los datos del usuario actual (refrescar perfil)
   const getMe = useCallback(async (
     alertMessages: AlertMessages = {}
-  ): Promise<ApiResponse> => {
+  ): Promise<any> => {
     return executeApiCall(
       "me",
       "GET",
@@ -204,10 +168,11 @@ export function useAuthApi() {
   // Devolvemos lo que el componente necesita
   return {
     loading,
-    login,
     registerOwnerAndCompany,
-    updateProfile,
+    login,
     registerEmployee,
+    registerEmployeesMassive,
+    updateProfile,
     getAllUsersByCompany,
     deleteUser,
     getPaymentHistory,

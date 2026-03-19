@@ -1,10 +1,13 @@
-import express from "express";
+import express, { NextFunction } from "express";
+import multer from "multer";
 import { Request, Response } from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
 import { checkSubscription } from "../middlewares/checkSubsCription";
 import { userController } from "../controllers/user.controller";
 
+
 const routerUser = express.Router();
+const upload = multer({ storage: multer.memoryStorage()});
 
 /**
  * @route POST /gosyt/users/register-employee
@@ -19,6 +22,20 @@ routerUser.post(
     (req: Request, res: Response, next) => userController.createUserByAdmin(req, res, next)
 );
 
+/** 
+ * @route POST /gosyt/users/bulk-upload
+ * @desc El owner o jefe crea una carga masiva de usuarios mediante un archivo excel
+ * @acces Private (owner, jefe)
+ */
+routerUser.post(
+    "/bulk-upload",
+    AuthenticateToken,
+    checkSubscription,
+    VerifyRole("owner", "jefe"),
+    upload.single("file"),
+    (req: Request, res: Response, next: NextFunction) => userController.createBulkUsers(req, res, next)
+);
+
 /**
  * @route PUT /gosyt/users/:id
  * @desc Actualizar perfil (Owner/Jefe a cualquiera, Empleado a sí mismo)
@@ -28,6 +45,8 @@ routerUser.put(
     "/:id", 
     AuthenticateToken, 
     checkSubscription, 
+    VerifyRole("owner", "jefe", "tecnico"),
+    upload.single("avatar"),
     (req: Request, res: Response, next) => userController.updateUser(req, res, next)
 );
 

@@ -5,7 +5,7 @@ import { SubscriptionPg } from "../models/pg/Subscription.pg"
 
 export const responseBuilder = (
     message?: string,
-    user?: UserPg | null,
+    user?: UserPg | UserPg[] | null,
     token?: string | null,
     company?: CompanyPg | null,
     subscription?: SubscriptionPg | null,

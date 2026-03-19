@@ -38,7 +38,7 @@ export async function request<T = any>(
     // 2 Construccion de url + enpoint y obtener token 
     const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL;
     const url = `${API_URL}/gosyt/${enpoint}`;
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token"); 
 
     //3 Validamos si los datos enviados son FormData
     const isFormData = payload instanceof FormData;

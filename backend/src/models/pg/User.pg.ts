@@ -14,6 +14,7 @@ import {
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
 
+
 // ─────────────────────────────────────────────────────────
 //  Modelo: User (Usuario en PostgreSQL)
 //
@@ -52,6 +53,14 @@ export class UserPg extends Model {
     @Column(DataType.STRING)
     secondLastName!: string | null;
 
+    @AllowNull(true)
+    @Column(DataType.STRING)
+    cedula!: string | null;
+
+    @AllowNull(true)
+    @Column(DataType.STRING)
+    tipoDocumento!: string | null;
+
     // Email único en toda la BD (no puede repetirse entre empresas)
     @Unique
     @AllowNull(false)
@@ -87,7 +96,7 @@ export class UserPg extends Model {
     @Column({ type: DataType.BOOLEAN, defaultValue: true })
     isActive!: boolean;
 
-    // Forzar cambio de contraseña (para usuarios importados)
+    // Forzar cambio de contraseña (para usuarios importados masivamente o creados por RRHH)
     @AllowNull(false)
     @Column({ type: DataType.BOOLEAN, defaultValue: false })
     mustChangePassword!: boolean;

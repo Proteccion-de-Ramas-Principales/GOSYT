@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useServices } from "./useServices";
 import { showConfirmDialog } from "@/lib/swal";
+import { getAuthData, saveAuthData } from "@/utils/auth-storage";
 
 // interface para el formulario
 interface EmployeeFormProps {
@@ -13,7 +14,7 @@ interface EmployeeFormProps {
 // hook para el formulario de empleados
 export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormProps){
     // hooks de auth y servicios
-    const { employees} = useAuth();
+    const { employees, user, setEmployees, setUser } = useAuth();
     const { createEmployee, updateEmployee } = useServices();
 
     // states
@@ -30,10 +31,12 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     // Onchange para files
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        console.log("file", file)
         if(file) {
             setAvatarFile(file);
             setForm((prev: any)=> ({...prev, avatar: file}));
         }
+        console.log("enviando file a form", form);
     };
     
     // Cargar datos iniciales para modo editar
@@ -62,6 +65,9 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     const buildFormData =(): FormData | Record<string, string | File | null> => {
 
         const hasFile = form.avatar instanceof File;
+        console.log("hasfile", hasFile);
+        console.log("form", form);
+
 
         if(hasFile){
             const formData = new FormData();
@@ -70,6 +76,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
                 if(value !== null && value !== ""){
                     formData.append(Key, value as any);
                 }
+                console.log("formData con file", formData);
             })
             return formData;
         } else {
@@ -115,7 +122,31 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
                 if(response?.user) clearFormAndClosedModal();
             } else {
                 const response = await updateEmployee(employeeId, data);
-                if(response?.user) clearFormAndClosedModal();
+                if(response?.user) {
+                    const updatedUser = response.user;
+
+                    // Actualizar el array de empleados en el contexto
+                    setEmployees(employees.map((emp) =>
+                        emp.id === updatedUser.id ? { ...emp, ...updatedUser } : emp
+                    ));
+
+                    // Si el empleado editado es el propio usuario logueado, actualizar user también
+                    if (user?.id === updatedUser.id) {
+                        setUser({ ...user, ...updatedUser });
+                        // Sincronizar localStorage
+                        const currentAuth = getAuthData();
+                        if (currentAuth) {
+                            saveAuthData(
+                                { ...user, ...updatedUser },
+                                currentAuth.token,
+                                currentAuth.company,
+                                currentAuth.subscription
+                            );
+                        }
+                    }
+
+                    clearFormAndClosedModal();
+                }
             }
 
         }finally {

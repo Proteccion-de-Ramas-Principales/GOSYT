@@ -19,6 +19,7 @@ import { responseBuilder } from "../utils/response-builder";
 
 // Repositorio de PostgreSQL (capa de acceso a datos)
 import UserRepositoryPg from "../repositories/userRepository.pg";
+import { getIO } from "../sockets/socketServer";
 
 // ─────────────────────────────────────────────────────────
 //  UserServicePg
@@ -129,7 +130,7 @@ class UserServicePg {
     }
 
     // ── Actualizar datos de un empleado ───────────────────
-    async updateEmployee(id: number, data: any, files: any, currentUser: any) {
+    async updateEmployee(id: number, data: any, file: Express.Multer.File | undefined, currentUser: any) {
 
         // SEGURIDAD: 
         // 1. Si NO es owner ni jefe, solo puede actualizarse a sí mismo
@@ -155,18 +156,31 @@ class UserServicePg {
             if (!isEmailValid(data.email)) throw BadRequest("Email inválido");
             data.email = normalizeEmail(data.email);
         }
-
+        
+        console.log("file", file);
         // Si viene archivo de imagen
-        if (files && files.avatar) {
-            const result = await sendFileToCloudinary(files);
+        if (file) {
+            console.log("Archivo recibido", file);
+            const result = await sendFileToCloudinary(file);
+            console.log("Resultado cloudinary", result);
             data.avatar = result?.secure_url ?? null;
             data.avatarPublicId = result?.public_id ?? null;
         }
 
-        if (Object.keys(data).length === 0) throw BadRequest("No se proporcionaron campos para actualizar");
+       // if (Object.keys(data).length === 0) throw BadRequest("No se proporcionaron campos para actualizar");
 
         const updatedUser = await UserRepositoryPg.updateUser(id, data);
         if (!updatedUser) throw NotFound("No se encontró el usuario");
+
+        // 📡 Emitir evento WebSocket en tiempo real a todos los clientes de la empresa
+        try {
+            const room = `company_${updatedUser.companyId}`;
+            getIO().to(room).emit('employee:updated', updatedUser);
+            console.log(`📡 employee:updated emitido a sala: ${room}`);
+        } catch {
+            // Si el socket aún no está listo no debe romper el flujo HTTP
+            console.warn('⚠️ WebSocket no disponible al emitir employee:updated');
+        }
 
         return responseBuilder("Usuario actualizado exitosamente", updatedUser);
     }

@@ -1,27 +1,26 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+import http from 'http';
 import express, { Application } from 'express';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
-import fileUpload from 'express-fileupload';
 import { errorHandler } from './middlewares/errorHandler';
 import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
-import { seedPlans } from './seeds/plans.seed'; 
+import { seedPlans } from './seeds/plans.seed';
+import { initSocketServer } from './sockets/socketServer';
 
 
 
 // inicializacion de express
 const app: Application = express();
 
-app.use(fileUpload({
-    useTempFiles: true,
-    tempFileDir: "./uploads",
-}));
+// Servidor HTTP (necesario para que Socket.io comparta el mismo puerto que Express)
+const httpServer = http.createServer(app);
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
@@ -77,12 +76,13 @@ const startPostgres = async () => {
 
 startPostgres();
 
-//Funcion para iniciar el servidor
-app.listen(PORT, "0.0.0.0", () => {
+// Inicializar WebSockets (debe ir antes de httpServer.listen)
+initSocketServer(httpServer);
 
-    
+// Iniciar servidor (HTTP + WebSocket en el mismo puerto)
+httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`✅ Server is running on port ${PORT}`);
-
+    console.log(`🔌 WebSocket server ready on ws://0.0.0.0:${PORT}`);
 }).on("error", (err) => {
     console.error('❌ Error starting server:', err);
     process.exit(1);

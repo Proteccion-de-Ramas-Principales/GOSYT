@@ -1,6 +1,7 @@
 import { UserPg } from "../models/pg/User.pg";
 import { CompanyPg } from "../models/pg/Company.pg";
 
+
 // ─────────────────────────────────────────────────────────
 //  UserRepositoryPg
 //
@@ -49,6 +50,30 @@ class UserRepositoryPg {
         return await UserPg.create(data as any);
     }
 
+    // --Crear o Actualizar usuarios en bloque (Upsert) --
+    async createBulkUsers(users: UserPg[]): Promise<UserPg[]> {
+        const createdUsers = await UserPg.bulkCreate(users as any, {
+            validate: true,
+            // Si el correo ya existe, actualiza estos campos (evitamos sobreescribir la contraseña)
+            updateOnDuplicate: [
+                "firstName", 
+                "secondName", 
+                "firstLastName", 
+                "secondLastName", 
+                "cedula",
+                "tipoDocumento",
+                "role", 
+                "telefono", 
+                "isActive", 
+                "avatar", 
+                "avatarPublicId", 
+            ],
+            conflictAttributes: ['email'],
+            returning: true,
+        });
+        return createdUsers;
+    }
+
     // ── Actualizar usuario ────────────────────────────────
     // Recibe campos parciales. Devuelve el usuario actualizado.
     async updateUser(id: number, data: UserPg): Promise<UserPg | null> {
@@ -65,4 +90,5 @@ class UserRepositoryPg {
     }
 }
 
-export default new UserRepositoryPg();
+const userRepositoryPg = new UserRepositoryPg();
+export default userRepositoryPg;

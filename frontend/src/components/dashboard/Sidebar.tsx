@@ -22,6 +22,15 @@ import SubscriptionStatus from "./SubscriptionStatus";
 const SidebarDashboard = () => {
     const { user, company, subscription, logout } = useAuth();
 
+    const getPlanName = (planId: number | any) => {
+        switch (planId) {
+            case 1: return "Demo"
+            case 2: return "Basic"
+            case 3: return "Pro"
+            case 4: return "Premium"
+        }
+    };
+
     const handleSubmit = logout;
 
     return (
@@ -128,7 +137,7 @@ const SidebarDashboard = () => {
                         <SubscriptionStatus 
                             status={subscription.status} 
                             expiresAt={subscription.expiresAt} 
-                            planName={subscription.planId === 1 ? 'demo' : 'pro'} // Simplificado para este MVP
+                            planName={getPlanName(subscription.planId)} // Simplificado para este MVP
                         />
                     </div>
                 )}

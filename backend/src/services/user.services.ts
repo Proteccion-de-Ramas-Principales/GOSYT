@@ -4,6 +4,7 @@ import { generateToken, isEmailValid, isRoleValid, normalizeEmail, sendFileToClo
 import bcrypt from "bcryptjs";
 import { responseBuilder } from "../utils/response-builder";
 import { IUser } from "../models/user.model";
+import { getIO } from "../sockets/socketServer";
 
 
 // UserServices creacion de usuarios por el admin
@@ -86,7 +87,7 @@ class UserServices {
 
    // Actualizacion de usuarios de la empresa (admin. jefes, tecnicos) 
        
-       async updateUser(idUser: string, data: any, files: any) {
+       async updateUser(idUser: string, data: any, file: any) {
    
 
    
@@ -111,8 +112,8 @@ class UserServices {
            }
    
            // si viene el archivo de la imagen
-           if(files && files.avatar){
-               const result = await sendFileToCloudinary(files.avatar);
+           if(file && file.avatar){
+               const result = await sendFileToCloudinary(file.avatar);
                data.avatar = result?.secure_url;
                data.avatarPublicId = result?.public_id;
            }
@@ -122,6 +123,20 @@ class UserServices {
    
            // enviando los datos actualizar
            const user = await userRepository.updateUser(idUser, data);
+
+           // Emitir evento WebSocket a todos los clientes de la empresa
+           // para que el owner/jefe vea el cambio en tiempo real
+           try {
+               const companyId = (user as any)?.company?._id || (user as any)?.company;
+               if (companyId) {
+                   const room = `company_${companyId}`;
+                   getIO().to(room).emit('employee:updated', user);
+                   console.log(`📡 Emitiendo employee:updated a sala: ${room}`);
+               }
+           } catch {
+               // Socket no disponible no debe romper el flujo HTTP
+               console.warn('⚠️ WebSocket no disponible al emitir employee:updated');
+           }
 
            return responseBuilder(
                "Usuario actualizado exitosamente",

@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import Jwt  from "jsonwebtoken";
 import { BadRequest } from "./httpError";
-import { uploadImage } from "../services/cloudinay";
+import { uploadImageFromBuffer } from "../services/cloudinay";
 
 
 dotenv.config();
@@ -75,22 +75,20 @@ export const isValidFileExtension = (fileName: string): boolean => {
     return validExtensions.includes(ex || "");
 }
 
-export const sendFileToCloudinary = async (files: any | undefined) => {
+export const sendFileToCloudinary = async (file: Express.Multer.File | undefined) => {
 
-    if (!files || !files.avatar) return null;
+    if (!file ) return null;
 
     try {
         // si hay archivos y es un array toma el primer archivo
-        const fileImage = Array.isArray(files.avatar) ? files.avatar : [files.avatar];
-        const file = fileImage[0];
+        const fileImage = file;
 
         // validar extension de la imagen
-        if (!isValidFileExtension(file.name)) throw BadRequest("Extension de archivo no valida");
-        const filePath = file.tempFilePath || file.path;
+        if (!isValidFileExtension(fileImage.originalname)) throw BadRequest("Extension de archivo no valida");
 
-        if(!filePath) throw BadRequest("No se encontro el archivo");
+        if(!fileImage.buffer) throw BadRequest("No se encontro el archivo en memoria");
 
-        const result = await uploadImage(filePath);
+        const result = await uploadImageFromBuffer(fileImage.buffer);
 
         return { secure_url: result.secure_url, public_id: result.public_id };
         
