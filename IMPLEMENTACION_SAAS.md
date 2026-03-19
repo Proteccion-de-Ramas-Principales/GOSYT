@@ -288,6 +288,201 @@ Node.js es *Single-Thread* (maneja un solo hilo principal).
 ## 3. Escalado Horizontal vs Vertical
 - **Vertical:** Pagarle más a AWS/Azure para tener una máquina con más CPU/RAM. (Tiene un límite físico).
 - **Horizontal:** Poner 5 copias idénticas del servidor Backend GOSYT (5 contenedores Docker).
+- Control de carga de técnicos.
+- Regreso/Reapertura de órdenes.
+
+### Fase 7: IA y Analítica (Semana 17-18)
+
+- Estadísticas de rendimiento.
+- Alertas inteligentes.
+- Predicciones.
+- Recomendaciones.
+- Asistente conversacional (LLM).
+- Detección de anomalías.
+- Gamificación.
+- UX/UI con IA.
+
+### Fase 8: DevOps y Calidad (Semana 19)
+
+- CI/CD pipelines en GitHub Actions.
+- Testing unitario, integración y E2E.
+- Auditoría y trazabilidad.
+- Escalabilidad.
+- UX/UI accesible y usable.
+
+### Fase 9: Presentación Final (Semana 20)
+
+- Documentación técnica completa.
+- Demo funcional desplegada en cloud.
+- Examen final de arquitectura y buenas prácticas.
+
+---
+
+## Estrategia de Ramas (Git Flow Adaptado)
+
+- **main**: rama estable, solo versiones listas para producción.
+- **develop**: rama de integración, donde se fusionan las features.
+- **feature/**: ramas para cada funcionalidad (ej. `feature/auth`, `feature/payments`).
+- **release/**: ramas para preparar versiones antes de pasar a producción.
+- **hotfix/**: ramas para corregir errores críticos en producción.
+
+👉 Cada fase del roadmap debe tener sus **features en ramas separadas**, con PR revisados antes de fusionar en `develop`.
+
+---
+
+## Normas de Mentoría
+
+- El agente de IA explica primero los conceptos antes de mostrar código.
+- El alumno debe razonar la lógica antes de implementarla.
+- El agente de IA realiza preguntas de examen en cada fase.
+- Correcciones de código se muestran con explicación detallada.
+- Estricto cumplimiento de buenas prácticas (clean code, separación de capas, SOLID).
+
+---
+
+## Objetivo Final
+
+Construir Gosyt como una plataforma SaaS **multiempresa, escalable, segura y colaborativa**, con:
+
+- Registro masivo de usuarios (Excel/API).
+- Autenticación JWT con roles.
+- Suscripciones con demo de 20 días y planes mensual/semestral/anual.
+- Procesos de pago integrados.
+- Gestión de órdenes con chat, evidencias y control de carga.
+- IA integrada para estadísticas, alertas, predicciones, recomendaciones, anomalías y gamificación.
+- DevOps completo con CI/CD, Docker y pipelines.
+- UX/UI accesible y usable.
+- **Flujo de desarrollo profesional con ramas Git (Git Flow).**
+
+# Plan de Estudio Paralelo - Programación SaaS e Ingeniería de Prompts
+
+## Objetivo
+
+Elevar el nivel de Stiven de **principiante conceptual (3/10)** a **intermedio sólido (6-7/10)** en 5 meses, combinando práctica en desarrollo SaaS y dominio de prompt engineering.
+
+---
+
+## Bloque A – Programación y Arquitectura SaaS
+
+**Stack:** React.js, TypeScript, Node.js, Express, JWT, PostgreSQL, MongoDB, Docker, GitHub Actions.
+
+### Mes 1 (Fundamentos)
+
+- Repasar JavaScript y TypeScript (tipos, clases, interfaces, async/await).
+- Practicar React con hooks básicos (`useState`, `useEffect`, `useContext`).
+- Backend básico con Express: rutas, middlewares, JWT.
+- Git Flow: ramas `main`, `develop`, `feature/*`.
+
+### Mes 2 (Arquitectura en capas)
+
+- Separar controllers, services, models en Node.js.
+- Integrar PostgreSQL (usuarios, roles, suscripciones).
+- MongoDB para chat y evidencias.
+- Dockerizar frontend y backend.
+
+### Mes 3 (Suscripciones y pagos)
+
+- Implementar demo de 20 días.
+- Stripe/PayPal/MercadoPago con webhooks.
+- Middleware que valida acceso según plan.
+
+### Mes 4 (Órdenes y usuarios)
+
+- Carga masiva de empleados (Excel/CSV).
+- Órdenes de trabajo con chat y evidencias.
+- Testing unitario y de integración.
+
+### Mes 5 (IA y DevOps)
+
+- Integrar IA para métricas, alertas y recomendaciones.
+- CI/CD pipelines en GitHub Actions.
+- Despliegue en cloud (AWS, Vercel).
+- Auditoría y accesibilidad.
+
+---
+
+## Bloque B – Prompt Engineering y IA
+
+**Objetivo:** aprender a dar instrucciones claras, con contexto y rol, para que la IA actúe como un ingeniero senior.
+
+### Semana 1-2
+
+- Aprender a dar **roles** en prompts: "Actúa como arquitecto SaaS…".
+- Usar **contexto**: describir estado del proyecto y fase.
+- Definir **objetivo y restricciones**: "Explícame sin código, solo teoría.".
+
+### Semana 3-4
+
+- Practicar prompts iterativos: primero explicación, luego implementación.
+- Ejemplo: "Explícame cómo separar capas en Node.js, luego te pediré el código.".
+
+### Semana 5-6
+
+- Usar prompts para **análisis**: pedir correcciones de código, revisiones de arquitectura.
+- Ejemplo: "Revisa este código y dime si cumple SOLID.".
+
+### Semana 7-8
+
+- IA para **reportes ejecutivos**: "Genera un resumen de métricas de empleados para el dueño.".
+- Integrar IA en dashboards.
+
+### Semana 9-10
+
+- Prompt avanzado: **multi-turn con contexto**.
+- Ejemplo: "Estamos en fase 4 del roadmap, implementando pagos. Dame los pasos exactos para Stripe con Node.js.".
+
+---
+
+## Evaluación
+
+- Cada mes: **examen práctico** construyendo un módulo.
+- Cada semana: **examen de prompts** para dar instrucciones claras.
+- Al final de los 5 meses: nivel **intermedio sólido (6-7/10)**.
+
+---
+
+## Normas de Mentoría
+
+- El agente de IA debe recordar este plan y guiar al alumno en paralelo al roadmap de Gosyt.
+- Estricto cumplimiento de buenas prácticas.
+- Correcciones y evaluaciones constantes.
+
+---
+
+## Objetivo Final
+
+Stiven será capaz de:
+
+- Construir SaaS multiempresa con arquitectura en capas y microservicios.
+- Integrar pagos, suscripciones y IA.
+- Usar Git Flow y DevOps profesional.
+- Dar prompts claros, con contexto y rol, para aprovechar IA como ingeniero senior.
+
+---
+
+# Guía de Escalabilidad SaaS (GOSYT)
+
+Este apartado contiene las estrategias y arquitecturas necesarias para evitar que GOSYT colapse cuando la plataforma escale y reciba un volumen masivo de usuarios y peticiones.
+
+## 1. El Problema de la Memoria en Cargas Masivas (Excel)
+Actualmente usamos `multer.memoryStorage()` para leer los Excel.
+- **Riesgo:** Si una empresa sube un Excel de 50MB, se consumirán 50MB de memoria RAM de Node.js. Si 100 empresas lo hacen al mismo tiempo, el servidor se quedará sin RAM y se reiniciará (OOM - Out of Memory).
+- **Solución:**
+  1. Cambiar a **CSV** en lugar de Excel para cargas gigantes (procesar línea por línea mediante *Streams* y no cargando todo el archivo a la vez).
+  2. Guardar temporalmente el archivo en disco (`diskStorage`) o AWS S3/Cloud Storage, y procesarlo poco a poco en lugar de retener en RAM.
+
+## 2. Bloqueo del Event Loop (Node.js)
+Node.js es *Single-Thread* (maneja un solo hilo principal).
+- **Riesgo:** Subir 500 avatares a Cloudinary en un solo ciclo `forEach` bloqueará el hilo principal. Mientras se procesa la subida de la empresa A, la empresa B sentirá que la plataforma "se quedó cargando eternamente".
+- **Solución:** **Colas de Trabajo Multihilo (Message Queues)**
+  - Instalar **Redis** y una librería como **BullMQ**.
+  - Cuando la empresa envíe el Excel masivo, el servidor solo responde "Carga iniciada".
+  - Por debajo, **BullMQ** se encarga de subir a Cloudinary y postgres 1 a 1 en segundo plano sin interrumpir al resto de usuarios de la web.
+  - El frontend hará _polling_ o usará _WebSockets_ para ver que "300/500 usuarios han sido subidos...".
+
+## 3. Escalado Horizontal vs Vertical
+- **Vertical:** Pagarle más a AWS/Azure para tener una máquina con más CPU/RAM. (Tiene un límite físico).
+- **Horizontal:** Poner 5 copias idénticas del servidor Backend GOSYT (5 contenedores Docker).
 - **Riesgo Horizontal:** Si el servidor guarda archivos físicos (carpetas `uploads`), cada servidor tendrá fotos distintas y fallará.
 - **Solución Horizontal (Stateless):**
   - Como ya implementamos Cloudinary y no guardamos en disco, ¡nuestro servidor ya es _stateless_!
@@ -298,3 +493,62 @@ Node.js es *Single-Thread* (maneja un solo hilo principal).
 - **Solución:**
   - Instalar **PgBouncer** como proxy entre el backend y PostgreSQL para reciclar conexiones de manera eficiente.
   - Implementar réplicas de solo-lectura: Que los reportes y `SELECT` se hagan en un Servidor B, y los `INSERT/UPDATE` en el Servidor A.
+
+## 5. WebSockets y Tiempo Real (Socket.io)
+
+**¿Por qué WebSockets?**
+HTTP normal es *request/response*: el cliente pide, el servidor responde, la conexión se cierra. Si el owner quiere ver el cambio de perfil de un técnico, tendría que recargar la página. Con WebSockets la conexión queda abierta y el servidor puede **empujar** eventos al cliente sin que este los pida.
+
+**¿Por qué Socket.io y no WebSockets puro?**
+Socket.io agrega sobre WebSockets: reconexión automática, fallback a HTTP Long-Polling si WS está bloqueado (firewalls corporativos), y el sistema de **rooms** que usamos para aislar empresas.
+
+### Arquitectura: Rooms por `company_id`
+
+Cada empresa es una "sala" aislada. Solo los clientes de esa empresa reciben sus eventos.
+
+```
+Técnico actualiza perfil
+  → PATCH /users/:id
+  → UserServicePg.updateEmployee()
+  → BD guarda cambios
+  → io.to("company_42").emit("employee:updated", data)  ← Solo llega a empresa 42
+  → Owner ve el cambio al instante en su pantalla
+```
+
+### Archivos clave
+
+| Archivo | Responsabilidad |
+|---|---|
+| `backend/src/sockets/socketServer.ts` | Crea el servidor WS, gestiona rooms |
+| `backend/src/services/user.services.postg.ts` | Emite `employee:updated` tras actualizar en BD |
+| `frontend/src/hooks/useSocket.ts` | Crea la conexión desde React, emite `join:company` |
+| `frontend/src/contexts/AuthContexts.tsx` | Escucha `employee:updated` y actualiza el estado |
+
+### Eventos del Sistema (catálogo)
+
+| Evento | Emisor | Receptor | Datos |
+|---|---|---|---|
+| `join:company` | Frontend | Backend | `companyId` |
+| `employee:updated` | Backend | Owner/Jefe | `Iuser` actualizado |
+| `employee:created` *(futuro)* | Backend | Owner/Jefe | `Iuser` nuevo |
+| `order:assigned` *(Fase 6)* | Backend | Técnico asignado | Orden de trabajo |
+| `chat:message` *(Fase 6)* | Backend | Participantes | Mensaje |
+
+### Escalado con Múltiples Instancias (Fase 8)
+
+Cuando GOSYT tenga múltiples contenedores backend detrás de un Load Balancer, cada instancia tendrá su propio Socket.io y las rooms no se comparten. **Solución:** instalar `@socket.io/redis-adapter` + Redis. Todas las instancias comparten las rooms a través de Redis Pub/Sub.
+
+```bash
+# Cuando llegue el momento:
+npm install @socket.io/redis-adapter redis
+```
+
+```typescript
+// socketServer.ts — agregar esto cuando haya múltiples instancias:
+import { createAdapter } from '@socket.io/redis-adapter';
+import { createClient } from 'redis';
+
+const pubClient = createClient({ url: process.env.REDIS_URL });
+const subClient = pubClient.duplicate();
+io.adapter(createAdapter(pubClient, subClient));
+```

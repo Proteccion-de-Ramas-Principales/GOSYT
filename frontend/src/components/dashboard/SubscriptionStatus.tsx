@@ -4,7 +4,7 @@ import { Calendar, ShieldCheck, AlertCircle } from 'lucide-react';
 interface SubscriptionStatusProps {
   status: 'trial' | 'active' | 'expired' | 'canceled';
   expiresAt: string;
-  planName: string;
+  planName: string | undefined;
 }
 
 const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({ status, expiresAt, planName }) => {
@@ -49,7 +49,7 @@ const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({ status, expires
           {currentStyles.icon}
         </div>
         <div>
-          <h3 className={`font-bold text-sm ${currentStyles.text}`}>Plan {planName.toUpperCase()}</h3>
+          <h3 className={`font-bold text-sm ${currentStyles.text}`}>Plan {planName?.toUpperCase()}</h3>
           <p className="text-xs text-gray-500">{currentStyles.label}</p>
         </div>
       </div>

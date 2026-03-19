@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useServices } from "./useServices";
 import { showConfirmDialog } from "@/lib/swal";
+import { getAuthData, saveAuthData } from "@/utils/auth-storage";
 
 // interface para el formulario
 interface EmployeeFormProps {
@@ -13,7 +14,7 @@ interface EmployeeFormProps {
 // hook para el formulario de empleados
 export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormProps){
     // hooks de auth y servicios
-    const { employees} = useAuth();
+    const { employees, user, setEmployees, setUser } = useAuth();
     const { createEmployee, updateEmployee } = useServices();
 
     // states
@@ -121,7 +122,31 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
                 if(response?.user) clearFormAndClosedModal();
             } else {
                 const response = await updateEmployee(employeeId, data);
-                if(response?.user) clearFormAndClosedModal();
+                if(response?.user) {
+                    const updatedUser = response.user;
+
+                    // Actualizar el array de empleados en el contexto
+                    setEmployees(employees.map((emp) =>
+                        emp.id === updatedUser.id ? { ...emp, ...updatedUser } : emp
+                    ));
+
+                    // Si el empleado editado es el propio usuario logueado, actualizar user también
+                    if (user?.id === updatedUser.id) {
+                        setUser({ ...user, ...updatedUser });
+                        // Sincronizar localStorage
+                        const currentAuth = getAuthData();
+                        if (currentAuth) {
+                            saveAuthData(
+                                { ...user, ...updatedUser },
+                                currentAuth.token,
+                                currentAuth.company,
+                                currentAuth.subscription
+                            );
+                        }
+                    }
+
+                    clearFormAndClosedModal();
+                }
             }
 
         }finally {

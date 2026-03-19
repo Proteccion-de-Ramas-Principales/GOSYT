@@ -113,7 +113,7 @@ export function useAuthApi() {
   // Función para obtener los datos del usuario actual (refrescar perfil)
   const getMe = useCallback(async (
     alertMessages: AlertMessages = {}
-  ): Promise<ApiResponse> => {
+  ): Promise<any> => {
     return executeApiCall(
       "me",
       "GET",

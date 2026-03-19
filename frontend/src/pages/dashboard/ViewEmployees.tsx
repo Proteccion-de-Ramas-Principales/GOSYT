@@ -6,12 +6,17 @@ import ContainerCard from "@/components/employees/ContainerCard";
 import FilteredSearch from "@/components/common/FilteredSearch";
 // Iconos
 import { BsCaretDownFill,  BsCaretUpFill } from "react-icons/bs";
+// Context
+import { useAuth } from "@/contexts/AuthContexts";
+
 
 
 export default function ViewEmployees() {
+    const { employees } = useAuth();
 
     // Estado para mostrar la lista de empleados
     const [showEmployeeList, setShowEmployeeList] = useState<boolean>(false);
+
     // Estado para saber si se esta editando un empledo:
     const [editingEmployeeId, setEditingEmployeeId] = useState<number | null>(null);
     // Estado para saber si se esta creando un empleado:
@@ -20,6 +25,7 @@ export default function ViewEmployees() {
     // Funcion toggle para mostrar/ocultar lista de empleados
     const toggleEmployeeList = () => {
         setShowEmployeeList(!showEmployeeList);
+        
     }
 
     // funcion para cerrar el modal de editar y enviarlo al hijo MainForm

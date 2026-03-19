@@ -1,8 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useMemo, useState, useEffect, } from 'react';
+import React, { createContext, useContext, useMemo, useState, useEffect, useCallback } from 'react';
 import { useAuthApi } from '@/hooks/useAuthApi';
-import { Iuser, Icompany } from '@/types/auth.js';
+import { Iuser, Icompany, Isubscription } from '@/types/auth.js';
 import { getAuthData, clearAuthData, saveAuthData } from '@/utils/auth-storage';
+import { useSocket } from '@/hooks/useSocket';
 
 
 // interface para el contexto
@@ -10,9 +11,10 @@ interface AuthContextType {
     user: Iuser | null;
     employees: Iuser[];
     company: Icompany | null;
-    subscription: any | null; // Añadido
+    subscription: Isubscription | null; // Añadido
     token: string | null;
     isAuthenticated: boolean;
+    isLoading: boolean;
     setUser: (user: Iuser ) => void;
     setCompany: (company: Icompany ) => void;
     setEmployees: (employees: Iuser[]) => void;
@@ -36,8 +38,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const [user, setUser] = useState<Iuser | null>(null);
     const [employees, setEmployees] = useState<Iuser[]>([]);
     const [company, setCompany] = useState<Icompany | null>(null);
-    const [subscription, setSubscription] = useState<any | null>(null); // Añadido
+    const [subscription, setSubscription] = useState<Isubscription | null>(null); // Añadido
     const [token, setToken] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
     const { getAllUsersByCompany, getMe } = useAuthApi();
 
     //  UseEffext para obtener token y usuario del localstorage enviado del login.Demo
@@ -49,25 +52,47 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             setCompany(dataAuthLocal.company);
             setSubscription(dataAuthLocal.subscription); // Añadido
         }
+        setIsLoading(false);
     }, []);
 
     // obtener todos los empleados de la empresa 
     useEffect(() => {
-        if (company?.id && user?.role === 'owner') {
-            const getAllEmployees = async () => {
+        const isOwnerOrJefe = company?.id && (user?.role === 'owner' || user?.role === 'jefe');
+        if (!isOwnerOrJefe) return;
 
-                const employees = await getAllUsersByCompany(company.id, {
-                    success: "Empleados cargados",
-                    errorTitle: "Error al cargar empleados"
-                });
-                if (employees) {
-                    setEmployees(employees);
-                }
+        const fetchEmployees = async () => {
+            if (!company?.id) return;
+            const data = await getAllUsersByCompany(company.id);
+            if (data) setEmployees(data);
+        };
 
-            };
-            getAllEmployees();
-        }
+        // Carga inicial
+        fetchEmployees();
+
+        // Refetch al recuperar el foco de ventana (fallback si WS se cae)
+        window.addEventListener('focus', fetchEmployees);
+
+        // Polling cada 60 segundos como fallback robusto
+        const interval = setInterval(fetchEmployees, 60_000);
+
+        return () => {
+            window.removeEventListener('focus', fetchEmployees);
+            clearInterval(interval);
+        };
     }, [company?.id, user?.role, getAllUsersByCompany]);
+
+    // WebSocket: solo owner/jefe escuchan cambios de empleados en tiempo real
+    const isOwnerOrJefe = user?.role === 'owner' || user?.role === 'jefe';
+    const handleEmployeeUpdated = useCallback((updatedEmployee: any) => {
+        setEmployees((prev) =>
+            prev.map((emp) => emp.id === updatedEmployee.id ? { ...emp, ...updatedEmployee } : emp)
+        );
+    }, []);
+
+    useSocket({
+        companyId: isOwnerOrJefe ? company?.id : null,
+        onEmployeeUpdated: handleEmployeeUpdated,
+    });
 
     // Borrar del localstorage y cerrar sesion
     const logout = () => {
@@ -82,7 +107,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const refreshProfile = async () => {
         try {
             const data = await getMe();
-            if (data && data.user) {
+            if (data && data?.user) {
                 // Actualizar estados
                 setUser(data.user);
                 if (data.company) setCompany(data.company);
@@ -117,6 +142,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             company,
             subscription, // Añadido
             isAuthenticated,
+            isLoading,
             logout,
             setEmployees,
             setUser,
@@ -125,7 +151,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             setSubscription, // Añadido
             refreshProfile
         }),
-        [user, employees, token, company, subscription, isAuthenticated, logout]
+        [user, employees, token, company, subscription, isAuthenticated, isLoading, logout]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
