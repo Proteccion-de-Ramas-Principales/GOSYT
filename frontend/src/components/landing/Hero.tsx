@@ -55,7 +55,7 @@ export default function Hero() {
 
                     {/* Nota de precio */}
                     <div className="text-sm text-brand-text-muted/70 font-medium">
-                        US $9.25 al mes (más IVA), por todas las funciones
+                        Desde USD $25 al mes (más IVA), por todas las funciones
                     </div>
                 </div>
             </div>

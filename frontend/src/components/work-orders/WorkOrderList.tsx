@@ -44,7 +44,7 @@ const WorkOrdersList = () => {
   ];
 
   return (
-    <div className="bg-red-400  w-full flex flex-col items-center justify-center">
+    <div className="bg-brand-bg  w-full flex flex-col items-center justify-center">
       {orders.map((order) => (
         <WorkOrderCard key={order.id} order={order} />
       ))}
