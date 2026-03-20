@@ -16,12 +16,16 @@ class WorkOrderController {
     // POST /gosyt/orders
     async createOrder(req: Request, res: Response, next: NextFunction) {
         try {
-            // TODO: extraer data de req.body
-            // TODO: extraer companyId del token → Number((req as any).user.companyId)
-            // TODO: extraer creadoPorId del token → Number((req as any).user.id)
-            // TODO: llamar workOrderService.createOrder(data, companyId, creadoPorId)
-            // TODO: res.status(201).json(result)
-            throw new Error('TODO: implementar createOrder');
+            // 1: extraer data de req.body, companyId y creadoPorId del token
+            const data = req.body;
+            const companyId = Number((req as any).user?.companyId);
+            const creadoPorId = Number((req as any).user?.id);
+
+            // 2: llamar workOrderService.createOrder(data, companyId, creadoPorId)
+            const result = await workOrderService.createOrder(data, companyId, creadoPorId);
+
+            //3: Retornar  
+            res.status(201).json(result);
         } catch (error) {
             next(error);
         }
@@ -30,9 +34,12 @@ class WorkOrderController {
     // GET /gosyt/orders/company/:companyId
     async getCompanyOrders(req: Request, res: Response, next: NextFunction) {
         try {
-            // TODO: extraer companyId de req.params.companyId y convertir a Number
-            // TODO: llamar al servicio y res.status(200).json(result)
-            throw new Error('TODO: implementar getCompanyOrders');
+            // 1: extraer companyId de req.params.companyId y convertir a Number
+            const companyId = Number(req.params.companyId);
+
+            // 2: llamar al servicio y res.status(200).json(result)
+            const result = await workOrderService.getCompanyOrders(companyId);
+            res.status(200).json(result);
         } catch (error) {
             next(error);
         }
@@ -41,10 +48,13 @@ class WorkOrderController {
     // GET /gosyt/orders/my  ← técnico ve solo sus órdenes
     async getMyOrders(req: Request, res: Response, next: NextFunction) {
         try {
-            // TODO: extraer tecnicoId y companyId del token JWT (no de params ni body)
-            // ¿Por qué del token y no del body? → Seguridad: el usuario no puede
-            // mentir sobre quién es si viene del JWT verificado por el middleware
-            throw new Error('TODO: implementar getMyOrders');
+            // 1: extraer tecnicoId y companyId del token JWT (no de params ni body)
+            const tecnicoId = Number((req as any).user?.id);
+            const companyId = Number((req as any).user?.companyId);
+            
+            // 2: llamar al servicio y res.status(200)
+            const result = await workOrderService.getMyOrders(tecnicoId, companyId);
+            res.status(200).json(result);
         } catch (error) {
             next(error);
         }
@@ -53,11 +63,16 @@ class WorkOrderController {
     // PATCH /gosyt/orders/:id/assign
     async assignTechnician(req: Request, res: Response, next: NextFunction) {
         try {
-            // TODO: extraer orderId de req.params.id → Number
-            // TODO: extraer tecnicoId de req.body.tecnicoId
-            // TODO: extraer companyId del token
-            // TODO: llamar al servicio y res.status(200).json
-            throw new Error('TODO: implementar assignTechnician');
+            // 1: extraer orderId de req.params.id → Number
+            // : extraer tecnicoId de req.body.tecnicoId
+            // : extraer companyId del token
+            const orderId = Number(req.params.id);
+            const tecnicoId = Number(req.body.tecnicoId);
+            const companyId = Number((req as any).user?.companyId);
+
+            //2: llamar al servicio y res.status(200).json
+            const result = await workOrderService.assignTechnician(orderId, tecnicoId, companyId);
+            res.status(200).json(result);
         } catch (error) {
             next(error);
         }
@@ -66,11 +81,16 @@ class WorkOrderController {
     // PATCH /gosyt/orders/:id/status
     async updateStatus(req: Request, res: Response, next: NextFunction) {
         try {
-            // TODO: extraer orderId de req.params.id → Number
-            // TODO: extraer estado de req.body.estado
-            // TODO: extraer companyId del token
-            // TODO: llamar al servicio y res.status(200).json
-            throw new Error('TODO: implementar updateStatus');
+            // 1: extraer orderId de req.params.id → Number
+            //  : extraer estado de req.body.estado
+            //  : extraer companyId del token
+            const orderId = Number(req.params.id);
+            const estado = req.body.estado;
+            const companyId = Number((req as any).user?.companyId);
+
+            // 2: llamar al servicio y res.status(200).json
+            const result = await workOrderService.updateStatus(orderId, estado, companyId);
+            res.status(200).json(result);
         } catch (error) {
             next(error);
         }
@@ -79,9 +99,12 @@ class WorkOrderController {
     // DELETE /gosyt/orders/:id
     async deleteOrder(req: Request, res: Response, next: NextFunction) {
         try {
-            // TODO: extraer orderId de req.params.id → Number
-            // TODO: llamar al servicio y res.status(200).json
-            throw new Error('TODO: implementar deleteOrder');
+            // 1: extraer orderId de req.params.id → Number
+            const orderId = Number(req.params.id);
+
+            // 2: llamar al servicio y res.status(200).json
+            const result = await workOrderService.deleteOrder(orderId);
+            res.status(200).json(result);
         } catch (error) {
             next(error);
         }

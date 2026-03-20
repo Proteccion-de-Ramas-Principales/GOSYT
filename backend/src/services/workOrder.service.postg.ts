@@ -1,7 +1,11 @@
 import { BadRequest, NotFound } from '../utils/httpError';
 import { responseBuilder } from '../utils/response-builder';
 import workOrderRepository from '../repositories/workOrderRepository.pg';
+import { validateRequiredFields } from '../utils/validators';
 import { getIO } from '../sockets/socketServer';
+import { WorkOrderPg } from '../models/pg/WorkOrder.pg';
+import userRepositoryPg from '../repositories/userRepository.pg';
+import companyRepositoryPg from '../repositories/companyRepository.pg';
 
 // ─────────────────────────────────────────────────────────
 //  WorkOrderService
@@ -18,96 +22,150 @@ import { getIO } from '../sockets/socketServer';
 // Estados válidos para el ciclo de vida de una orden
 const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'completada', 'cancelada'];
 
+//Funcion para construir respuestas de ordenes
+const responsesBuilder = ( message: string, order: WorkOrderPg | WorkOrderPg[] | null) => {
+    return responseBuilder(
+        message,
+        null,
+        null,
+        null,
+        null,
+        order,
+    );
+}
+
+//Clase para manejar la logica de negocio de las ordenes
 class WorkOrderService {
 
     // ── Crear orden ───────────────────────────────────────
     async createOrder(data: any, companyId: number, creadoPorId: number) {
+        //1: Desestructuracion de data y validacion de campos requeridos
         const { titulo, descripcion, prioridad, fechaLimite, tecnicoId } = data;
 
-        // TODO 1: Validar que titulo y descripcion existan
-        // Si falta alguno → throw BadRequest("mensaje descriptivo")
-        // Pista: mira cómo validateRequiredFields funciona en user.services.postg.ts
-        // O usa un if sencillo: if (!titulo || !descripcion) throw BadRequest(...)
+        validateRequiredFields({titulo, descripcion}, ['titulo', 'descripcion']);
+        
+        //2: Generar numero de orden por defecto si no se proporciona uno
+        const year = new Date().getFullYear();
+        const random = Math.floor(Math.random()*9000) + 1000;
+        const numeroOrden = 'ORD-' + year + '-' + random; 
+        
+        //3: Construir objeto de orden
+        const orderData = {
+            titulo,
+            numeroOrden,
+            descripcion,
+            prioridad,
+            fechaLimite,
+            companyId,
+            creadoPorId,
+            tecnicoId,
+        }
 
-        // TODO 2: Auto-generar numeroOrden con formato "ORD-YYYY-XXXXX"
-        // YYYY = año actual, XXXXX = número aleatorio de 5 dígitos
-        // Ejemplo resultado: "ORD-2024-48291"
-        // Pista: new Date().getFullYear() y Math.floor(Math.random() * 90000) + 10000
-        const numeroOrden = ''; // ← reemplaza este string vacío
+        //4: Crear orden en la base de datos
+        const order = await workOrderRepository.create(orderData) 
 
-        // TODO 3: Crear la orden en BD via repositorio
-        // Pasa: { titulo, descripcion, prioridad, fechaLimite, numeroOrden, companyId, creadoPorId, tecnicoId }
-        // Recuerda: tecnicoId puede ser undefined/null (la orden puede crearse sin asignar)
-        const order = null; // ← reemplaza con la llamada al repositorio
-
-        // TODO 4: Retornar con responseBuilder
-        // return responseBuilder("Orden creada exitosamente", order)
-        throw new Error('TODO: implementar createOrder');
+        //5: Retornar orden creada
+        return responsesBuilder("Orden creada Exitosamente", order);
     }
 
     // ── Listar órdenes de la empresa ──────────────────────
     async getCompanyOrders(companyId: number) {
-        // TODO: llama al repositorio y retorna el resultado directamente
-        // ¿Deberías lanzar NotFound si no hay órdenes o retornar []?
-        // Reflexiona: una empresa NUEVA no tiene órdenes. ¿Es un error o un estado válido?
-        throw new Error('TODO: implementar getCompanyOrders');
+
+        //1: Validar que la empresa existe
+        const existCompany = await companyRepositoryPg.findById(companyId);
+        if(!existCompany) throw NotFound("No se encontro la empresa");
+        
+        //2: Obtener ordenes de la empresa
+        const orders = await workOrderRepository.findAllByCompany(companyId);
+        
+        //3: Retornar ordenes
+        return orders.length > 0 
+        ? responsesBuilder("Ordenes encontradas", orders) 
+        : responsesBuilder("No se encontraron ordenes", []);
     }
 
     // ── Ver solo las órdenes del técnico autenticado ──────
     async getMyOrders(tecnicoId: number, companyId: number) {
-        // TODO: llama al repositorio con findByTecnico(tecnicoId, companyId)
-        throw new Error('TODO: implementar getMyOrders');
+
+        // 1: Validar si existe tecnico y empresa
+        if(!tecnicoId) throw NotFound("No se encontro el tecnico");
+        if(!companyId) throw NotFound("No se encontro la empresa");
+        
+        // 2: Obtener ordenes del tecnico seleccionado
+        const orders = await workOrderRepository.findByTecnico(tecnicoId, companyId);
+        
+        //3: Retornar ordenes
+        return orders.length > 0 
+        ? responsesBuilder("Ordenes encontradas", orders)
+        : responsesBuilder("No se encontraron ordenes", []);
     }
 
     // ── Asignar técnico ───────────────────────────────────
     async assignTechnician(orderId: number, tecnicoId: number, companyId: number) {
-        // TODO 1: Verificar que la orden existe con repositorio.findById(orderId)
-        // Si no existe → throw NotFound("Orden no encontrada")
 
-        // TODO 2: Asignar técnico en BD
-        // const updated = await workOrderRepository.assignTechnician(orderId, tecnicoId)
+        // 1: verificar que la orden, tecnico, empresa existen
+        const existOrder = await workOrderRepository.findById(orderId)
+        const existTechnician = await userRepositoryPg.getUserById(tecnicoId);
+        const existCompany = await companyRepositoryPg.findById(companyId);
 
-        // TODO 3: Emitir evento WebSocket a la sala de la empresa
+        if(!existOrder) throw NotFound("No se encontro la orden");
+        if(!existTechnician) throw NotFound("No se encontro el tecnico");
+        if(!existCompany) throw NotFound("No se encontro la empresa");
+
+        // 2: Asignar técnico en BDs
+        const updated = await workOrderRepository.assignTechnician(orderId, tecnicoId, companyId);
+
+        // 3: Emitir evento WebSocket a la sala de la empresa
         // El técnico está en la sala "company_X", recibirá el evento
         // y el frontend filtrará si es para él
         try {
-            // getIO().to(`company_${companyId}`).emit('order:assigned', updated)
+            getIO().to(`company_${companyId}`).emit('order:assigned', updated);
         } catch {
             console.warn('⚠️ WebSocket no disponible');
         }
 
-        // TODO 4: Retornar con responseBuilder
-        throw new Error('TODO: implementar assignTechnician');
-    }
+        // 4: Retornar con responseBuilder
+        return responsesBuilder("Orden actualizada exitosamente", updated);
+    } 
 
     // ── Cambiar estado ────────────────────────────────────
     async updateStatus(orderId: number, estado: string, companyId: number) {
-        // TODO 1: Validar que el estado recibido está en ESTADOS_VALIDOS
-        // Pista: ESTADOS_VALIDOS.includes(estado)
-        // Si no está → throw BadRequest("Estado inválido. Valores permitidos: ...")
+        // 1: Validar que orden y empresa existen
+        const existOrder = await workOrderRepository.findById(orderId);
+        const existCompany = await companyRepositoryPg.findById(companyId);
 
-        // TODO 2: Actualizar en BD
-        // const updated = await workOrderRepository.updateStatus(orderId, estado)
+        if(!existOrder) throw NotFound("No se encontro la orden");
+        if(!existCompany) throw NotFound("No se encontro la empresa");
+        
+        // 2: Validar que el estado es valido
+        if(!ESTADOS_VALIDOS.includes(estado)) throw BadRequest("Estado invalido. valores permitidos:" + ESTADOS_VALIDOS.join(", "));
 
-        // TODO 3: Emitir evento 'order:status_changed' a la sala de la empresa
+        // 3: Actualizar en BD
+        const updated = await workOrderRepository.updateStatus(orderId, estado)
+
+        // 4: Emitir evento 'order:status_changed' a la sala de la empresa
         try {
-            // getIO().to(`company_${companyId}`).emit('order:status_changed', updated)
+              getIO().to(`company_${companyId}`).emit('order:status_changed', updated)
         } catch {
             console.warn('⚠️ WebSocket no disponible');
         }
 
-        // TODO 4: Retornar con responseBuilder
-        throw new Error('TODO: implementar updateStatus');
+        // 5: Retornar con responseBuilder
+        return responsesBuilder("Orden actualizada exitosamente", updated);
     }
 
     // ── Eliminar orden ────────────────────────────────────
     async deleteOrder(orderId: number) {
-        // TODO 1: Verificar que existe
-        // TODO 2: Eliminar con repositorio.delete(orderId)
-        // TODO 3: Si deleted es false → throw NotFound
-        // TODO 4: Retornar con responseBuilder("Orden eliminada", { id: orderId })
-        throw new Error('TODO: implementar deleteOrder');
+        // 1: Verificar que existe la orden
+        const existOrder = await workOrderRepository.findById(orderId);
+        if(!existOrder) throw NotFound("No se encontro la orden");
+
+        // 2: Eliminar con repositorio.delete(orderId)
+        const orderDeleted = await workOrderRepository.delete(orderId);
+        if(!orderDeleted) throw NotFound("No se encontro la orden");
+
+        return responseBuilder("Orden eliminada exitosamente");
     }
-}
+} 
 
 export default new WorkOrderService();

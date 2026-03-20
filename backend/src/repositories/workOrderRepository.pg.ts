@@ -80,10 +80,10 @@ class WorkOrderRepository {
     }
 
     // ── Asignar un técnico a una orden ────────────────────
-    async assignTechnician(id: number, tecnicoId: number): Promise<WorkOrderPg | null> {
+    async assignTechnician(id: number, tecnicoId: number, companyId: number): Promise<WorkOrderPg | null> {
         await WorkOrderPg.update(
             {tecnicoId},
-            {where: {id}}
+            {where: {id, companyId}}
         );
         return await this.findById(id);
     }
