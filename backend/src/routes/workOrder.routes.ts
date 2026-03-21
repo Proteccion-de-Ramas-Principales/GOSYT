@@ -3,6 +3,7 @@ import { AuthenticateToken, VerifyRole } from '../middlewares/authMiddleware';
 import { checkSubscription } from '../middlewares/checkSubsCription';
 import { workOrderController } from '../controllers/workOrder.controller';
 
+
 const routerOrders = express.Router();
 
 // ─────────────────────────────────────────────────────────
@@ -20,23 +21,23 @@ const routerOrders = express.Router();
 //  Si /:id va primero, Express interpretará "my" como un id y fallará.
 // ─────────────────────────────────────────────────────────
 
-// TODO: POST /gosyt/orders → crear orden (¿quién puede crear? ¿el técnico también?)
-// routerOrders.post("/", AuthenticateToken, checkSubscription, VerifyRole(...), ...)
+// 1: POST /gosyt/orders → crear orden (¿quién puede crear? ¿el técnico también?)
+routerOrders.post("/", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.createOrder(req, res, next));
 
-// TODO: GET /gosyt/orders/my → técnico ve sus órdenes
+// 2: GET /gosyt/orders/my → técnico ve sus órdenes
 // ← Esta debe ir ANTES de /:id (explica por qué en tu examen)
-// routerOrders.get("/my", ...)
+routerOrders.get("/my", AuthenticateToken, checkSubscription, VerifyRole("tecnico"), (req, res, next) => workOrderController.getMyOrders(req, res, next));
 
-// TODO: GET /gosyt/orders/company/:companyId → owner/jefe ve todas
-// routerOrders.get("/company/:companyId", ...)
+// 3: GET /gosyt/orders/company/:companyId → owner/jefe ve todas las ordenes de su empresa
+routerOrders.get("/company/:companyId", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.getCompanyOrders(req, res, next));
 
-// TODO: PATCH /gosyt/orders/:id/assign → asignar técnico (¿quién asigna?)
-// routerOrders.patch("/:id/assign", ...)
+// 4: PATCH /gosyt/orders/:id/assign → asignar técnico (¿quién asigna?)
+routerOrders.patch("/:id/assign", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.assignTechnician(req, res, next));
 
-// TODO: PATCH /gosyt/orders/:id/status → cambiar estado (¿todos los roles?)
-// routerOrders.patch("/:id/status", ...)
+// 5: PATCH /gosyt/orders/:id/status → cambiar estado (¿todos los roles?)
+routerOrders.patch("/:id/status", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe", "tecnico"), (req, res, next) => workOrderController.updateStatus(req, res, next));
 
-// TODO: DELETE /gosyt/orders/:id → eliminar orden (¿solo owner?)
-// routerOrders.delete("/:id", ...)
+// 6: DELETE /gosyt/orders/:id → eliminar orden (¿solo owner?)
+routerOrders.delete("/:id", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.deleteOrder(req, res, next));
 
 export default routerOrders;

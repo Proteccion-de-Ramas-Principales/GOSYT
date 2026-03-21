@@ -11,6 +11,7 @@ import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
+import routerOrders from './routes/workOrder.routes';
 import { seedPlans } from './seeds/plans.seed';
 import { initSocketServer } from './sockets/socketServer';
 
@@ -56,6 +57,9 @@ app.use('/gosyt', routerSubscription);
 
 //Rutas de usuarios
 app.use('/gosyt/users', routerUser);
+
+//Rutas de órdenes de trabajo
+app.use('/gosyt/orders', routerOrders);
 
 //Middleware de error
 app.use(errorHandler)
