@@ -30,7 +30,9 @@ import { UserPg } from './User.pg';
 //  solo añadir columna aquí y hacer sync. No toca servicio ni controller.
 // ─────────────────────────────────────────────────────────
 
-@Table({ tableName: 'work_orders', timestamps: true })
+// underscored: true → Sequelize convierte automáticamente camelCase → snake_case
+// en la BD (creadoPorId → creado_por_id) sin duplicar ambos en la respuesta JSON
+@Table({ tableName: 'work_orders', timestamps: true, underscored: true })
 export class WorkOrderPg extends Model {
 
     @PrimaryKey
@@ -80,19 +82,19 @@ export class WorkOrderPg extends Model {
     // ── Quién creó la orden (owner o jefe) ───────────────
     @ForeignKey(() => UserPg)
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: 'creado_por_id' })
+    @Column(DataType.INTEGER)
     creadoPorId!: number;
 
-    @BelongsTo(() => UserPg, { foreignKey: 'creado_por_id', as: 'creadoPor' })
+    @BelongsTo(() => UserPg, { foreignKey: 'creadoPorId', as: 'creadoPor' })
     creadoPor!: UserPg;
 
     // ── Técnico asignado (nullable: puede crearse sin asignar) ──
     @ForeignKey(() => UserPg)
     @AllowNull(true)
-    @Column({ type: DataType.INTEGER, field: 'tecnico_id' })
+    @Column(DataType.INTEGER)
     tecnicoId!: number | null;
 
-    @BelongsTo(() => UserPg, { foreignKey: 'tecnico_id', as: 'tecnico' })
+    @BelongsTo(() => UserPg, { foreignKey: 'tecnicoId', as: 'tecnico' })
     tecnico!: UserPg | null;
 
     // Timestamps automáticos

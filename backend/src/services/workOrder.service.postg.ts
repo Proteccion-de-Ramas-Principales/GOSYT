@@ -40,7 +40,7 @@ class WorkOrderService {
     // ── Crear orden ───────────────────────────────────────
     async createOrder(data: any, companyId: number, creadoPorId: number) {
         //1: Desestructuracion de data y validacion de campos requeridos
-        const { titulo, descripcion, prioridad, fechaLimite, tecnicoId } = data;
+        const { titulo, descripcion, prioridad, estado, fechaLimite, tecnicoId } = data;
 
         validateRequiredFields({titulo, descripcion}, ['titulo', 'descripcion']);
         
@@ -55,6 +55,7 @@ class WorkOrderService {
             numeroOrden,
             descripcion,
             prioridad,
+            estado,
             fechaLimite,
             companyId,
             creadoPorId,

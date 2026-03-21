@@ -9,3 +9,4 @@ class CompanyRepositoryPg {
 
 const companyRepositoryPg = new CompanyRepositoryPg();
 export default companyRepositoryPg;
+

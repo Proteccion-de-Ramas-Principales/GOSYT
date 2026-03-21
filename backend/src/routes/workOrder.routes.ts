@@ -22,7 +22,7 @@ const routerOrders = express.Router();
 // ─────────────────────────────────────────────────────────
 
 // 1: POST /gosyt/orders → crear orden (¿quién puede crear? ¿el técnico también?)
-routerOrders.post("/", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.createOrder(req, res, next));
+routerOrders.post("/create", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.createOrder(req, res, next));
 
 // 2: GET /gosyt/orders/my → técnico ve sus órdenes
 // ← Esta debe ir ANTES de /:id (explica por qué en tu examen)
