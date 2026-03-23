@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useServices } from '@/hooks/useServices';
+import { useStripe } from '@/hooks/useStripe';
 import { useAuth } from '@/contexts/AuthContexts';
 
 const BillingPanel: React.FC = () => {
-    const { fetchPaymentHistory } = useServices();
+    const { fetchPaymentHistory } = useStripe();
     const { company, subscription } = useAuth();
     const [history, setHistory] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);

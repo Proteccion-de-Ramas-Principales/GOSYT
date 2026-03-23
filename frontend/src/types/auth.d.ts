@@ -24,6 +24,16 @@ export interface Isubscription {
   id: number;
   companyId: number;
   planId: number;
+  plan: {
+    id: number;
+    name: string;
+    description: string;
+    maxUsers: number;
+    priceMonthly: number;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+  }
   status: 'trial' | 'active' | 'expired' | 'canceled';
   expiresAt: string;
 }

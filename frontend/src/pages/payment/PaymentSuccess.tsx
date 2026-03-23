@@ -25,7 +25,7 @@ const PaymentSuccess: React.FC = () => {
         </p>
         <Link
           to="/dashboard"
-          className="inline-block w-full py-4 bg-brand-primary text-white font-bold rounded-2xl hover:bg-brand-accent transition-all transform hover:scale-105 active:scale-95 shadow-lg"
+          className="inline-block w-full py-4 bg-brand text-white font-bold rounded-2xl hover:bg-brand-accent transition-all transform hover:scale-105 active:scale-95 shadow-lg"
         >
           Ir al Panel de Control
         </Link>

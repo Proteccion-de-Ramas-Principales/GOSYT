@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useServices } from '@/hooks/useServices';
+import { useStripe } from '@/hooks/useStripe';
 import { FiCheck, FiArrowRight } from 'react-icons/fi';
 
 import VisaIcon from '@/assets/visa.svg';
@@ -8,7 +8,7 @@ import AmericanExpressIcon from '@/assets/americanexpress.svg';
 
 
 const UpgradePlanPage: React.FC = () => {
-    const { fetchPlans, checkoutPlan } = useServices();
+    const {fetchPlans, createCheckoutSessionPlan } = useStripe();
     const [plans, setPlans] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -17,12 +17,13 @@ const UpgradePlanPage: React.FC = () => {
             const data = await fetchPlans();
             if (data) setPlans(data.filter((p: any) => p.name !== 'demo')); // No mostramos demo aquí
             setLoading(false);
+            console.log("planes", data);
         };
         loadPlans();
     }, []);
 
     const handleSelectPlan = (plan: any) => {
-        checkoutPlan(plan);
+        createCheckoutSessionPlan(plan);
     };
 
     if (loading) return <div className="p-6 text-center text-white">Cargando planes...</div>;
