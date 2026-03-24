@@ -73,11 +73,11 @@ export const useServices = () => {
 
         return response;
         
-    } catch (erro: any) {
-        console.error("Error al enviar archivo", erro);
+    } catch (error: any) {
+        console.error("Error al enviar archivo", error);
         showErrorDialog(
             "Error",
-            "Error al enviar archivo"
+            error.message
        );
     }
    }

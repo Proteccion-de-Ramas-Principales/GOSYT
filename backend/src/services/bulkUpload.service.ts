@@ -5,6 +5,8 @@ import bcrypt from 'bcryptjs'
 import { UserPg } from '../models/pg/User.pg';
 import { responseBuilder } from '../utils/response-builder';
 import { BadRequest } from '../utils/httpError';
+import { SubscriptionPg } from '../models/pg/Subscription.pg';
+import subscriptionRepositoryPg from '../repositories/subscriptionRepository.pg';
 
 
 export class BulkUploadService {
@@ -16,15 +18,15 @@ export class BulkUploadService {
    */
   async processExcelFile(fileBuffer: Buffer, companyId: number) {
     // 1. Leer el buffer usando xlsx.read()
-    const workbook = xlsx.read(fileBuffer, { type: 'buffer'});
+    const workbook: xlsx.WorkBook = xlsx.read(fileBuffer, { type: 'buffer'});
     // 2. Extraer la primera hoja de cálculo
-    const sheetName = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
+    const sheetName: string = workbook.SheetNames[0];
+    const sheet: xlsx.WorkSheet = workbook.Sheets[sheetName];
     // 3. Convertir la hoja a formato JSON: xlsx.utils.sheet_to_json(...)
     const data: UserPg[] = xlsx.utils.sheet_to_json(sheet);
      
     // 4. Limpiar cabeceras de Excel (quitar espacios en blanco laterales)
-    const normalizedData = data
+    const normalizedData: UserPg[] = data
       .map((row: any) => {
         const cleanRow: any = {};
         for (const key in row) {
@@ -55,16 +57,23 @@ export class BulkUploadService {
         avatarPublicId: row['AvatarPublicId'] || null,
       }
     });
+
+    const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
+    if(!subscription) throw BadRequest('No existe una suscripcion activa para esta empresa');
+    const maxUsers: number | null = subscription.plan.maxUsers;
+    const currentUser: number = await userRepositoryPg.counUsersByCompany(companyId);
+    if(maxUsers !== null && currentUser >= maxUsers) throw BadRequest(` Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
+
     
     // 5. Insertar en bloque (bulkCreate) en la base de datos usando UserPg
 
-       const createdUsers = await userRepositoryPg.createBulkUsers(usersToCreate as UserPg[]);
+       const createdUsers: UserPg[] | UserPg = await userRepositoryPg.createBulkUsers(usersToCreate as UserPg[]);
        console.log('Usuarios creados:', createdUsers[0]);
 
        if(!createdUsers) throw BadRequest('Error al crear usuarios');
 
        // 6. extraer solo los datos array no el objecto completo
-       const finalUsers = Array.isArray(createdUsers[0]) ? createdUsers[0] : createdUsers;
+       const finalUsers: UserPg[] = Array.isArray(createdUsers[0]) ? createdUsers[0] : createdUsers;
       
        return responseBuilder(
         'Usuarios creados exitosamente',

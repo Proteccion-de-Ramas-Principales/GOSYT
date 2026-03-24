@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useAuthApi } from '@/hooks/useAuthApi';
 import { useAuth } from '@/contexts/AuthContexts';
 import { saveAuthData } from '@/utils/auth-storage';
+import { Iuser } from '@/types/auth';
 
 
 
@@ -38,16 +39,14 @@ export default function LoginPage() {
         
         saveAuthData(response.user, response.token, response.company, response.subscription); 
         setToken(response.token);
-        setUser(response.user);
+        setUser(response.user as Iuser);
         setCompany(response.company);
         setSubscription(response.subscription);
 
       }
       
       console.log("se inicio sesion: se recibio el user:", response?.user);
-      navigateTo("/dashboard/work-orders", {replace: true});
-
-
+      navigateTo("/dashboard", {replace: true});
 
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres  

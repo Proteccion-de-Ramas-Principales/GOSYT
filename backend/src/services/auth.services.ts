@@ -140,8 +140,6 @@ class AuthService {
         const company = await CompanyPg.findOne({ where:{id: user?.companyId}})
         const subscription = await subscriptionRepositoryPg.getSubscriptionByCompanyId(company?.id || 0);
 
-        if(!subscription || subscription.status === "expired") throw BadRequest("La subscripcion ha expirado, por favor renueve su suscripcion.");
-        
         const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 

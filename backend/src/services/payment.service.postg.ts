@@ -58,8 +58,8 @@ class PaymentServicePg{
                 planId: String(planId),
                 days: String(days)
             },
-            success_url: `${process.env.FRONTEND_URL}/success`,
-            cancel_url: `${process.env.FRONTEND_URL}/cancel`,
+            success_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/success`,
+            cancel_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/cancel`,
         });
 
         await paymentRepositoryPg.create({
@@ -89,9 +89,8 @@ class PaymentServicePg{
             if(event.type !== 'checkout.session.completed') return;
             
             const session = event.data.object as Stripe.Checkout.Session
-
-
             if(!session.id) throw new Error("No se encontro la session");
+        
             await paymentRepositoryPg.updateByStripeSessionId(session.id, {
                 status: 'completed',
                 paidAt: new Date()
@@ -100,9 +99,9 @@ class PaymentServicePg{
             const companyId = session.metadata?.companyId;
             const planId = session.metadata?.planId;
             const days = Number(session.metadata?.days) || 30; // Por defecto 30 si no viene
-
             if(!companyId ) throw new Error("No se encontro la metadata");
-            await subscriptionRepositoryPg.updateSubscription(
+            
+             const sub = await subscriptionRepositoryPg.updateSubscription(
                 Number(companyId),
                 {   
                     planId: Number(planId),
@@ -110,6 +109,7 @@ class PaymentServicePg{
                     expiresAt: new Date(Date.now() + days * 24 * 60 * 60 * 1000 )
                 }
             );
+            console.log("subcripcion actualizado", sub );
         } catch (err: any) {
             console.error(`❌ Error en Webhook: ${err.message}`);
             throw err;

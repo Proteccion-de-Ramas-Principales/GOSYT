@@ -73,8 +73,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         window.addEventListener('focus', fetchEmployees);
 
         // Polling cada 60 segundos como fallback robusto
-        const interval = setInterval(fetchEmployees, 60_000);
-
+        const interval = setInterval(() => {
+            if (subscription?.status === "active"){
+                fetchEmployees();
+            }
+        }, 60000);
+  
+    
         return () => {
             window.removeEventListener('focus', fetchEmployees);
             clearInterval(interval);
@@ -112,6 +117,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                 setUser(data.user);
                 if (data.company) setCompany(data.company);
                 if (data.subscription) setSubscription(data.subscription);
+
+                console.log("refrehs profile", data);
                 
                 // Actualizar localStorage para que persista el refresco
                 const currentData = getAuthData();

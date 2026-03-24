@@ -8,9 +8,13 @@ const PaymentSuccess: React.FC = () => {
   const { refreshProfile } = useAuth();
 
   useEffect(() => {
-    // Al cargar esta página, forzamos la actualización de los datos del usuario
-    // para que la suscripción se vea reflejada inmediatamente.
-    refreshProfile();
+    // Esperamos 2s para que el webhook de Stripe tenga tiempo de
+    // procesar el pago y actualizar la BD antes de leer los datos.
+    const timer = setTimeout(() => {
+      refreshProfile();
+    }, 2000);
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (

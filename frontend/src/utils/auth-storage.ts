@@ -2,7 +2,7 @@ import { Iuser, Icompany } from "@/types/auth";
 
 
 // Guardar datos de autenticacion en LocalStorage
-export const saveAuthData = (user: Iuser, token: string, company: Icompany, subscription: any) => {
+export const saveAuthData = (user: Iuser | Iuser[], token: string, company: Icompany, subscription: any) => {
     if (user) localStorage.setItem("user", JSON.stringify(user));
     if (token) localStorage.setItem("token", token);
     if (company) localStorage.setItem("company", JSON.stringify(company));
@@ -16,7 +16,7 @@ export const getAuthData = () =>{
     const company: Icompany | any = localStorage.getItem("company");
     const subscription: any = localStorage.getItem("subscription");
 
-    if(user && token && company && subscription) {
+    if(user && token) {
         return {
             token,
             user: JSON.parse(user),

@@ -1,7 +1,6 @@
 import { useStripePlansApi } from "./useStripeApi";
 import { useAuth } from "@/contexts/AuthContexts";
 
-
 export const useStripe = () => {
     const { user, company } = useAuth();
     const { 

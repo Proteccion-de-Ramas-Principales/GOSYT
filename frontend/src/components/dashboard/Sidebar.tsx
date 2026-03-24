@@ -23,12 +23,11 @@ const SidebarDashboard = () => {
     const { user, company, subscription, logout } = useAuth();
 
     const getPlanName = (planId: number | any) => {
-        switch (planId) {
-            case 1: return "Demo"
-            case 2: return "Basic"
-            case 3: return "Pro"
-            case 4: return "Premium"
-        }
+        if (planId === 1) return "Demo"
+        if(planId === 2 ) return "Basic"
+        if(planId === 3 ) return "Pro"
+        if(planId === 4 ) return "Enterprise"
+        return "Sin plan"
     };
 
     const handleSubmit = logout;
@@ -132,12 +131,20 @@ const SidebarDashboard = () => {
                     </ul>
                 </div>
 
-                {subscription && (
+                {subscription ? (
                     <div className="mt-auto mb-4">
                         <SubscriptionStatus 
-                            status={subscription.status} 
-                            expiresAt={subscription.expiresAt} 
-                            planName={getPlanName(subscription.planId)} // Simplificado para este MVP
+                            status={subscription.status || "expired"} 
+                            expiresAt={subscription.expiresAt || ""} 
+                            planName={getPlanName(subscription.planId || 0)} // Simplificado para este MVP
+                        />
+                    </div>
+                ) : (
+                    <div className="mt-auto mb-4">
+                        <SubscriptionStatus 
+                            status={ "expired"} 
+                            expiresAt={""} 
+                            planName={getPlanName(0)} // Simplificado para este MVP
                         />
                     </div>
                 )}

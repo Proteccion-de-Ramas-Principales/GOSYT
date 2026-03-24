@@ -20,6 +20,9 @@ import { responseBuilder } from "../utils/response-builder";
 // Repositorio de PostgreSQL (capa de acceso a datos)
 import UserRepositoryPg from "../repositories/userRepository.pg";
 import { getIO } from "../sockets/socketServer";
+import subscriptionRepositoryPg from "../repositories/subscriptionRepository.pg";
+import { SubscriptionPg } from "../models/pg/Subscription.pg";
+import { UserPg } from "../models/pg/User.pg";
 
 // ─────────────────────────────────────────────────────────
 //  UserServicePg
@@ -42,6 +45,14 @@ class UserServicePg {
         companyId: number,
         file: any,
     ) {
+        // Validar suscripcion activa y maximo de usuarios
+        const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
+        if(!subscription) throw BadRequest('No se encontro una suscripcion activa para esta empresa');
+
+        const countUsers: number = await UserRepositoryPg.counUsersByCompany(companyId);
+        const maxUsers: number | null = subscription.plan.maxUsers;
+        if(maxUsers !== null && countUsers >= maxUsers) throw BadRequest(`Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
+
         const {
             firstName,
             secondName,
@@ -65,11 +76,11 @@ class UserServicePg {
         ]);
 
         // 2. Normalizar y validar email
-        const normalizedEmail = normalizeEmail(email);
+        const normalizedEmail: string = normalizeEmail(email);
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Formato de email no válido");
 
         // 3. Verificar que el email no esté ya registrado
-        const existingUser = await UserRepositoryPg.getUserByEmail(normalizedEmail);
+        const existingUser: UserPg | null = await UserRepositoryPg.getUserByEmail(normalizedEmail);
         if (existingUser) throw BadRequest("El email ya está registrado");
 
         // 4. Validar longitud mínima de contraseña (modo demo: min 6 chars)
@@ -77,24 +88,24 @@ class UserServicePg {
 
         // 5. Encriptar contraseña
         //    Nunca se guarda en texto plano. El campo en PG es "passwordHash".
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash: string = await bcrypt.hash(password, 10);
 
         // 6. Subir avatar a Cloudinary si viene archivo
         let avatarUrl: string | null = null;
         let avatarPublicId: string | null = null;
         if (file && file.avatar) {
-            const cloudinaryResult = await sendFileToCloudinary(file);
+            const cloudinaryResult: any = await sendFileToCloudinary(file);
             avatarUrl = cloudinaryResult?.secure_url ?? null;
             avatarPublicId = cloudinaryResult?.public_id ?? null;
         }
 
         // 7. Validar rol: solo "jefe" o "tecnico" están permitidos aquí
-        const normalizedRole = role.toLowerCase();
+        const normalizedRole: string = role.toLowerCase();
         if (!isRoleValid(normalizedRole)) throw BadRequest("Rol inválido. Debe ser 'jefe' o 'tecnico'");
         if (normalizedRole === "owner") throw BadRequest("No se puede crear un usuario con rol 'owner' desde aquí");
 
         // 8. Crear usuario en PostgreSQL via repositorio
-        const newUser = await UserRepositoryPg.createUser({
+        const newUser: UserPg = await UserRepositoryPg.createUser({
             firstName,
             secondName: secondName ?? null,
             firstLastName,
@@ -109,7 +120,7 @@ class UserServicePg {
         });
 
         // 9. Generar token JWT para el nuevo usuario
-        const token = generateToken(
+        const token: string = generateToken(
             String(newUser.id),
             newUser.role,
             String(newUser.companyId),

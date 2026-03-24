@@ -74,6 +74,11 @@ class UserRepositoryPg {
         return createdUsers;
     }
 
+    // -- Contar usuarios por empesa --
+    async counUsersByCompany(companyId: number): Promise<number> {
+        return await UserPg.count({where: {companyId}});
+    }
+
     // ── Actualizar usuario ────────────────────────────────
     // Recibe campos parciales. Devuelve el usuario actualizado.
     async updateUser(id: number, data: UserPg): Promise<UserPg | null> {
