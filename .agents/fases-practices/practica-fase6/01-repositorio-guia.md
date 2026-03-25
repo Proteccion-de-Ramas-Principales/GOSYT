@@ -1,84 +1,58 @@
-# Guía 01 — Repositorio de Órdenes
+# 01 — Backend: Repositorio de Órdenes (Fase 6)
 
-## CONCEPTO: ¿Qué es el Repositorio?
+## 🧠 El Concepto: ¿Cómo se conecta al sistema?
+Recuerda la Regla de Oro: empezamos por la capa más profunda, la Base de Datos.
+El **Repository** es la ÚNICA clase que tiene permitido hablar con Sequelize (`WorkOrderPg`). 
+Si el día de mañana cambiamos de PostgreSQL a MySQL, solo editamos este archivo. El resto de la app ni se entera.
 
-Es la capa que habla DIRECTAMENTE con la base de datos. No valida, no lanza errores de negocio. Solo ejecuta consultas SQL a través de Sequelize.
-
-```
-Controller → Service → [REPOSITORIO] → Base de datos
-```
-
-**Regla de oro:** si ves lógica de negocio (validaciones, if/else de roles, hashing, etc.) en el repositorio, está mal. El repositorio solo hace CRUD.
-
-Compara con lo que ya conoces:
-```typescript
-// userRepository.pg.ts — patrón que ya usaste en Fase 5
-async getUserById(id: number) {
-    return await UserPg.findByPk(id, { include: [...] });  // Solo SQL
-}
-```
+Para Fase 6 necesitamos:
+- `create`: Crear orden nueva.
+- `findByCompanyId`: Listar las órdenes (para que el Dashboard funcione).
+- `updateStatus`: Para mover de *pendiente* a *completada*.
 
 ---
 
-## ESQUELETO — Tu tarea es completar los // TODO
+## 🛠️ Esqueleto para la Práctica
 
-Crea el archivo: `backend/src/repositories/workOrderRepository.pg.ts`
+Crea el archivo `workOrderRepository.pg.ts` dentro de `backend/src/repositories/`. Completa los `// TODO:`
 
 ```typescript
 import { WorkOrderPg } from '../models/pg/WorkOrder.pg';
-import { UserPg } from '../models/pg/User.pg';
+import { EvidencePg } from '../models/pg/Evidence.pg';
 
-class WorkOrderRepository {
-
-    // ── Crear una orden nueva ─────────────────────────────
-    async create(data: any): Promise<WorkOrderPg> {
-        // TODO: usa WorkOrderPg.create(data) y retorna el resultado
-        // Pista: igual que userRepository.createUser(data)
+export class WorkOrderRepositoryPg {
+    
+    // TODO 1: Implementar create()
+    // 💡 Tip de conexión: Recibe un Partial<typeof WorkOrderPg> y usa WorkOrderPg.create(data)
+    async create(data: any) {
+        // Tu código aquí
     }
 
-    // ── Obtener todas las órdenes de una empresa ──────────
-    async findAllByCompany(companyId: number): Promise<WorkOrderPg[]> {
-        // TODO: usa WorkOrderPg.findAll() con where: { companyId }
-        // Incluye el técnico asignado (include UserPg) para mostrar su nombre
-        // Pista: mira cómo getAllByCompany en userRepository incluye CompanyPg
+    // TODO 2: Implementar findById()
+    // 💡 Tip de conexión: Debe incluir (include) las evidencias relacionadas.
+    // Usa { where: { id, companyId }, include: [EvidencePg] } 
+    // Siempre filtramos por companyId por seguridad
+    async findById(id: number, companyId: number) {
+        // Tu código aquí
     }
 
-    // ── Obtener solo las órdenes del técnico autenticado ──
-    async findByTecnico(tecnicoId: number, companyId: number): Promise<WorkOrderPg[]> {
-        // TODO: findAll con where: { tecnicoId, companyId }
+    // TODO 3: Implementar findByCompanyId() para listar todas
+    async findByCompanyId(companyId: number) {
+        // Tu código aquí
     }
 
-    // ── Obtener una orden por ID ───────────────────────────
-    async findById(id: number): Promise<WorkOrderPg | null> {
-        // TODO: findByPk(id) e incluye creadoPor y tecnico (ambos son UserPg)
-    }
-
-    // ── Actualizar estado de una orden ────────────────────
-    async updateStatus(id: number, estado: string): Promise<WorkOrderPg | null> {
-        // TODO 1: usa WorkOrderPg.update({ estado }, { where: { id } })
-        // TODO 2: luego llama a this.findById(id) y retorna el resultado
-        // Pista: igual que userRepository.updateUser
-    }
-
-    // ── Asignar técnico a una orden ───────────────────────
-    async assignTechnician(id: number, tecnicoId: number): Promise<WorkOrderPg | null> {
-        // TODO: update { tecnicoId } where { id }, luego findById
-    }
-
-    // ── Eliminar (cancelar) una orden ─────────────────────
-    async delete(id: number): Promise<boolean> {
-        // TODO: destroy({ where: { id } }), retorna deleted > 0
-        // Pista: igual que userRepository.deleteUser
+    // TODO 4: Implementar updateStatus()
+    // 💡 Tip: Usa WorkOrderPg.update({ status }, { where: { id, companyId } })
+    async updateStatus(id: number, companyId: number, status: string) {
+        // Tu código aquí
     }
 }
 
-export default new WorkOrderRepository();
+export const workOrderRepository = new WorkOrderRepositoryPg();
 ```
 
 ---
 
-## Preguntas de Examen
-
-1. ¿Por qué el repositorio recibe `data: any` en lugar de un tipo específico? ¿Es correcto hacerlo siempre así?
-2. En `findAllByCompany`, ¿por qué se incluye `UserPg` como include? ¿Qué mostraría si NO lo incluyes?
-3. ¿Cuál es la diferencia entre `findByPk(id)` y `findOne({ where: { id } })`?
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. ¿Por qué le pasamos `companyId` a todos los métodos en lugar de solo buscar por `id`?
+2. Si necesitamos guardar un mensaje de chat, ¿lo haríamos en este repositorio? (Inmediatamente debes pensar "No, chat es MongoDB").

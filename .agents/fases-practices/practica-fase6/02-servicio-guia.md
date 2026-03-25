@@ -1,112 +1,53 @@
-# Guía 02 — Servicio de Órdenes
+# 02 — Backend: Servicio de Órdenes (Fase 6)
 
-## CONCEPTO: ¿Qué hace el Servicio?
-
-El servicio es el "cerebro" del módulo. Recibe datos del controller, los valida, ejecuta lógica de negocio y llama al repositorio. También es donde se emiten los eventos WebSocket.
-
-```
-Controller → [SERVICIO] → Repositorio → BD
-                └──────→ getIO().emit() → Navegadores
-```
-
-**Responsabilidades del servicio (no del controller ni repositorio):**
-- Validar que los campos requeridos existen
-- Verificar permisos de negocio (ej: ¿puede este usuario asignar a ese técnico?)
-- Emitir eventos WS después de operaciones críticas
+## 🧠 El Concepto: ¿Cómo se conecta al sistema?
+Subimos un nivel en la arquitectura. El **Service** es el Gerente.
+Aquí validamos reglas de negocio (Ej: "Un técnico no puede tener más de 5 órdenes activas") ANTES de llamar al Repository. E interconectamos recursos (Ej: Emitir por WebSockets a toda la empresa que hay una nueva orden).
 
 ---
 
-## ESQUELETO — Tu tarea es completar los // TODO
+## 🛠️ Esqueleto para la Práctica
 
-Crea el archivo: `backend/src/services/workOrder.service.postg.ts`
+Crea el archivo `workOrder.service.ts` dentro de `backend/src/services/`. Completa los `// TODO:`
 
 ```typescript
-import { BadRequest, NotFound } from '../utils/httpError';
-import { responseBuilder } from '../utils/response-builder';
-import workOrderRepository from '../repositories/workOrderRepository.pg';
-import { getIO } from '../sockets/socketServer';
+import { workOrderRepository } from '../repositories/workOrderRepository.pg';
+import { io } from '../sockets/socketServer'; // Importa el websocket global
 
-class WorkOrderService {
+export class WorkOrderService {
 
-    // ── Crear orden de trabajo ────────────────────────────
-    async createOrder(data: any, companyId: number, creadoPorId: number) {
-        const { titulo, descripcion, prioridad, fechaLimite } = data;
-
-        // TODO 1: Validar que titulo y descripcion no estén vacíos
-        // Pista: usa BadRequest("mensaje") como en los servicios de usuario
-        // if (!titulo || !descripcion) throw BadRequest(...)
-
-        // TODO 2: Auto-generar el número de orden con formato ORD-YYYY-XXX
-        // Pista: Date.now() o new Date().getFullYear() + Math.random()
-        // const numeroOrden = ...
-
-        // TODO 3: Crear la orden en BD a través del repositorio
-        // Recuerda pasar: titulo, descripcion, prioridad, fechaLimite,
-        // numeroOrden, companyId, creadoPorId
-        // const order = await workOrderRepository.create({...})
-
-        // TODO 4: Retornar con responseBuilder
-        // return responseBuilder("Orden creada", order)
+    // TODO 1: Implementar createOrder()
+    // 💡 Pasos que debes codificar:
+    // 1. Validar que data.title y data.description no estén vacíos.
+    // 2. data.companyId DEBE ser el companyId del reqUser (para aislar datos).
+    // 3. Llamar a workOrderRepository.create(data).
+    // 4. Conectar WebSockets: io.to(`company_${data.companyId}`).emit('order:created', newOrder)
+    // 5. Retornar la orden creada.
+    async createOrder(data: any, reqUser: any) {
+        // Tu código aquí
     }
 
-    // ── Listar órdenes de la empresa ──────────────────────
-    async getCompanyOrders(companyId: number) {
-        // TODO: llama al repositorio y retorna los resultados
-        // Si no hay órdenes, ¿deberías lanzar NotFound o retornar []?
-        // Recuerda lo que aprendiste en la Fase 5 con getAllEmployees
+    // TODO 2: Implementar getCompanyOrders()
+    // Simplemente retorna workOrderRepository.findByCompanyId(reqUser.companyId)
+    async getCompanyOrders(reqUser: any) {
+        // Tu código aquí
     }
 
-    // ── Obtener mis órdenes (técnico) ─────────────────────
-    async getMyOrders(tecnicoId: number, companyId: number) {
-        // TODO: llama al repositorio con findByTecnico
-    }
-
-    // ── Asignar técnico a una orden ───────────────────────
-    async assignTechnician(orderId: number, tecnicoId: number, companyId: number) {
-        // TODO 1: Verificar que la orden existe (usa findById del repositorio)
-        // Si no existe → NotFound
-
-        // TODO 2: Asignar en BD
-        // const updated = await workOrderRepository.assignTechnician(...)
-
-        // TODO 3: Emitir evento WebSocket al técnico asignado
-        // El evento debe llegar SOLO al técnico (no a la sala de la empresa)
-        // Pero como el técnico está en la sala de su empresa, emite a la sala
-        // y el frontend filtrará si el evento es para él
-        try {
-            // getIO().to(`company_${companyId}`).emit('order:assigned', updated)
-        } catch {
-            console.warn('⚠️ WebSocket no disponible');
-        }
-
-        // TODO 4: retornar responseBuilder
-    }
-
-    // ── Cambiar estado de una orden ───────────────────────
-    async updateStatus(orderId: number, estado: string, companyId: number) {
-        // TODO 1: Validar que el estado es uno de los permitidos
-        // ['pendiente', 'en_progreso', 'completada', 'cancelada']
-
-        // TODO 2: Actualizar en BD
-
-        // TODO 3: Emitir 'order:status_changed' a la sala de la empresa
-
-        // TODO 4: retornar responseBuilder
-    }
-
-    // ── Eliminar (cancelar) orden ─────────────────────────
-    async deleteOrder(orderId: number) {
-        // TODO: verificar que existe, eliminar, retornar respuesta
+    // TODO 3: Implementar completeOrder(orderId, reqUser)
+    // 💡 Pasos:
+    // 1. Llamar al repo: updateStatus(orderId, reqUser.companyId, 'completada').
+    // 2. Emitir websocket: io.to(`company_${reqUser.companyId}`).emit('order:completed', orderId).
+    // (En Fase 8, aquí también llamaremos a gamificationService para dar puntos).
+    async completeOrder(orderId: number, reqUser: any) {
+        // Tu código aquí
     }
 }
 
-export default new WorkOrderService();
+export const workOrderService = new WorkOrderService();
 ```
 
 ---
 
-## Preguntas de Examen
-
-1. ¿Por qué el emit de WebSocket está en el SERVICIO y no en el CONTROLLER ni en el REPOSITORIO?
-2. ¿Qué diferencia hay entre `order:assigned` (evento para asignación) y `employee:updated` (que ya implementaste)?
-3. Si el repositorio lanza una excepción, ¿el emit de WS se ejecuta o no? ¿Por qué? (Pista: revisa el orden de las líneas)
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. ¿Por qué extraemos el `companyId` del objeto `reqUser` (token JWT) y no confiamos en que el frontend lo mande en `req.body.companyId`?
+2. La orden 45 se actualizó. ¿A quién le emitimos el Socket? `io.emit()` o `io.to('company_X').emit()`?

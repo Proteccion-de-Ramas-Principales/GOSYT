@@ -89,7 +89,7 @@ Esta es la fase central de GOSYT — el core del negocio:
 ```
 backend/src/
 ├── models/
-│   ├── pg/
+│   ├── postgreSQL/
 │   │   ├── WorkOrder.pg.ts      ← modelo de la orden (ya referenciado en repos)
 │   │   └── Evidence.pg.ts       ← url de la foto + referencia a orden
 │   └── mongo/

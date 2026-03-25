@@ -1,111 +1,93 @@
-# Guía 04 — Frontend: Página de Órdenes
+# 04 — Frontend: UI de Órdenes y React hooks (Fase 6)
 
-## CONCEPTO: Patrón de páginas en GOSYT
-
-Las páginas de GOSYT siguen este patrón de 3 capas:
-
-```
-1. DATOS   → useAuthApi o useOrdersApi (hook que hace fetch al backend)
-2. ESTADO  → useState / useContext para guardar los datos en memoria
-3. VISTA   → JSX que renderiza los datos del estado
-```
-
-Mira cómo ya lo hiciste en `ViewEmployees.tsx`:
-- El hook `useAuthApi` trae los empleados
-- `employees` viene del contexto (`useAuth`)
-- El JSX mapea el array y muestra cada tarjeta
-
-El patrón es exactamente el mismo para órdenes.
+## 🧠 El Concepto: ¿Cómo se conecta al sistema?
+Llegamos al final del circuito: **El Frontend**.
+React no puede pedirle a la base de datos la orden 45. Tiene que usar un Hook (`useOrders.ts`) que hace peticiones HTTP a la ruta que acabamos de crear en el paso 03.
+Además, este Frontend necesita "escuchar" la radio de Socket.io por si el jefe (desde su casa) le asigna una nueva orden al técnico.
 
 ---
 
-## CONCEPTO: Render condicional por rol
+## 🛠️ Esqueleto para la Práctica
 
-El owner/jefe ve TODAS las órdenes. El técnico solo ve las suyas.
-En React esto se logra con un condicional:
+### 1. El Hook `useOrders.ts`
+Crea este archivo en `frontend/src/hooks/`.
 
 ```typescript
-const { user } = useAuth();
-const esTecnico = user?.role === 'tecnico';
+import { useState, useEffect } from 'react';
+import { api } from '../services/api'; 
+// TODO Asegúrate de que importas también tu variable 'socket' global.
 
-// En el useEffect:
-if (esTecnico) {
-    // GET /gosyt/orders/my
-} else {
-    // GET /gosyt/orders/company/:companyId
-}
+export const useOrders = () => {
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    // TODO 1: Cargar la lista inicial al montar (useEffect)
+    // api.get('/orders').then(data => setOrders(data));
+
+    // TODO 2: Escuchar el nuevo Web Socket
+    // 💡 Cuando el server emita 'order:created', agregarla al estado de orders.
+    // socket.on('order:created', (newOrder) => { ... })
+    // IMPORTANTE: En el return del useEffect(), haz socket.off('order:created') para no duplicar.
+
+    // TODO 3: Función createOrder(data) que haga api.post('/orders', data)
+    const createOrder = async (data) => {
+        // Tu código aquí
+    }
+
+    // TODO 4: Función completeOrder(id) que haga api.patch(`/orders/${id}/complete`)
+    const completeOrder = async (id) => {
+        // Tu código aquí
+    }
+
+    return { orders, loading, createOrder, completeOrder };
+};
 ```
 
 ---
 
-## ESQUELETO — Tu tarea es completar los // TODO
-
-Crea: `frontend/src/pages/dashboard/WorkOrdersPage.tsx`
+### 2. El Componente Visual
+Crea `OrdersPage.tsx` en `frontend/src/pages/dashboard/`.
 
 ```tsx
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContexts';
-// TODO: importa el hook que usarás para las llamadas HTTP
-// Pista: crea useOrdersApi.ts similar a useAuthApi.ts
+import { useOrders } from '../../hooks/useOrders';
 
-const WorkOrdersPage: React.FC = () => {
-    const { user, company } = useAuth();
+export const OrdersPage = () => {
+    // TODO 1: Desestructurar el array orders de tu Hook
+    const { orders, loading, completeOrder } = useOrders();
 
-    // TODO 1: Estado para guardar el array de órdenes
-    // Pista: useState<any[]>([])
-
-    // TODO 2: Estado para loading y error
-    // Pista: mira cómo ViewEmployees maneja estos estados
-
-    const esTecnico = user?.role === 'tecnico';
-
-    // TODO 3: useEffect que carga las órdenes al montar el componente
-    // Si esTecnico → llama a GET /orders/my
-    // Si no → llama a GET /orders/company/:companyId
-    // Pista: igual al useEffect de carga de empleados
-
-    // TODO 4: Mientras carga, mostrar un spinner o "Cargando..."
-    // if (loading) return <div>Cargando...</div>
+    if (loading) return <div>Cargando Caja de Órdenes...</div>;
 
     return (
-        <div>
-            <h1>Órdenes de Trabajo</h1>
-
-            {/* TODO 5: Si es owner o jefe, mostrar botón "Crear Orden" */}
-
-            {/* TODO 6: Mapear el array de órdenes y mostrar una tarjeta por cada una */}
-            {/* Cada tarjeta debe mostrar: titulo, estado, prioridad, técnico asignado */}
-            {/* El estado puede tener un color diferente (verde=completada, amarillo=en_progreso) */}
+        <div className="p-4">
+            <h1 className="text-xl font-bold">Listado de Órdenes de Trabajo</h1>
+            
+            {/* TODO 2: Hacer un .map sobre `orders` */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                {orders.map((order) => (
+                    <div key={order.id} className="border p-4 shadow rounded bg-white">
+                        <h2 className="font-semibold">{order.title}</h2>
+                        <p className="text-sm text-gray-600">{order.status}</p>
+                        
+                        {/* 💡 Exclusivo para técnicos: Botón de completar */}
+                        {order.status !== 'completada' && (
+                            <button 
+                                onClick={() => completeOrder(order.id)}
+                                className="mt-2 bg-green-500 text-white px-2 py-1 rounded"
+                            >
+                                Marcar Completada
+                            </button>
+                        )}
+                    </div>
+                ))}
+            </div>
+            
         </div>
     );
 };
-
-export default WorkOrdersPage;
 ```
 
 ---
 
-## Pasos para conectar la página
-
-Una vez tengas la página lista:
-
-1. **Agregar al router en `App.tsx`:**
-```tsx
-<Route path="/dashboard/orders" element={<WorkOrdersPage />} />
-```
-
-2. **Agregar al Sidebar:**
-```tsx
-<NavLink to="/dashboard/orders">Órdenes</NavLink>
-```
-
-3. **Proteger con PrivateRoute** (ya funcionará automáticamente si App.tsx la envuelve)
-
----
-
-## Preguntas de Examen
-
-1. ¿Por qué el técnico no debe poder llamar a `GET /orders/company/:id`? ¿Qué pasaría si lo dejamos?
-2. El estado de una orden tiene colores diferentes. ¿Cómo harías eso en React sin repetir clases CSS?
-   *(Pista: template literal con condicional o un objeto de mapeo)*
-3. ¿Cuándo usarías `useContext` vs `useState` local para guardar las órdenes?
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. El jefe crea la orden número "50" desde su PC en su oficina. El técnico está navegando en la app desde su celular en la calle. Automáticamente, aparece la tarjeta "50" en el celular del técnico sin que él recargue la página. **¿Qué dos archivos (Back y Front) hicieron posible esta magia?**
+2. Si cometes el error de olvidar poner `socket.off('order:created')` en el `useEffect` cleanup. ¿Qué pasaría en tu frontend si el usuario navega a 5 páginas diferentes y luego alguien crea 1 orden?

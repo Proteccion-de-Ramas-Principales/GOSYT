@@ -1,197 +1,83 @@
-# 04 — Frontend: IA y Analítica (Fase 7)
+# 04 — Frontend: Dashboard Analítico con Charts (Fase 7)
 
-## Arquitectura del Frontend
+## 🧠 El Concepto: ¿Cómo se conecta al sistema?
+React consumirá el JSON del Backend y usará la librería `recharts` para pintar gráficos 📈.
+Para la IA, crearemos un mini-chat `<AiChatPanel />` que funciona en tiempo real con un Skeleton Loader para que el usuario sepa que GPT está "Pensando".
 
-```
-Dashboard del Owner
-    ├── /dashboard/analytics     ← Página principal con KPIs y gráficos
-    └── /dashboard/ai-chat       ← Chat con el asistente IA
+```bash
+# En el frontend instala:
+npm install recharts react-markdown
 ```
 
 ---
 
-## Hook: `useAnalytics.ts`
+## 🛠️ Esqueleto para la Práctica
 
-### 📄 `frontend/src/hooks/useAnalytics.ts`
+### 1. El Hook Analítico (`frontend/src/hooks/useAnalytics.ts`)
 
 ```typescript
 import { useState, useEffect } from 'react';
-// TODO: Importar useAuthApi (ya existe)
-// TODO: Importar useAuth (para obtener company)
+import { api } from '../services/api';
 
 export const useAnalytics = () => {
-
-    // TODO: Estado para los KPIs
-    // const [kpis, setKpis] = useState(null);
-    // const [alerts, setAlerts] = useState([]);
-    // const [period, setPeriod] = useState<'week'|'month'|'year'>('week');
-    // const [loading, setLoading] = useState(true);
-
-    // TODO: Función fetchKpis(period)
-    // Llama a GET /analytics/kpis?period={period}
-    // Actualiza el estado de kpis
-
-    // TODO: Función fetchAlerts()
-    // Llama a GET /analytics/alerts
-    // Actualiza el estado de alerts
-
-    // TODO: Función markAsRead(alertId)
-    // Llama a PATCH /analytics/alerts/{alertId}/read
-    // Filtra la alerta del estado local para que desaparezca del panel
-
-    // TODO: useEffect que llama fetchKpis(period) y fetchAlerts() al montar
-    // Cada vez que period cambie → re-fetch de KPIs
-
-    // TODO: Escuchar el evento WebSocket 'alert:new'
-    // Cuando llegue → agregar la nueva alerta al estado (sin recargar)
-
-    return { kpis, alerts, period, setPeriod, loading, markAsRead };
+    // TODO 1: Cargar KPIs al iniciar (useEffect -> api.get('/analytics/kpis'))
+    
+    // TODO 2: Función askAi(prompt: string)
+    // - Setter loadingAi(true)
+    // - result = api.post('/analytics/ai/chat', { prompt })
+    // - Retornar respuesta y setter loadingAi(false)
 };
 ```
 
 ---
 
-## Hook: `useAiChat.ts`
+### 2. Panel Principal Analítico (`frontend/src/pages/dashboard/AnalyticsDashboard.tsx`)
 
-### 📄 `frontend/src/hooks/useAiChat.ts`
+```tsx
+import { useAnalytics } from '../../hooks/useAnalytics';
+// TODO Importar Gráficos de 'Recharts' (Ej: LineChart, BarChart)
 
-```typescript
-// TODO: Estado messages: Array<{ role: 'user'|'assistant', content: string }>
-// TODO: Estado isLoading: boolean (mientras la IA responde)
+export const AnalyticsDashboard = () => {
+    const { kpis, loading, askAi, loadingAi } = useAnalytics();
 
-// TODO: Función sendMessage(text: string)
-// 1. Agregar { role: 'user', content: text } al array de messages
-// 2. setIsLoading(true)
-// 3. Llamar a POST /ai/query con { message: text }
-// 4. Agregar { role: 'assistant', content: response } al array
-// 5. setIsLoading(false)
+    if (loading) return <div>Cargando el cerebro de GOSYT...</div>;
 
-// TODO: Función clearHistory()
-// Limpiar el array de messages localmente (sin borrar de BD)
+    return (
+        <div className="p-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            {/* LADO IZQUIERDO: KPIs Duros */}
+            <div className="lg:col-span-2 space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* TODO 1: Crear KpiCards (Cajas pequeñas con números grandes) */}
+                    {/* <KpiCard title="Órdenes Mensuales" value={kpis.totalMonth} /> */}
+                </div>
+                
+                <div className="bg-white p-4 rounded shadow h-64">
+                    {/* TODO 2: Implementar un BarChart de Recharts con la carga por Técnico */}
+                </div>
+            </div>
 
-export const useAiChat = () => {
-    // TODO: implementar
-    return { messages, isLoading, sendMessage, clearHistory };
+            {/* LADO DERECHO: Asistente IA de GOSYT */}
+            <div className="bg-indigo-50 border border-indigo-200 p-4 rounded shadow flex flex-col">
+                <h3 className="font-bold text-indigo-800">✨ GOSYT Assistant</h3>
+                
+                <div className="flex-1 overflow-y-auto mb-4 bg-white p-2 rounded text-sm">
+                    {/* TODO 3: Mostrar respuesta de la IA (Usa react-markdown para formato lindo) */}
+                    {loadingAi ? '🧠 Analizando datos...' : (aiResponse || 'Hazme una pregunta sobre tu rendimiento...')}
+                </div>
+
+                {/* TODO 4: Input para preguntar a la IA */}
+                <input type="text" placeholder="Ej. ¿Qué técnico está rindiendo menos?" />
+                <button>Preguntar</button>
+            </div>
+            
+        </div>
+    );
 };
 ```
 
 ---
 
-## Componentes de la Página de Analytics
-
-### 📄 `frontend/src/components/dashboard/KpiCard.tsx`
-
-```tsx
-// TODO: Props: { label: string, value: string|number, icon: string, trend?: number }
-// Mostrar una tarjeta con:
-// - Icono
-// - Valor principal (bold, grande)
-// - Label descriptivo
-// - trend: si es positivo → flecha verde ↑, si negativo → flecha roja ↓
-
-// Ejemplo visual:
-// ┌─────────────────────┐
-// │ 📋  24             │
-// │ Órdenes esta semana │
-// │ ↑ +12% vs anterior │
-// └─────────────────────┘
-```
-
-### 📄 `frontend/src/components/dashboard/OrdersChart.tsx`
-
-```tsx
-// TODO: Props: { data: Array<{ date: string, count: number }> }
-// Usar Recharts: <AreaChart> o <BarChart>
-// Eje X: fechas (últimos 7 días)
-// Eje Y: número de órdenes
-// Color del área: el color primario del tema de GOSYT
-```
-
-### 📄 `frontend/src/components/dashboard/TechnicianLoadBar.tsx`
-
-```tsx
-// TODO: Props: { technicians: Array<{ name: string, activeOrders: number, maxOrders: number }> }
-// Mostrar barras de progreso por técnico
-// Si activeOrders > 5 → barra en color rojo (sobrecargado)
-// Si 3-5 → amarillo (cargado)
-// Si < 3 → verde (disponible)
-```
-
-### 📄 `frontend/src/components/dashboard/AlertBanner.tsx`
-
-```tsx
-// TODO: Props: { alerts: Alert[], onMarkRead: (id: number) => void }
-// Mostrar panel de alertas activas
-// Cada alerta tiene botón "Marcar como leída" → llama onMarkRead
-// Si no hay alertas → mostrar estado vacío con mensaje positivo
-```
-
----
-
-## Página Principal: `AnalyticsDashboard.tsx`
-
-### 📄 `frontend/src/pages/dashboard/AnalyticsDashboard.tsx`
-
-```tsx
-// TODO: Usar el hook useAnalytics
-
-// Estructura de la página:
-// 1. Fila superior: Selector de período (Semana / Mes / Año)
-// 2. Grid de KpiCards (4 tarjetas: total, pendientes, completadas, tiempo promedio)
-// 3. Gráfico de órdenes por día (OrdersChart)
-// 4. Dos columnas: TechnicianLoadBar | AlertBanner
-```
-
-## Página: `ChatAI.tsx`
-
-### 📄 `frontend/src/pages/dashboard/ChatAI.tsx`
-
-```tsx
-// TODO: Usar el hook useAiChat
-
-// Estructura:
-// - Lista de mensajes (user → derecha, assistant → izquierda)
-// - Cada mensaje de assistant usa <ReactMarkdown> para renderizar
-// - Input de texto + botón Enviar
-// - Mientras isLoading → mostrar indicador de "escribiendo..."
-// - Botón "Limpiar historial" en la esquina superior
-```
-
----
-
-## Tests del Frontend
-
-### 📄 `frontend/src/__tests__/hooks/useAiChat.test.ts`
-
-```typescript
-// TODO: Mock de useAuthApi
-// Test 1: sendMessage agrega mensaje del usuario inmediatamente al array
-// Test 2: sendMessage agrega respuesta de la IA después del await
-// Test 3: isLoading es true mientras espera respuesta
-// Test 4: clearHistory vacía el array de messages
-```
-
-### 📄 `cypress/e2e/analytics.cy.ts` (E2E)
-
-```typescript
-// TODO:
-// Test 1: Owner puede ver la página /dashboard/analytics después de login
-// Test 2: Al cambiar el período a 'month', los KPIs cambian
-// Test 3: El chat de IA recibe respuesta al enviar pregunta
-// Test 4: Una alerta desaparece del panel al hacer clic en "Marcar como leída"
-```
-
----
-
-## Checklist de Implementación
-
-- [ ] Instalar `recharts` y `react-markdown` en frontend: `npm install recharts react-markdown`
-- [ ] Crear `useAnalytics.ts`
-- [ ] Crear `useAiChat.ts`
-- [ ] Crear componentes: `KpiCard`, `OrdersChart`, `TechnicianLoadBar`, `AlertBanner`
-- [ ] Crear página `AnalyticsDashboard.tsx`
-- [ ] Crear página `ChatAI.tsx`
-- [ ] Agregar rutas en el router de React (`/dashboard/analytics`, `/dashboard/ai-chat`)
-- [ ] Agregar links en el menú lateral del dashboard
-- [ ] Escuchar `alert:new` por Socket.io en `useAnalytics`
-- [ ] Escribir tests de hooks y E2E con Cypress
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. Si un dueño pregunta a su asistente: "¿Cuál es mi contraseña?", por qué nuestra IA diseñada en el backend nunca le podrá responder eso (fíjate en el Contexto construido en el Backend Guía 02).
+2. ¿Por qué usamos `react-markdown` para renderizar la respuesta de OpenAI en lugar de simplemente hacer `<p>{aiResponse}</p>`?

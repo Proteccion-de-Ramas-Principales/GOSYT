@@ -1,164 +1,74 @@
-# 02 — Servicio: IA y Analítica (Fase 7)
+# 02 — Backend: Servicios de Analítica e IA (Fase 7)
 
-## Concepto
-
-En esta fase tienes **2 servicios** separados:
-
-| Servicio | Responsabilidad |
-|----------|----------------|
-| `ai.service.ts` | Comunicarse con OpenAI + inyectar contexto de la empresa |
-| `analytics.service.ts` | Calcular KPIs + detectar anomalías + lanzar alertas |
-
-**Regla:** El servicio NO sabe nada de Express (no toca `req` ni `res`). 
-Solo recibe datos puros y retorna datos puros.
+## 🧠 El Concepto: ¿Cómo se conecta al sistema?
+Estos servicios son los **Analistas de Datos**.
+1. **AnalyticsService**: Suma, promedia y cruza datos (Cuántas órdenes completadas hoy, qué técnico tiene más carga).
+2. **AiService**: Toma esos números planos, los convierte a texto plano (Prompt) y se lo manda a la API de OpenAI para que devuelva una conclusión en lenguaje humano.
 
 ---
 
-## Servicio 1: `ai.service.ts`
+## 🛠️ Esqueleto para la Práctica
 
-### 📄 `backend/src/services/ai.service.ts`
+```bash
+# TODO: Recuerda instalar el SDK oficial en Backend
+npm install openai
+```
+
+### 1. Servicio Analítico (`backend/src/services/analytics.service.ts`)
+
+```typescript
+import { WorkOrderPg } from '../models/pg/WorkOrder.pg';
+import { UserPg } from '../models/pg/User.pg';
+
+export class AnalyticsService {
+    
+    // TODO 1: getDashboardKpis()
+    // 💡 Implementa lógica para:
+    // - Consultas count() de WorkOrders (pendientes vs completadas)
+    // - Consultas count() de Técnicos activos
+    async getDashboardKpis(companyId: number) {
+        // Tu código aquí
+    }
+
+    // TODO 2: (Para el futuro) detectAnomalies()
+    // Si Juan promedio hace 5 órdenes al día, y lleva 3 días haciendo 0, disparar alerta.
+}
+
+export const analyticsService = new AnalyticsService();
+```
+
+---
+
+### 2. Servicio de Inteligencia Artificial (`backend/src/services/ai.service.ts`)
 
 ```typescript
 import OpenAI from 'openai';
-// TODO: Importar el repositorio de analytics (para construir contexto)
-// TODO: Importar AiQueryModel (para guardar el historial)
+import { analyticsService } from './analytics.service';
+import { AiQueryModel } from '../models/mongo/AiQuery';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+export class AiService {
+    // Inicializa el SDK de OpenAI leyendo la .env
+    private openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-class AiService {
-
-    // TODO: Método buildContext(companyId: number): Promise<string>
-    // Responsabilidad: consultar la BD y construir el "sistema prompt" con datos reales
-    // Qué debe incluir el contexto:
-    //   - Nombre de la empresa
-    //   - Total de órdenes esta semana (pendientes, en progreso, completadas)
-    //   - Nombre y número de órdenes de los técnicos más cargados
-    //   - Alertas activas
-    // Retorna un string con toda esta información formateada
-
-    // TODO: Método query(companyId: number, userId: number, userMessage: string): Promise<string>
-    // Pasos:
-    //   1. Llamar a buildContext(companyId)
-    //   2. Llamar a openai.chat.completions.create() con:
-    //      - model: process.env.OPENAI_MODEL || 'gpt-4o-mini'
-    //      - messages: [
-    //          { role: 'system', content: contexto },
-    //          { role: 'user', content: userMessage }
-    //        ]
-    //   3. Extraer la respuesta del modelo (choices[0].message.content)
-    //   4. Guardar en AiQueryModel el par pregunta-respuesta con tokensUsed
-    //   5. Retornar la respuesta como string
-
-    // TODO: Método getHistory(companyId: number, userId: number): Promise<AiQuery[]>
-    // Obtiene las últimas 20 preguntas del usuario en esa empresa
+    // TODO 1: Implementar askAssistant()
+    // 💡 Pasos:
+    // 1. Llama a analyticsService.getDashboardKpis(companyId) para tener "El Contexto Real".
+    // 2. Construye un super Prompt: 
+    //    `Actúa como analista de GOSYT. Estos son mis datos: ${JSON.stringify(kpis)}. El usuario pregunta: ${pregunta}`
+    // 3. const response = await this.openai.chat.completions.create({ model: 'gpt-4o-mini', messages: [...] })
+    // 4. Guarda la query en AiQueryModel() de Mongoose para cobrar/historial.
+    // 5. Retorna response.choices[0].message.content
+    
+    async askAssistant(companyId: number, userId: number, userPrompt: string) {
+        // Tu código aquí
+    }
 }
 
-const aiService = new AiService();
-export default aiService;
+export const aiService = new AiService();
 ```
 
 ---
 
-## Servicio 2: `analytics.service.ts`
-
-### 📄 `backend/src/services/analytics.service.ts`
-
-```typescript
-// TODO: Importar analyticsRepository
-// TODO: Importar AlertPg
-// TODO: Importar getIO (para emitir alertas por WebSocket)
-
-class AnalyticsService {
-
-    // TODO: Método getKpis(companyId: number, period: 'week'|'month'|'year')
-    // Retorna un objeto con:
-    // {
-    //   totalOrders: number,
-    //   pendingOrders: number,
-    //   completedOrders: number,
-    //   avgResolutionTime: number,  ← en horas
-    //   technicianLoad: Array<{ name, activeOrders }>,
-    //   ordersByDay: Array<{ date, count }>
-    // }
-
-    // TODO: Método detectOverload(companyId: number): Promise<void>
-    // Lógica:
-    //   1. Obtener técnicos con más de 5 órdenes activas
-    //   2. Por cada técnico sobrecargado:
-    //      a. Verificar que no se creó ya una alerta hoy para ese técnico
-    //      b. createAlert({ tipo: 'sobrecarga', severidad: 'alta', ... })
-    //      c. Emitir por Socket: getIO().to(`company_${companyId}`).emit('alert:new', alerta)
-
-    // TODO: Método getAlerts(companyId: number): Promise<Alert[]>
-    // Retorna las alertas de los últimos 7 días sin leer
-
-    // TODO: Método markAlertRead(alertId: number): Promise<void>
-}
-
-const analyticsService = new AnalyticsService();
-export default analyticsService;
-```
-
----
-
-## Job: `predictionJob.ts`
-
-### 📄 `backend/src/jobs/predictionJob.ts`
-
-```typescript
-import cron from 'node-cron';
-// TODO: Importar analyticsService
-
-// TODO: Configurar el cron job para correr cada 6 horas:
-// cron.schedule('0 */6 * * *', async () => {
-//     // 1. Obtener todas las empresas activas (con suscripción active)
-//     // 2. Para cada empresa: await analyticsService.detectOverload(company.id)
-//     console.log('🔮 Predicción de sobrecargas ejecutada');
-// });
-
-// TODO: Exportar la función de inicialización del job
-// para llamarla desde el index.ts principal
-```
-
-> **Formato del cron** `'0 */6 * * *'` significa: cada 6 horas, al minuto 0
-> Para pruebas en desarrollo usa `'*/30 * * * * *'` (cada 30 segundos)
-
----
-
-## Tests de los Servicios
-
-### 📄 `backend/src/__tests__/unit/ai.service.test.ts`
-
-```typescript
-// TODO: Mock de openai (jest.mock('openai'))
-// TODO: Mock de analyticsRepository
-
-// Test 1: buildContext debe incluir el nombre de la empresa
-// Test 2: query debe guardar en AiQueryModel si la respuesta llega
-// Test 3: query debe lanzar error si OPENAI_API_KEY no está definida
-// Test 4: getHistory retorna array vacío si el usuario no tiene preguntas
-```
-
-### 📄 `backend/src/__tests__/unit/analytics.service.test.ts`
-
-```typescript
-// TODO: Mock de analyticsRepository 
-// Mock: 1 técnico con 6 órdenes activas, 1 con 3 órdenes
-
-// Test 1: getKpis retorna objeto con todas las claves esperadas
-// Test 2: detectOverload crea AlertPg cuando hay técnico con > 5 órdenes
-// Test 3: detectOverload NO crea alerta duplicada si ya existe una hoy
-// Test 4: detectOverload emite 'alert:new' por Socket.io si crea alerta
-```
-
----
-
-## Checklist de Implementación
-
-- [ ] Crear `ai.service.ts`
-- [ ] Crear `analytics.service.ts`
-- [ ] Crear `jobs/predictionJob.ts`
-- [ ] Conectar el job en `backend/src/index.ts` (importar y llamar en el arranque)
-- [ ] Agregar `OPENAI_API_KEY` y `OPENAI_MODEL` al `.env`
-- [ ] Instalar dependencias: `npm install openai node-cron`
-- [ ] Escribir tests unitarios
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. Si usamos a OpenAI cada vez que el dueño entra al Dashboard, nuestra factura será millonaria y GOSYT será lentísimo. **¿Cómo haces para que el Resumen Semanal por IA no mate el servidor de node ni tu billetera?**
+2. Si la IA alucina y responde "Deberías despedir a Juan", ¿cómo limitas a la IA para que solo hable de los KPIs numéricos y mantenga un tono profesional?

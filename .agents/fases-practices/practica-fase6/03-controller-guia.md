@@ -1,108 +1,43 @@
-# Guía 03 — Controller y Rutas de Órdenes
+# 03 — Backend: Controlador y Rutas de Órdenes (Fase 6)
 
-## CONCEPTO: ¿Cuál es la diferencia entre Controller y Service?
-
-```
-Request HTTP → CONTROLLER → SERVICE → Repository → BD
-               (recibe req)  (lógica)
-```
-
-El controller:
-- Extrae datos de `req.body`, `req.params`, `req.user`
-- Llama al servicio
-- Devuelve la respuesta con `res.status().json()`
-- NUNCA tiene lógica de negocio
-
-Mira cómo ya lo hiciste en `user.controller.ts`:
-```typescript
-async updateUser(req, res, next) {
-    try {
-        const id = Number(req.params.id);   // extrae del URL
-        const data = req.body;               // extrae del body
-        const file = req.file;               // extrae el archivo
-        const currentUser = (req as any).user; // extrae del token JWT
-
-        const result = await userServicePg.updateEmployee(id, data, file, currentUser);
-        res.status(200).json(result);
-    } catch (error) {
-        next(error);  // delega el error al middleware de errores
-    }
-}
-```
+## 🧠 El Concepto: ¿Cómo se conecta al sistema?
+Subimos a la capa más superficial del servidor. El **Controller** es la Puerta HTTP.
+El Frontend hace un `POST /orders`, express lo intercepta y llama a este archivo.
+Su trabajo es tomar el JSON (`req.body`), decirle al Servicio que trabaje, y devolver un código HTTP (`201` o `200`).
 
 ---
 
-## ESQUELETO Controller — Tu tarea es completar los // TODO
+## 🛠️ Esqueleto para la Práctica
 
-Crea: `backend/src/controllers/workOrder.controller.ts`
+Crea el archivo `workOrder.controller.ts` dentro de `backend/src/controllers/`. Completa los `// TODO:`
 
 ```typescript
-import { Request, Response, NextFunction } from 'express';
-import workOrderService from '../services/workOrder.service.postg';
+import { Request, Response } from 'express';
+import { workOrderService } from '../services/workOrder.service';
 
-class WorkOrderController {
+export class WorkOrderController {
 
-    // POST /gosyt/orders
-    async createOrder(req: Request, res: Response, next: NextFunction) {
-        try {
-            // TODO: extraer data de req.body
-            // TODO: extraer companyId del token (req as any).user.companyId
-            // TODO: extraer creadoPorId del token (req as any).user.id
-            // TODO: llamar al servicio y responder con 201
-        } catch (error) {
-            next(error);
-        }
+    // TODO 1: Implementar createOrder()
+    // 💡 Pasos:
+    // 1. Usar try/catch.
+    // 2. const order = await workOrderService.createOrder(req.body, req.user);
+    // 3. Responder con HTTP 201 (Created) y el JSON { message: 'Orden creada', order }
+    // 4. En el catch, consologuear el error y responder HTTP 500.
+    async createOrder(req: Request, res: Response) {
+        // Tu código aquí
     }
 
-    // GET /gosyt/orders/company/:companyId
-    async getCompanyOrders(req: Request, res: Response, next: NextFunction) {
-        try {
-            // TODO: extraer companyId de req.params y convertir a number
-            // TODO: llamar al servicio y responder con 200
-        } catch (error) {
-            next(error);
-        }
+    // TODO 2: Implementar getOrders()
+    // 💡 Llama al servicio getCompanyOrders y envíalo con HTTP 200
+    async getOrders(req: Request, res: Response) {
+        // Tu código aquí
     }
 
-    // GET /gosyt/orders/my
-    async getMyOrders(req: Request, res: Response, next: NextFunction) {
-        try {
-            // TODO: extraer tecnicoId y companyId del token JWT
-            // TODO: llamar al servicio y responder con 200
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    // PATCH /gosyt/orders/:id/assign
-    async assignTechnician(req: Request, res: Response, next: NextFunction) {
-        try {
-            // TODO: extraer orderId de params y tecnicoId del body
-            // TODO: extraer companyId del token
-            // TODO: llamar al servicio y responder con 200
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    // PATCH /gosyt/orders/:id/status
-    async updateStatus(req: Request, res: Response, next: NextFunction) {
-        try {
-            // TODO: extraer orderId de params y estado del body
-            // TODO: extraer companyId del token
-            // TODO: llamar al servicio y responder con 200
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    // DELETE /gosyt/orders/:id
-    async deleteOrder(req: Request, res: Response, next: NextFunction) {
-        try {
-            // TODO: extraer orderId de params y llamar al servicio
-        } catch (error) {
-            next(error);
-        }
+    // TODO 3: Implementar completeOrder()
+    // 💡 Extrae el req.params.id (Ojo, conviértelo a número con parseInt)
+    // 💡 Llama al servicio completeOrder(id, req.user)
+    async completeOrder(req: Request, res: Response) {
+        // Tu código aquí
     }
 }
 
@@ -111,46 +46,34 @@ export const workOrderController = new WorkOrderController();
 
 ---
 
-## ESQUELETO Rutas — Tu tarea es completar los // TODO
+## 2. Inyectar Rutas y Middlewares
 
-Crea: `backend/src/routes/workOrder.routes.ts`
+Crea el archivo `workOrder.routes.ts` dentro de `backend/src/routes/`.
 
 ```typescript
-import express from 'express';
-import { AuthenticateToken, VerifyRole } from '../middlewares/authMiddleware';
-import { checkSubscription } from '../middlewares/checkSubsCription';
+import { Router } from 'express';
 import { workOrderController } from '../controllers/workOrder.controller';
+// TODO Importar AuthenticateToken y VerifyRole
 
-const routerOrders = express.Router();
+const router = Router();
 
-// TODO: mapear cada ruta al método correspondiente del controller
-// Sigue el patrón de user.routes.ts con AuthenticateToken + checkSubscription + VerifyRole
+// TODO: Todas estas rutas deben estar protegidas por AuthenticateToken
+// router.use(AuthenticateToken);
 
-// POST /gosyt/orders  → solo owner y jefe pueden crear
-// ...
+// TODO 1: Ruta POST '/' -> Llama a createOrder. 
+// Solo Dueños y Jefes pueden crear (Usa VerifyRole).
 
-// GET /gosyt/orders/my → solo técnicos ven sus propias órdenes
-// ...
+// TODO 2: Ruta GET '/' -> Llama a getOrders.
+// Todos los roles ('Dueño', 'Jefe', 'Empleado', 'Técnico') pueden listar.
 
-// GET /gosyt/orders/company/:companyId → owner y jefe ven todas
-// ...
+// TODO 3: Ruta PATCH '/:id/complete' -> Llama a completeOrder.
+// Solo puede ser llamado por Técnicos.
 
-// PATCH /gosyt/orders/:id/assign → solo owner y jefe
-// ...
-
-// PATCH /gosyt/orders/:id/status → todos los roles
-// ...
-
-// DELETE /gosyt/orders/:id → solo owner
-// ...
-
-export default routerOrders;
+export default router;
 ```
 
 ---
 
-## Preguntas de Examen
-
-1. En `getMyOrders`, el técnico extrae su `tecnicoId` del token JWT. ¿Por qué es más seguro que recibirlo del body o params?
-2. ¿Por qué la ruta `/gosyt/orders/my` debe definirse ANTES de `/gosyt/orders/:id` en Express?
-3. ¿Qué pasaría si pones lógica de validación dentro del controller en lugar del servicio?
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. ¿El controller debe ir a PostgreSQL a buscar los datos? ¿Por qué no?
+2. Si un Empleado común (no técnico) intenta hacer `PATCH /orders/1/complete`, ¿dónde exactamente se bloquea su petición (qué línea o capa lo tira)?

@@ -1,151 +1,68 @@
-# 02 — Servicio, Controller y Rutas: Gamificación (Fase 8)
+# 02 — Backend: Servicio y Controlador de Gamificación (Fase 8)
 
-## `gamification.service.ts`
+## 🧠 El Concepto: Intercepción de Eventos
+La Gamificación no es algo que el usuario llame haciendo clic en un botón "Dame puntos". Es una reacción en cadena. 
+Cuando el Jefe hace `completeOrder()` en el *Módulo de Órdenes*, ESE módulo llama en secreto al *Módulo de Gamificación* para que le asigne los puntos.
 
-### 📄 `backend/src/services/gamification.service.ts`
+---
+
+## 🛠️ Esqueleto para la Práctica
+
+### 1. El Servicio `gamification.service.ts`
 
 ```typescript
-// TODO: Importar gamificationRepository, BadgePg, TechnicianBadgePg, getIO
+import { PointLogPg, BadgePg, TechnicianBadgePg } from '../models/pg/...';
+import { UserPg } from '../models/pg/User.pg';
+import { io } from '../sockets/socketServer'; // 💡 ¡La gamificación necesita efectos de sonido visuales en vivo!
 
-class GamificationService {
+export class GamificationService {
+    
+    // TODO 1: addPoints(userId, companyId, points, reason)
+    async addPoints(userId: number, companyId: number, points: number, reason: string) {
+        // 💡 Pasos:
+        // 1. Guardar en PointLogPg.create({ ... })
+        // 2. Traer los puntos actuales del usuario: UserPg.findByPk(userId)
+        // 3. Sumar `points` a su `totalPoints` en la tabla UserPg. (UserPg.update({ totalPoints: current + points }))
+        // 4. Llamar a this.checkLevelUp(userId, companyId) -> (Verifica si le toca una medalla nueva)
+        // 5. Emitir websocket: io.to(`user_${userId}`).emit('gamification:points_earned', points);
+    }
 
-    // ── PUNTOS ──────────────────────────────────────────────────────────
+    // TODO 2: checkLevelUp(userId, companyId)
+    private async checkLevelUp(userId: number, companyId: number) {
+        // 💡 Súper Lógica:
+        // 1. Buscar los puntos totales actuales del User.
+        // 2. Buscar en la tabla global `BadgePg` TODAS las medallas que pidan (requiredPoints <= puntos Actuales).
+        // 3. Buscar en la tabla `TechnicianBadgePg` las medallas que el User YA tiene.
+        // 4. Filtrar: ¿Hay alguna medalla en (2) que NO esté en (3)?
+        // 5. Si SÍ la hay: 
+        //    - Registrar en TechnicianBadgePg
+        //    - Hacer un mega emit: io.to(`company_${companyId}`).emit('gamification:new_badge', { userId, badgeName })
+    }
 
-    // TODO: Método calculatePoints(order: OrderPg): number
-    // Fórmula (ver 00-aprendizaje.md para el detalle):
-    // BASE = 100
-    // timeMult  = min(estimatedTime / actualTime, 1.5)
-    // qualityMult = (managerRating || 3) / 3
-    // return Math.round(BASE * timeMult * qualityMult)
-
-    // TODO: Método awardPoints(userId: number, orderId: number, points: number): Promise<void>
-    // Crea un PointLog con los puntos ganados y el motivo 'orden_completada'
-
-    // ── LOGROS ──────────────────────────────────────────────────────────
-
-    // TODO: Método checkAndAwardBadges(userId: number, companyId: number): Promise<Badge[]>
-    // Pasos:
-    //   1. Obtener estadísticas actuales del técnico (total órdenes, racha sin retrasos, etc.)
-    //   2. Obtener todos los badges de la BD
-    //   3. Obtener los badges que el técnico YA tiene (para no duplicar)
-    //   4. Para cada badge que NO tiene aún, verificar si la condición se cumple
-    //   5. Por cada badge nuevo → crear TechnicianBadge → agregar a lista de nuevos
-    //   6. Retornar array de badges recién ganados (para emitir por Socket)
-
-    // ── ORQUESTADOR PRINCIPAL ────────────────────────────────────────────
-
-    // TODO: Método rewardForOrder(order: OrderPg): Promise<void>
-    // Este es el método que llama orderService.complete()
-    // 1. const points = this.calculatePoints(order)
-    // 2. await this.awardPoints(order.technicianId, order.id, points)
-    // 3. const newBadges = await this.checkAndAwardBadges(order.technicianId, order.companyId)
-    // 4. Emitir por Socket al técnico: 'gamification:points' { points, orderId }
-    // 5. Si hay nuevos badges: emitir 'gamification:badge-unlocked' { badges: newBadges }
-    // 6. Emitir al owner/jefe: 'gamification:ranking-update' (para refrescar tabla)
-
-    // ── CONSULTAS ────────────────────────────────────────────────────────
-
-    // TODO: Método getMyStats(userId: number): Promise<MyStats>
-    // Retorna: { totalPoints, ordersCompleted, badges, rankPosition }
-
-    // TODO: Método getRanking(companyId: number, period: 'week'|'month'|'all'): Promise<RankingEntry[]>
-    // Retorna: [{ position, technicianName, points, ordersCompleted }]
+    // TODO 3: getLeaderboard(companyId)
+    // 💡 Simplemente retorna los top 10 técnicos de la empresa, ordenados por UserPg.totalPoints (DESC)
 }
 
-const gamificationService = new GamificationService();
-export default gamificationService;
+export const gamificationService = new GamificationService();
 ```
 
 ---
 
-## `gamification.controller.ts`
-
-### 📄 `backend/src/controllers/gamification.controller.ts`
+### 2. El Disparador
+Vete a tu viejo archivo `backend/src/services/workOrder.service.ts` de la Fase 6, busca la función `completeOrder()`, y añade:
 
 ```typescript
-// TODO: Importar gamificationService
-
-export class GamificationController {
-
-    // TODO: Método getMyStats(req, res, next)
-    // userId viene de req.user.id
-    // Retorna 200 con las estadísticas del técnico autenticado
-
-    // TODO: Método getRanking(req, res, next)
-    // companyId viene de req.user.companyId
-    // period viene de req.query.period (default 'week')
-    // Retorna 200 con el ranking
-}
+// Justo después de cambiar el status de la orden a 'completada'
+await gamificationService.addPoints(
+    order.technicianId,
+    order.companyId,
+    50, // Puntos base por orden completada
+    `Orden completada: ${order.title}`
+);
 ```
 
 ---
 
-## `gamification.routes.ts`
-
-### 📄 `backend/src/routes/gamification.routes.ts`
-
-```typescript
-// TODO: Rutas:
-// GET /gamification/my-stats     → Auth + Subscription                → getMyStats
-// GET /gamification/ranking      → Auth + Subscription + Role(owner,jefe,tecnico) → getRanking
-
-// NOTA: Los técnicos SÍ pueden ver el ranking (los motiva), pero NO pueden ver el de otras empresas
-// El companyId se extrae del token, así que no hay riesgo de filtración entre empresas
-```
-
----
-
-## Tests
-
-### 📄 `backend/src/__tests__/unit/gamification.service.test.ts`
-
-```typescript
-describe('GamificationService - calculatePoints', () => {
-    // TODO: Test 1 — orden completada exactamente en el tiempo estimado = 100 pts
-    // TODO: Test 2 — orden 50% más rápida = 150 pts (1.5x tiempo, cap)
-    // TODO: Test 3 — orden tardía (2x el tiempo) = 50 pts
-    // TODO: Test 4 — con rating 5 del manager → bonus de calidad aplicado
-    // TODO: Test 5 — sin rating del manager → usa valor default de 3
-});
-
-describe('GamificationService - checkAndAwardBadges', () => {
-    // TODO: Test 1 — técnico con 1 orden completa recibe badge '🌟 Primer Paso'
-    // TODO: Test 2 — el mismo badge NO se concede dos veces (idempotente)
-    // TODO: Test 3 — técnico con 49 órdenes NO recibe badge '💎 Pro' (aún le falta 1)
-    // TODO: Test 4 — técnico con 50 órdenes SÍ recibe badge '💎 Pro'
-});
-```
-
-### 📄 `backend/src/__tests__/integration/gamification.routes.test.ts`
-
-```typescript
-// TODO: Test 1 — GET /gamification/my-stats sin token → 401
-// TODO: Test 2 — GET /gamification/my-stats como técnico → 200 con stats propias
-// TODO: Test 3 — GET /gamification/ranking → 200 con array de posiciones
-// TODO: Test 4 — técnico de empresa A NO ve ranking de empresa B
-//               (verificar que companyId del token filtra correctamente)
-```
-
-### 📄 `cypress/e2e/ranking.cy.ts`
-
-```typescript
-// TODO: Test 1 — Técnico ve su posición en la tabla de ranking
-// TODO: Test 2 — Cuando un técnico completa una orden, sus puntos se actualizan en tiempo real
-// (interceptar Socket.io 'gamification:points' y verificar que el número cambia)
-// TODO: Test 3 — Badge nuevo aparece con animación en el perfil del técnico
-```
-
----
-
-## Checklist de Implementación
-
-- [ ] Crear `gamification.service.ts`
-- [ ] Crear `gamificationRepository.pg.ts` (queries de stats y ranking)
-- [ ] Crear `gamification.controller.ts`
-- [ ] Crear `gamification.routes.ts` y registrar en index de rutas
-- [ ] **Integrar `gamificationService.rewardForOrder(order)` en `orderService` al completar**
-- [ ] Escribir tests unitarios y de integración
-- [ ] Crear `useGamification.ts` en frontend
-- [ ] Crear `MyPerformancePage.tsx` y `RankingPage.tsx`
-- [ ] Crear componentes `PointsBadge.tsx`, `RankingTable.tsx`, `AchievementCard.tsx`
-- [ ] Escuchar eventos Socket: `gamification:points`, `gamification:badge-unlocked`
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. ¿Por qué usamos un evento Websocket SÚPER GLOBAL `io.to('company_X')` cuando el técnico desbloquea un nivel, pero un evento privado `io.to('user_X')` cuando simplemente gana 5 puntitos?
+2. Si un Jefe "des-completa" una orden por error, ¿cómo harías la lógica para restarle (quitarle) los puntos al técnico y que quede registrado que hubo un debito de puntos por trampa o error?

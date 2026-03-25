@@ -1,109 +1,60 @@
-# 01 — Modelo de BD: IA y Analítica (Fase 7)
+# 01 — Backend: Modelos de IA y Analítica (Fase 7)
 
-## Concepto
-
-En esta fase NO creamos tablas completamente nuevas para cada dato generado por la IA.
-La IA consulta los datos que **ya existen** (órdenes, usuarios, pagos).
-
-**Lo que SÍ necesitamos guardar en BD:**
-
-| Modelo | Propósito |
-|--------|-----------|
-| `AiQuery` (MongoDB) | Historial del chat con el asistente IA |
-| `Alert` (PostgreSQL) | Alertas de predicción generadas por el cron job |
+## 🧠 El Concepto: ¿Por qué la Fase 7?
+Como SaaS, GOSYT debe darle superpoderes a los Dueños de empresa.
+Para ello vamos a usar Base de Datos MongoDB (Para guardar los "Prompts" o chats con la IA) y PostgreSQL (para tablas estables de reportes y Alertas de rendimiento).
 
 ---
 
-## Modelo 1: `AiQuery` en MongoDB
+## 🛠️ Esqueleto para la Práctica
 
-> ¿Por qué MongoDB y no PostgreSQL?
-> El historial del chat es texto libre, crece indefinidamente,
-> no tiene relaciones complejas → MongoDB es ideal.
-
-### 📄 `backend/src/models/mongo/AiQuery.ts`
+### 1. El Historial del Chat con la IA (MongoDB)
+Crea el archivo `backend/src/models/mongo/AiQuery.ts`
 
 ```typescript
-// TODO: Importar Schema, model y Document de mongoose
+import mongoose, { Schema, Document } from 'mongoose';
 
-// TODO: Definir la interface IAiQuery con estos campos:
-// - companyId: number          ← para aislar por empresa
-// - userId: number             ← quién hizo la pregunta
-// - userMessage: string        ← pregunta del usuario
-// - aiResponse: string         ← respuesta de la IA
-// - tokensUsed: number         ← cuántos tokens consumió (para billing futuro)
-// - createdAt: Date
+// Esto guarda qué le pregunto el usuario a la IA y qué le respondió
+export interface IAiQuery extends Document {
+  companyId: number;
+  userId: number;
+  prompt: string;
+  response: string;
+  tokensUsed: number; // clave para cobrarles la funcionalidad
+  createdAt: Date;
+}
 
-// TODO: Crear el Schema con los campos de la interface
-// Usar { timestamps: true } para que Mongoose maneje createdAt/updatedAt
+const aiQuerySchema = new Schema({
+    // TODO 1: Implementar los tipos (companyId = Number, etc.)
+});
 
-// TODO: Exportar el modelo como AiQueryModel
+export const AiQueryModel = mongoose.model<IAiQuery>('AiQuery', aiQuerySchema);
 ```
 
----
+### 2. Tabla de Rendimiento (Kpi Snapshot) (PostgreSQL)
+A la IA le toma mucho tiempo "Contar todas las órdenes del año en vivo".
+Es mejor que un proceso (Cron Job) corra cada medianoche, cuente todo y lo guarde en una tabla fija lista para consumir.
 
-## Modelo 2: `Alert` en PostgreSQL
-
-### 📄 `backend/src/models/pg/Alert.pg.ts`
+Crea el archivo `backend/src/models/pg/DailyKpi.pg.ts`
 
 ```typescript
-// TODO: Importar los decoradores de sequelize-typescript:
-// Table, Column, Model, PrimaryKey, AutoIncrement, AllowNull, DataType, ForeignKey, BelongsTo
+import { Table, Column, Model, DataType, ForeignKey } from 'sequelize-typescript';
+import { CompanyPg } from './Company.pg';
 
-// TODO: Importar CompanyPg y UserPg
-
-// TODO: Crear la clase AlertPg con estos campos:
-// @PrimaryKey @AutoIncrement: id
-// @AllowNull(false) tipo: 'sobrecarga' | 'anomalia' | 'prediccion'
-// @AllowNull(false) mensaje: string   ← texto legible del alerta
-// @AllowNull(false) severidad: 'baja' | 'media' | 'alta'
-// isRead: boolean (default: false)  ← para marcar como leída
-// @ForeignKey(() => CompanyPg) companyId: number
-// @ForeignKey(() => UserPg)    targetUserId: number | null ← técnico afectado (si aplica)
-// @CreatedAt createdAt: Date
-
-// TODO: Agregar decorador @Table({ tableName: 'alerts', timestamps: true })
-// TODO: Agregar @BelongsTo para company
+// TODO 1: Decorar con @Table({ tableName: 'daily_kpis' })
+export class DailyKpiPg extends Model {
+  // TODO 2: FK a Company
+  
+  // TODO 3: Campos de métricas:
+  // @Column({ type: DataType.INTEGER }) totalOrdersCompleted!: number;
+  // @Column({ type: DataType.INTEGER }) activeTechnicians!: number;
+  // @Column({ type: DataType.FLOAT }) averageCompletionTimeHours!: number;
+  // @Column({ type: DataType.DATEONLY }) date!: string;
+}
 ```
 
 ---
 
-## ¿Qué hace el Cron Job con estos modelos?
-
-```
-Cada 6 horas:
-  predictionJob.ts ejecuta
-    → cuenta órdenes activas por técnico
-    → si técnico tiene > 5 órdenes activas:
-        await AlertPg.create({
-            tipo: 'sobrecarga',
-            mensaje: `Técnico Juan tiene 7 órdenes activas`,
-            severidad: 'alta',
-            companyId: X,
-            targetUserId: tecnicoId
-        })
-        → Socket.io emite 'alert:new' a la sala company_X
-```
-
----
-
-## Tests de los Modelos
-
-### 📄 `backend/src/__tests__/unit/models/Alert.model.test.ts`
-
-```typescript
-// TODO: Test que Alert.create() funciona con campos válidos
-// TODO: Test que Alert.create() falla si falta companyId (NOT NULL constraint)
-// TODO: Test que severidad solo acepta 'baja' | 'media' | 'alta' (ENUM constraint)
-// TODO: Test que isRead viene en false por defecto
-```
-
----
-
-## Checklist de Implementación
-
-- [ ] Crear `AiQuery.ts` en `models/mongo/`
-- [ ] Crear `Alert.pg.ts` en `models/pg/`
-- [ ] Registrar `AlertPg` en `dbPostgres.ts` (array de modelos)
-- [ ] Registrar `AiQueryModel` en `dbClient.ts` (si usas conexión centralizada)
-- [ ] Verificar que `sync({ alter: true })` crea la tabla `alerts` en PostgreSQL
-- [ ] Escribir los tests de modelos
+## 📝 Examen Rápido (Piensa antes de codificar)
+1. ¿Por qué separamos el historial de IA a MongoDB pero el Kpi a Postgres?
+2. ¿Cómo harías para que la tabla `DailyKpi` consuma poquitos recursos en lugar de calcular al vuelo cada vez que el Dueño abre el Dashboard? (Hint: Cron Jobs)
