@@ -23,7 +23,7 @@ class WorkOrderController {
 
             // 2: llamar workOrderService.createOrder(data, companyId, creadoPorId)
             const result = await workOrderService.createOrder(data, companyId, creadoPorId);
-            console.log(result);
+
             //3: Retornar  
             res.status(201).json(result);
         } catch (error) { 

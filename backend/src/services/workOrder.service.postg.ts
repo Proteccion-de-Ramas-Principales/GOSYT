@@ -20,7 +20,7 @@ import companyRepositoryPg from '../repositories/postgreSQL/companyRepository.pg
 // ─────────────────────────────────────────────────────────
 
 // Estados válidos para el ciclo de vida de una orden
-const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'asignada', 'completada', 'cancelada'];
+const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'asignada', 'reabierta', 'completada', 'cancelada'];
 
 //Funcion para construir respuestas de ordenes
 const responsesBuilder = ( message: string, order: WorkOrderPg | WorkOrderPg[] | null) => {
@@ -68,7 +68,6 @@ class WorkOrderService {
         //5: Emitit evento Websocket a la sala de la empresa
         try {
             getIO().to(`company_${companyId}`).emit('order:created', order);
-            
         } catch (error) {
             console.warn(' webSocket no disponible')
         }
@@ -154,7 +153,7 @@ class WorkOrderService {
 
         // 4: Emitir evento 'order:status_changed' a la sala de la empresa
         try {
-              getIO().to(`company_${companyId}`).emit('order:status_changed', updated)
+              getIO().to(`company_${companyId}`).emit('order:status_changed', updated);
         } catch {
             console.warn('⚠️ WebSocket no disponible');
         }

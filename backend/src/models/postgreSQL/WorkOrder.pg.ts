@@ -82,23 +82,23 @@ export class WorkOrderPg extends Model {
     @Column(DataType.INTEGER)
     creadoPorId!: number;
 
+    // -- Relaciones --
+    @BelongsTo(() => UserPg, { foreignKey: 'creadoPorId', as: 'creadoPor' })
+    creadoPor!: UserPg;
+
     // ── Técnico asignado (nullable: puede crearse sin asignar) ──
     @ForeignKey(() => UserPg)
     @AllowNull(true)
     @Column(DataType.INTEGER)
     tecnicoId!: number | null;
 
+    @BelongsTo(() => UserPg, { foreignKey: 'tecnicoId', as: 'tecnico' })
+    tecnico!: UserPg | null;
+
     // Fecha límite opcional (para SLAs)
     @AllowNull(true)
     @Column(DataType.DATE)
     fechaLimite!: Date | null;
-    
-    // -- Relaciones --
-    @BelongsTo(() => UserPg, { foreignKey: 'creadoPorId', as: 'creadoPor' })
-    creadoPor!: UserPg;
-    @BelongsTo(() => UserPg, { foreignKey: 'tecnicoId', as: 'tecnico' })
-    tecnico!: UserPg | null;
-
 
     // --Evidencias imagenes --
     @HasMany(() => EvidencePg)

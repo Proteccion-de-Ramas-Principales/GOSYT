@@ -38,6 +38,6 @@ routerOrders.patch("/:id/assign", AuthenticateToken, checkSubscription, VerifyRo
 routerOrders.patch("/:id/status", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe", "tecnico"), (req, res, next) => workOrderController.updateStatus(req, res, next));
 
 // 6: DELETE /gosyt/orders/:id → eliminar orden (¿solo owner?)
-routerOrders.delete("/:id", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.deleteOrder(req, res, next));
+routerOrders.delete("/delete/:id", AuthenticateToken, checkSubscription, VerifyRole("owner", "jefe"), (req, res, next) => workOrderController.deleteOrder(req, res, next));
 
 export default routerOrders;
