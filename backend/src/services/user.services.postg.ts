@@ -21,8 +21,8 @@ import { responseBuilder } from "../utils/response-builder";
 import UserRepositoryPg from "../repositories/userRepository.pg";
 import { getIO } from "../sockets/socketServer";
 import subscriptionRepositoryPg from "../repositories/subscriptionRepository.pg";
-import { SubscriptionPg } from "../models/pg/Subscription.pg";
-import { UserPg } from "../models/pg/User.pg";
+import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
+import { UserPg } from "../models/postgreSQL/User.pg";
 
 // ─────────────────────────────────────────────────────────
 //  UserServicePg

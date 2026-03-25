@@ -1,4 +1,4 @@
-import { PlanPg } from "../models/pg/Plan.pg";
+import { PlanPg } from "../models/postgreSQL/Plan.pg";
 
 class PlanRepositoryPg {
     // Obtener todos los planes

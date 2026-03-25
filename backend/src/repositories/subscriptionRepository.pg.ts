@@ -1,5 +1,5 @@
-import { SubscriptionPg } from "../models/pg/Subscription.pg";
-import { PlanPg } from "../models/pg/Plan.pg";
+import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
+import { PlanPg } from "../models/postgreSQL/Plan.pg";
 
 
 class SubscriptionRepositoryPg {
@@ -34,4 +34,4 @@ class SubscriptionRepositoryPg {
 }
 
 const subscriptionRepositoryPg = new SubscriptionRepositoryPg();
-export default subscriptionRepositoryPg;
+export default subscriptionRepositoryPg;

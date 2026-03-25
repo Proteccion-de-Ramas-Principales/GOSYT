@@ -3,7 +3,6 @@ import userRepository from "../repositories/userRepository";
 import { generateToken, isEmailValid, isRoleValid, normalizeEmail, sendFileToCloudinary, validatePasswordDemo } from "../utils/validators";
 import bcrypt from "bcryptjs";
 import { responseBuilder } from "../utils/response-builder";
-import { IUser } from "../models/user.model";
 import { getIO } from "../sockets/socketServer";
 
 
@@ -58,7 +57,7 @@ class UserServices {
         // validar rol
         if (!isRoleValid(role.toUpperCase())) throw BadRequest("Rol no permitido");
 
-        const newUser: Partial<IUser> = {
+        const newUser = {
             firstName,
             secondName,
             firstLastName,

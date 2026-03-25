@@ -1,4 +1,4 @@
-import { PlanPg } from"../models/pg/Plan.pg"
+import { PlanPg } from "../models/postgreSQL/Plan.pg";
 
 export const seedPlans = async() => {
     // 1.Definimos los planes fijos de Gosyt

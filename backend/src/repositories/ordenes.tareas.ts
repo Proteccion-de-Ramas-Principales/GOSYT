@@ -1,4 +1,4 @@
-import OrdenesTareas from '../models/orden.tareas.js';
+import OrdenesTareas from '../models/mongoDB/orden.tareas.js';
 
 
 class OrdenesTareasModelo{

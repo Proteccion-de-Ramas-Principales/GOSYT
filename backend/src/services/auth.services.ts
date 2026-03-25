@@ -8,10 +8,10 @@ import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordD
 // Configuraciion de la base de datos postgres
 import sequelize from '../config/dbPostgres';
 // Modelos de postgres
-import { CompanyPg } from '../models/pg/Company.pg';
-import { UserPg } from '../models/pg/User.pg';
-import { PlanPg } from '../models/pg/Plan.pg';
-import { SubscriptionPg } from '../models/pg/Subscription.pg';
+import { CompanyPg } from '../models/postgreSQL/Company.pg';
+import { UserPg } from '../models/postgreSQL/User.pg';
+import { PlanPg } from '../models/postgreSQL/Plan.pg';
+import { SubscriptionPg } from '../models/postgreSQL/Subscription.pg';
 
 import subscriptionRepositoryPg from '../repositories/subscriptionRepository.pg';
 

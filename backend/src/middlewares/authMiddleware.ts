@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import dotenv from 'dotenv'
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import { UserPg } from '../models/pg/User.pg';
+import { UserPg } from '../models/postgreSQL/User.pg';
 
 dotenv.config();
 

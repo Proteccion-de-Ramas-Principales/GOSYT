@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { SubscriptionPg } from "../models/pg/Subscription.pg";
+import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
 import { BadRequest, Forbidden} from "../utils/httpError";
 
 export const checkSubscription = async (req: any, _res: Response, next: NextFunction) => {

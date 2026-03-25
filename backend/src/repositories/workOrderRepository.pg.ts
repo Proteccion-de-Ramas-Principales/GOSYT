@@ -1,5 +1,5 @@
-import { WorkOrderPg } from '../models/pg/WorkOrder.pg';
-import { UserPg } from '../models/pg/User.pg';
+import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
+import { UserPg } from '../models/postgreSQL/User.pg';
 
 // ─────────────────────────────────────────────────────────
 //  WorkOrderRepository

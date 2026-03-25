@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import Message from "../models/message.js";
+import Message from "../models/mongoDB/message.js";
 
 class messageModelo {
     async create(message: unknown) {

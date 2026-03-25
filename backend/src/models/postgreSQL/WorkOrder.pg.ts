@@ -11,9 +11,11 @@ import {
     CreatedAt,
     UpdatedAt,
     Default,
+    HasMany,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
 import { UserPg } from './User.pg';
+import { EvidencePg } from './Evidence.pg';
 
 // ─────────────────────────────────────────────────────────
 //  Modelo: WorkOrder (Orden de Trabajo en PostgreSQL)
@@ -56,19 +58,14 @@ export class WorkOrderPg extends Model {
     // Estado del ciclo de vida de la orden
     @AllowNull(false)
     @Default('pendiente')
-    @Column(DataType.ENUM('pendiente', 'en_progreso', 'completada', 'cancelada'))
-    estado!: 'pendiente' | 'en_progreso' | 'completada' | 'cancelada';
+    @Column(DataType.ENUM('pendiente', 'asignada', 'en_progreso', 'reabierta',  'completada', 'cancelada'))
+    estado!: 'pendiente' | 'asignada'| 'en_progreso' | 'reabierta' | 'completada' | 'cancelada';
 
     // Prioridad de atención
     @AllowNull(false)
     @Default('media')
     @Column(DataType.ENUM('baja', 'media', 'alta'))
     prioridad!: 'baja' | 'media' | 'alta';
-
-    // Fecha límite opcional (para SLAs)
-    @AllowNull(true)
-    @Column(DataType.DATE)
-    fechaLimite!: Date | null;
 
     // ── Relación con la empresa (multitenancy) ────────────
     @ForeignKey(() => CompanyPg)
@@ -85,17 +82,27 @@ export class WorkOrderPg extends Model {
     @Column(DataType.INTEGER)
     creadoPorId!: number;
 
-    @BelongsTo(() => UserPg, { foreignKey: 'creadoPorId', as: 'creadoPor' })
-    creadoPor!: UserPg;
-
     // ── Técnico asignado (nullable: puede crearse sin asignar) ──
     @ForeignKey(() => UserPg)
     @AllowNull(true)
     @Column(DataType.INTEGER)
     tecnicoId!: number | null;
 
+    // Fecha límite opcional (para SLAs)
+    @AllowNull(true)
+    @Column(DataType.DATE)
+    fechaLimite!: Date | null;
+    
+    // -- Relaciones --
+    @BelongsTo(() => UserPg, { foreignKey: 'creadoPorId', as: 'creadoPor' })
+    creadoPor!: UserPg;
     @BelongsTo(() => UserPg, { foreignKey: 'tecnicoId', as: 'tecnico' })
     tecnico!: UserPg | null;
+
+
+    // --Evidencias imagenes --
+    @HasMany(() => EvidencePg)
+    evidencias!: EvidencePg[];
 
     // Timestamps automáticos
     @CreatedAt

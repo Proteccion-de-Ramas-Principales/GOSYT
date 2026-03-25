@@ -1,5 +1,5 @@
-import { UserPg } from "../models/pg/User.pg";
-import { CompanyPg } from "../models/pg/Company.pg";
+import { UserPg } from "../models/postgreSQL/User.pg";
+import { CompanyPg } from "../models/postgreSQL/Company.pg";
 
 
 // ─────────────────────────────────────────────────────────

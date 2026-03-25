@@ -3,7 +3,7 @@ import { responseBuilder } from '../utils/response-builder';
 import workOrderRepository from '../repositories/workOrderRepository.pg';
 import { validateRequiredFields } from '../utils/validators';
 import { getIO } from '../sockets/socketServer';
-import { WorkOrderPg } from '../models/pg/WorkOrder.pg';
+import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
 import userRepositoryPg from '../repositories/userRepository.pg';
 import companyRepositoryPg from '../repositories/companyRepository.pg';
 
