@@ -16,7 +16,7 @@ bulkUpload.service.ts
     ↓ separar en dos listas:
     ├── toCreate: emails que NO existen en BD → crear
     └── toUpdate: emails que SÍ existen → actualizar nombre, teléfono, rol
-                                         (NUNCA actualizar passwordHash)
+                                         (NUNCA actualizar passwordHash NI la foto de perfil)
 ```
 
 ---
@@ -30,9 +30,9 @@ bulkUpload.service.ts
 //      (el companyId es importante para no modificar usuarios de otras empresas)
 //   2. Luego UserPg.findOne({ where: { email, companyId } }) y retornar
 //
-// Regla CRÍTICA: data NUNCA debe incluir 'passwordHash'
-// Tip: filtrar el campo antes de hacer update:
-// const { passwordHash, ...safeData } = data;
+// Regla CRÍTICA: data NUNCA debe incluir 'passwordHash' ni 'profilePictureUrl' (para no borrar la foto actual del usuario)
+// Tip: filtrar los campos sensibles antes de hacer el update:
+// const { passwordHash, profilePictureUrl, ...safeData } = data;
 ```
 
 ---
@@ -106,10 +106,10 @@ describe('BulkUploadService - Upsert (Fase 5b)', () => {
         // Verificar que createUser solo fue llamado 1 vez (con nuevo@co.com)
     });
 
-    // TODO: Test 2 — passwordHash NUNCA se actualiza
-    it('should never update passwordHash during upsert', async () => {
+    // TODO: Test 2 — passwordHash y profilePictureUrl NUNCA se actualizan
+    it('should never update passwordHash or profilePictureUrl during upsert', async () => {
         // Mock: updateByEmail
-        // Verificar que ningún llamado incluye passwordHash en los datos
+        // Verificar que ningún llamado incluye passwordHash ni profilePictureUrl en los datos
     });
 
     // TODO: Test 3 — Límite del plan aplica solo a los NEW (no a los UPDATE)
@@ -130,7 +130,7 @@ describe('BulkUploadService - Upsert (Fase 5b)', () => {
 - [ ] Agregar `updateByEmail(email, data)` en `userRepository.pg.ts`
 - [ ] Agregar `findEmailsInCompany(emails, companyId)` en `userRepository.pg.ts`
 - [ ] Modificar `bulkUpload.service.ts` para separar toCreate y toUpdate
-- [ ] Verificar que passwordHash no está en el objeto de update
+- [ ] Verificar que `passwordHash` y `profilePictureUrl` NO están en el objeto de update
 - [ ] Actualizar el mensaje de retorno con los tres contadores
 - [ ] Escribir los 4 tests unitarios
 - [ ] Probar con archivo Excel que tenga mezcla de emails nuevos y existentes

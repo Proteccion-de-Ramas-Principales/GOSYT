@@ -95,7 +95,7 @@ ChatMessage.ts (MongoDB)
 ### 📄 `backend/src/models/mongo/ChatMessage.ts`
 
 ```typescript
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document } from "mongoose";
 
 // TODO: Definir interface IChatMessage con:
 // orderId: number       ← ID de la WorkOrder en PostgreSQL
@@ -113,7 +113,10 @@ import { Schema, model, Document } from 'mongoose';
 // Sin índice → Mongo escanea toda la colección → lento con miles de mensajes
 
 // TODO: Exportar como ChatMessageModel
-export const ChatMessageModel = model<IChatMessage>('ChatMessage', chatMessageSchema);
+export const ChatMessageModel = model<IChatMessage>(
+  "ChatMessage",
+  chatMessageSchema,
+);
 ```
 
 ---

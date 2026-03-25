@@ -2,14 +2,14 @@
 
 ## Estado Actual del Proyecto
 
-| Fase | Nombre | Estado | Rama Git |
-|------|--------|--------|----------|
-| 1 | Setup + TypeScript + Docker | ✅ Completo | `main` |
-| 2 | Autenticación + JWT + Roles | ✅ Completo | `main` |
-| 3 | Suscripciones + Demo 20 días | ✅ Completo | `main` |
-| 4 | Stripe + Webhooks + Panel de pago | ✅ Completo | `main` |
-| 5 | CRUD Usuarios + Bulk Upload | ✅ Completo | `main` |
-| **6** | **Órdenes de Trabajo + Chat** | 🔄 En progreso | `feature/work-orders` |
+| Fase  | Nombre                            | Estado         | Rama Git              |
+| ----- | --------------------------------- | -------------- | --------------------- |
+| 1     | Setup + TypeScript + Docker       | ✅ Completo    | `main`                |
+| 2     | Autenticación + JWT + Roles       | ✅ Completo    | `main`                |
+| 3     | Suscripciones + Demo 20 días      | ✅ Completo    | `main`                |
+| 4     | Stripe + Webhooks + Panel de pago | ✅ Completo    | `main`                |
+| 5     | CRUD Usuarios + Bulk Upload       | ✅ Completo    | `main`                |
+| **6** | **Órdenes de Trabajo + Chat**     | 🔄 En progreso | `feature/work-orders` |
 
 ---
 
@@ -21,7 +21,7 @@
 ```
 Fase 6 (actual)
   └── 6a. Seguridad base (Helmet, CORS, Rate Limit) ← HACER PRIMERO
-  └── 6b. Modelos WorkOrder + Evidence + ChatMessage
+  └── 6b. Modelos de BD: WorkOrder + Evidence + ChatMessage
   └── 6c. API REST de órdenes (CRUD completo)
   └── 6d. Chat en tiempo real (Socket.io rooms por orden)
   └── 6e. Evidencias (Cloudinary)
@@ -288,15 +288,15 @@ git checkout -b feature/payment-methods       # Fase 4b
 
 ### Detalle por fase:
 
-| Fase | ¿Cambia docker-compose.dev.yml? | ¿Por qué? |
-|------|--------------------------------|-----------|
-| 6 (Órdenes + Chat) | ❌ No | Socket.io ya está instalado, Mongo y Postgres ya corren |
-| 3b (Avisos) | ❌ No | Solo npm install resend + nuevo código |
-| 5b (Bulk Upsert) | ❌ No | Solo lógica en servicios existentes |
-| 7 (IA) | ❌ No | Solo npm install openai node-cron |
-| 8 (Gamificación) | ❌ No | Solo modelos nuevos en la misma BD |
-| **9 (DevOps)** | ✅ **Sí** | Se crean Dockerfiles de producción nuevos |
-| 4b (Pagos) | ❌ No | Solo npm install mercadopago |
+| Fase               | ¿Cambia docker-compose.dev.yml? | ¿Por qué?                                               |
+| ------------------ | ------------------------------- | ------------------------------------------------------- |
+| 6 (Órdenes + Chat) | ❌ No                           | Socket.io ya está instalado, Mongo y Postgres ya corren |
+| 3b (Avisos)        | ❌ No                           | Solo npm install resend + nuevo código                  |
+| 5b (Bulk Upsert)   | ❌ No                           | Solo lógica en servicios existentes                     |
+| 7 (IA)             | ❌ No                           | Solo npm install openai node-cron                       |
+| 8 (Gamificación)   | ❌ No                           | Solo modelos nuevos en la misma BD                      |
+| **9 (DevOps)**     | ✅ **Sí**                       | Se crean Dockerfiles de producción nuevos               |
+| 4b (Pagos)         | ❌ No                           | Solo npm install mercadopago                            |
 
 ### Lo único que cambia en desarrollo cuando instalas un paquete:
 
