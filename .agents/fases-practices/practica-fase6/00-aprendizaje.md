@@ -4,14 +4,14 @@
 
 Esta es la fase central de GOSYT — el core del negocio:
 
-| Feature | Descripción |
-|---------|-------------|
-| 📋 Órdenes de trabajo | Crear, asignar, cambiar estado, cerrar con evidencia |
+| Feature                   | Descripción                                                  |
+| ------------------------- | ------------------------------------------------------------ |
+| 📋 Órdenes de trabajo     | Crear, asignar, cambiar estado, cerrar con evidencia         |
 | 💬 Chat en vivo por orden | Cada orden tiene su propio chat en tiempo real con Socket.io |
-| 📸 Evidencias | Subir fotos/archivos al completar la orden (Cloudinary) |
-| ⏰ Prórrogas | Extender el plazo de una orden sin cerrarla |
-| 🔁 Reapertura | Reabrir una orden ya cerrada si hay problema |
-| 📊 Control de carga | Ver cuántas órdenes activas tiene cada técnico |
+| 📸 Evidencias             | Subir fotos/archivos al completar la orden (Cloudinary)      |
+| ⏰ Prórrogas              | Extender el plazo de una orden sin cerrarla                  |
+| 🔁 Reapertura             | Reabrir una orden ya cerrada si hay problema                 |
+| 📊 Control de carga       | Ver cuántas órdenes activas tiene cada técnico               |
 
 ---
 
@@ -42,7 +42,7 @@ Esta es la fase central de GOSYT — el core del negocio:
 
 ```
 1. Manager llena formulario en frontend
-2. POST /orders  → orderController.create()
+2. POST /orders  → orderController.create() → orderService.create()
 3. orderService.create() → save in PostgreSQL
 4. orderService emite: io.to('company_X').emit('order:created', order)
 5. Técnico asignado ve la notificación en tiempo real
@@ -66,6 +66,7 @@ Esta es la fase central de GOSYT — el core del negocio:
 ## 🛠️ Herramientas y Dependencias
 
 ### Ya instaladas (no hay que instalar nada nuevo)
+
 - ✅ `socket.io` — para el chat en tiempo real
 - ✅ `mongoose` — para guardar mensajes en MongoDB
 - ✅ `sequelize-typescript` — para el modelo de órdenes en PostgreSQL
@@ -73,17 +74,18 @@ Esta es la fase central de GOSYT — el core del negocio:
 
 ### Diferencia: ¿Por qué MongoDB para el chat y PostgreSQL para la orden?
 
-| Dato | BD | Razón |
-|------|----|-------|
-| Orden de trabajo (id, estado, fechas, técnico) | PostgreSQL | Es relacional, se cruza con usuarios, pagos, empresa |
-| Mensajes del chat | MongoDB | Crecen ilimitadamente, son texto libre, no tienen relaciones complejas |
-| Evidencias (foto URL) | PostgreSQL | Solo guardamos la URL de Cloudinary + referencia a la orden |
+| Dato                                           | BD         | Razón                                                                  |
+| ---------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
+| Orden de trabajo (id, estado, fechas, técnico) | PostgreSQL | Es relacional, se cruza con usuarios, pagos, empresa                   |
+| Mensajes del chat                              | MongoDB    | Crecen ilimitadamente, son texto libre, no tienen relaciones complejas |
+| Evidencias (foto URL)                          | PostgreSQL | Solo guardamos la URL de Cloudinary + referencia a la orden            |
 
 ---
 
 ## 📁 Archivos Nuevos que Crearás
 
 ### Backend
+
 ```
 backend/src/
 ├── models/
@@ -107,6 +109,7 @@ backend/src/
 ```
 
 ### Frontend
+
 ```
 frontend/src/
 ├── pages/dashboard/
@@ -129,19 +132,19 @@ frontend/src/
 ```typescript
 // Un técnico abre la orden 42
 // El frontend emite:
-socket.emit('order:join', 42);
+socket.emit("order:join", 42);
 
 // El backend tiene esto en chatSocket.ts:
-socket.on('order:join', (orderId) => {
-    socket.join(`order_${orderId}`);
-    // Ahora este socket solo recibe mensajes de esta orden
+socket.on("order:join", (orderId) => {
+  socket.join(`order_${orderId}`);
+  // Ahora este socket solo recibe mensajes de esta orden
 });
 
 // Cuando alguien escribe:
-socket.on('chat:send-message', async ({ orderId, text }) => {
-    const message = await chatService.saveMessage(orderId, userId, text);
-    io.to(`order_${orderId}`).emit('chat:message', message);
-    // Solo los que están en esta room reciben el mensaje
+socket.on("chat:send-message", async ({ orderId, text }) => {
+  const message = await chatService.saveMessage(orderId, userId, text);
+  io.to(`order_${orderId}`).emit("chat:message", message);
+  // Solo los que están en esta room reciben el mensaje
 });
 ```
 
@@ -156,7 +159,7 @@ socket.on('chat:send-message', async ({ orderId, text }) => {
 pendiente → asignada → en_progreso → completada
     ↑               ↓
     └── reabierta ←─┘ (si hay problema tras completar)
-    
+
     * Cualquier estado puede ir a: cancelada
 ```
 
@@ -164,13 +167,13 @@ pendiente → asignada → en_progreso → completada
 
 ## ✅ Tests que Debes Escribir en Esta Fase
 
-| Test | Tipo | Qué verifica |
-|------|------|-------------|
-| `workOrder.service.test.ts` | Unitario | Que solo el owner/jefe puede crear órdenes |
-| `chat.service.test.ts` | Unitario | Que los mensajes se guardan en MongoDB con el userId correcto |
-| `workOrder.routes.test.ts` | Integración | CRUD completo de órdenes via HTTP |
-| `chat.socket.test.ts` | Integración | Que `chat:message` solo llega a los que están en la room |
-| `orders-flow.cy.ts` | E2E | Flujo completo: crear orden → asignar → completar con foto |
+| Test                        | Tipo        | Qué verifica                                                  |
+| --------------------------- | ----------- | ------------------------------------------------------------- |
+| `workOrder.service.test.ts` | Unitario    | Que solo el owner/jefe puede crear órdenes                    |
+| `chat.service.test.ts`      | Unitario    | Que los mensajes se guardan en MongoDB con el userId correcto |
+| `workOrder.routes.test.ts`  | Integración | CRUD completo de órdenes via HTTP                             |
+| `chat.socket.test.ts`       | Integración | Que `chat:message` solo llega a los que están en la room      |
+| `orders-flow.cy.ts`         | E2E         | Flujo completo: crear orden → asignar → completar con foto    |
 
 ---
 
