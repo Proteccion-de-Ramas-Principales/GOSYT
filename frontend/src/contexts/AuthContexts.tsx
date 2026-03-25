@@ -1,7 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useMemo, useState, useEffect, useCallback } from 'react';
-import { useAuthApi } from '@/hooks/useAuthApi';
-import { Iuser, Icompany, Isubscription } from '@/types/auth.js';
+import { useAuthApi } from '@/hooks/api/useAuthApi';
+import { Iuser } from '@/types/auth.js';
+import { Icompany } from '@/types/company';
+import { Isubscription } from '@/types/subcription';
 import { getAuthData, clearAuthData, saveAuthData } from '@/utils/auth-storage';
 import { useSocket } from '@/hooks/useSocket';
 
@@ -19,13 +21,13 @@ interface AuthContextType {
     setCompany: (company: Icompany ) => void;
     setEmployees: (employees: Iuser[]) => void;
     setToken: (token: string ) => void;
-    setSubscription: (subscription: any) => void;
+    setSubscription: (subscription: Isubscription) => void;
     refreshProfile: () => Promise<void>;
     logout: () => void;
 }
 
 // interface para los props
-interface AuthProviderProps {
+interface IAuthProviderProps {
     children: React.ReactNode;
 }
 
@@ -33,7 +35,7 @@ interface AuthProviderProps {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 // provider
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     // Estados
     const [user, setUser] = useState<Iuser | null>(null);
     const [employees, setEmployees] = useState<Iuser[]>([]);

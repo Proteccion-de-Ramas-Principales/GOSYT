@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import paymentServicePg from "../services/payment.service.postg";
 
+
 class PaymentControllerPg{
 
     async createCheckoutSession(req: Request, res: Response, next: NextFunction){
@@ -45,7 +46,7 @@ class PaymentControllerPg{
         try {
             // Importación dinámica para evitar ciclos si fuera necesario, 
             // aunque aquí llamaremos directamente al repo para ser directos.
-            const planRepositoryPg = require("../repositories/planRepository.pg").default;
+            const planRepositoryPg = require("../repositories/postgreSQL/planRepository.pg").default;
             const plans = await planRepositoryPg.getAllPlans();
             res.status(200).json(plans);
         } catch (error) {

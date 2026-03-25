@@ -1,17 +1,13 @@
 import { useCallback, useState } from "react";
 import { peticionAuth } from "@/utils/http/request";
 import { showSuccessToast, showErrorAlert} from "@/utils/alert";
+import { IAlertMessages } from "@/types/messages";
 
-// Tipos de mensajes personalizados opcionales
-export interface AlertMessages {
-  success?: string,
-  errorTitle?: string,
-  error?: string
-};
 
 // Tipo para la funcion que extrae los datos de la respuesta
 export type DataExtractor<T> = (response: any) => T;
 
+//hook para ejecutar peticiones
 export const useApiExecutor = () => {
     // Estado de carga
     const [loading, setLoading] = useState(false);
@@ -26,7 +22,7 @@ export const useApiExecutor = () => {
         endpoint: string,
         method: 'GET' | 'POST' | 'PUT' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
-        alertMessages?: AlertMessages | undefined,
+        alertMessages?: IAlertMessages | undefined,
         dataExtractor?: DataExtractor<T>,
     ): Promise<T> => {
         setLoading(true);

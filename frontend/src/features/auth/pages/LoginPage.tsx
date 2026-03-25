@@ -3,10 +3,11 @@ import Footer from '@/components/landing/Footer';
 import { RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine } from "react-icons/ri";
 import { Link,  useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useAuthApi } from '@/hooks/useAuthApi';
+import { useAuthApi } from '@/hooks/api/useAuthApi';
 import { useAuth } from '@/contexts/AuthContexts';
 import { saveAuthData } from '@/utils/auth-storage';
 import { Iuser } from '@/types/auth';
+import { Isubscription } from '@/types/subcription';
 
 
 
@@ -41,7 +42,7 @@ export default function LoginPage() {
         setToken(response.token);
         setUser(response.user as Iuser);
         setCompany(response.company);
-        setSubscription(response.subscription);
+        setSubscription(response.subscription as Isubscription);
 
       }
       

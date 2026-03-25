@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import {
   Clock,
   AlertCircle,
@@ -272,7 +272,7 @@ const WorkOrderCard = ({ order }: { order: any }) => {
 
           {showComments && (
             <div className="bg-gray-50 p-3 rounded-lg space-y-2 max-h-40 overflow-y-auto mt-2">
-              {order.comments.map((c, i) => (
+              {order.comments.map((c: any, i: number) => (
                 <p key={i} className="text-sm text-gray-700">
                   <strong>{order.assigned}:</strong> {c}
                 </p>

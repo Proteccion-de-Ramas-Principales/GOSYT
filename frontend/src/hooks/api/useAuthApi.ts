@@ -1,16 +1,22 @@
 import { useCallback } from "react";
-import { useApiExecutor, AlertMessages } from "@/hooks/useApiExecutor.js";
-import type { Iuser } from "../types/auth.js"
-import { ApiResponse, LoginPayload, RegisterPayload, RegisterUpdateResponse } from "../types/auth.js";
+import { useApiExecutor} from "@/hooks/api/useApiExecutor.js";
+// Tipos de interfaces
+import { IAlertMessages } from "@/types/messages.js";
+import type { Iuser } from "../../types/auth.js"
+import { IApiResponse } from "@/types/apiResponse.js";
+import { ILoginPayload } from "@/types/payload.js";
+import { IRegisterPayload } from "@/types/payload.js";
+import { IRegisterUpdateResponse } from "@/types/apiResponse.js";
+
 
 export function useAuthApi() {
   const { loading, executeApiCall } = useApiExecutor();
 
   // Función de registrar owner y empresa (registro) usando el helper executeApicall
   const registerOwnerAndCompany = useCallback(async (
-    payload: RegisterPayload | FormData,
-    alertMessages: AlertMessages = {}
-  ): Promise<ApiResponse> => {
+    payload: IRegisterPayload | FormData,
+    alertMessages: IAlertMessages = {}
+  ): Promise<IApiResponse> => {
 
     return executeApiCall(
       "register-owner",
@@ -24,10 +30,10 @@ export function useAuthApi() {
 
   // Funcion para login usando el helper executeApiCall
   const login = useCallback(async (
-    payload: LoginPayload,
-    alertMessages: AlertMessages = {}) => {
+    payload: ILoginPayload,
+    alertMessages: IAlertMessages = {}) => {
 
-    return executeApiCall<ApiResponse>(
+    return executeApiCall<IApiResponse>(
       "login-users",
       "POST",
       payload,
@@ -38,9 +44,9 @@ export function useAuthApi() {
 
   // Funcion hook para registrar empleados(registro) usando el helper executeApicall
   const registerEmployee = useCallback(async (
-    payload: RegisterPayload | FormData | Record<string, any>,
-    alertMessages: AlertMessages = {}
-  ): Promise<RegisterUpdateResponse> => {
+    payload: IRegisterPayload | FormData | Record<string, any>,
+    alertMessages: IAlertMessages = {}
+  ): Promise<IRegisterUpdateResponse> => {
 
     return executeApiCall(
       "users/register-employee",
@@ -55,8 +61,8 @@ export function useAuthApi() {
   // Funcion hook para registrar y actualizar empleados(masivamente) usando el helper executeApicall
   const registerEmployeesMassive = useCallback( async (
     payload: FormData,
-    alertMessages: AlertMessages = {}
-  ): Promise<ApiResponse> => {
+    alertMessages: IAlertMessages = {}
+  ): Promise<IApiResponse> => {
     return executeApiCall(
       "users/bulk-upload",
       "POST",
@@ -70,8 +76,8 @@ export function useAuthApi() {
   // Funcion para actualizar perfiles  de empleados como admin.jefes y tecnicos usando el helper executeApicall
   const updateProfile = useCallback(async (
     id: number | null,
-    payload: RegisterUpdateResponse | FormData | Record<string, any>,
-    alertMessages: AlertMessages = {}): Promise<RegisterUpdateResponse> => {
+    payload: IRegisterUpdateResponse | FormData | Record<string, any>,
+    alertMessages: IAlertMessages = {}): Promise<IRegisterUpdateResponse> => {
     return executeApiCall(
       `users/${id}`,
       "PUT",
@@ -85,7 +91,7 @@ export function useAuthApi() {
   // funcion para obtener todos los ususarios de una empresa usando el helper executeApicall
   const getAllUsersByCompany = useCallback(async (
     companyId: number,
-    alertMessages: AlertMessages = {}
+    alertMessages: IAlertMessages = {}
   ): Promise<Iuser[]> => {
     return executeApiCall(
       `users/company/${companyId}`,
@@ -100,7 +106,7 @@ export function useAuthApi() {
   // Funcion hook para eliminar un usuario usando el helper executeApicall
   const deleteUser = useCallback(async (
     id: number, 
-    alertMessages: AlertMessages = {}) => {
+    alertMessages: IAlertMessages = {}) => {
     return executeApiCall(
       `users/${id}`,
       "DELETE",
@@ -112,7 +118,7 @@ export function useAuthApi() {
 
   // Función para obtener los datos del usuario actual (refrescar perfil)
   const getMe = useCallback(async (
-    alertMessages: AlertMessages = {}
+    alertMessages: IAlertMessages = {}
   ): Promise<any> => {
     return executeApiCall(
       "me",

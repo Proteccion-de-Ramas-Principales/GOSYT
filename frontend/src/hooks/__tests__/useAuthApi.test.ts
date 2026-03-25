@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react';
-import { useAuthApi } from '../useAuthApi';
+import { useAuthApi } from '../api/useAuthApi.js';
 import { peticionAuth } from '../../utils/http/request.js';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 

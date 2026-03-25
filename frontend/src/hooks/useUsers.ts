@@ -1,4 +1,4 @@
-import { useAuthApi } from "@/hooks/useAuthApi";
+import { useAuthApi } from "@/hooks/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
 import { Iuser } from "@/types/auth";
 import { showConfirmDialog, showErrorDialog } from "@/lib/swal";
