@@ -28,11 +28,13 @@ Fase 6 (actual)
   └── 6f. Mini-dashboard de stats (conteos por estado) + drill-down
   └── 6g. Tests + merge a develop
 
+Fase 6B (Notificaciones y WhatsApp — Campanita en tiempo real)
 Fase 3b (avisos de suscripción — MVP crítico antes de producción)
 Fase 5b (bulk upsert — completar carga masiva)
 Fase 7 (IA + Analítica)
 Fase 8 (Gamificación)
 Fase 9 (DevOps + Tests E2E + CI/CD)
+   └── Prácticas de Escalabilidad (Memoria, Redis, Load Balancing)
 Fase 4b (Métodos de pago adicionales — MercadoPago, PayPal)
 ```
 
@@ -94,6 +96,25 @@ Paso 8 — Merge
    → git push feature/work-orders
    → PR a develop → revisar → merge
    → Crear siguiente rama
+```
+
+---
+
+### Fase 6B — Notificaciones In-App y WhatsApp
+
+**Guías:** `practica-fase6b-notificaciones/` (00 al 02)
+
+```
+Paso 1 → Crear cuenta en Twilio y activar Sandbox WhatsApp
+Paso 2 → Configurar variables en .env (TWILIO_ACCOUNT_SID, etc)
+Paso 3 → Modelo Notification.pg.ts (BD)
+Paso 4 → whatsapp.service.ts (Para enviar SMS/WhatsApp)
+Paso 5 → notification.service.ts (Guarda BD, emite Socket user_X, llama WhatsApp)
+Paso 6 → Interceptar en workOrder.service.ts la asignación y completion para notificar
+Paso 7 → Configurar AuthContexts.tsx (Frontend) para unirse a Socket room "user_X"
+Paso 8 → useNotifications.ts (Hook estado global contador)
+Paso 9 → NotificationBell.tsx (Campanita Header + Dropdown)
+Paso 10 → Tests + merge
 ```
 
 ---
@@ -247,11 +268,12 @@ git push origin main --tags
 # feature/work-orders (actual)
 
 # Al terminar fase 6, crear:
+git checkout -b feature/notifications-whatsapp # Fase 6B
 git checkout -b feature/subscription-alerts   # Fase 3b
 git checkout -b feature/bulk-upsert           # Fase 5b
 git checkout -b feature/ai-analytics          # Fase 7
 git checkout -b feature/gamification          # Fase 8
-git checkout -b feature/devops-quality        # Fase 9
+git checkout -b feature/devops-quality        # Fase 9 (Inc. Escalabilidad)
 git checkout -b feature/payment-methods       # Fase 4b
 ```
 
@@ -339,20 +361,17 @@ El `docker-compose.dev.yml` que tienes ahora **funciona para todas las fases de 
 ## Resumen de Guías Disponibles
 
 ```
-.agents/skills/gosyt-websockets/
+.agents/fases-practices/
+├── practica-escalabilidad/             ← FASE 9: Memoria, Redis, PgBouncer, NGINX
 ├── practica-fase3b-avisos-suscripcion/ ← Avisos de vencimiento + email
 ├── practica-fase4b-pagos/              ← MercadoPago + PayPal
 ├── practica-fase5b-bulk-upsert/        ← Actualizar usuarios existentes
 ├── practica-fase6/                     ← Órdenes + Chat (ACTUAL)
-│   ├── 00-aprendizaje.md
-│   ├── 00b-modelo-guia.md
 │   ├── 01-repositorio-guia.md
 │   ├── 02-servicio-guia.md
 │   ├── 03-controller-guia.md
-│   ├── 04-frontend-guia.md
-│   ├── 04b-dashboard-mvp-guia.md      ← Stats + drill-down
-│   ├── 05-tests-guia.md
-│   └── bugs-stripe-auth.md
+│   └── 04-frontend-guia.md
+├── practica-fase6b-notificaciones/     ← FASE 6B: Campanita In-App + WhatsApp
 ├── practica-fase7/                     ← IA + Analítica
 ├── practica-fase8/                     ← Gamificación + Rankings
 ├── practica-fase9/                     ← DevOps + CI/CD + Tests E2E
