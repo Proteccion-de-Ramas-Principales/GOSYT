@@ -29,6 +29,7 @@ Fase 6 (actual)
   └── 6g. Tests + merge a develop
 
 Fase 6B (Notificaciones y WhatsApp — Campanita en tiempo real)
+Fase 6C (Solicitud de Materiales de inventario o nuevas cotizaciones)
 Fase 3b (avisos de suscripción — MVP crítico antes de producción)
 Fase 5b (bulk upsert — completar carga masiva)
 Fase 7 (IA + Analítica)
@@ -115,6 +116,22 @@ Paso 7 → Configurar AuthContexts.tsx (Frontend) para unirse a Socket room "use
 Paso 8 → useNotifications.ts (Hook estado global contador)
 Paso 9 → NotificationBell.tsx (Campanita Header + Dropdown)
 Paso 10 → Tests + merge
+```
+
+---
+
+### Fase 6C — Solicitud de Materiales (Cotizaciones e Inventario)
+
+**Guías:** `practica-fase6c-materiales/` (00 al 02)
+
+```
+Paso 1 → Leer la teoría de la relación 1 a Muchos y la lógica del ciclo de vida (00-aprendizaje).
+Paso 2 → Crear Modelo MaterialRequest.pg.ts vinculado a WorkOrder.pg.ts.
+Paso 3 → Crear materialRequest.service.ts con validaciones Strict-Role.
+Paso 4 → Integrar WebSockets para alertar al Jefe (material:new_request) y al Técnico (material:status_updated).
+Paso 5 → Frontend: Actualizar WorkOrderCard con badgets (Pendientes/En Tránsito).
+Paso 6 → Crear MaterialRequestModal.tsx con formularios para Cotizaciones del técnico.
+Paso 7 → Pruebas de integración E2E + Merge.
 ```
 
 ---
@@ -269,6 +286,7 @@ git push origin main --tags
 
 # Al terminar fase 6, crear:
 git checkout -b feature/notifications-whatsapp # Fase 6B
+git checkout -b feature/material-requests      # Fase 6C
 git checkout -b feature/subscription-alerts   # Fase 3b
 git checkout -b feature/bulk-upsert           # Fase 5b
 git checkout -b feature/ai-analytics          # Fase 7
@@ -372,6 +390,7 @@ El `docker-compose.dev.yml` que tienes ahora **funciona para todas las fases de 
 │   ├── 03-controller-guia.md
 │   └── 04-frontend-guia.md
 ├── practica-fase6b-notificaciones/     ← FASE 6B: Campanita In-App + WhatsApp
+├── practica-fase6c-materiales/         ← FASE 6C: Solicitud de Materiales en Órdenes
 ├── practica-fase7/                     ← IA + Analítica
 ├── practica-fase8/                     ← Gamificación + Rankings
 ├── practica-fase9/                     ← DevOps + CI/CD + Tests E2E
