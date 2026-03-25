@@ -124,6 +124,19 @@ Todo módulo nuevo debe diseñarse para ser escalable:
 - Validaciones automáticas.
 - Credenciales temporales.
 
+> **TODO — Bulk Upsert (iteración futura):**
+>
+> Actualmente la carga masiva **crea** los usuarios nuevos e **ignora** los ya existentes.
+> En una iteración futura, implementar **upsert por email**: si el usuario del Excel ya existe en la BD,
+> **actualizar** sus campos (nombre, teléfono, rol) en lugar de ignorarlo.
+>
+> Requiere:
+> - Nuevo método `updateByEmail(email, data)` en `userRepository.pg.ts`
+> - Separar el array en `toCreate` y `toUpdate` en `bulkUpload.service.ts`
+> - **No actualizar** `passwordHash` en el update (el usuario ya tiene su contraseña)
+> - Retornar en la respuesta: cuántos se crearon, cuántos se actualizaron, cuántos se omitieron por límite
+
+
 ### Fase 6: Órdenes de Trabajo (Semana 13-16)
 
 - Creación y asignación de órdenes.

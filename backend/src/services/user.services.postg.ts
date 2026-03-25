@@ -45,14 +45,7 @@ class UserServicePg {
         companyId: number,
         file: any,
     ) {
-        // Validar suscripcion activa y maximo de usuarios
-        const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
-        if(!subscription) throw BadRequest('No se encontro una suscripcion activa para esta empresa');
-
-        const countUsers: number = await UserRepositoryPg.counUsersByCompany(companyId);
-        const maxUsers: number | null = subscription.plan.maxUsers;
-        if(maxUsers !== null && countUsers >= maxUsers) throw BadRequest(`Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
-
+    
         const {
             firstName,
             secondName,
@@ -74,6 +67,14 @@ class UserServicePg {
             "email",
             "password",
         ]);
+
+         // Validar suscripcion activa y maximo de usuarios
+        const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
+        if(!subscription) throw BadRequest('No se encontro una suscripcion activa para esta empresa');
+
+        const countUsers: number = await UserRepositoryPg.countUsersByCompany(companyId);
+        const maxUsers: number | null = subscription.plan.maxUsers;
+        if(maxUsers !== null && countUsers >= maxUsers) throw BadRequest(`Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
 
         // 2. Normalizar y validar email
         const normalizedEmail: string = normalizeEmail(email);

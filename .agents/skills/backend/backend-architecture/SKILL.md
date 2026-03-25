@@ -72,3 +72,27 @@ Response HTTP
 | Model PG   | `Nombre.pg.ts`            | `Subscription.pg.ts`            |
 | Routes     | `nombre.routes.ts`        | `subscription.routes.ts`        |
 | Seed       | `nombre.seed.ts`          | `plans.seed.ts`                 |
+
+---
+
+## TODOs Pendientes (Fases Futuras)
+
+### Bulk Upsert en Carga Masiva (Fase 5 → iteración futura)
+
+**Estado actual:** `bulkUpload.service.ts` crea usuarios nuevos e ignora los ya existentes (por email).
+
+**Comportamiento deseado:** Si un usuario del Excel ya existe, **actualizar** sus campos en vez de ignorarlo.
+
+**Pasos para implementarlo:**
+
+1. Agregar `updateByEmail(email: string, data: Partial<UserPg>)` en `userRepository.pg.ts`
+2. En `bulkUpload.service.ts`, separar el array filtrado en dos grupos:
+   ```typescript
+   const toCreate = newUsers.slice(0, availableSlots);
+   const toUpdate = usersToCreate.filter(u => existingEmails.includes(u.email));
+   ```
+3. Hacer el update en loop (o con `Promise.all`) — **nunca actualizar `passwordHash`**
+4. Construir mensaje de respuesta con 3 contadores: `creados`, `actualizados`, `omitidos`
+
+> ⚠️ No actualizar `passwordHash` en el upsert — el usuario ya tiene su contraseña activa.
+

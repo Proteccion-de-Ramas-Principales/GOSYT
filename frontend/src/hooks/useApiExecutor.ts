@@ -36,12 +36,15 @@ export const useApiExecutor = () => {
             onErrorMessage: (data) => data?.message ?? alertMessages?.error ?? "Error inesperado",
             onSuccessMessage: (data) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
         });
-        // Mostrar toast de exito si se pasa un mensaje
-        if (alertMessages?.success) {
-            showSuccessToast(alertMessages.success);
+        // Mostrar toast de éxito usando el mensaje del backend si existe,
+        // o el mensaje hardcodeado como fallback
+        const successMsg = response?.data?.message ?? alertMessages?.success;
+        if (successMsg) {
+            showSuccessToast(successMsg);
         }
-        // Delvoler extraccion personalizada de datos
-        return dataExtractor ? dataExtractor(response) : response.data; 
+        // Devolver extracción personalizada de datos
+        return dataExtractor ? dataExtractor(response) : response.data;
+
 
         } catch (error: unknown) {
         const errorTitle = alertMessages?.errorTitle ?? "Error";

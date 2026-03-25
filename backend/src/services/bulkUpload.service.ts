@@ -36,6 +36,12 @@ export class BulkUploadService {
       })
       .filter((row: any) => row['Correo'] && row['Rol']); // Ignorar filas completamente vacías (sin correo ni rol)
 
+    const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
+    if(!subscription) throw BadRequest('No existe una suscripcion activa para esta empresa');
+    const maxUsers: number | null = subscription.plan.maxUsers;
+    const currentUser: number = await userRepositoryPg.countUsersByCompany(companyId);
+    if(maxUsers !== null && currentUser >= maxUsers) throw BadRequest(` Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
+
     // 5. Construir el array de nuevos usuarios
     const usersToCreate = normalizedData.map((row: any) => {
       console.log('Fila leída:', row);
@@ -57,28 +63,43 @@ export class BulkUploadService {
         avatarPublicId: row['AvatarPublicId'] || null,
       }
     });
-
-    const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
-    if(!subscription) throw BadRequest('No existe una suscripcion activa para esta empresa');
-    const maxUsers: number | null = subscription.plan.maxUsers;
-    const currentUser: number = await userRepositoryPg.counUsersByCompany(companyId);
-    if(maxUsers !== null && currentUser >= maxUsers) throw BadRequest(` Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
-
     
-    // 5. Insertar en bloque (bulkCreate) en la base de datos usando UserPg
+    if(usersToCreate.length === 0) throw BadRequest('No se encontraron usuarios para crear');
+    
+    // 6. Filtrar usuarios que YA EXISTEN en la BD (por email) para evitar duplicados
+    const existingUsers: UserPg[] = await userRepositoryPg.getAllByCompany(companyId);
+    const existingEmails: string[] = existingUsers.map(u => u.email);
+    const newUsers = usersToCreate.filter(u => !existingEmails.includes(u.email));
 
-       const createdUsers: UserPg[] | UserPg = await userRepositoryPg.createBulkUsers(usersToCreate as UserPg[]);
-       console.log('Usuarios creados:', createdUsers[0]);
+    if (newUsers.length === 0) {
+      throw BadRequest('Todos los usuarios del Excel ya están registrados. No hay nada nuevo que crear.');
+    }
 
-       if(!createdUsers) throw BadRequest('Error al crear usuarios');
+    // 7. Calcular slots disponibles y recortar si se excede el límite del plan
+    const availableSlots = maxUsers !== null ? maxUsers - existingUsers.length : null;
 
-       // 6. extraer solo los datos array no el objecto completo
-       const finalUsers: UserPg[] = Array.isArray(createdUsers[0]) ? createdUsers[0] : createdUsers;
-      
-       return responseBuilder(
-        'Usuarios creados exitosamente',
-        finalUsers,
-       );
+    let usersToInsert = newUsers;
+    let omitted = 0;
+
+    if (availableSlots !== null && newUsers.length > availableSlots) {
+      usersToInsert = newUsers.slice(0, availableSlots); // solo los que caben
+      omitted = newUsers.length - availableSlots;
+    }
+
+    // 8. Insertar en bloque (bulkCreate)
+    const createdUsers = await userRepositoryPg.createBulkUsers(usersToInsert as UserPg[]);
+    if (!createdUsers) throw BadRequest('Error al crear usuarios');
+
+    // 9. Construir mensaje descriptivo con el resumen
+    const skipped = usersToCreate.length - newUsers.length; // duplicados ignorados
+    const message = omitted > 0
+      ? `Se crearon ${usersToInsert.length} usuarios. ${omitted} omitidos por límite del plan "${subscription.plan.name}".${skipped > 0 ? ` ${skipped} ya existían y se ignoraron.` : ''}`
+      : `Usuarios creados exitosamente.${skipped > 0 ? ` ${skipped} ya existían y se ignoraron.` : ''}`;
+
+    const finalUsers: UserPg[] = Array.isArray(createdUsers[0]) ? createdUsers[0] : createdUsers as UserPg[];
+
+    return responseBuilder(message, finalUsers);
+
 
   }
 

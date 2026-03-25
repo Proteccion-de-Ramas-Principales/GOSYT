@@ -75,7 +75,7 @@ class UserRepositoryPg {
     }
 
     // -- Contar usuarios por empesa --
-    async counUsersByCompany(companyId: number): Promise<number> {
+    async countUsersByCompany(companyId: number): Promise<number> {
         return await UserPg.count({where: {companyId}});
     }
 

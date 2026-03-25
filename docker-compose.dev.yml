@@ -45,7 +45,9 @@ services:
       - /app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=1000
       - NODE_ENV=development
+      # CHOKIDAR_INTERVAL=1000 reduce uso de CPU vs el polling sin intervalo definido
     command: npm run dev
     depends_on:
       mongo:
@@ -64,6 +66,11 @@ services:
       - ./frontend:/app
       - /app/node_modules
     command: npm run dev
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=1000
+      - WATCHPACK_POLLING=true
+
     depends_on:
       - backend
 
