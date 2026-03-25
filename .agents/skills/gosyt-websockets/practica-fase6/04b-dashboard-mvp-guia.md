@@ -273,3 +273,180 @@ const WorkOrdersPage = () => {
 
 > 💡 **MVP listo en ~4 horas de trabajo.** No necesitas Recharts ni IA para esto.
 > Los gráficos avanzados se agregan en Fase 7 sobre esta misma API.
+
+---
+
+## 🖱️ Drill-Down: Clic en tarjeta → filtra la lista → clic en orden → detalle
+
+### ¿Qué es un drill-down?
+
+Es cuando el usuario hace clic en un resumen (la tarjeta de "Pendiente: 8")
+y la lista debajo **se filtra automáticamente** para mostrar solo esas 8 órdenes.
+Luego puede hacer clic en cualquiera para ver el detalle completo.
+
+```
+Panel de stats:
+┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐
+│  Pendiente │ │ En progreso│ │ Completada │ │  Cancelada │
+│     8      │◄── usuario  │     12     │     12     │
+│  [activo]  │   hace clic │            │            │
+└────────────┘ └────────────┘ └────────────┘ └────────────┘
+        ↓
+Lista de órdenes filtradas (solo las 8 pendientes):
+┌─────────────────────────────────────────────────┐
+│ 🔶 Reparar aire      │ Técnico: Juan  │ [Ver →] │
+│ 🔶 Instalar bomba    │ Sin asignar    │ [Ver →] │
+│ ...                                              │
+└─────────────────────────────────────────────────┘
+        ↓ clic en [Ver →]
+/dashboard/orders/47  (OrderDetailPage con chat + evidencias)
+```
+
+---
+
+### Estado activo en `WorkOrdersPage.tsx`
+
+```tsx
+// TODO: Agregar estado para el filtro activo:
+const [filtroEstado, setFiltroEstado] = useState<string | null>(null);
+
+// TODO: Filtrar las órdenes según el estado seleccionado:
+const ordenesFiltradas = filtroEstado
+    ? ordenes.filter(o => o.estado === filtroEstado)
+    : ordenes;   // null → muestra todas
+```
+
+---
+
+### Prop `onClick` en `OrderStatsPanel.tsx`
+
+```tsx
+// TODO: Cambiar la firma del componente para recibir el filtro activo:
+interface Props {
+    onFilterChange: (estado: string | null) => void;
+    filtroActivo: string | null;
+}
+
+export default function OrderStatsPanel({ onFilterChange, filtroActivo }: Props) {
+    // TODO: En cada tarjeta, agregar onClick:
+    // onClick={() => onFilterChange(filtroActivo === estado ? null : estado)}
+    // (si ya está activo → limpiar el filtro al hacer clic de nuevo)
+
+    // TODO: Resaltar la tarjeta activa con un borde o shadow diferente:
+    // className={filtroActivo === estado ? 'card card--active' : 'card'}
+}
+```
+
+---
+
+### Conectar en `WorkOrdersPage.tsx`
+
+```tsx
+<OrderStatsPanel
+    onFilterChange={setFiltroEstado}
+    filtroActivo={filtroEstado}
+/>
+
+{/* Mostrar qué filtro está activo con opción de limpiar */}
+{filtroEstado && (
+    <div className="filtro-activo">
+        Mostrando: <strong>{filtroEstado}</strong>
+        <button onClick={() => setFiltroEstado(null)}>✕ Ver todas</button>
+    </div>
+)}
+
+{/* La lista recibe las órdenes ya filtradas */}
+{ordenesFiltradas.map(orden => (
+    <OrderCard
+        key={orden.id}
+        orden={orden}
+        onClick={() => navigate(`/dashboard/orders/${orden.id}`)}  {/* ← entra al detalle */}
+    />
+))}
+```
+
+---
+
+### Navegación al detalle: `OrderCard.tsx`
+
+```tsx
+// TODO: OrderCard recibe un prop onClick (o usa useNavigate directo):
+import { useNavigate } from 'react-router-dom';
+
+const navigate = useNavigate();
+
+// Cada tarjeta tiene un botón o es clicable completa:
+<div
+    className="order-card"
+    onClick={() => navigate(`/dashboard/orders/${orden.id}`)}
+    role="button"
+    tabIndex={0}     // accesibilidad: navegable con teclado
+>
+    <span className={`badge badge--${orden.estado}`}>{orden.estado}</span>
+    <h3>{orden.titulo}</h3>
+    <p>Técnico: {orden.tecnico?.nombre || 'Sin asignar'}</p>
+    <span className="order-card__arrow">→</span>
+</div>
+```
+
+---
+
+### Ruta del detalle: `OrderDetailPage.tsx`
+
+```tsx
+// TODO: Crear frontend/src/pages/dashboard/OrderDetailPage.tsx
+// Ruta: /dashboard/orders/:id
+
+import { useParams } from 'react-router-dom';
+
+const OrderDetailPage = () => {
+    const { id } = useParams<{ id: string }>();
+    // TODO: Cargar la orden por id: GET /gosyt/orders/:id
+    // TODO: Mostrar: título, estado, técnico asignado, descripción, fecha límite
+    // TODO: Panel de chat (ChatPanel.tsx) — ver 00-aprendizaje.md
+    // TODO: Lista de evidencias con botón de subir foto (EvidenceUpload.tsx)
+    // TODO: Botones de acción según rol:
+    //   owner/jefe: cambiar estado, asignar técnico, prorrogar, cancelar
+    //   técnico:    cambiar a en_progreso, completar, subir evidencia
+};
+
+// En App.tsx:
+// <Route path="/dashboard/orders/:id" element={<OrderDetailPage />} />
+```
+
+---
+
+### Tests del Drill-Down
+
+```typescript
+// Unit — hook useOrders.test.ts:
+// TODO: Test — filtroEstado=null retorna todas las órdenes
+// TODO: Test — filtroEstado='pendiente' retorna solo las pendientes
+// TODO: Test — clic de nuevo en la tarjeta activa → limpia el filtro (toggle)
+
+// E2E — Cypress:
+// TODO: cy.get('[data-testid="stat-card-pendiente"]').click()
+//         → cy.get('[data-testid="order-card"]') deben ser solo de estado pendiente
+// TODO: cy.get('[data-testid="order-card"]').first().click()
+//         → URL debe cambiar a /dashboard/orders/:id
+//         → cy.get('[data-testid="order-detail"]').should('be.visible')
+```
+
+---
+
+## Checklist Completo (con drill-down)
+
+**Backend (sin cambios nuevos):**
+- [ ] `GET /orders/stats` — ya documentado arriba
+- [ ] `GET /orders/:id` — ya en `workOrderRepository.findById()`
+
+**Frontend (agregar al checklist anterior):**
+- [ ] Estado `filtroEstado` en `WorkOrdersPage.tsx`
+- [ ] Props `onFilterChange` y `filtroActivo` en `OrderStatsPanel.tsx`
+- [ ] Toggle al hacer clic en tarjeta ya activa → limpia el filtro
+- [ ] Banner "Mostrando: pendiente [✕ Ver todas]"
+- [ ] `OrderCard.tsx` clicable que navega a `/dashboard/orders/:id`
+- [ ] `OrderDetailPage.tsx` con chat + evidencias
+- [ ] Ruta `/dashboard/orders/:id` en `App.tsx`
+- [ ] `data-testid` en las tarjetas para tests E2E
+
