@@ -1,5 +1,5 @@
-import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
-import { PlanPg } from "../models/postgreSQL/Plan.pg";
+import { SubscriptionPg } from "../../models/postgreSQL/Subscription.pg";
+import { PlanPg } from "../../models/postgreSQL/Plan.pg";
 
 
 class SubscriptionRepositoryPg {

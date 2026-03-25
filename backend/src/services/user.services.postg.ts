@@ -18,9 +18,9 @@ import {
 import { responseBuilder } from "../utils/response-builder";
 
 // Repositorio de PostgreSQL (capa de acceso a datos)
-import UserRepositoryPg from "../repositories/userRepository.pg";
+import UserRepositoryPg from "../repositories/postgreSQL/userRepository.pg";
 import { getIO } from "../sockets/socketServer";
-import subscriptionRepositoryPg from "../repositories/subscriptionRepository.pg";
+import subscriptionRepositoryPg from "../repositories/postgreSQL/subscriptionRepository.pg";
 import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
 import { UserPg } from "../models/postgreSQL/User.pg";
 

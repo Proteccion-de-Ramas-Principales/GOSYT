@@ -13,7 +13,7 @@ import { UserPg } from '../models/postgreSQL/User.pg';
 import { PlanPg } from '../models/postgreSQL/Plan.pg';
 import { SubscriptionPg } from '../models/postgreSQL/Subscription.pg';
 
-import subscriptionRepositoryPg from '../repositories/subscriptionRepository.pg';
+import subscriptionRepositoryPg from '../repositories/postgreSQL/subscriptionRepository.pg';
 
 
 

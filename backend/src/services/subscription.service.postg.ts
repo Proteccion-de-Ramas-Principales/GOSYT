@@ -1,4 +1,4 @@
-import subscriptionRepositoryPg from "../repositories/subscriptionRepository.pg";
+import subscriptionRepositoryPg from "../repositories/postgreSQL/subscriptionRepository.pg";
 import { NotFound } from "../utils/httpError";
 
 class SubcriptionServicePg{

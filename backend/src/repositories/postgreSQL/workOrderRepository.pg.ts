@@ -1,10 +1,12 @@
-import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
-import { UserPg } from '../models/postgreSQL/User.pg';
+import { WorkOrderPg } from '../../models/postgreSQL/WorkOrder.pg';
+import { UserPg } from '../../models/postgreSQL/User.pg';
+import { EvidencePg } from '../../models/postgreSQL/Evidence.pg';
 
 // ─────────────────────────────────────────────────────────
 //  WorkOrderRepository
 //  Capa de acceso a datos para órdenes de trabajo.
 //  Responsabilidad única: ejecutar consultas SQL via Sequelize.
+
 //  Arquitectura:
 //    Controller → Service → [ESTE ARCHIVO] → WorkOrderPg
 // ─────────────────────────────────────────────────────────
@@ -12,7 +14,7 @@ import { UserPg } from '../models/postgreSQL/User.pg';
 class WorkOrderRepository {
 
     // ── Crear una orden nueva ─────────────────────────────
-    async create(data: any): Promise<WorkOrderPg> {
+    async create(data: Partial<WorkOrderPg>): Promise<WorkOrderPg> {
         const workOrder = await WorkOrderPg.create(data);
         return workOrder;
     }
@@ -29,8 +31,13 @@ class WorkOrderRepository {
                 {model: UserPg,
                     as: 'tecnico',
                     attributes: ['id', 'firstName', 'firstLastName', 'avatar']
+                },
+                {
+                    model: EvidencePg,
+                    attributes: ['id', 'url', 'createdAt', 'uploadedBy']
                 }
-            ]
+            ],
+            order: [['createdAt', 'DESC']]
         });
         return workOrders;
     }
@@ -47,15 +54,21 @@ class WorkOrderRepository {
                 {model: UserPg,
                     as: 'tecnico',
                     attributes: ['id', 'firstName', 'firstLastName', 'avatar']
+                },
+                {
+                    model: EvidencePg,
+                    attributes: ['id', 'url', 'createdAt', 'uploadedBy']
                 }
-            ]
+            ],
+            order: [['createdAt', 'DESC']]
         });
         return workOrders;
     }
 
     // ── Obtener una orden por ID ───────────────────────────
-    async findById(id: number): Promise<WorkOrderPg | null> {
-        const workOrder = await WorkOrderPg.findByPk(id,{
+    async findById(id: number, companyId: number): Promise<WorkOrderPg | null> {
+        const workOrder = await WorkOrderPg.findOne({
+            where: {id, companyId},
             include: [
                 {model: UserPg,
                     as: 'creadoPor',
@@ -64,19 +77,25 @@ class WorkOrderRepository {
                 {model: UserPg,
                     as: 'tecnico',
                     attributes: ['id', 'firstName', 'firstLastName', 'avatar']
-                }
-            ]
+                },
+                {
+                    model: EvidencePg,
+                    attributes: ['id', 'url', 'createdAt', 'uploadedBy']
+
+                }   
+            ],
+            order: [['createdAt', 'DESC']]
         });
         return workOrder;
     }
 
     // ── Actualizar el estado de una orden ─────────────────
-    async updateStatus(id: number, estado: string): Promise<WorkOrderPg | null> {
+    async updateStatus(id: number, companyId: number, estado: string): Promise<WorkOrderPg | null> {
         await WorkOrderPg.update(
             {estado},
-            {where: {id} }
+            {where: {id, companyId} }
         );
-        return await this.findById(id);
+        return await this.findById(id, companyId);
     }
 
     // ── Asignar un técnico a una orden ────────────────────
@@ -85,13 +104,13 @@ class WorkOrderRepository {
             {tecnicoId},
             {where: {id, companyId}}
         );
-        return await this.findById(id);
+        return await this.findById(id, companyId);
     }
 
     // ── Eliminar una orden ────────────────────────────────
-    async delete(id: number): Promise<boolean> {
+    async delete(id: number, companyId: number): Promise<boolean> {
         const deleted = await WorkOrderPg.destroy(
-            {where: {id}}
+            {where: {id, companyId}}
         );
         return deleted > 0;
     }

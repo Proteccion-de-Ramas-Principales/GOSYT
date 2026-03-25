@@ -1,23 +1,23 @@
 import mongoose from "mongoose";
 
-import Message from "../models/mongoDB/message.js";
+import { ChatMessage } from "../../models/mongoDB/message";
 
 class messageModelo {
     async create(message: unknown) {
-        return await Message.create(message);
+        return await ChatMessage.create(message);
     }
 
     async getAll() {
-        return await Message.find();
+        return await ChatMessage.find();
     }
 
     async getOne(id: unknown) {
-        return await Message.findById(id);
+        return await ChatMessage.findById(id);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async update(id: unknown, updates: Record<string, any>) {
-        return await Message.findByIdAndUpdate(
+        return await ChatMessage.findByIdAndUpdate(
             { _id: new mongoose.Types.ObjectId(id as string) },
             { $set: updates },
             { new: true, runValidators: true }
@@ -25,7 +25,7 @@ class messageModelo {
     }
 
     async delete(id: unknown) {
-        return await Message.findOneAndDelete({ _id: new mongoose.Types.ObjectId(id as string) });
+        return await ChatMessage.findOneAndDelete({ _id: new mongoose.Types.ObjectId(id as string) });
     }
 }
 

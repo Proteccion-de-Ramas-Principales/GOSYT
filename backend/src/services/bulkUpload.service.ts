@@ -1,12 +1,12 @@
 import * as xlsx from 'xlsx';
-import userRepositoryPg from '../repositories/userRepository.pg';
 // TODO: Importa bcrypt para generar el hash de la contraseña
 import bcrypt from 'bcryptjs'
 import { UserPg } from '../models/postgreSQL/User.pg';
 import { responseBuilder } from '../utils/response-builder';
 import { BadRequest } from '../utils/httpError';
 import { SubscriptionPg } from '../models/postgreSQL/Subscription.pg';
-import subscriptionRepositoryPg from '../repositories/subscriptionRepository.pg';
+import subscriptionRepositoryPg from '../repositories/postgreSQL/subscriptionRepository.pg';
+import userRepositoryPg from '../repositories/postgreSQL/userRepository.pg';
 
 
 export class BulkUploadService {

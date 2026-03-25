@@ -17,7 +17,7 @@ import { initSocketServer } from './sockets/socketServer';
 
 
 
-// inicializacion de express
+// inicializacion de express.
 const app: Application = express();
 
 // Servidor HTTP (necesario para que Socket.io comparta el mismo puerto que Express)

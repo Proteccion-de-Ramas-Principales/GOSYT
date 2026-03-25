@@ -1,11 +1,11 @@
 import { BadRequest, NotFound } from '../utils/httpError';
 import { responseBuilder } from '../utils/response-builder';
-import workOrderRepository from '../repositories/workOrderRepository.pg';
+import workOrderRepository from '../repositories/postgreSQL/workOrderRepository.pg';
 import { validateRequiredFields } from '../utils/validators';
 import { getIO } from '../sockets/socketServer';
 import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
-import userRepositoryPg from '../repositories/userRepository.pg';
-import companyRepositoryPg from '../repositories/companyRepository.pg';
+import userRepositoryPg from '../repositories/postgreSQL/userRepository.pg';
+import companyRepositoryPg from '../repositories/postgreSQL/companyRepository.pg';
 
 // ─────────────────────────────────────────────────────────
 //  WorkOrderService
@@ -20,7 +20,7 @@ import companyRepositoryPg from '../repositories/companyRepository.pg';
 // ─────────────────────────────────────────────────────────
 
 // Estados válidos para el ciclo de vida de una orden
-const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'completada', 'cancelada'];
+const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'asignada', 'completada', 'cancelada'];
 
 //Funcion para construir respuestas de ordenes
 const responsesBuilder = ( message: string, order: WorkOrderPg | WorkOrderPg[] | null) => {
@@ -63,9 +63,17 @@ class WorkOrderService {
         }
 
         //4: Crear orden en la base de datos
-        const order = await workOrderRepository.create(orderData) 
+        const order = await workOrderRepository.create(orderData)
+        
+        //5: Emitit evento Websocket a la sala de la empresa
+        try {
+            getIO().to(`company_${companyId}`).emit('order:created', order);
+            
+        } catch (error) {
+            console.warn(' webSocket no disponible')
+        }
 
-        //5: Retornar orden creada
+        //6: Retornar orden creada
         return responsesBuilder("Orden creada Exitosamente", order);
     }
 
@@ -105,7 +113,7 @@ class WorkOrderService {
     async assignTechnician(orderId: number, tecnicoId: number, companyId: number) {
 
         // 1: verificar que la orden, tecnico, empresa existen
-        const existOrder = await workOrderRepository.findById(orderId)
+        const existOrder = await workOrderRepository.findById(orderId, companyId)
         const existTechnician = await userRepositoryPg.getUserById(tecnicoId);
         const existCompany = await companyRepositoryPg.findById(companyId);
 
@@ -132,7 +140,7 @@ class WorkOrderService {
     // ── Cambiar estado ────────────────────────────────────
     async updateStatus(orderId: number, estado: string, companyId: number) {
         // 1: Validar que orden y empresa existen
-        const existOrder = await workOrderRepository.findById(orderId);
+        const existOrder = await workOrderRepository.findById(orderId, companyId);
         const existCompany = await companyRepositoryPg.findById(companyId);
 
         if(!existOrder) throw NotFound("No se encontro la orden");
@@ -142,7 +150,7 @@ class WorkOrderService {
         if(!ESTADOS_VALIDOS.includes(estado)) throw BadRequest("Estado invalido. valores permitidos:" + ESTADOS_VALIDOS.join(", "));
 
         // 3: Actualizar en BD
-        const updated = await workOrderRepository.updateStatus(orderId, estado)
+        const updated = await workOrderRepository.updateStatus(orderId, companyId, estado);
 
         // 4: Emitir evento 'order:status_changed' a la sala de la empresa
         try {
@@ -156,13 +164,13 @@ class WorkOrderService {
     }
 
     // ── Eliminar orden ────────────────────────────────────
-    async deleteOrder(orderId: number) {
+    async deleteOrder(orderId: number, companyId: number) {
         // 1: Verificar que existe la orden
-        const existOrder = await workOrderRepository.findById(orderId);
+        const existOrder = await workOrderRepository.findById(orderId, companyId);
         if(!existOrder) throw NotFound("No se encontro la orden");
 
         // 2: Eliminar con repositorio.delete(orderId)
-        const orderDeleted = await workOrderRepository.delete(orderId);
+        const orderDeleted = await workOrderRepository.delete(orderId, companyId);
         if(!orderDeleted) throw NotFound("No se encontro la orden");
 
         return responseBuilder("Orden eliminada exitosamente");

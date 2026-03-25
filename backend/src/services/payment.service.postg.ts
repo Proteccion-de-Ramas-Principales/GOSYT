@@ -1,6 +1,6 @@
 
-import paymentRepositoryPg from "../repositories/paymentRepository.pg";
-import subscriptionRepositoryPg from "../repositories/subscriptionRepository.pg";
+import paymentRepositoryPg from "../repositories/postgreSQL/paymentRepository.pg";
+import subscriptionRepositoryPg from "../repositories/postgreSQL/subscriptionRepository.pg";
 import Stripe from "stripe";
 
 interface CreateCheckoutSession  {

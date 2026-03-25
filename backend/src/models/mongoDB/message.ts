@@ -1,5 +1,5 @@
 
-import  { Schema, model, Document, trusted} from 'mongoose';
+import  { Schema, model, Document} from 'mongoose';
 
 
 interface IChatMessage extends Document {

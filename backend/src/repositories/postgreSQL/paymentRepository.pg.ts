@@ -1,5 +1,5 @@
-import { PaymentPg } from "../models/postgreSQL/Payment.pg";
-import { PlanPg } from "../models/postgreSQL/Plan.pg";
+import { PaymentPg } from "../../models/postgreSQL/Payment.pg";
+import { PlanPg } from "../../models/postgreSQL/Plan.pg";
 
 class PaymentRepositoryPg {
     //Crear un pago

@@ -23,19 +23,18 @@ class WorkOrderController {
 
             // 2: llamar workOrderService.createOrder(data, companyId, creadoPorId)
             const result = await workOrderService.createOrder(data, companyId, creadoPorId);
-
+            console.log(result);
             //3: Retornar  
             res.status(201).json(result);
-        } catch (error) {
+        } catch (error) { 
             next(error);
         }
     }
 
-    // GET /gosyt/orders/company/:companyId
+    // GET /gosyt/orders/company
     async getCompanyOrders(req: Request, res: Response, next: NextFunction) {
         try {
-            // 1: extraer companyId de req.params.companyId y convertir a Number
-            const companyId = Number(req.params.companyId);
+            const companyId = Number((req as any).user?.companyId);
 
             // 2: llamar al servicio y res.status(200).json(result)
             const result = await workOrderService.getCompanyOrders(companyId);
@@ -101,9 +100,10 @@ class WorkOrderController {
         try {
             // 1: extraer orderId de req.params.id → Number
             const orderId = Number(req.params.id);
-
+            const companyId = Number((req as any).user?.companyId)
+       
             // 2: llamar al servicio y res.status(200).json
-            const result = await workOrderService.deleteOrder(orderId);
+            const result = await workOrderService.deleteOrder(orderId, companyId);
             res.status(200).json(result);
         } catch (error) {
             next(error);

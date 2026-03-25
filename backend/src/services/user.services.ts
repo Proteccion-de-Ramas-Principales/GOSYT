@@ -1,5 +1,5 @@
 import { BadRequest, NotFound } from "../utils/httpError";
-import userRepository from "../repositories/userRepository";
+import userRepository from "../repositories/mongoDB/userRepository";
 import { generateToken, isEmailValid, isRoleValid, normalizeEmail, sendFileToCloudinary, validatePasswordDemo } from "../utils/validators";
 import bcrypt from "bcryptjs";
 import { responseBuilder } from "../utils/response-builder";

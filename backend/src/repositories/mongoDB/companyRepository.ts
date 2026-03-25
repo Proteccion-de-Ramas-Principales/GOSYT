@@ -1,4 +1,4 @@
-import {Company, ICompany} from "../models/mongoDB/company.model"
+import {Company, ICompany} from "../../models/mongoDB/company.model"
 
 
 
