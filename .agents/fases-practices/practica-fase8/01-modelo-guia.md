@@ -1,4 +1,5 @@
 # 01 — Backend: Modelos de Gamificación (Fase 8)
+> Sigue exactamente el mismo patrón de `WorkOrder.pg.ts` ya implementado.
 
 ## 🧠 El Concepto: ¿Por qué la Fase 8?
 GOSYT no trata solo de controlar a los técnicos, trata de **Motivarlos**.
