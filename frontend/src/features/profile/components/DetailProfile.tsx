@@ -1,6 +1,6 @@
 
-import { useAuth } from '../../contexts/AuthContexts'
-import { nombreCompleto, apellidoCompleto, telefonoCompleto } from '../../utils/formatters/names';
+import { useAuth } from '@/contexts/AuthContexts'
+import { nombreCompleto, apellidoCompleto, telefonoCompleto } from '@/utils/formatters/names';
 
 export default function DetailProfile() {
 

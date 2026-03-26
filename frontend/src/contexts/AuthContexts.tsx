@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useMemo, useState, useEffect, useCallback } from 'react';
-import { useAuthApi } from '@/hooks/api/useAuthApi';
+import { useAuthApi } from '@/features/auth/api/useAuthApi';
 import { Iuser } from '@/types/auth.js';
 import { Icompany } from '@/types/company';
 import { Isubscription } from '@/types/subcription';

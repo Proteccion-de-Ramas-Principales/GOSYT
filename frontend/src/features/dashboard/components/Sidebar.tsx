@@ -14,9 +14,9 @@ import {
     AiOutlineThunderbolt
  } from "react-icons/ai";
 //context
-import { useAuth } from "../../contexts/AuthContexts";
+import { useAuth } from "@/contexts/AuthContexts";
 //hook capitalizing
-import { capitalizeFirst as capFirst } from "../../utils/formatters/names";
+import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
 
 const SidebarDashboard = () => {

@@ -1,10 +1,10 @@
-import { useAuth } from '../../contexts/AuthContexts';
-import { capitalizeFirst as capFirst, fullName } from '../../utils/formatters/names';
+import { useAuth } from '@/contexts/AuthContexts';
+import { capitalizeFirst as capFirst, fullName } from '@/utils/formatters/names';
 import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';
 import { RiArrowDownSLine, RiLogoutCircleRLine, RiNotification3Line, RiSettings3Line } from 'react-icons/ri';
-import ImageWithFallback from '../common/ImageWithFallback';
+import ImageWithFallback from '@/components/common/ImageWithFallback';
 import { Link } from 'react-router-dom';
 
 

@@ -1,5 +1,5 @@
 import { useEmployeeForm } from "@/hooks/useEmployeeForm";
-import { INPUT_CONFIG } from "../../config/inputs";
+import { INPUT_CONFIG } from "@/config/inputs";
 
 interface FormEmpleadoProps {
     mode?: "create" | "edit";  // modo del formulario
@@ -13,7 +13,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
 
     const {
         form, 
-        avatarFile, 
+         
         handleInputChange, 
         handleFileChange,
         handleFormSubmit,

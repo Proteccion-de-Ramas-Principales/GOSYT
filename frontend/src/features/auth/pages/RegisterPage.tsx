@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuthApi } from "../../../hooks/api/useAuthApi";
+import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import {
   RiUserLine,
   RiMailLine,
@@ -10,7 +10,7 @@ import {
   RiEyeLine,
 
 } from "react-icons/ri";
-import Footer from "../../../components/landing/Footer";
+import Footer from "@/components/landing/Footer";
 import { Link } from "react-router-dom";
 
 

@@ -1,8 +1,8 @@
 import { useState } from "react";
 // Componentes
-import { MainForm } from "@/components/profile/MainForm"
+import { MainForm } from "@/features/profile/components/MainForm"
 import Button from "@/components/common/Button";
-import ContainerCard from "@/components/employees/ContainerCard";
+import ContainerCard from "@/features/employees/components/ContainerCard";
 import FilteredSearch from "@/components/common/FilteredSearch";
 // Iconos
 import { BsCaretDownFill,  BsCaretUpFill } from "react-icons/bs";
@@ -12,7 +12,7 @@ import { useAuth } from "@/contexts/AuthContexts";
 
 
 export default function ViewEmployees() {
-    const { employees } = useAuth();
+    useAuth(); // employees unused here
 
     // Estado para mostrar la lista de empleados
     const [showEmployeeList, setShowEmployeeList] = useState<boolean>(false);

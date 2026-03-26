@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Iuser } from "@/types/auth";
 // Hooks
 import { useAuth } from "@/contexts/AuthContexts";
-import { useServices } from "@/hooks/useUsers";
+import { useServices } from "@/features/employees/hooks/useUsers";
 // Componentes
 import EmployeeCard from "./EmployeeCard";
-import { MainForm } from "../profile/MainForm";
-import Modal from "../common/Modal";
+import { MainForm } from "@/features/profile/components/MainForm";
+import Modal from "@/components/common/Modal";
 
 // Interfaces de los props
 interface ContainerCard {

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { peticionAuth } from "@/utils/http/request";
-import { showSuccessToast, showErrorAlert} from "@/utils/alert";
+import { peticionAuth } from "@/services/http/request";
+import { showSuccessToast, showErrorAlert} from "@/services/alert";
 import { IAlertMessages } from "@/types/messages";
 
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useStripe } from '@/hooks/useStripe';
+import { useStripe } from '@/features/subscriptions/hooks/useStripe';
 import { useAuth } from '@/contexts/AuthContexts';
 
 const BillingPanel: React.FC = () => {

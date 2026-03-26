@@ -2,8 +2,8 @@
 import { Link } from 'react-router-dom';
 import { XCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContexts'
-//import WorkOrderCard from '../components/WorkOrderCard'
-import WorkOrdersList from '@/components/work-orders/WorkOrderList'
+//import WorkOrderCard from '@/features/dashboard/components/WorkOrderCard'
+import WorkOrdersList from '@/features/work-orders/components/WorkOrderList'
 
 
 export default function HomeDashboard() {

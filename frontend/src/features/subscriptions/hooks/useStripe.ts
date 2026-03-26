@@ -1,4 +1,4 @@
-import { useStripePlansApi } from "./api/useStripeApi";
+import { useStripePlansApi } from "@/features/subscriptions/api/useStripeApi";
 import { useAuth } from "@/contexts/AuthContexts";
 
 export const useStripe = () => {

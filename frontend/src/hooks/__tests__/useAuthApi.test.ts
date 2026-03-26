@@ -1,15 +1,15 @@
 import { renderHook, act } from '@testing-library/react';
-import { useAuthApi } from '../api/useAuthApi.js';
-import { peticionAuth } from '../../utils/http/request.js';
+import { useAuthApi } from '@/features/auth/api/useAuthApi';
+import { peticionAuth } from '@/services/http/request';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
 // ─── Mocks ───
 // Falsificamos las dependencias externas para aislar la lógica del Hook
-vi.mock('../../utils/http/request.js', () => ({
+vi.mock('@/services/http/request', () => ({
   peticionAuth: vi.fn(),
 }));
 
-vi.mock('../../utils/alert.js', () => ({
+vi.mock('@/utils/alert', () => ({
   showErrorAlert: vi.fn(),
   showSuccessToast: vi.fn(),
 }));

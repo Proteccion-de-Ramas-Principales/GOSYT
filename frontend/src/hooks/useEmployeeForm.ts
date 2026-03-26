@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContexts";
-import { useServices } from "./useUsers";
-import { showConfirmDialog } from "@/lib/swal";
+import { useServices } from "@/features/employees/hooks/useUsers";
+import { showConfirmDialog } from "@/services/swal";
 import { getAuthData, saveAuthData } from "@/utils/auth-storage";
 
 // interface para el formulario

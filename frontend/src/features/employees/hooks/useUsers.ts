@@ -1,7 +1,7 @@
-import { useAuthApi } from "@/hooks/api/useAuthApi";
+import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
 import { Iuser } from "@/types/auth";
-import { showConfirmDialog, showErrorDialog } from "@/lib/swal";
+import { showConfirmDialog, showErrorDialog } from "@/services/swal";
 
 export const useServices = () => {
     const { company, employees, setEmployees, user, setUser } = useAuth();

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useStripe } from '@/hooks/useStripe';
+import { useStripe } from '@/features/subscriptions/hooks/useStripe';
 import { FiCheck, FiArrowRight } from 'react-icons/fi';
 
 import VisaIcon from '@/assets/visa.svg';

@@ -3,7 +3,7 @@ import Footer from '@/components/landing/Footer';
 import { RiMailLine, RiLockLine, RiEyeOffLine, RiEyeLine } from "react-icons/ri";
 import { Link,  useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { useAuthApi } from '@/hooks/api/useAuthApi';
+import { useAuthApi } from '@/features/auth/api/useAuthApi';
 import { useAuth } from '@/contexts/AuthContexts';
 import { saveAuthData } from '@/utils/auth-storage';
 import { Iuser } from '@/types/auth';

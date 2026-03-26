@@ -27,10 +27,12 @@ GOSYT es un SaaS de gestión de órdenes de trabajo **multiempresa** orientado a
 | 4 | Proceso de Pago con Stripe + Webhooks | ✅ Completo |
 | 5 | Gestión de Usuarios (CRUD + bulk upload Excel) | ✅ Completo |
 | **6** | **Órdenes de Trabajo + Chat en tiempo real** | 🔄 En progreso |
+| 6D | Plantillas Excel Dinámicas (Carga Masiva) | ⏳ Pendiente |
 | 7 | IA + Analítica (Dashboard, AI Assistant, Predicción) | ⏳ Pendiente |
 | 8 | Gamificación y Rankings de Técnicos | ⏳ Pendiente |
-| 9 | DevOps, Testing E2E y CI/CD (GitHub Actions) | ⏳ Pendiente |
-| 10+ | App Móvil, Portal Cliente, Activos, Contratos recurrentes | ⏳ Futuro |
+| 9 | DevOps, Producción y CI/CD Avanzado (Docker, Vercel, Coolify) | ⏳ Pendiente |
+| 10 | Aplicación Móvil Nativa (React Native / Expo) | ⏳ Pendiente |
+| 11+ | Portal Cliente, Activos fijos, Contratos recurrentes | ⏳ Futuro |
 
 ---
 

@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react"
-import {useServices} from '../../hooks/useUsers'
-import { showErrorDialog } from "@/lib/swal";
+import {useServices} from '@/features/employees/hooks/useUsers'
+import { showErrorDialog } from "@/services/swal";
 
 export default function UploadEmployees() {
     const { createEmployeesMassive} = useServices();

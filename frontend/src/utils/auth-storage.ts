@@ -1,4 +1,5 @@
-import { Iuser, Icompany } from "@/types/auth";
+import { Iuser } from "@/types/auth";
+import { Icompany } from "@/types/company";
 
 
 // Guardar datos de autenticacion en LocalStorage

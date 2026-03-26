@@ -1,7 +1,7 @@
 
 import { useAuth } from "@/contexts/AuthContexts";
-import DetailProfile from "@/components/profile/DetailProfile";
-import { MainForm } from "@/components/profile/MainForm";
+import DetailProfile from "@/features/profile/components/DetailProfile";
+import { MainForm } from "@/features/profile/components/MainForm";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { useApiExecutor, AlertMessages } from "./useApiExecutor";
+import { useApiExecutor } from "@/hooks/api/useApiExecutor";
+import { IAlertMessages } from "@/types/messages";
 
 export function useStripePlansApi(){
 
@@ -7,7 +8,7 @@ export function useStripePlansApi(){
 
     // Hook para obtener los planes de stripe
     const getAllPlansService = useCallback(async (
-        alertMessages: AlertMessages = {}
+        alertMessages: IAlertMessages = {}
     ): Promise<any[]> => {
         return executeApiCall(
             "payments/plans",
@@ -30,7 +31,7 @@ export function useStripePlansApi(){
             currency: string;
             days: number;
         },
-        alertMessages: AlertMessages = {}
+        alertMessages: IAlertMessages = {}
     ): Promise<{ url: string}> =>{
         return executeApiCall(
             "payments/create-checkout-session",
@@ -43,7 +44,7 @@ export function useStripePlansApi(){
 
     //Hook para obtener el historia de pagos de la empresa
     const getPaymentHistory = useCallback(async(
-        alertMessages: AlertMessages ={}
+        alertMessages: IAlertMessages ={}
     ): Promise<any[]> =>{
         return executeApiCall(
             "payments/history",

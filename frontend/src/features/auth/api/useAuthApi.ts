@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useApiExecutor} from "@/hooks/api/useApiExecutor.js";
 // Tipos de interfaces
 import { IAlertMessages } from "@/types/messages.js";
-import type { Iuser } from "../../types/auth.js"
+import type { Iuser } from "@/types/auth.js"
 import { IApiResponse } from "@/types/apiResponse.js";
 import { ILoginPayload } from "@/types/payload.js";
 import { IRegisterPayload } from "@/types/payload.js";

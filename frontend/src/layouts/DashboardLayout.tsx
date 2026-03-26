@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BsChevronDoubleRight, BsChevronDoubleLeft } from "react-icons/bs";
-import Sidebar from "../components/dashboard/Sidebar";
-import HeaderDashboard from "../components/dashboard/Header";
+import Sidebar from "@/features/dashboard/components/Sidebar";
+import HeaderDashboard from "@/features/dashboard/components/Header";
 import { Outlet } from "react-router-dom";
 
 
