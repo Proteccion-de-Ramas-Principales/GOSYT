@@ -88,7 +88,10 @@ export const sendFileToCloudinary = async (file: Express.Multer.File | undefined
 
         if(!fileImage.buffer) throw BadRequest("No se encontro el archivo en memoria");
 
+        //console.log("🚀 ~ sendFileToCloudinary ~ fileImage.buffer:", fileImage.buffer); 
+
         const result = await uploadImageFromBuffer(fileImage.buffer);
+        //console.log(" result", result);
 
         return { secure_url: result.secure_url, public_id: result.public_id };
         

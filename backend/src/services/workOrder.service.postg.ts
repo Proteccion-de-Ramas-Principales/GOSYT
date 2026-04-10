@@ -4,7 +4,6 @@ import workOrderRepository from '../repositories/postgreSQL/workOrderRepository.
 import { validateRequiredFields } from '../utils/validators';
 import { getIO } from '../sockets/socketServer';
 import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
-import userRepositoryPg from '../repositories/postgreSQL/userRepository.pg';
 import companyRepositoryPg from '../repositories/postgreSQL/companyRepository.pg';
 
 // ─────────────────────────────────────────────────────────
@@ -40,11 +39,11 @@ class WorkOrderService {
     // ── Crear orden ───────────────────────────────────────
     async createOrder(data: any, companyId: number, creadoPorId: number) {
         //1: Desestructuracion de data y validacion de campos requeridos
-        const { titulo, descripcion, prioridad, estado, fechaLimite, tecnicoId } = data;
+        const { titulo, descripcion, prioridad, estado, fechaLimite, tecnicoIds } = data;
 
         validateRequiredFields({titulo, descripcion}, ['titulo', 'descripcion']);
         
-        //2: Generar numero de orden por defecto si no se proporciona uno
+        //2: Generar numero de orden por defecto 
         const year = new Date().getFullYear();
         const random = Math.floor(Math.random()*9000) + 1000;
         const numeroOrden = 'ORD-' + year + '-' + random; 
@@ -55,17 +54,17 @@ class WorkOrderService {
             numeroOrden,
             descripcion,
             prioridad,
-            estado,
+            estado: (tecnicoIds && tecnicoIds.length > 0) ? 'asignada' : (estado || 'pendiente'),
             fechaLimite,
             companyId,
             creadoPorId,
-            tecnicoId,
+            tecnicoIds: tecnicoIds || [], // Array de IDs
         }
 
         //4: Crear orden en la base de datos
         const order = await workOrderRepository.create(orderData)
         
-        //5: Emitit evento Websocket a la sala de la empresa
+        //5: Emitir evento Websocket a la sala de la empresa
         try {
             getIO().to(`company_${companyId}`).emit('order:created', order);
         } catch (error) {
@@ -99,7 +98,7 @@ class WorkOrderService {
         if(!tecnicoId) throw NotFound("No se encontro el tecnico");
         if(!companyId) throw NotFound("No se encontro la empresa");
         
-        // 2: Obtener ordenes del tecnico seleccionado
+        // 2: Obtener ordenes del técnico seleccionado (ahora busca en N:M)
         const orders = await workOrderRepository.findByTecnico(tecnicoId, companyId);
         
         //3: Retornar ordenes
@@ -108,24 +107,26 @@ class WorkOrderService {
         : responsesBuilder("No se encontraron ordenes", []);
     }
 
-    // ── Asignar técnico ───────────────────────────────────
-    async assignTechnician(orderId: number, tecnicoId: number, companyId: number) {
+    // ── Asignar técnicos (Múltiples) ───────────────────────
+    async assignTechnicians(orderId: number, tecnicoIds: number[], companyId: number) {
 
-        // 1: verificar que la orden, tecnico, empresa existen
+        // 1: verificar que la orden y empresa existen
         const existOrder = await workOrderRepository.findById(orderId, companyId)
-        const existTechnician = await userRepositoryPg.getUserById(tecnicoId);
         const existCompany = await companyRepositoryPg.findById(companyId);
 
         if(!existOrder) throw NotFound("No se encontro la orden");
-        if(!existTechnician) throw NotFound("No se encontro el tecnico");
         if(!existCompany) throw NotFound("No se encontro la empresa");
 
-        // 2: Asignar técnico en BDs
-        const updated = await workOrderRepository.assignTechnician(orderId, tecnicoId, companyId);
+        // 2: Asignar técnicos en BD (ahora recibe un array)
+        const updated = await workOrderRepository.assignTechnicians(orderId, tecnicoIds, companyId);
+
+        // 2.1: Si la orden estaba "pendiente", cambiar automáticamente a "asignada"
+        if (updated && updated.estado === 'pendiente' && tecnicoIds.length > 0) {
+            await workOrderRepository.updateStatus(orderId, companyId, 'asignada');
+            updated.estado = 'asignada';
+        }
 
         // 3: Emitir evento WebSocket a la sala de la empresa
-        // El técnico está en la sala "company_X", recibirá el evento
-        // y el frontend filtrará si es para él
         try {
             getIO().to(`company_${companyId}`).emit('order:assigned', updated);
         } catch {

@@ -60,17 +60,13 @@ class WorkOrderController {
     }
 
     // PATCH /gosyt/orders/:id/assign
-    async assignTechnician(req: Request, res: Response, next: NextFunction) {
+    async assignTechnicians(req: Request, res: Response, next: NextFunction) {
         try {
-            // 1: extraer orderId de req.params.id → Number
-            // : extraer tecnicoId de req.body.tecnicoId
-            // : extraer companyId del token
             const orderId = Number(req.params.id);
-            const tecnicoId = Number(req.body.tecnicoId);
+            const { tecnicoIds } = req.body; // Se espera un array: [1, 2, 3]
             const companyId = Number((req as any).user?.companyId);
 
-            //2: llamar al servicio y res.status(200).json
-            const result = await workOrderService.assignTechnician(orderId, tecnicoId, companyId);
+            const result = await workOrderService.assignTechnicians(orderId, tecnicoIds, companyId);
             res.status(200).json(result);
         } catch (error) {
             next(error);

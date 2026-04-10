@@ -172,9 +172,9 @@ class UserServicePg {
         console.log("file", file);
         // Si viene archivo de imagen
         if (file) {
-            console.log("Archivo recibido", file);
+            //console.log("Archivo recibido", file);
             const result = await sendFileToCloudinary(file);
-            console.log("Resultado cloudinary", result);
+            //console.log("Resultado cloudinary", result);
             data.avatar = result?.secure_url ?? null;
             data.avatarPublicId = result?.public_id ?? null;
         }
@@ -188,7 +188,7 @@ class UserServicePg {
         try {
             const room = `company_${updatedUser.companyId}`;
             getIO().to(room).emit('employee:updated', updatedUser);
-            console.log(`📡 employee:updated emitido a sala: ${room}`);
+            //console.log(`📡 employee:updated emitido a sala: ${room}`);
         } catch {
             // Si el socket aún no está listo no debe romper el flujo HTTP
             console.warn('⚠️ WebSocket no disponible al emitir employee:updated');
