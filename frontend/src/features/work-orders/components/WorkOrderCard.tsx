@@ -1,290 +1,459 @@
-import  { useState } from "react";
+// ─────────────────────────────────────────────────────────
+//  WorkOrderCard — Tarjeta de Orden de Trabajo
+//
+//  Muestra la información de cada orden incluyendo:
+//    - Número, título y descripción
+//    - Badge de estado (statusPending/InProgress/Done) y prioridad
+//    - Perfil completo de quién creó: foto + nombre + cargo
+//    - Perfil completo del técnico asignado: foto + nombre + cargo
+//    - Fecha límite con detección de vencimiento
+//    - Notificaciones de la orden (badge con contador)
+//    - Botones de acción según el rol (owner/jefe/tecnico)
+//
+//  Responsive:
+//    < sm  → columna única
+//    sm+   → flex-wrap en secciones
+//    lg+   → grid completo
+//
+//  Estilos: EXCLUSIVAMENTE tokens brand-* y status* de GOSYT
+// ─────────────────────────────────────────────────────────
+
+import { useState } from "react";
 import {
+  Calendar,
+  User,
+  Trash2,
+  UserCheck,
+  ArrowRight,
   Clock,
-  AlertCircle,
-  CheckCircle,
-  PauseCircle,
+  Bell,
   ChevronDown,
   ChevronUp,
-  Bell,
-  X,
-  Info,
-  AlertTriangle,
+  RotateCcw,
+  XCircle,
 } from "lucide-react";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
+import WorkOrderStatusBadge, { PRIORITY_MAP } from "./WorkOrderStatusBadge";
+import { useAuth } from "@/contexts/AuthContexts";
+import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
 
+// ── Props del componente ─────────────────────────────────
+interface WorkOrderCardProps {
+  order: WorkOrder;
+  onStatusChange: (orderId: number, status: WorkOrderStatus) => void;
+  onDelete: (orderId: number) => void;
+  onAssign: (order: WorkOrder) => void; // abre modal de asignación
+  onSelect: (order: WorkOrder) => void; // abre detalle / chat
+}
 
-// 🔹 Card individual
-const WorkOrderCard = ({ order }: { order: any }) => {
-  const [showComments, setShowComments] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
+// ── Utilidad: formato de fecha legible en español ────────
+function formatDate(dateStr: string | null) {
+  if (!dateStr) return null;
+  return new Date(dateStr).toLocaleDateString("es-CO", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
-  // 🔔 Estructura de notificaciones
-  const notifications = [
-    {
-      id: 1,
-      type: "warning",
-      message: "Esta orden está próxima a vencer",
-      timestamp: "Hace 2 horas",
-      read: false
-    },
-    {
-      id: 2,
-      type: "error",
-      message: "Falta asignar recursos para completar",
-      timestamp: "Hace 5 horas",
-      read: false
-    },
-    {
-      id: 3,
-      type: "info",
-      message: "Nuevo comentario agregado por el supervisor",
-      timestamp: "Hace 1 día",
-      read: true
-    },
-    {
-      id: 4,
-      type: "success",
-      message: "Materiales aprobados y en camino",
-      timestamp: "Hace 2 días",
-      read: true
-    }
-  ];
-
-  const unreadCount = notifications.filter(n => !n.read).length;
-
+// ── Sub-componente: mini-perfil de usuario ───────────────
+//  Muestra la foto, nombre completo y cargo del usuario
+//  tanto para creadoPor como para el técnico asignado.
+function UserProfile({
+  avatar,
+  name,
+  role,
+  label,
+}: {
+  avatar?: string | null;
+  name: string;
+  role?: string;
+  label: string; // "Creado por" | "Técnico"
+}) {
+  // Traduce el role de la BD a etiqueta legible
+  const roleLabel: Record<string, string> = {
+    owner: "Propietario",
+    jefe: "Jefe",
+    tecnico: "Técnico",
+  };
 
   return (
-    <div className=" w-full max-w-3xl mx-auto shadow-lg rounded-xl overflow-hidden border border-gray-200 bg-white">
-      {/* HEADER FIJO */}
-      <div className="sticky top-0 z-10 bg-brand-accent text-brand-text-muted flex justify-between items-center px-4 py-2">
-        <p className="font-semibold">
-          Demorada desde <span className="font-bold">{order.delayedSince}</span>
+    <div className="flex items-center gap-2 min-w-0">
+      {/* Avatar con fallback al default de GOSYT */}
+      <ImageWithFallback
+        src={avatar ?? undefined}
+        alt={name}
+        fallbackSrc="/avatarsinperfil.jpg"
+        className="w-8 h-8 rounded-full object-cover shrink-0 border border-brand-border"
+      />
+      <div className="min-w-0">
+        {/* Etiqueta de rol contextual */}
+        <p className="text-[10px] text-brand-text uppercase tracking-wide leading-none mb-0.5">
+          {label}
         </p>
-        <div className="flex items-center gap-3">
-          {/* 🔔 Botón de notificaciones */}
-          <button
-            onClick={() => setShowNotifications(!showNotifications)}
-            className="relative text-white hover:text-red-100 transition"
+        {/* Nombre completo — truncado si es muy largo */}
+        <p className="text-xs font-semibold text-brand-text-muted truncate">
+          {name}
+        </p>
+        {/* Cargo */}
+        {role && (
+          <p className="text-[10px] text-brand-text">
+            {roleLabel[role] ?? role}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+//  WorkOrderCard — Componente principal
+// ─────────────────────────────────────────────────────────
+export default function WorkOrderCard({
+  order,
+  onStatusChange,
+  onDelete,
+  onAssign,
+  onSelect,
+}: WorkOrderCardProps) {
+  const { user } = useAuth();
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showTeamNames, setShowTeamNames] = useState(false);
+
+  const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
+  const isTecnico = user?.role === "tecnico";
+
+  // Fallback seguro: si prioridad viene undefined del backend (ej. datos viejos),
+  // usamos 'media' para no crashear. Regla: siempre defendé mapas con un default.
+  const priorityConfig = PRIORITY_MAP[order.prioridad] ?? PRIORITY_MAP["media"];
+
+  // Detectar si la orden está vencida (fechaLimite pasó y no está finalizada)
+  const isOverdue =
+    order.fechaLimite &&
+    new Date(order.fechaLimite) < new Date() &&
+    order.estado !== "completada" &&
+    order.estado !== "cancelada";
+
+  // Notificaciones simuladas — en Fase 6C se conectarán al backend real
+  // TODO Fase 6C: reemplazar con notificaciones reales de materiales
+  const notifications = [
+    { id: 1, message: "Orden próxima a vencer", read: false },
+  ].filter(() => isOverdue); // Solo muestra la notif si realmente está vencida
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  return (
+    <article
+      className="
+        bg-brand-card border border-brand-border rounded-2xl
+        p-4 flex flex-col gap-3
+        hover:shadow-md hover:border-brand-light/40
+        transition-all duration-200
+      "
+    >
+      {/* ── HEADER: número, badges, campana ───────────── */}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          {/* Número de orden en estilo monoespaciado */}
+          <span className="text-[11px] font-mono text-brand-text tracking-wider">
+            {order.numeroOrden}
+          </span>
+          <h3 className="text-sm font-bold text-brand-text-muted leading-tight truncate">
+            {order.titulo}
+          </h3>
+        </div>
+
+        {/* Badges + campana de notificaciones */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <WorkOrderStatusBadge status={order.estado} />
+
+          {/* Badge de prioridad */}
+          <span
+            className={`text-xs px-2 py-0.5 rounded-full font-semibold ${priorityConfig.classes}`}
           >
-            <Bell size={20} />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-brand-bg text-brand-text-muted text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+            {priorityConfig.label}
+          </span>
+
+          {/* Campana — solo aparece si hay notificaciones */}
+          {unreadCount > 0 && (
+            <button
+              onClick={() => setShowNotifications((v) => !v)}
+              className="relative text-brand-text hover:text-brand-error transition-colors cursor-pointer"
+              title="Ver notificaciones"
+            >
+              <Bell size={16} />
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-brand-error text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-pulse">
                 {unreadCount}
               </span>
-            )}
-          </button>
-
-          <button className="text-sm bg-white text-brand-text-muted font-semibold px-3 py-1 rounded-lg hover:bg-red-100 transition">
-            Cerrar
-          </button>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 🔔 PANEL DE NOTIFICACIONES */}
-      {showNotifications && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-          <div className="p-4">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-                <Bell size={18} className="text-blue-600" />
-                Notificaciones
-                {unreadCount > 0 && (
-                  <span className="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full">
-                    {unreadCount} nuevas
-                  </span>
-                )}
-              </h3>
-              <button
-                onClick={() => setShowNotifications(false)}
-                className="text-gray-500 hover:text-gray-700 transition"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {notifications.map((notification) => {
-                // Estilos según el tipo de notificación
-                const notificationStyles = {
-                  success: {
-                    bg: "bg-green-50 border-green-200",
-                    icon: <CheckCircle size={16} className="text-green-600" />,
-                    textColor: "text-green-800",
-                    dotColor: "bg-green-500"
-                  },
-                  error: {
-                    bg: "bg-red-50 border-red-200",
-                    icon: <AlertCircle size={16} className="text-red-600" />,
-                    textColor: "text-red-800",
-                    dotColor: "bg-red-500"
-                  },
-                  warning: {
-                    bg: "bg-yellow-50 border-yellow-200",
-                    icon: <AlertTriangle size={16} className="text-yellow-600" />,
-                    textColor: "text-yellow-800",
-                    dotColor: "bg-yellow-500"
-                  },
-                  info: {
-                    bg: "bg-blue-50 border-blue-200",
-                    icon: <Info size={16} className="text-blue-600" />,
-                    textColor: "text-blue-800",
-                    dotColor: "bg-blue-500"
-                  }
-                };
-
-                const style = notificationStyles[notification.type as keyof typeof notificationStyles];
-
-                return (
-                  <div
-                    key={notification.id}
-                    className={`${style.bg} border rounded-lg p-3 transition-all hover:shadow-md ${!notification.read ? 'ring-2 ring-blue-300' : ''
-                      }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5">{style.icon}</div>
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className={`text-sm font-medium ${style.textColor}`}>
-                            {notification.message}
-                          </p>
-                          {!notification.read && (
-                            <span className={`${style.dotColor} h-2 w-2 rounded-full flex-shrink-0 mt-1`}></span>
-                          )}
-                        </div>
-                        <p className="text-xs text-gray-500 mt-1">{notification.timestamp}</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {notifications.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
-                <Bell size={32} className="mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No hay notificaciones</p>
-              </div>
-            )}
+      {/* ── PANEL DE NOTIFICACIONES (colapsable) ───────── */}
+      {showNotifications && notifications.length > 0 && (
+        <div className="bg-brand-bg border border-brand-error/20 rounded-xl p-3 space-y-1.5 shadow-sm">
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-xs font-bold text-brand-error flex items-center gap-1">
+              <Bell size={12} /> Alertas de la Orden
+            </p>
+            <button
+              onClick={() => setShowNotifications(false)}
+              className="text-brand-text hover:text-brand-text-muted cursor-pointer"
+            >
+              <ChevronUp size={14} />
+            </button>
           </div>
+          {notifications.map((n) => (
+            <p
+              key={n.id}
+              className={`text-xs px-3 py-2 rounded-lg ${
+                n.read
+                  ? "text-brand-text bg-brand-card"
+                  : "text-brand-error bg-brand-error/10 border border-brand-error/10 font-medium"
+              }`}
+            >
+              ⚠️ {n.message}
+            </p>
+          ))}
         </div>
       )}
 
-      {/* CONTENIDO */}
-      <div className="p-5 space-y-5">
-        {/* Título y estado */}
-        <div className="flex justify-between items-center">
-          <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-            <AlertCircle className="text-red-500" size={20} />
-            {order.title}
-          </h2>
-          <div className="flex gap-2">
-            <button
-              className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${order.status === "En espera"
-                ? "bg-yellow-100 text-yellow-700"
-                : order.status === "En curso"
-                  ? "bg-blue-100 text-blue-700"
-                  : "bg-green-100 text-green-700"
-                }`}
-            >
-              {order.status === "En espera" && <PauseCircle size={16} />}
-              {order.status === "En curso" && <Clock size={16} />}
-              {order.status === "Completa" && <CheckCircle size={16} />}
-              {order.status}
-            </button>
-          </div>
-        </div>
+      {/* ── DESCRIPCIÓN (máx 2 líneas) ─────────────────── */}
+      <p className="text-xs text-brand-text line-clamp-2 leading-relaxed">
+        {order.descripcion}
+      </p>
 
-        {/* Datos principales */}
-        <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
-          <div>
-            <p className="font-medium">Fecha de vencimiento:</p>
-            <p className="text-red-600 font-semibold">{order.dueDate} (Vencida)</p>
-          </div>
-          <div>
-            <p className="font-medium">Prioridad:</p>
-            <p className="text-red-600 font-semibold flex items-center gap-1">
-              <AlertCircle size={14} />
-              {order.priority}
-            </p>
-          </div>
-          <div>
-            <p className="font-medium">Asignado a:</p>
-            <p>{order.assigned}</p>
-          </div>
-          <div>
-            <p className="font-medium">Id. de orden de trabajo:</p>
-            <p>#{order.id}</p>
-          </div>
-        </div>
+      {/* ── PERFILES: creador y técnicos ─────────────────── */}
+      <div className="flex flex-wrap gap-4 py-2.5 border-y border-brand-border/50">
+        {/* Quien creó la orden (jefe/owner) */}
+        <UserProfile
+          avatar={order.creadoPor?.avatar}
+          name={`${order.creadoPor?.firstName ?? ""} ${order.creadoPor?.firstLastName ?? ""}`}
+          role={order.creadoPor?.role}
+          label="Creado por"
+        />
 
-        {/* Descripción */}
-        <div>
-          <p className="font-medium text-gray-800 mb-1">Descripción:</p>
-          <p className="text-gray-700">{order.description}</p>
-        </div>
+        {/* Técnicos asignados (ahora soporta múltiples) */}
+        <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+          <p className="text-[10px] text-brand-text uppercase tracking-wide leading-none">
+            {order.tecnicos.length > 1 ? "Equipo Técnico" : "Técnico"}
+          </p>
+          {order.tecnicos.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <div
+                className="flex -space-x-2 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => setShowTeamNames(!showTeamNames)}
+              >
+                {order.tecnicos.map((tecnico) => (
+                  <ImageWithFallback
+                    key={tecnico.id}
+                    src={tecnico.avatar ?? undefined}
+                    alt={`${tecnico.firstName} ${tecnico.firstLastName}`}
+                    fallbackSrc="/avatarsinperfil.jpg"
+                    title={`${tecnico.firstName} ${tecnico.firstLastName} (${tecnico.role})`}
+                    className="inline-block w-8 h-8 rounded-full ring-2 ring-brand-card object-cover shrink-0 border border-brand-border"
+                  />
+                ))}
+                {showTeamNames ? (
+                  <ChevronUp
+                    size={14}
+                    className="ml-2 self-center text-brand-text"
+                  />
+                ) : (
+                  <ChevronDown
+                    size={14}
+                    className="ml-2 self-center text-brand-text"
+                  />
+                )}
+              </div>
 
-        {/* Tiempo y tipo */}
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="font-medium">Tiempo estimado:</p>
-            <p>{order.estimatedTime}</p>
-          </div>
-          <div>
-            <p className="font-medium">Tipo de trabajo:</p>
-            <p>{order.workType}</p>
-          </div>
-        </div>
-
-        {/* Seguimiento */}
-        <div>
-          <h3 className="font-semibold text-gray-800 mb-2">
-            Seguimiento de tiempos y costos
-          </h3>
-          <table className="w-full border border-gray-200 text-sm rounded-md overflow-hidden">
-            <thead className="bg-gray-100 text-gray-800">
-              <tr>
-                <th className="text-left p-2">Parte</th>
-                <th className="text-left p-2">Ubicación</th>
-                <th className="text-left p-2">Cantidad</th>
-                <th className="text-left p-2">Costo Unitario</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t">
-                <td className="p-2">{order.part.name}</td>
-                <td className="p-2">{order.part.location}</td>
-                <td className="p-2">{order.part.qty}</td>
-                <td className="p-2">${order.part.cost.toLocaleString()}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Comentarios */}
-        <div className="border-t pt-3">
-          <button
-            onClick={() => setShowComments(!showComments)}
-            className="flex items-center justify-between w-full text-left font-semibold text-gray-800 hover:text-blue-600 transition"
-          >
-            <span>Comentarios</span>
-            {showComments ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-          </button>
-
-          {showComments && (
-            <div className="bg-gray-50 p-3 rounded-lg space-y-2 max-h-40 overflow-y-auto mt-2">
-              {order.comments.map((c: any, i: number) => (
-                <p key={i} className="text-sm text-gray-700">
-                  <strong>{order.assigned}:</strong> {c}
-                </p>
-              ))}
+              {/* Lista desplegable de nombres y roles */}
+              {showTeamNames && (
+                <div className="flex flex-col gap-1 bg-brand-bg/40 p-2 rounded-lg border border-brand-border animate-in fade-in slide-in-from-top-1">
+                  {order.tecnicos.map((t) => (
+                    <div key={t.id} className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-brand-text-muted truncate">
+                        {t.firstName} {t.firstLastName}
+                      </span>
+                      <span className="text-[9px] bg-brand/10 text-brand px-1.5 py-0.5 rounded uppercase font-bold">
+                        {t.role === "tecnico" ? "Téc" : t.role}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-brand-bg border border-dashed border-brand-border flex items-center justify-center shrink-0">
+                <User size={14} className="text-brand-text" />
+              </div>
+              <p className="text-xs text-brand-text italic">Sin asignar</p>
             </div>
           )}
         </div>
       </div>
-      {/** notificaciones */}
-    </div>
 
+      {/* ── FECHA LÍMITE (si existe) ────────────────────── */}
+      {order.fechaLimite && (
+        <div
+          className={`flex items-center gap-1.5 text-xs ${isOverdue ? "text-brand-error font-semibold" : "text-brand-text"}`}
+        >
+          {isOverdue ? <Clock size={13} /> : <Calendar size={13} />}
+          <span>
+            {isOverdue ? "⚠️ Vencida: " : "Vence: "}
+            {formatDate(order.fechaLimite)}
+          </span>
+        </div>
+      )}
+
+      {/* ── BOTONES DE ACCIÓN (basados en el rol) ──────── */}
+      <div className="flex flex-wrap gap-2 mt-1">
+        {/* Ver detalle/chat — disponible para todos */}
+        <button
+          onClick={() => onSelect(order)}
+          className="
+            flex items-center gap-1.5 text-xs font-semibold
+            px-3 py-1.5 rounded-lg
+            bg-brand text-white
+            hover:bg-brand-light transition-colors cursor-pointer
+          "
+        >
+          Ver detalle
+          <ArrowRight size={13} />
+        </button>
+
+        {/* Asignar / Reasignar — solo owner/jefe */}
+        {isOwnerOrJefe && (
+          <button
+            onClick={() => onAssign(order)}
+            className="
+              flex items-center gap-1.5 text-xs font-semibold
+              px-3 py-1.5 rounded-lg
+              bg-statusInProgress/15 text-statusInProgress
+              border border-statusInProgress/30
+              hover:bg-statusInProgress/25 transition-colors cursor-pointer
+            "
+          >
+            <UserCheck size={13} />
+            {order.tecnicos.length > 0
+              ? "Gestionar Equipo"
+              : "Asignar Técnicos"}
+          </button>
+        )}
+
+        {/* Controles de Estado — SOLO para Técnicos asignados en el equipo */}
+        {isTecnico &&
+          order.tecnicos.some((t) => Number(t.id) === Number(user?.id)) && (
+            <div className="flex gap-2">
+              {(order.estado === "asignada" ||
+                order.estado === "reabierta" ||
+                (order.estado === "pendiente" &&
+                  order.tecnicos.length > 0)) && (
+                <button
+                  onClick={() => onStatusChange(order.id, "en_progreso")}
+                  className="
+                  flex items-center gap-1.5 text-xs font-semibold
+                  px-3 py-1.5 rounded-lg
+                  bg-statusPending/15 text-statusPending
+                  border border-statusPending/30
+                  hover:bg-statusPending/25 transition-colors cursor-pointer
+                "
+                >
+                  Iniciar
+                </button>
+              )}
+
+              {order.estado === "en_progreso" && (
+                <button
+                  onClick={() => onStatusChange(order.id, "completada")}
+                  className="
+                  flex items-center gap-1.5 text-xs font-semibold
+                  px-3 py-1.5 rounded-lg
+                  bg-statusDone/15 text-statusDone
+                  border border-statusDone/30
+                  hover:bg-statusDone/25 transition-colors cursor-pointer
+                "
+                >
+                  Completar
+                </button>
+              )}
+            </div>
+          )}
+
+        {/* El Jefe NO cambia estados directamente de 'progreso', pero sí puede Cancelar / Reabrir */}
+        {isOwnerOrJefe && (
+          <div className="flex gap-2">
+            {/* Botón Reabrir: si está completada o cancelada */}
+            {(order.estado === "completada" ||
+              order.estado === "cancelada") && (
+              <button
+                onClick={() => onStatusChange(order.id, "reabierta")}
+                className="
+                  flex items-center gap-1.5 text-xs font-semibold
+                  px-3 py-1.5 rounded-lg
+                  bg-brand-bg text-brand-text-muted
+                  border border-brand-border
+                  hover:bg-brand-light/10 transition-colors cursor-pointer
+                "
+              >
+                <RotateCcw size={13} />
+                Reabrir
+              </button>
+            )}
+
+            {/* Botón Cancelar: si NO está finalizada ni ya cancelada */}
+            {order.estado !== "completada" && order.estado !== "cancelada" && (
+              <button
+                onClick={() => onStatusChange(order.id, "cancelada")}
+                className="
+                  flex items-center gap-1.5 text-xs font-semibold
+                  px-3 py-1.5 rounded-lg
+                  bg-brand-error/10 text-brand-error
+                  border border-brand-error/20
+                  hover:bg-brand-error/20 transition-colors cursor-pointer
+                "
+              >
+                <XCircle size={13} />
+                Cancelar
+              </button>
+            )}
+          </div>
+        )}
+
+        {isOwnerOrJefe && order.estado === "completada" && (
+          <span className="text-[10px] text-statusDone font-medium self-center bg-statusDone/10 px-2 py-0.5 rounded italic">
+            Trabajo finalizado
+          </span>
+        )}
+
+        {/* Eliminar — solo owner/jefe, alineado a la derecha */}
+        {isOwnerOrJefe && (
+          <button
+            onClick={() => onDelete(order.id)}
+            title="Eliminar orden"
+            className="
+              ml-auto flex items-center gap-1 text-xs
+              px-2.5 py-1.5 rounded-lg
+              text-brand-error hover:bg-brand-error/10
+              transition-colors cursor-pointer
+            "
+          >
+            <Trash2 size={13} />
+          </button>
+        )}
+      </div>
+
+      {/* ── MOSTRAR/OCULTAR notificaciones si campana oculta ─ */}
+      {unreadCount === 0 && showNotifications && (
+        <button
+          onClick={() => setShowNotifications(false)}
+          className="text-xs text-brand-text flex items-center gap-1 cursor-pointer"
+        >
+          <ChevronDown size={12} /> Cerrar notificaciones
+        </button>
+      )}
+    </article>
   );
-};
-
-export default WorkOrderCard;
+}

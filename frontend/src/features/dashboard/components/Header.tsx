@@ -11,10 +11,9 @@ import { Link } from 'react-router-dom';
 
 
 export default function HeaderDashboard() {
-  const { user, logout } = useAuth();
+  const { user, logout, notificationCount, notifications, clearNotifications } = useAuth();
 
   const handleSubmit = logout;
-
 
   return (
     <header className='bg-brand h-[10vh] md:h-[10vh] border-b  p-4 flex items-center justify-end'>
@@ -23,38 +22,61 @@ export default function HeaderDashboard() {
         <Menu menuButton={
           <MenuButton className="relative cursor-pointer p-2 rounded-lg  hover:bg-brand-secondary transition-colors text-white font-extrabold">
             <RiNotification3Line />
-            <span className='absolute -top-0.5 right-0  py-0.5 px-[5px] box-content rounded-full text-[10px] font-bold'>
-              2
-            </span>
+            {notificationCount > 0 && (
+              <span className='absolute -top-0.5 right-0 bg-brand-error text-white py-0.5 px-[5px] box-content rounded-full text-[10px] font-bold animate-pulse'>
+                {notificationCount}
+              </span>
+            )}
           </MenuButton>
         } transition
           arrow
           align='end'
         >
-          <h1 className="text-brand-text-muted text-center font-bold">
-            Notificaciones (2)
-          </h1>
-          <hr className="my-6 border-gray-500" />
-          <MenuItem className="p-0 hover:bg-transparent">
-            <Link
-              to="/"
-              className="text-brand-text-muted flex flex-1 items-center gap-4 py-2 px-4 hover:bg-secondary-900 transition-colors rounded-lg"
-            >
-              <img
-                src="/avatarsinperfil.jpg"
-                className="w-8 h-8 object-cover rounded-full"
-              />
-              <div className="text-sm flex flex-col">
-                <div className="flex items-center justify-between gap-4">
-                  <span className='font-bold'>Jorge Luis Trejo</span>{" "}
-                  <span className="text-[8px]">21/10/2022</span>
-                </div>
-                <p className="text-brand-text-muted text-xs">
-                  Lorem ipsum dolor sit amet...
-                </p>
-              </div>
-            </Link>
-          </MenuItem>
+          <div className="flex items-center justify-between px-4 py-2">
+            <h1 className="text-brand-text-muted font-bold text-sm">
+              Notificaciones ({notifications.length})
+            </h1>
+            {notifications.length > 0 && (
+              <button 
+                onClick={clearNotifications}
+                className="text-[10px] text-brand-text-muted hover:underline"
+              >
+                Limpiar todo
+              </button>
+            )}
+          </div>
+          <hr className="mb-2 border-gray-500 opacity-20" />
+          
+          {notifications.length === 0 ? (
+            <div className="p-4 text-center text-xs text-brand-text-muted italic">
+              Sin notificaciones nuevas
+            </div>
+          ) : (
+            notifications.map((n) => (
+              <MenuItem key={n.id} className="p-0 hover:bg-transparent">
+                <Link
+                  to={n.link || "/dashboard/orders"}
+                  className="text-brand-text-muted flex flex-1 items-center gap-4 py-3 px-4 hover:bg-secondary-900 transition-colors border-b border-gray-500/10"
+                >
+                  <img
+                    src={n.fromAvatar || "/avatarsinperfil.jpg"}
+                    className="w-10 h-10 object-cover rounded-full border border-brand-secondary/30"
+                  />
+                  <div className="text-xs flex flex-col flex-1">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className='font-bold text-white'>{n.title}</span>{" "}
+                      <span className="text-[9px] opacity-60">
+                        {new Date(n.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                    <p className="text-brand-text-muted leading-tight opacity-80">
+                      {n.message}
+                    </p>
+                  </div>
+                </Link>
+              </MenuItem>
+            ))
+          )}
         </Menu>
 
         {/*Navegacion Perfil */}
