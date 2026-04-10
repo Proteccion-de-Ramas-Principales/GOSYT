@@ -11,8 +11,11 @@ import {
     BelongsTo,
     CreatedAt,
     UpdatedAt,
+    BelongsToMany,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
+import { WorkOrderPg } from './WorkOrder.pg';
+import { WorkOrderTechnicianPg } from './WorkOrderTechnician.pg';
 
 
 // ─────────────────────────────────────────────────────────
@@ -108,9 +111,12 @@ export class UserPg extends Model {
     @Column(DataType.INTEGER)
     companyId!: number;
 
-    // @BelongsTo → permite hacer user.company para obtener la empresa
     @BelongsTo(() => CompanyPg)
     company!: CompanyPg;
+
+    // -- Órdenes asignadas (Muchos a Muchos) --
+    @BelongsToMany(() => WorkOrderPg, () => WorkOrderTechnicianPg)
+    assignedOrders!: WorkOrderPg[];
 
     // Timestamps automáticos
     @CreatedAt

@@ -12,10 +12,12 @@ import {
     UpdatedAt,
     Default,
     HasMany,
+    BelongsToMany,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
 import { UserPg } from './User.pg';
 import { EvidencePg } from './Evidence.pg';
+import { WorkOrderTechnicianPg } from './WorkOrderTechnician.pg';
 
 // ─────────────────────────────────────────────────────────
 //  Modelo: WorkOrder (Orden de Trabajo en PostgreSQL)
@@ -86,14 +88,9 @@ export class WorkOrderPg extends Model {
     @BelongsTo(() => UserPg, { foreignKey: 'creadoPorId', as: 'creadoPor' })
     creadoPor!: UserPg;
 
-    // ── Técnico asignado (nullable: puede crearse sin asignar) ──
-    @ForeignKey(() => UserPg)
-    @AllowNull(true)
-    @Column(DataType.INTEGER)
-    tecnicoId!: number | null;
-
-    @BelongsTo(() => UserPg, { foreignKey: 'tecnicoId', as: 'tecnico' })
-    tecnico!: UserPg | null;
+    // ── Técnicos asignados (Muchos a Muchos) ──────────────
+    @BelongsToMany(() => UserPg, () => WorkOrderTechnicianPg)
+    tecnicos!: UserPg[];
 
     // Fecha límite opcional (para SLAs)
     @AllowNull(true)

@@ -7,6 +7,7 @@ import { SubscriptionPg } from '../models/postgreSQL/Subscription.pg';
 import { PaymentPg } from '../models/postgreSQL/Payment.pg';
 import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
 import { EvidencePg } from '../models/postgreSQL/Evidence.pg';
+import { WorkOrderTechnicianPg } from '../models/postgreSQL/WorkOrderTechnician.pg';
 
 dotenv.config();
 
@@ -26,7 +27,7 @@ const sequelize = new Sequelize({
     password: process.env.POSTGRES_PASSWORD || 'gosyt_pass',
     database: process.env.POSTGRES_DB || 'gosyt_db',
     // Registrar modelos explícitamente (Sequelize los asocia con la BD)
-    models: [CompanyPg, UserPg, PlanPg, SubscriptionPg, PaymentPg, WorkOrderPg, EvidencePg],
+    models: [CompanyPg, UserPg, PlanPg, SubscriptionPg, PaymentPg, WorkOrderPg, EvidencePg, WorkOrderTechnicianPg],
     logging: false,
 });
 
