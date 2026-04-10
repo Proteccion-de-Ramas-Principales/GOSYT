@@ -20,7 +20,7 @@ export const useApiExecutor = () => {
     //Funcion helper que encapsula la peticionAuth y maneja el estado de caraga y errores 
     const executeApiCall = useCallback(async <T>(
         endpoint: string,
-        method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+        method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
         alertMessages?: IAlertMessages | undefined,
         dataExtractor?: DataExtractor<T>,

@@ -14,6 +14,7 @@ import UpgradePlanPage from '@/features/subscriptions/pages/UpgradePlanPage'
 import BillingPanel from '@/features/subscriptions/pages/BillingPanel'
 import NotFoundPage from './components/landing/NotFoundPage'
 import { PrivateRoute } from './routes/PrivateRoute'
+import WorkOrdersPage from '@/features/work-orders/pages/WorkOrdersPage'
 
 import './App.css'
 
@@ -41,7 +42,7 @@ function App() {
         <Route path='/dashboard' element={<DashboardLayout />}>
           <Route index element={<HomeDashboard/>} />
           <Route path='/dashboard/perfil' element={<ProfilePage/>} />
-          <Route path='/dashboard/work-orders' element={<HomeDashboard/>} />
+          <Route path='/dashboard/work-orders' element={<WorkOrdersPage/>} />
           <Route path='/dashboard/created-empleado' element={<UploadEmployees/>} />
           <Route path='/dashboard/view-employees' element={<ViewEmployees/>} />
           <Route path='/dashboard/billing' element={<BillingPanel />} />
