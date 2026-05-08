@@ -9,7 +9,7 @@ vi.mock('@/services/http/request', () => ({
   peticionAuth: vi.fn(),
 }));
 
-vi.mock('@/utils/alert', () => ({
+vi.mock('@/services/alert', () => ({
   showErrorAlert: vi.fn(),
   showSuccessToast: vi.fn(),
 }));
