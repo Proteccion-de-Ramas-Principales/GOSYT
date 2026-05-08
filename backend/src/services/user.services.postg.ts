@@ -10,7 +10,7 @@ import {
     normalizeEmail,
     isEmailValid,
     isRoleValid,
-    generateToken,
+    generateAccessToken,
     sendFileToCloudinary,
 } from "../utils/validators";
 
@@ -121,7 +121,7 @@ class UserServicePg {
         });
 
         // 9. Generar token JWT para el nuevo usuario
-        const token: string = generateToken(
+        const token: string = generateAccessToken(
             String(newUser.id),
             newUser.role,
             String(newUser.companyId),
