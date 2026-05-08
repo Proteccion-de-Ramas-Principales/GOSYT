@@ -19,6 +19,7 @@ interface AuthContextType {
   employees: Iuser[];
   company: Icompany | null;
   subscription: Isubscription | null; // Añadido
+  setSubscription: (subscription: Isubscription) => void;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -66,6 +67,16 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
       setSubscription(dataAuthLocal.subscription);
     }
     setIsLoading(false);
+  }, []);
+
+  // Escuchar evento de logout forzado (ej. por expiración de refresh token)
+  useEffect(() => {
+    const handleForcedLogout = () => {
+      logout();
+    };
+
+    window.addEventListener('auth-logout', handleForcedLogout);
+    return () => window.removeEventListener('auth-logout', handleForcedLogout);
   }, []);
 
   // obtener todos los empleados de la empresa

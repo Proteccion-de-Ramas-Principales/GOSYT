@@ -15,6 +15,9 @@ routeAuth.post("/register-owner", (req: Request, res: Response, next) => authCon
 // Inicio de sesion (Adm owner, jefes, tecnicos)
 routeAuth.post("/login-users", (req: Request, res: Response, next) => authController.login(req, res, next));
 
+// Refrescar token
+routeAuth.post("/refresh", (req: Request, res: Response, next) => authController.refresh(req, res, next));
+
 // Obtener mi perfil (para refrescar datos)
 routeAuth.get("/me", AuthenticateToken, (req: Request, res: Response, next) => authController.getMe(req, res, next));
 

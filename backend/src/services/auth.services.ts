@@ -4,7 +4,9 @@ import bcrypt from 'bcryptjs';
 import { BadRequest } from '../utils/httpError';
 // Utilidades
 import { responseBuilder } from '../utils/response-builder';
-import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateToken} from '../utils/validators';
+import { validateRequiredFields, isEmailValid, normalizeEmail, validatePasswordDemo, generateAccessToken, generateRefreshToken} from '../utils/validators';
+import jwt from 'jsonwebtoken';
+import { Unauthorized } from '../utils/httpError';
 // Configuraciion de la base de datos postgres
 import sequelize from '../config/dbPostgres';
 // Modelos de postgres
@@ -103,20 +105,29 @@ class AuthService {
             await t.commit(); // confirma la transaccion
 
 
-            // Generar token
-            const token = generateToken(
+            // Generar tokens
+            const accessToken = generateAccessToken(
                 user.id.toString(),
                 user.role,
                 company.id.toString()
-            )
-
-            return responseBuilder(
-                "Empresa registrada exitosamente",
-                user,
-                token,
-                company,
-                subscription,
             );
+
+            const refreshToken = generateRefreshToken(
+                user.id.toString(),
+                user.role,
+                company.id.toString()
+            );
+
+            return {
+                ...responseBuilder(
+                    "Empresa registrada exitosamente",
+                    user,
+                    accessToken,
+                    company,
+                    subscription,
+                ),
+                refreshToken
+            };
             
         } catch (error) {
 
@@ -143,15 +154,19 @@ class AuthService {
         const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 
-        const token = generateToken(user.id.toString(), user.role, user.companyId.toString()); 
+        const accessToken = generateAccessToken(user.id.toString(), user.role, user.companyId.toString()); 
+        const refreshToken = generateRefreshToken(user.id.toString(), user.role, user.companyId.toString());
         
-        return responseBuilder(
-            "Inicio de sesion exitoso",
-            user,
-            token,
-            company,
-            subscription,
-        );
+        return {
+            ...responseBuilder(
+                "Inicio de sesion exitoso",
+                user,
+                accessToken,
+                company,
+                subscription,
+            ),
+            refreshToken
+        };
     }; 
 
     // Obtener perfil actual del usuario (para refrescar datos como la suscripción)
@@ -170,6 +185,32 @@ class AuthService {
             subscription,
         );
     } 
+
+    // Refrescar token de acceso usando un refresh token
+    async refreshToken(token: string) {
+        if (!token) throw Unauthorized("Refresh token no proporcionado");
+
+        try {
+            const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
+            const payload = jwt.verify(token, JWT_REFRESH_SECRET) as any;
+
+            // Opcional: Verificar que el usuario aún existe
+            const user = await UserPg.findByPk(payload.id);
+            if (!user) throw Unauthorized("Usuario no encontrado");
+
+            const newAccessToken = generateAccessToken(
+                user.id.toString(),
+                user.role,
+                user.companyId.toString()
+            );
+
+            return {
+                accessToken: newAccessToken
+            };
+        } catch (error) {
+            throw Unauthorized("Refresh token inválido o expirado");
+        }
+    }
 };
 
 export default new AuthService();

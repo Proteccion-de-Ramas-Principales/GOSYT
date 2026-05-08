@@ -38,7 +38,7 @@ export default function LoginPage() {
         console.log("enviando company al localS:", response.company);
         console.log("enviando subscription al localS:", response.subscription);
         
-        saveAuthData(response.user, response.token, response.company, response.subscription); 
+        saveAuthData(response.user, response.token, response.company, response.subscription, response.refreshToken); 
         setToken(response.token);
         setUser(response.user as Iuser);
         setCompany(response.company);

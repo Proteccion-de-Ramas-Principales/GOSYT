@@ -61,6 +61,17 @@ class AuthController {
         }
     }
 
+    // Refrescar token
+    async refresh(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { refreshToken } = req.body;
+            const result = await authServices.refreshToken(refreshToken);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     
 };
 

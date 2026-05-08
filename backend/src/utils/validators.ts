@@ -7,6 +7,7 @@ import { uploadImageFromBuffer } from "../services/cloudinay";
 dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET || "";
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
 
 
 // validar campos requeridos
@@ -54,10 +55,17 @@ export const validatePasswordDemo = (password: string): boolean => {
 }
 
 
-// Generar token JWT
-export const generateToken = (id: string, role: string, companyId: string): string => {
+// Generar Access Token JWT (1 hora de duración)
+export const generateAccessToken = (id: string, role: string, companyId: string): string => {
 
-    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "1d"}); 
+    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "1h"}); 
+
+}
+
+// Generar Refresh Token JWT (7 días de duración)
+export const generateRefreshToken = (id: string, role: string, companyId: string): string => {
+
+    return Jwt.sign({id, role, companyId}, JWT_REFRESH_SECRET as string, { expiresIn: "7d"}); 
 
 }
 
@@ -101,7 +109,3 @@ export const sendFileToCloudinary = async (file: Express.Multer.File | undefined
         
     }
 }
-
-
-
-

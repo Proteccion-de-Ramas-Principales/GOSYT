@@ -12,87 +12,145 @@ export interface PeticionResponse<T = any> {
     message: string,
 };
 
+// Variables para manejar el refresco de tokens de forma robusta
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+    failedQueue.forEach((prom) => {
+        if (error) prom.reject(error);
+        else prom.resolve(token);
+    });
+    failedQueue = [];
+};
 
 /**
- * peticionAuth - función genérica para hacer peticiones HTTP a tu backend
- *
- * @param endpoint - Ruta del endpoint (por ejemplo: 'login-users')
- * @param payload - Datos del cuerpo de la petición (objeto o FormData)
- * @param options - Configuración adicional (método, headers, callbacks)
+ * request - función genérica para hacer peticiones HTTP al backend con soporte para Refresh Token
  */
-
 export async function request<T = any>(
     enpoint: string,
     payload: any = null,
     options: RequestOptions
 ): Promise<PeticionResponse<T>> {
 
-    
-    // 1 Desestruturando parametros opciones con valores por defecto
     const {
         method = 'GET',
         headers = {},
         onErrorMessage,
         onSuccessMessage,
     } = options;
-    // 2 Construccion de url + enpoint y obtener token 
+
     const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL;
     const url = `${API_URL}/gosyt/${enpoint}`;
-    const token = localStorage.getItem("token"); 
+    
+    // Obtenemos el token actual del localStorage
+    const getAccessToken = () => localStorage.getItem("token");
 
-    //3 Validamos si los datos enviados son FormData
     const isFormData = payload instanceof FormData;
-    // 3.1 Configuramos la peticion fecth 
-    // Crear un objeto de cabeceras con tipo seguro para poder indexarlo y modificarlo
     const headersObj: Record<string, string> = { ...headers };
-    // 3.2 Manejo de Content-Type si no es un FormData 
-    if (!isFormData) headersObj['Content-Type'] = 'application/json'; // para Json usual
-    if (token) headersObj["Authorization"] = `Bearer ${token}`;  // si hay token lo agregamos al header
-    //3.3 Creacion de fetchoption
+    
+    if (!isFormData) headersObj['Content-Type'] = 'application/json';
+    
+    const token = getAccessToken();
+    if (token) headersObj["Authorization"] = `Bearer ${token}`;
+
     const fetchOptions: RequestInit = {
-        // Metodos HTTP
         method,
+        headers: headersObj,
     };
-    //3.4 solo agregamos headers si no es un formdata
-    if (!isFormData) {
-        fetchOptions.headers = headersObj;
-    } else if (token) {
-        // si es FormData, no se ponen manulamente el contetype pero si el token
-        fetchOptions.headers = { Authorization: `Bearer ${token}` }
+
+    if (isFormData) {
+        // Fetch maneja automáticamente el Content-Type para FormData
+        delete (fetchOptions.headers as any)['Content-Type'];
     }
 
-    // 4 si hay payload(datos) solo se agrega body si el metodo lo permite no en 
     const canHaveBody = !['GET', 'HEAD'].includes(method.toUpperCase());
     if (canHaveBody && payload) {
         fetchOptions.body = isFormData ? payload : JSON.stringify(payload)
     }
 
-    // 5 Realizamos la peticion y esperamos la respuesta
-
-
-    const res = await fetch(url, fetchOptions);
-
-    // Intentar leer JSON, pero no fallar si no es JSON
-    let data = null;
     try {
-        data = await res.json();
-    } catch (err: any) {
-        // No es JSON; crear un objeto mínimo para el manejo
-        data = { message: res.statusText || 'Error', err };
-    }
-    if (!res.ok) {
-        // 8. Priorizamos el mensaje enviado desde el backend
-        const backendMessage = data?.message;
-        // usamos el mensaje del backend o un por defecto.
-        const errorText = backendMessage ?? onErrorMessage?.(data) ?? "Error desconocido";
-        // Lanzamos un error con el texto adecuado para que lo capture el catch
-        throw new Error(errorText);
-    }
+        const res = await fetch(url, fetchOptions);
 
-    const successMessage = onSuccessMessage?.(data) ?? "Operacion exitosa";
-    return { ok: true, data, message: successMessage };
+        // --- LÓGICA DE REFRESH TOKEN ---
+        if (res.status === 401 && enpoint !== 'auth/refresh') {
+            
+            if (isRefreshing) {
+                // Si ya se está refrescando el token, encolamos esta petición
+                return new Promise((resolve, reject) => {
+                    failedQueue.push({ resolve, reject });
+                }).then(newToken => {
+                    // Reintentar con el nuevo token
+                    const newHeaders = { ...headersObj, Authorization: `Bearer ${newToken}` };
+                    return request(enpoint, payload, { ...options, headers: newHeaders });
+                }).catch(err => Promise.reject(err));
+            }
 
+            isRefreshing = true;
+            const refreshToken = localStorage.getItem("refreshToken");
+
+            if (!refreshToken) {
+                isRefreshing = false;
+                // No hay refresh token, forzar logout o redirigir
+                window.dispatchEvent(new CustomEvent('auth-logout'));
+                throw new Error("Sesión expirada");
+            }
+
+            try {
+                // Intentar refrescar el token
+                const refreshRes = await fetch(`${API_URL}/gosyt/refresh`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refreshToken })
+                });
+
+                if (!refreshRes.ok) throw new Error("No se pudo refrescar el token");
+
+                const refreshData = await refreshRes.json();
+                const newAccessToken = refreshData.accessToken;
+
+                // Guardar el nuevo token
+                localStorage.setItem("token", newAccessToken);
+                
+                // Procesar la cola con el nuevo token
+                processQueue(null, newAccessToken);
+                isRefreshing = false;
+
+                // Reintentar la petición original
+                const retryHeaders = { ...headersObj, Authorization: `Bearer ${newAccessToken}` };
+                return request(enpoint, payload, { ...options, headers: retryHeaders });
+
+            } catch (refreshError) {
+                processQueue(refreshError, null);
+                isRefreshing = false;
+                localStorage.removeItem("token");
+                localStorage.removeItem("refreshToken");
+                window.dispatchEvent(new CustomEvent('auth-logout'));
+                throw new Error("Sesión expirada");
+            }
+        }
+
+        // Intentar leer JSON
+        let data = null;
+        try {
+            data = await res.json();
+        } catch (err: any) {
+            data = { message: res.statusText || 'Error', err };
+        }
+
+        if (!res.ok) {
+            const backendMessage = data?.message;
+            const errorText = backendMessage ?? onErrorMessage?.(data) ?? "Error desconocido";
+            throw new Error(errorText);
+        }
+
+        const successMessage = onSuccessMessage?.(data) ?? "Operacion exitosa";
+        return { ok: true, data, message: successMessage };
+
+    } catch (error: any) {
+        // Si el error ya fue manejado (como lanzar "Sesión expirada"), lo re-lanzamos
+        throw error;
+    }
 }
 
-// Export alias for backward compatibility
 export { request as peticionAuth };

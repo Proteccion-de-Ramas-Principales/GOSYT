@@ -17,8 +17,9 @@ export interface IApiResponse{
   message?: string,
   user?:Iuser | Iuser[],
   token?: string,
+  refreshToken?: string,
   company?: Icompany,
-  subscription?: Isubscription, // Añadido
+  subscription?: Isubscription,
   ok:boolean,
 }
 
