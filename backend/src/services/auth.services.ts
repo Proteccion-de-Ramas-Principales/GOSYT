@@ -207,7 +207,8 @@ class AuthService {
             return {
                 accessToken: newAccessToken
             };
-        } catch (error) {
+        } catch (error: any) {
+            if (error.statusCode) throw error;
             throw Unauthorized("Refresh token inválido o expirado");
         }
     }

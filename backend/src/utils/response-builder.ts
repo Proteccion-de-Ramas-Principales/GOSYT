@@ -1,7 +1,7 @@
-import { UserPg } from "../models/pg/User.pg"
-import { CompanyPg } from "../models/pg/Company.pg"
-import { SubscriptionPg } from "../models/pg/Subscription.pg"
-import { WorkOrderPg } from "../models/pg/WorkOrder.pg"
+import { UserPg } from "../models/postgreSQL/User.pg"
+import { CompanyPg } from "../models/postgreSQL/Company.pg"
+import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg"
+import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
 
 
 export const responseBuilder = (
