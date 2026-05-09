@@ -27,9 +27,9 @@ import type {
 } from '../types/workOrder.types';
 
 export function useWorkOrders() {
-  const { user, company, setNotificationCount, addNotification } = useAuth();
+  const { user, company } = useAuth();
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
-  const api = useWorkOrdersApi();
+  const api = useWorkOrdersApi(); 
 
   // ── Estado principal 
   const [orders, setOrders] = useState<WorkOrder[]>([]);
@@ -93,24 +93,12 @@ export function useWorkOrders() {
     });
 
     // Orden asignada a un técnico → reemplazar o AGREGAR a la lista
-    socket.on('order:assigned', (updated: WorkOrder) => {
+    socket.on('order:assigned', (data: { order: WorkOrder, actorId?: number }) => {
+      const updated = data.order;
       setOrders((prev) => {
         const exists = prev.some(o => o.id === updated.id);
         const isForMe = user?.role !== 'tecnico' || updated.tecnicos.some(t => Number(t.id) === Number(user?.id));
         
-        if (!exists && isForMe && user?.role === 'tecnico') {
-          // Nueva asignación real para el técnico
-          addNotification({
-            id: Date.now(),
-            type: 'assigned',
-            title: 'Nueva Orden Asignada',
-            message: `Te han asignado la orden: ${updated.titulo}`,
-            fromAvatar: updated.creadoPor?.avatar,
-            date: new Date().toISOString(),
-            link: '/dashboard/work-orders'
-          });
-        }
-
         if (exists) {
           return prev.map((o) => (o.id === updated.id ? updated : o));
         } else if (isForMe) {
@@ -122,23 +110,11 @@ export function useWorkOrders() {
     });
 
     // Estado de una orden cambió → actualizar tarjeta
-    socket.on('order:status_changed', (updated: WorkOrder) => {
+    socket.on('order:status_changed', (data: { order: WorkOrder, actorId?: number }) => {
+      const updated = data.order;
       setOrders((prev) =>
         prev.map((o) => (o.id === updated.id ? updated : o))
       );
-
-      // Notificar al Jefe/Owner sobre cambios realizados por técnicos
-      if (user?.role === 'owner' || user?.role === 'jefe') {
-        addNotification({
-          id: Date.now(),
-          type: 'status',
-          title: 'Cambio de Estado',
-          message: `La orden ${updated.numeroOrden} cambió a ${updated.estado}`,
-          fromAvatar: updated.tecnicos[0]?.avatar || '/avatarsinperfil.jpg',
-          date: new Date().toISOString(),
-          link: '/dashboard/work-orders'
-        });
-      }
 
       setSelectedOrder((prev) => (prev?.id === updated.id ? updated : prev));
     });
@@ -149,7 +125,7 @@ export function useWorkOrders() {
       socket.off('order:assigned');
       socket.off('order:status_changed');
     };
-  }, [socket, setNotificationCount]);
+  }, [socket]);
 
   //  ACCIONES
 

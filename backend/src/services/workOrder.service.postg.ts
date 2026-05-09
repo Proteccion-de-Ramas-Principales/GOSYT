@@ -108,7 +108,7 @@ class WorkOrderService {
     }
 
     // ── Asignar técnicos (Múltiples) ───────────────────────
-    async assignTechnicians(orderId: number, tecnicoIds: number[], companyId: number) {
+    async assignTechnicians(orderId: number, tecnicoIds: number[], companyId: number, actorId?: number) {
 
         // 1: verificar que la orden y empresa existen
         const existOrder = await workOrderRepository.findById(orderId, companyId)
@@ -128,7 +128,7 @@ class WorkOrderService {
 
         // 3: Emitir evento WebSocket a la sala de la empresa
         try {
-            getIO().to(`company_${companyId}`).emit('order:assigned', updated);
+            getIO().to(`company_${companyId}`).emit('order:assigned', { order: updated, actorId });
         } catch {
             console.warn('⚠️ WebSocket no disponible');
         }
@@ -138,7 +138,7 @@ class WorkOrderService {
     } 
 
     // ── Cambiar estado ────────────────────────────────────
-    async updateStatus(orderId: number, estado: string, companyId: number) {
+    async updateStatus(orderId: number, estado: string, companyId: number, actorId?: number) {
         // 1: Validar que orden y empresa existen
         const existOrder = await workOrderRepository.findById(orderId, companyId);
         const existCompany = await companyRepositoryPg.findById(companyId);
@@ -154,7 +154,7 @@ class WorkOrderService {
 
         // 4: Emitir evento 'order:status_changed' a la sala de la empresa
         try {
-              getIO().to(`company_${companyId}`).emit('order:status_changed', updated);
+              getIO().to(`company_${companyId}`).emit('order:status_changed', { order: updated, actorId });
         } catch {
             console.warn('⚠️ WebSocket no disponible');
         }

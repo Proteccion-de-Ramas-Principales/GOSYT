@@ -3,9 +3,13 @@ import { BsChevronDoubleRight, BsChevronDoubleLeft } from "react-icons/bs";
 import Sidebar from "@/features/dashboard/components/Sidebar";
 import HeaderDashboard from "@/features/dashboard/components/Header";
 import { Outlet } from "react-router-dom";
+import { useGlobalSocketListeners } from "@/hooks/useGlobalSocketListeners";
 
 
 export default function DashboardLayout() {
+  // Activar los listeners globales de WebSocket para notificaciones
+  useGlobalSocketListeners();
+
   // estado para abrir/cerrar el sidebar en móviles
   const [isSidebarOpen, setSidebarOpen] = useState(false);
 

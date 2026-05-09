@@ -146,6 +146,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   // Gestión de notificaciones locales
   const addNotification = (n: any) => {
     setNotifications((prev) => [n, ...prev].slice(0, 20)); // Guardar últimas 20
+    setNotificationCount((prev) => prev + 1);
   };
 
   const clearNotifications = () => {

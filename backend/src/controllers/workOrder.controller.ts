@@ -65,8 +65,9 @@ class WorkOrderController {
             const orderId = Number(req.params.id);
             const { tecnicoIds } = req.body; // Se espera un array: [1, 2, 3]
             const companyId = Number((req as any).user?.companyId);
+            const actorId = Number((req as any).user?.id);
 
-            const result = await workOrderService.assignTechnicians(orderId, tecnicoIds, companyId);
+            const result = await workOrderService.assignTechnicians(orderId, tecnicoIds, companyId, actorId);
             res.status(200).json(result);
         } catch (error) {
             next(error);
@@ -82,9 +83,10 @@ class WorkOrderController {
             const orderId = Number(req.params.id);
             const estado = req.body.estado;
             const companyId = Number((req as any).user?.companyId);
+            const actorId = Number((req as any).user?.id);
 
             // 2: llamar al servicio y res.status(200).json
-            const result = await workOrderService.updateStatus(orderId, estado, companyId);
+            const result = await workOrderService.updateStatus(orderId, estado, companyId, actorId);
             res.status(200).json(result);
         } catch (error) {
             next(error);
