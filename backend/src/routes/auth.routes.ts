@@ -23,18 +23,14 @@ routeAuth.get("/me", AuthenticateToken, (req: Request, res: Response, next) => a
 
 
 // Rutas con verificacion de roles y authenticacion jwt
-routeAuth.get("/jefe", VerifyRole("jefe"), (_req: Request, res: Response) => {
-    res.json({ message: "binevenido jefe" })
+routeAuth.get("/supervisor", VerifyRole("supervisor"), (_req: Request, res: Response) => {
+    res.json({ message: "bienvenido jefe" })
 });
 
 // Rutas con verificacion de roles y authenticacion jwt
-routeAuth.get("/adm", VerifyRole("tecnico"), (_req: Request, res: Response) => {
-    res.json({ message: "binevenido tecnico" })
+routeAuth.get("/tecnico", VerifyRole("tecnico"), (_req: Request, res: Response) => {
+    res.json({ message: "bienvenido tecnico" })
 })
-
-
-
-
 
 
 export default routeAuth;

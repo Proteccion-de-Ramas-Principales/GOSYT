@@ -5,11 +5,26 @@ import { UserPg } from '../models/postgreSQL/User.pg';
 
 dotenv.config();
 
+const ROLE_PERMISSIONS = {
+    "owner":                              ["owner"],
+    "auditor":                            ["auditor"],
+    "administrador":                      ["administrador"],
+    "tecnico":                            ["tecnico"],
+    "supervisor":                         ["supervisor", "jefe"],
+    "administrador-supervisor":           ["administrador", "supervisor"],
+    "administrador-auditor":              ["administrador", "auditor"],
+    "administrador-supervisor-auditor":   ["administrador", "supervisor", "auditor"],
+} as const;
+
+type RolePermissionKey = keyof typeof ROLE_PERMISSIONS;
+
 interface CustomJwtPayload extends JwtPayload {
     id: string;
     role: string;
     companyId: string;
 }
+
+
 
 interface AuthenticatedRequest extends Request {
     user?: UserPg | null | undefined | any
@@ -23,7 +38,7 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
 
     try {
         const authHeaders = req.header("Authorization");
-        
+
         //Verificar si viene token en el header
         if (!authHeaders) return res.status(401).json({ message: "Token no proporcionado" });
 
@@ -40,7 +55,7 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
         const decode = jwt.verify(token, JWT_SECRET as string) as CustomJwtPayload; // forzar el tipo 
 
         // Busqueda de ususario en la base de datos sin la (contraseña)
-        const user = await UserPg.findOne({where: {id: decode.id}});
+        const user = await UserPg.findOne({ where: { id: decode.id } });
 
         if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
 
@@ -66,13 +81,16 @@ export const AuthenticateToken = async (req: AuthenticatedRequest, res: Response
 
 // verificar Roles = (...rolesPermitidos)
 
-export const VerifyRole = (...rolesPermitidos: string[]) => {
+export const VerifyRole = (...rolesPermitidos: RolePermissionKey[]) => {
     return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
         if (!req.user) {
             return res.status(401).json({ message: "No hay usuario autenticado" });
         }
 
-        if (!rolesPermitidos.includes(req.user.role)) {
+        // Expande cada clave a su array de roles reales y los aplana
+        const allowedRoles = rolesPermitidos.flatMap(key => [...ROLE_PERMISSIONS[key]]);
+
+        if (!allowedRoles.includes(req.user.role)) {
             return res.status(403).json({ message: "Acceso denegado no tienes permisos" });
         }
 

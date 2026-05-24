@@ -26,7 +26,7 @@ class WorkOrderController {
 
             //3: Retornar  
             res.status(201).json(result);
-        } catch (error) { 
+        } catch (error) {
             next(error);
         }
     }
@@ -50,7 +50,7 @@ class WorkOrderController {
             // 1: extraer tecnicoId y companyId del token JWT (no de params ni body)
             const tecnicoId = Number((req as any).user?.id);
             const companyId = Number((req as any).user?.companyId);
-            
+
             // 2: llamar al servicio y res.status(200)
             const result = await workOrderService.getMyOrders(tecnicoId, companyId);
             res.status(200).json(result);
@@ -99,7 +99,7 @@ class WorkOrderController {
             // 1: extraer orderId de req.params.id → Number
             const orderId = Number(req.params.id);
             const companyId = Number((req as any).user?.companyId)
-       
+
             // 2: llamar al servicio y res.status(200).json
             const result = await workOrderService.deleteOrder(orderId, companyId);
             res.status(200).json(result);

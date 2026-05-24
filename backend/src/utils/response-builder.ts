@@ -11,6 +11,7 @@ export const responseBuilder = (
     company?: CompanyPg | null,
     subscription?: SubscriptionPg | null,
     workOrder?: WorkOrderPg | WorkOrderPg[] | null,
+    data?: any | any[] | null,
 
 ) => {
 
@@ -21,6 +22,7 @@ export const responseBuilder = (
         company,
         subscription,
         workOrder,
+        data,
     }
 
 }

@@ -7,7 +7,7 @@ import { userController } from "../controllers/user.controller";
 
 
 const routerUser = express.Router();
-const upload = multer({ storage: multer.memoryStorage()});
+const upload = multer({ storage: multer.memoryStorage() });
 
 /**
  * @route POST /gosyt/users/register-employee
@@ -15,10 +15,10 @@ const upload = multer({ storage: multer.memoryStorage()});
  * @access Private (Owner)
  */
 routerUser.post(
-    "/register-employee", 
-    AuthenticateToken, 
-    checkSubscription, 
-    VerifyRole("owner"), 
+    "/register-employee",
+    AuthenticateToken,
+    checkSubscription,
+    VerifyRole("owner"),
     (req: Request, res: Response, next) => userController.createUserByAdmin(req, res, next)
 );
 
@@ -31,7 +31,7 @@ routerUser.post(
     "/bulk-upload",
     AuthenticateToken,
     checkSubscription,
-    VerifyRole("owner", "jefe"),
+    VerifyRole("owner", "supervisor"),
     upload.single("file"),
     (req: Request, res: Response, next: NextFunction) => userController.createBulkUsers(req, res, next)
 );
@@ -42,10 +42,10 @@ routerUser.post(
  * @access Private
  */
 routerUser.put(
-    "/:id", 
-    AuthenticateToken, 
-    checkSubscription, 
-    VerifyRole("owner", "jefe", "tecnico"),
+    "/:id",
+    AuthenticateToken,
+    checkSubscription,
+    VerifyRole("owner", "supervisor", "tecnico"),
     upload.single("avatar"),
     (req: Request, res: Response, next) => userController.updateUser(req, res, next)
 );
@@ -56,10 +56,10 @@ routerUser.put(
  * @access Private (Owner/Jefe)
  */
 routerUser.get(
-    "/company/:companyId", 
-    AuthenticateToken, 
-    checkSubscription, 
-    VerifyRole("owner", "jefe"), 
+    "/company/:companyId",
+    AuthenticateToken,
+    checkSubscription,
+    VerifyRole("owner", "supervisor"),
     (req: Request, res: Response, next) => userController.getAllUserByCompany(req, res, next)
 );
 
@@ -69,10 +69,10 @@ routerUser.get(
  * @access Private (Owner)
  */
 routerUser.delete(
-    "/:id", 
-    AuthenticateToken, 
-    checkSubscription, 
-    VerifyRole("owner"), 
+    "/:id",
+    AuthenticateToken,
+    checkSubscription,
+    VerifyRole("owner"),
     (req: Request, res: Response, next) => userController.deleteUser(req, res, next)
 );
 
