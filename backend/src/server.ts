@@ -12,6 +12,7 @@ import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
 import routerOrders from './routes/workOrder.routes';
+import routerNotifications from './routes/notification.routes';
 import { seedPlans } from './seeds/plans.seed';
 import { initSocketServer } from './sockets/socketServer';
 
@@ -25,11 +26,11 @@ const httpServer = http.createServer(app);
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
-    process.env.FRONTEND_URL?.trim()|| "",     // URL de Vercel en producción
+    process.env.FRONTEND_URL?.trim() || "",     // URL de Vercel en producción
     "http://localhost:5173",             // Desarrollo local con Vite
     "http://localhost:4000",
 ].filter(Boolean) as string[];
- 
+
 app.use(cors({
     origin: (origin, callback) => {
         // Sin origin = requests del mismo servidor o herramientas como Postman
@@ -44,7 +45,6 @@ app.use(cors({
 
 //Ruta de payment (El webhook usa su propio raw parser internamente)
 app.use('/gosyt', routerPayment);
-//hol
 
 // Middleware para parsear JSON (Importante: después del webhook para no interferir con el raw body)
 app.use(express.json());
@@ -61,6 +61,9 @@ app.use('/gosyt/users', routerUser);
 //Rutas de órdenes de trabajo
 app.use('/gosyt/orders', routerOrders);
 
+//Rutas de notificaciones
+app.use('/gosyt/notifications', routerNotifications);
+
 //Middleware de error
 app.use(errorHandler)
 
@@ -76,7 +79,7 @@ const startPostgres = async () => {
         console.error('⚠️ PostgreSQL no disponible:', error);
         // No crashear — el servidor sigue funcionando sin PG por ahora
     }
-}    
+}
 
 startPostgres();
 
