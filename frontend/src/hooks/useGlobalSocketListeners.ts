@@ -17,12 +17,18 @@ export function useGlobalSocketListeners() {
         userRef.current = user;
         addNotificationRef.current = addNotification;
     }, [user, addNotification]);
-
-    useEffect(() => {
+    useEffect(() => {
         if (!socket) return;
+
+        console.log("🔔 Global Listeners: Activos", { 
+            socketId: socket.id, 
+            userId: userRef.current?.id,
+            role: userRef.current?.role 
+        });
 
         // Listener: Nueva orden creada
         const handleOrderCreated = (newOrder: WorkOrder) => {
+            console.log("📦 Socket Event: order:created", newOrder);
             const currentUser = userRef.current;
             if (!currentUser) return;
 
@@ -30,14 +36,17 @@ export function useGlobalSocketListeners() {
             const isCreatedByMe = String(newOrder.creadoPor?.id) === String(currentUser.id);
             const isAssignedToMe = newOrder.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
+            console.log("🔍 Created filtering:", { isCreatedByMe, isOwnerOrJefe, isAssignedToMe });
+
             // Feedback para mí (Toast)
             if (isCreatedByMe) {
                 showSuccessToast(`Orden ${newOrder.numeroOrden} creada`);
-                return; // NO agregar a la campana (bell) para mí mismo
+                return; 
             }
 
             // Notificar a Jefe/Owner (Campana)
             if (isOwnerOrJefe) {
+                console.log("✅ Añadiendo notificación a campana (Jefe/Owner)");
                 addNotificationRef.current({
                     id: Date.now(),
                     type: 'created',
@@ -51,6 +60,7 @@ export function useGlobalSocketListeners() {
 
             // Notificar al Técnico si fue asignado en la creación (Campana)
             if (isAssignedToMe && currentUser.role === 'tecnico') {
+                console.log("✅ Añadiendo notificación a campana (Técnico)");
                 addNotificationRef.current({
                     id: Date.now(),
                     type: 'assigned',
@@ -65,6 +75,7 @@ export function useGlobalSocketListeners() {
 
         // Listener: Orden asignada (cambio posterior)
         const handleOrderAssigned = (data: { order: WorkOrder, actorId?: number }) => {
+            console.log("📦 Socket Event: order:assigned", data);
             const { order: updated, actorId } = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
@@ -72,12 +83,15 @@ export function useGlobalSocketListeners() {
             const isActor = String(actorId) === String(currentUser.id);
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
+            console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
+
             if (isActor) {
                 showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
-                return; // Limpio: sin notificación de campana para el autor
+                return;
             }
 
             if (isAssignedToMe && currentUser.role === 'tecnico') {
+                console.log("✅ Añadiendo notificación a campana (Técnico)");
                 addNotificationRef.current({
                     id: Date.now(),
                     type: 'assigned',
@@ -92,6 +106,7 @@ export function useGlobalSocketListeners() {
 
         // Listener: Cambio de estado
         const handleStatusChanged = (data: { order: WorkOrder, actorId?: number }) => {
+            console.log("📦 Socket Event: order:status_changed", data);
             const { order: updated, actorId } = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
@@ -100,14 +115,16 @@ export function useGlobalSocketListeners() {
             const isOwnerOrJefe = currentUser.role === 'owner' || currentUser.role === 'jefe';
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
+            console.log("🔍 Status filtering:", { isActor, isOwnerOrJefe, isAssignedToMe });
+
             if (isActor) {
                 showSuccessToast(`Estado actualizado: ${updated.estado}`);
-                return; // Limpio: sin notificación de campana para el autor
+                return;
             }
 
             // Notificar a Jefe/Owner sobre cambios de cualquier tipo
-            // Notificar a Técnico si la orden que cambió es de él
             if (isOwnerOrJefe || (isAssignedToMe && currentUser.role === 'tecnico')) {
+                console.log("✅ Añadiendo notificación a campana");
                 addNotificationRef.current({
                     id: Date.now(),
                     type: 'status',
@@ -129,6 +146,6 @@ export function useGlobalSocketListeners() {
             socket.off('order:assigned', handleOrderAssigned);
             socket.off('order:status_changed', handleStatusChanged);
         };
-    }, [socket]); // El socket es la única dependencia real para el registro
+    }, [socket]);
 }
 
