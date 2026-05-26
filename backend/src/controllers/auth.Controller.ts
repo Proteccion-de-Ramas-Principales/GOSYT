@@ -1,26 +1,20 @@
 
 // Reglas:
-
 // Solo se registra un administrador la primera vez.
-
 // Cuando se crea un administrador, también se crea una nueva empresa.
-
 // Los demás usuarios (jefe, técnico) serán creados desde el panel del admin.
-
 // Cada usuario pertenece a una sola empresa (company).
 
-
 import { Request, Response, NextFunction } from "express";
-import authServices from "../services/auth.services";
+import authServices from "../services/auth.service";
 
 
 // Controlador de registro y login
 class AuthController {
-    
-    // Registro de administrador
+    // Registro de administrador y empresa
     async registerOwnerAndCompany( req: Request, res: Response, next: NextFunction){
         try {
-
+            
             const result = await authServices.registerOwnerAndCompany(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
@@ -31,7 +25,6 @@ class AuthController {
             next(error);           
         }
     };
-    
     // Login de todos los usuarios
     async login(req: Request, res: Response, next: NextFunction ){
         try {
@@ -49,18 +42,16 @@ class AuthController {
             
         }
     };
-
     // Obtener perfil actual
     async getMe(req: Request, res: Response, next: NextFunction) {
         try {
-            const userId = (req as any).user.id;
+            const userId = (req as any).user?.id;
             const result = await authServices.getMe(userId);
             res.status(200).json(result);
         } catch (error) {
             next(error);
         }
     }
-
     // Refrescar token
     async refresh(req: Request, res: Response, next: NextFunction) {
         try {
@@ -70,9 +61,6 @@ class AuthController {
         } catch (error) {
             next(error);
         }
-    }
-
-    
+    }    
 };
-
 export const authController = new AuthController();

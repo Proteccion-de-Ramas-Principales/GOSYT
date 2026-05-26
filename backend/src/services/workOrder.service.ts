@@ -1,12 +1,12 @@
 import { BadRequest, NotFound } from '../utils/httpError';
-import { responseBuilder } from '../utils/response-builder';
-import workOrderRepository from '../repositories/postgreSQL/workOrderRepository.pg';
+import { responseBuilder } from '../utils/responseBuilder';
+import { workOrderRepository } from '../repositories/postgreSQL/workOrder.repository.pg';
 import { validateRequiredFields } from '../utils/validators';
 import { getIO } from '../sockets/socketServer';
 import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
-import companyRepositoryPg from '../repositories/postgreSQL/companyRepository.pg';
+import { companyRepositoryPg } from '../repositories/postgreSQL/company.repository.pg';
 
-// ─────────────────────────────────────────────────────────
+
 //  WorkOrderService
 //
 //  Lógica de negocio para órdenes de trabajo.
@@ -16,7 +16,7 @@ import companyRepositoryPg from '../repositories/postgreSQL/companyRepository.pg
 //  Arquitectura:
 //    Controller → [ESTE ARCHIVO] → Repository → BD
 //                              └──→ getIO().emit() → Sockets
-// ─────────────────────────────────────────────────────────
+
 
 // Estados válidos para el ciclo de vida de una orden
 const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'asignada', 'reabierta', 'completada', 'cancelada'];

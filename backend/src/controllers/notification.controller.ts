@@ -1,7 +1,20 @@
 import { Request, Response, NextFunction } from "express";
-import { notificationService } from "../services/notification.service.postg";
-import { responseBuilder } from "../utils/response-builder";
+import { notificationService } from "../services/notification.service";
+import { responseBuilder } from "../utils/responseBuilder";
 
+//Funcion para contruir respuestas de este controlador utilizando el builder de respuestas estandarrizado.
+const responsesBuilder = (message: string, data: any ) => {
+    return responseBuilder(
+        message,
+        null,
+        null,
+        null,
+        null,
+        null,
+        data
+    );
+}
+//Controlador para manejar notificaciones
 class NotificationController {
     //send notification to all users
     async notifyUsers(req: Request, res: Response, next: NextFunction) {
@@ -12,36 +25,24 @@ class NotificationController {
 
             const result = await notificationService.notifyUsers(companyId, data, targetRoles, specificUserIds, actorId);
             res.status(200).json(
-                responseBuilder(
-                    "Notificaciones enviadas correctamente",
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
+                responsesBuilder(
+                    "Notificacion enviada correctamente",
                     result
-                )
-            )
+            ));
         } catch (error) {
             next(error);
         }
     }
-
     //Get Notifications By Users
     async getByUserId(req: Request, res: Response, next: NextFunction) {
         try {
             const userId: number = Number((req as any).user.id);
             if (!userId) throw new Error('Error al obtener usuario');
-            const notifications = await notificationService.getByUserId(userId);
+            const result = await notificationService.getByUserId(userId);
             res.status(200).json(
-                responseBuilder(
+                responsesBuilder(
                     "Notificaciones obtenidas correctamente",
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    notifications,
+                    result,
                 )
             );
         } catch (error) {
@@ -53,23 +54,16 @@ class NotificationController {
         try {
             const notificationId: number = Number(req.params.notificationId);
             if (!notificationId) throw new Error('Error al obtener notificaciones');
-            const notification = await notificationService.markAsRead(notificationId);
+            const result= await notificationService.markAsRead(notificationId);
             res.status(200).json(
-                responseBuilder(
+                responsesBuilder(
                     "Notificacion leida correctamente",
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    notification
+                    result
                 )
-            )
-
+            );
         } catch (error) {
             next(error);
         }
     }
 }
-
 export const notificationController = new NotificationController();

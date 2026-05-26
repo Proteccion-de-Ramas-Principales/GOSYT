@@ -3,10 +3,6 @@ import { Request, Response } from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
 import { authController } from "../controllers/auth.Controller";
 
-
-
-
-
 const routeAuth = express.Router();
 
 //Registro de administrador owner con empresa y suscripcion
@@ -30,7 +26,7 @@ routeAuth.get("/supervisor", VerifyRole("supervisor"), (_req: Request, res: Resp
 // Rutas con verificacion de roles y authenticacion jwt
 routeAuth.get("/tecnico", VerifyRole("tecnico"), (_req: Request, res: Response) => {
     res.json({ message: "bienvenido tecnico" })
-})
+});
 
 
 export default routeAuth;

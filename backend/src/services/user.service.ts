@@ -15,25 +15,16 @@ import {
 } from "../utils/validators";
 
 // Constructores de respuesta estándar
-import { responseBuilder } from "../utils/response-builder";
+import { responseBuilder } from "../utils/responseBuilder";
 
 // Repositorio de PostgreSQL (capa de acceso a datos)
-import UserRepositoryPg from "../repositories/postgreSQL/userRepository.pg";
+import { userRepositoryPg } from "../repositories/postgreSQL/user.repository.pg";
 import { getIO } from "../sockets/socketServer";
-import subscriptionRepositoryPg from "../repositories/postgreSQL/subscriptionRepository.pg";
+import { subscriptionRepositoryPg } from "../repositories/postgreSQL/subscription.repository.pg";
 import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
 import { UserPg } from "../models/postgreSQL/User.pg";
 
-// ─────────────────────────────────────────────────────────
 //  UserServicePg
-//
-//  Capa de lógica de negocio para usuarios en PostgreSQL.
-//  Responsabilidad: validar datos, transformarlos y
-//  delegar la persistencia al repositorio.
-//
-//  NO conoce Express (req, res). Solo recibe datos puros.
-//  Arquitectura: Controller → [este archivo] → Repository
-// ─────────────────────────────────────────────────────────
 
 class UserServicePg {
 
@@ -72,7 +63,7 @@ class UserServicePg {
         const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
         if(!subscription) throw BadRequest('No se encontro una suscripcion activa para esta empresa');
 
-        const countUsers: number = await UserRepositoryPg.countUsersByCompany(companyId);
+        const countUsers: number = await userRepositoryPg.countUsersByCompany(companyId);
         const maxUsers: number | null = subscription.plan.maxUsers;
         if(maxUsers !== null && countUsers >= maxUsers) throw BadRequest(`Ya se ha alcanzado el limite de usuarios para el plan ${subscription.plan.name}`);
 
@@ -81,7 +72,7 @@ class UserServicePg {
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Formato de email no válido");
 
         // 3. Verificar que el email no esté ya registrado
-        const existingUser: UserPg | null = await UserRepositoryPg.getUserByEmail(normalizedEmail);
+        const existingUser: UserPg | null = await userRepositoryPg.getUserByEmail(normalizedEmail);
         if (existingUser) throw BadRequest("El email ya está registrado");
 
         // 4. Validar longitud mínima de contraseña (modo demo: min 6 chars)
@@ -106,7 +97,7 @@ class UserServicePg {
         if (normalizedRole === "owner") throw BadRequest("No se puede crear un usuario con rol 'owner' desde aquí");
 
         // 8. Crear usuario en PostgreSQL via repositorio
-        const newUser: UserPg = await UserRepositoryPg.createUser({
+        const newUser: UserPg = await userRepositoryPg.createUser({
             firstName,
             secondName: secondName ?? null,
             firstLastName,
@@ -132,7 +123,7 @@ class UserServicePg {
 
     // ── Obtener todos los empleados de una empresa ────────
     async getAllEmployees(companyId: number) {
-        const employees = await UserRepositoryPg.getAllByCompany(companyId);
+        const employees = await userRepositoryPg.getAllByCompany(companyId);
 
         if (!employees || employees.length === 0) {
             throw NotFound("No se encontraron empleados para esta empresa");
@@ -181,7 +172,7 @@ class UserServicePg {
 
        // if (Object.keys(data).length === 0) throw BadRequest("No se proporcionaron campos para actualizar");
 
-        const updatedUser = await UserRepositoryPg.updateUser(id, data);
+        const updatedUser = await userRepositoryPg.updateUser(id, data);
         if (!updatedUser) throw NotFound("No se encontró el usuario");
 
         // 📡 Emitir evento WebSocket en tiempo real a todos los clientes de la empresa
@@ -200,13 +191,12 @@ class UserServicePg {
     // ── Eliminar un empleado ──────────────────────────────
     async deleteEmployee(id: number) {
         // Verificar que el usuario exista antes de intentar eliminar
-        const user = await UserRepositoryPg.getUserById(id);
+        const user = await userRepositoryPg.getUserById(id);
         if (!user) throw NotFound("No se encontró el usuario");
 
-        await UserRepositoryPg.deleteUser(id);
+        await userRepositoryPg.deleteUser(id);
 
         return responseBuilder("Usuario eliminado correctamente", { id } as any);
     }
 }
-
-export default new UserServicePg();
+export const useServicePg = new UserServicePg(); 

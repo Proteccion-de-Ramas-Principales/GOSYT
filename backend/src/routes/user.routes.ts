@@ -2,8 +2,9 @@ import express, { NextFunction } from "express";
 import multer from "multer";
 import { Request, Response } from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
-import { checkSubscription } from "../middlewares/checkSubsCription";
+import { checkSubscription } from "../middlewares/checkSubscription";
 import { userController } from "../controllers/user.controller";
+
 
 
 const routerUser = express.Router();

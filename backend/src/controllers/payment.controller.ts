@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
-import paymentServicePg from "../services/payment.service.postg";
+import paymentServicePg from "../services/payment.service";
 
-
+//Controlador de pagos
 class PaymentControllerPg{
-
+    //Crear sesion de checkout => pagos con tarjeta
     async createCheckoutSession(req: Request, res: Response, next: NextFunction){
         try {
-
+              
             const response = await paymentServicePg.createCheckoutSession(req.body);
             res.status(200).json(response);
             
@@ -14,7 +14,7 @@ class PaymentControllerPg{
             next(error);
         }
     };
-
+    //Manejar webhook de pagos con stripe para finalizar pagos y actualizar el plan de la empresa.
     async webhook(req: Request, res: Response, _next: NextFunction){
 
         const rawBody = req.body as Buffer;
@@ -54,6 +54,5 @@ class PaymentControllerPg{
         }
     }
 }
-
-const PaymentControllerpg = new PaymentControllerPg();
-export default PaymentControllerpg;
+export const PaymentControllerpg = new PaymentControllerPg();
+ 

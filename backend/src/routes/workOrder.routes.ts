@@ -1,17 +1,11 @@
 import express from 'express';
 import { AuthenticateToken, VerifyRole } from '../middlewares/authMiddleware';
-import { checkSubscription } from '../middlewares/checkSubsCription';
+import { checkSubscription } from '../middlewares/checkSubscription';
 import { workOrderController } from '../controllers/workOrder.controller';
 
 
 const routerOrders = express.Router();
-
-// ─────────────────────────────────────────────────────────
 //  Rutas de Órdenes de Trabajo
-//
-//  TODO: para cada ruta debes decidir:
-//    ¿Qué roles tienen acceso?
-
 
 // 1: POST /gosyt/orders → crear orden
 routerOrders.post("/create", AuthenticateToken, checkSubscription, VerifyRole("owner", "supervisor"), (req, res, next) => workOrderController.createOrder(req, res, next));

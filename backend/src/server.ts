@@ -6,7 +6,7 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
-import { errorHandler } from './middlewares/errorHandler';
+import { errorHandler } from './utils/errorHandler';
 import routerSubscription from './routes/subscription.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';

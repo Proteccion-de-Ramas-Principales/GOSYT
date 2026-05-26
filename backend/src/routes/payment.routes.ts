@@ -1,8 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
-
-
-import PaymentControllerpg from "../controllers/payment.controller";
+import {PaymentControllerpg} from "../controllers/payment.controller";
 
 
 const routerPayment = express.Router();
@@ -18,6 +16,5 @@ routerPayment.get("/payments/history", AuthenticateToken, VerifyRole("owner"), (
 
 // Obtener planes disponibles (público o autenticado)
 routerPayment.get("/payments/plans", AuthenticateToken, (req: Request, res: Response, next: NextFunction) => PaymentControllerpg.getAllPlans(req, res, next));
-
 
 export default routerPayment;

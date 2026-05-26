@@ -1,4 +1,4 @@
-import authServices from '../../services/auth.services';
+import authServices from '../../services/auth.service';
 import { UserPg } from '../../models/postgreSQL/User.pg';
 import jwt from 'jsonwebtoken';
 import AppError from '../../utils/AppError';

@@ -1,7 +1,7 @@
 import express from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
-import { notificationController } from "../controllers/notification.Controllers";
-import { checkSubscription } from "../middlewares/checkSubsCription";
+import { notificationController } from "../controllers/notification.controller";
+import { checkSubscription } from "../middlewares/checkSubscription";
 
 
 const routerNotifications = express.Router();

@@ -1,4 +1,4 @@
-import subscriptionRepositoryPg from "../repositories/postgreSQL/subscriptionRepository.pg";
+import { subscriptionRepositoryPg } from "../repositories/postgreSQL/subscription.repository.pg";
 import { NotFound } from "../utils/httpError";
 
 class SubcriptionServicePg{
@@ -27,5 +27,4 @@ class SubcriptionServicePg{
      }
 }
 
-const subscriptionServicePg = new SubcriptionServicePg();
-export default subscriptionServicePg;
+export const subscriptionServicePg = new SubcriptionServicePg();

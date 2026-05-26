@@ -1,6 +1,6 @@
-import { NotificationsRepository } from "../repositories/postgreSQL/notificationsRepository.pg";
-import userRepositoryPg from "../repositories/postgreSQL/userRepository.pg";
-import { NotifyPayload } from "../repositories/postgreSQL/notificationsRepository.pg";
+import { notificationRepositoryPg} from "../repositories/postgreSQL/notification.repository.pg";
+import { userRepositoryPg } from "../repositories/postgreSQL/user.repository.pg";
+import { NotifyPayload } from "../repositories/postgreSQL/notification.repository.pg";
 import { getIO } from "../sockets/socketServer";
 import { UserPg } from "../models/postgreSQL/User.pg";
 import { NotificationPg } from "../models/postgreSQL/Notification.pg";
@@ -38,7 +38,7 @@ class NotificationService {
             const usersIds: number[] = uniqueUsersIds.filter(user => user !== actorId);
             // TODO 6: Crear un array de promesas de inserción en base de datos.
             // Por cada destinatario final, debes invocar `NotificationsRepository.create({ userId, ...data })`.
-            const promises = usersIds.map((userId: number) => NotificationsRepository.create({ userId, ...data }));
+            const promises = usersIds.map((userId: number) => notificationRepositoryPg.create({ userId, ...data }));
             // Ejecuta todas las inserciones en paralelo usando `Promise.all()`. 
             await Promise.all(promises);
             // TODO 7: Opcional / Sockets. Emitir por WebSocket en tiempo real a cada destinatario.
@@ -66,7 +66,7 @@ class NotificationService {
         try {
             if (!userId) throw new Error('Usuario no identificado.');
 
-            const notifications = await NotificationsRepository.getByUserId(userId);
+            const notifications = await notificationRepositoryPg.getByUserId(userId);
             return notifications;
         } catch (error) {
             console.error("❌ Error en getByUserId:", error);
@@ -79,7 +79,7 @@ class NotificationService {
 
             if (!notificationId) throw new Error('Notificacion no indentificada');
 
-            const notification = await NotificationsRepository.markAsRead(notificationId);
+            const notification = await notificationRepositoryPg.markAsRead(notificationId);
             return notification;
         } catch (error) {
             console.error("❌ Error en markAsRead:", error)
@@ -98,7 +98,7 @@ class NotificationService {
             //   - Notificaciones leídas antiguas (isRead: true con createdAt anterior a la fecha límite)
             //   - O cualquier notificación de más de X días.
             // Devuelve la cantidad de registros eliminados.
-            const deletedNotifications = await NotificationsRepository.cleanupOldNotifications(dateLimit);
+            const deletedNotifications = await notificationRepositoryPg.cleanupOldNotifications(dateLimit);
             return deletedNotifications;
         } catch (error) {
             console.error("❌ Error en cleanupOldNotifications:", error);
