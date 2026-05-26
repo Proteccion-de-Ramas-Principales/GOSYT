@@ -10,11 +10,11 @@ import { BadRequest } from "../utils/httpError";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 // Interface para crear el objecto de la session de pago.
-export interface ICreateCheckoutSession{
+export interface ICreateCheckoutSession {
     companyId: number;
     planId: number;
     email: string;
-    planName: string; 
+    planName: string;
     amount: number;
     currency: 'usd' | 'cop';
     days: number;
@@ -26,12 +26,12 @@ interface Webhook {
     signature: string;
 }
 
-interface ISubcription{
+interface ISubcription {
     companyId: number;
     planId: number;
     status: 'trial' | 'active' | 'expired' | 'canceled';
     days: number;
-} 
+}
 
 const responsesBuilder = (message: string, data: any) => {
     return responseBuilder(
@@ -46,10 +46,10 @@ const responsesBuilder = (message: string, data: any) => {
 }
 
 // Clase servicio para pagos.
-class PaymentServicePg{
+class PaymentServicePg {
     // Crear checkout session
-    async createCheckoutSession(data: ICreateCheckoutSession ){
-        
+    async createCheckoutSession(data: ICreateCheckoutSession) {
+
         const {
             companyId,
             planId,
@@ -61,8 +61,8 @@ class PaymentServicePg{
         } = data;
 
         //console.log("💳 Datos recibidos para Checkout:", { companyId, planId, planName, amount, currency, days });
-        
-        try{
+
+        try {
             // Se crea la sesion de pagos con Stripe.
             const session = await stripe.checkout.sessions.create({
                 payment_method_types: ['card'],
@@ -87,7 +87,7 @@ class PaymentServicePg{
                 success_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/success`,
                 cancel_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/cancel`,
             });
-            
+
             // Se crea el registro en la tabla de pagos.
             await paymentRepositoryPg.create({
                 companyId,
@@ -98,20 +98,20 @@ class PaymentServicePg{
                 status: 'pending',
             });
             // Si no se pudo crear la url de pago, lanzamos un error.
-            if(!session.url) throw BadRequest(" No se pudo crear la Url de pago");
-    
+            if (!session.url) throw BadRequest(" No se pudo crear la Url de pago");
+
             return responsesBuilder(
                 "Checkout session creada exitosamente",
-                { url: session.url}
+                { url: session.url }
             );
-        
-        } catch(error: any){
+
+        } catch (error: any) {
             console.error("Error al crear checkout session", error.message)
             throw error;
-        }    
+        }
     }
     // handle stripe webhook
-    async handleWebhook(data: Webhook){
+    async handleWebhook(data: Webhook) {
 
         const { rawBody, signature } = data;
 
@@ -119,13 +119,13 @@ class PaymentServicePg{
             // Verficamos que el webhook sea de stripe.
             const event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);
             //console.log(`🔔 Webhook recibido: ${event.type}`);
-            
+
             // Verficamos que el evento sea de checkout session completed. (Cuando el pago se completa exitosamente).
-            if(event.type !== 'checkout.session.completed') return;
+            if (event.type !== 'checkout.session.completed') return;
 
             // Obtenemos la session de pago.
             const session = event.data.object as Stripe.Checkout.Session
-            if(!session.id) throw new Error("No se encontro la session");
+            if (!session.id) throw new Error("No se encontro la session");
 
             // Actualizamos el pago a completado y la fecha de pago.
             await paymentRepositoryPg.updateByStripeSessionId(session.id, {
@@ -138,31 +138,11 @@ class PaymentServicePg{
             const planId = Number(session.metadata?.planId);
             const days = Number(session.metadata?.days) || 30; // Por defecto 30 si no viene.
 
-            if(!companyId || !planId || !days) throw BadRequest("No se encontro la metadata");
+            if (!companyId || !planId || !days) throw BadRequest("No se encontro la metadata");
 
-            // Actualizamos la suscripcion con el nuevo plan y la fecha de expiracion.
-            const updateOrCreateSubscription = async (sub: ISubcription)=>{
-                const [affectedCount] = await subscriptionRepositoryPg.  updateSubscription(
-                    Number(sub.companyId),
-                    {   
-                        planId: sub.planId,
-                        status: sub.status,
-                        expiresAt: new Date(Date.now() + sub.days * 24 * 60 * 60 * 1000 ),
-                    }
-                );
-                // Si no se actualiza ninguna fila, es porque no existe, entoces se crea una nueva suscripcion.
-                if(affectedCount === 0){
-                    await subscriptionRepositoryPg.create({
-                        companyId:sub.companyId,
-                        planId:sub.planId,
-                        status:sub.status,
-                        expiresAt: new Date(Date.now() + sub.days * 24 * 60 * 60 * 1000)
-                    });
-                }
-            };    
 
             // Actualizamos la suscripcion
-            await updateOrCreateSubscription({
+            await this.updateOrCreateSubscription({
                 companyId,
                 planId,
                 days,
@@ -189,6 +169,28 @@ class PaymentServicePg{
     // Obtener historial de pagos
     async getPaymentHistory(companyId: number) {
         return await paymentRepositoryPg.getHistoryByCompanyId(companyId);
+    }
+
+    //Metodos privados
+    // Actualizamos la suscripcion con el nuevo plan y la fecha de expiracion.
+    private async updateOrCreateSubscription(sub: ISubcription) {
+        const [affectedCount] = await subscriptionRepositoryPg.updateSubscription(
+            Number(sub.companyId),
+            {
+                planId: sub.planId,
+                status: sub.status,
+                expiresAt: new Date(Date.now() + sub.days * 24 * 60 * 60 * 1000),
+            }
+        );
+        // Si no se actualiza ninguna fila, es porque no existe, entoces se crea una nueva suscripcion.
+        if (affectedCount === 0) {
+            await subscriptionRepositoryPg.create({
+                companyId: sub.companyId,
+                planId: sub.planId,
+                status: sub.status,
+                expiresAt: new Date(Date.now() + sub.days * 24 * 60 * 60 * 1000)
+            });
+        }
     }
 }
 
