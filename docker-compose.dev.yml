@@ -18,7 +18,9 @@ services:
     image: postgres:16
     container_name: postgres_db_dev
     ports:
-      - "5432:5432"
+      - "15432:5432"
+
+
     environment:
       POSTGRES_USER: gosyt_user
       POSTGRES_PASSWORD: gosyt_pass
@@ -33,22 +35,23 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: backend/Dockerfile.dev
     container_name: backend_dev
     ports:
       - "4000:4000"
     env_file:
       - ./backend/.env
     volumes:
-      - ./backend:/app
+      - ./backend:/app/backend
       - /app/node_modules
+      - /app/backend/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
       - CHOKIDAR_INTERVAL=1000
       - NODE_ENV=development
       # CHOKIDAR_INTERVAL=1000 reduce uso de CPU vs el polling sin intervalo definido
-    command: npm run dev
+    command: pnpm run dev
     depends_on:
       mongo:
         condition: service_healthy
@@ -57,15 +60,16 @@ services:
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile.dev
+      context: .
+      dockerfile: frontend/Dockerfile.dev
     container_name: frontend_dev
     ports:
       - "5173:5173"
     volumes:
-      - ./frontend:/app
+      - ./frontend:/app/frontend
       - /app/node_modules
-    command: npm run dev
+      - /app/frontend/node_modules
+    command: pnpm run dev
     environment:
       - CHOKIDAR_USEPOLLING=true
       - CHOKIDAR_INTERVAL=1000

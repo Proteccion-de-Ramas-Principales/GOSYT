@@ -1,10 +1,18 @@
 # Etapa 1 construir la app
 FROM node:20-alpine AS build
+
+# Intalar pnpm como herramienta global
+RUN npm install -g pnpm
+
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+COPY pnpm-workspace.yaml ./
+COPY pnpm-lock.yaml ./
+COPY frontend/package*.json ./ 
+
+
+RUN pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN pnpm run build
 
 #Etapa 2: servir la app con Nginx
 FROM nginx:alpine
