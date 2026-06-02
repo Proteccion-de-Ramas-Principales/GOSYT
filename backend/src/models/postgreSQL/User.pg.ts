@@ -18,7 +18,6 @@ import { WorkOrderPg } from './WorkOrder.pg';
 import { WorkOrderTechnicianPg } from './WorkOrderTechnician.pg';
 
 
-// ─────────────────────────────────────────────────────────
 //  Modelo: User (Usuario en PostgreSQL)
 //
 //  Roles disponibles:
@@ -30,7 +29,7 @@ import { WorkOrderTechnicianPg } from './WorkOrderTechnician.pg';
 //    que apunta a la tabla 'companies'
 //  @BelongsTo(CompanyPg) → establece la relación: un usuario
 //    pertenece a una empresa
-// ─────────────────────────────────────────────────────────
+
 
 @Table({ tableName: 'users', timestamps: true })
 export class UserPg extends Model {
@@ -46,7 +45,7 @@ export class UserPg extends Model {
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    secondName!: string | null;
+    secondName?: string | undefined;
 
     @AllowNull(false)
     @Column(DataType.STRING)
@@ -54,7 +53,7 @@ export class UserPg extends Model {
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    secondLastName!: string | null;
+    secondLastName?: string | undefined; 
 
     @AllowNull(true)
     @Column(DataType.STRING)
@@ -62,7 +61,7 @@ export class UserPg extends Model {
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    tipoDocumento!: string | null;
+    tipoDocumento!: string | undefined;
 
     // Email único en toda la BD (no puede repetirse entre empresas)
     @Unique
@@ -83,16 +82,16 @@ export class UserPg extends Model {
     // Teléfono opcional
     @AllowNull(true)
     @Column(DataType.STRING)
-    telefono!: string | null;
+    telefono!: string | undefined;
 
     // Avatar (URL de Cloudinary)
     @AllowNull(true)
     @Column(DataType.STRING)
-    avatar!: string | null;
+    avatar!: string | undefined;
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    avatarPublicId!: string | null;
+    avatarPublicId!: string | undefined;
 
     // ¿El usuario está activo en la plataforma?
     @AllowNull(false)

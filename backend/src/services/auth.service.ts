@@ -26,11 +26,27 @@ import { userRepositoryPg } from '../repositories/postgreSQL/user.repository.pg'
 import { planRepositoryPg } from '../repositories/postgreSQL/plan.repository.pg';
 import { subscriptionRepositoryPg } from '../repositories/postgreSQL/subscription.repository.pg';
 
+// Interface para el registro de administrador y compañia
+interface IRegisterOwnerAndCompany extends UserPg{
+    companyName:string;
+    firstName: string;
+    secondName?: string;
+    firstLastName: string;
+    secondLastName?: string;
+    email: string;
+    password: string;
+}
+
+// Interfaz para el login de usuarios
+interface ILogin{
+    email: string;
+    password: string;
+}
 // AuthService registro de administrador, login de usuarios
 class AuthService {
     //Registro de administrador
-    async registerOwnerAndCompany(data: any) {
-
+    async registerOwnerAndCompany(data: IRegisterOwnerAndCompany){
+        // Desestructuracion de datos
         const {
             companyName,
             firstName,
@@ -86,7 +102,9 @@ class AuthService {
 
             // 3. Buscar o Crear plan demo (si es crear se crea por una sola vez.)
             const [demoPlan] = await planRepositoryPg.findOrCreatePlan(
-                { name: "demo" },
+                {
+                    name: "demo"
+                },
                 transaction
             );
             // 4. Crear suscripcion
@@ -116,16 +134,15 @@ class AuthService {
                 company.id.toString()
             );
 
-            return {
-                ...responseBuilder(
+            return responseBuilder(
                     "Empresa registrada exitosamente",
                     user,
                     accessToken,
+                    refreshToken,
                     company,
                     subscription,
-                ),
-                refreshToken
-            };
+                )
+
 
         } catch (error) {
             // Si hay error se revierte la transaccion.
@@ -135,8 +152,14 @@ class AuthService {
         }
     };
     // Login de usuarios (admin, jefe, tecnico)
-    async login(email: string, password: string) {
-
+    async login(data: ILogin) {
+        
+        //Desestructuracion de datos.
+        const {
+            email,
+            password
+        } = data;
+    
         // validar campos requeridos
         validateRequiredFields({ email, password }, ["email", "password"]);
 
@@ -144,26 +167,34 @@ class AuthService {
         const normalizedEmail: string = normalizeEmail(email);
         const user: UserPg | null = await userRepositoryPg.getUserByEmail(normalizedEmail);
         if (!user) throw BadRequest("Email o contraseña incorrecta.");
+        if (!user.isActive) throw BadRequest("Tu cuenta esta inactiva, por favor contacta al administrador de tu empresa.");
 
+        // validacion de la compañia 
         const company: CompanyPg | null = await companyRepositoryPg.findById(user?.companyId);
+        if(!company?.isActive || !company) throw BadRequest("La cuenta de la empresa esta inactiva o ya no existe, contacta al administrador de tu empresa.");
+        
+        // validacion de la suscripcion
         const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(company?.id || 0);
+        if(!subscription) throw BadRequest("No existe una suscripcion activa, contacta al administrador de tu empresa.");
+        if(subscription.status === "expired") throw BadRequest("La suscripcion de esta empresa ha expirado, contacta al administrador de tu empresa.");
+        if(subscription.status === 'canceled') throw BadRequest("La suscripcion de esta empresa ha sido cancelada, contacta al administrador de tu empresa.");        
 
+        // validacion de contraseña
         const validPassword = await bcrypt.compare(password, user.passwordHash);
         if (!validPassword) throw BadRequest("Email o contraseña incorrecta");
 
+        // generacion de tokens
         const accessToken = generateAccessToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
         const refreshToken = generateRefreshToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
 
-        return {
-            ...responseBuilder(
+        return responseBuilder(
                 "Inicio de sesion exitoso",
                 user,
                 accessToken,
+                refreshToken,
                 company,
                 subscription,
-            ),
-            refreshToken
-        };
+            );
     };
 
     // Obtener perfil actual del usuario (para refrescar datos como la suscripción)
@@ -178,6 +209,7 @@ class AuthService {
             "Perfil recuperado con éxito",
             user,
             null,
+            null,
             company,
             subscription,
         );
@@ -189,10 +221,15 @@ class AuthService {
 
         try {
             const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
-            const payload = jwt.verify(token, JWT_REFRESH_SECRET) as any;
+            const payload = jwt.verify(token, JWT_REFRESH_SECRET);
+
+            // Narrow type: jwt.verify puede retornar string | JwtPayload
+            if (typeof payload === 'string' || !payload) {
+                throw Unauthorized("Refresh token inválido");
+            }
 
             // Opcional: Verificar que el usuario aún existe
-            const user = await userRepositoryPg.getUserById(payload?.id);
+            const user = await userRepositoryPg.getUserById(payload.id);
             if (!user) throw Unauthorized("Usuario no encontrado");
 
             const newAccessToken = generateAccessToken(

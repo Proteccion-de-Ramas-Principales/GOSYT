@@ -4,8 +4,8 @@ import { CompanyPg } from "../../models/postgreSQL/Company.pg";
 //Repository para la tabla Companies. (PostgreSQL)
 class CompanyRepositoryPg {
     // Crear una company
-    async create (company: Partial<CompanyPg>, transaction?: Transaction){
-        return await CompanyPg.create(company, { transaction});
+    async create (companyName: Partial<CompanyPg>, transaction?: Transaction){
+        return await CompanyPg.create(companyName, { transaction});
     }
     // Buscar una company por su id
     async findById(id: number): Promise<CompanyPg | null> {

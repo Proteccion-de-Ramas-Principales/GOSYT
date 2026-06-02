@@ -9,7 +9,14 @@ class SubscriptionRepositoryPg {
         subscription: Partial<SubscriptionPg>,  
         transaction?: Transaction
     ):Promise<SubscriptionPg>{
-        return await SubscriptionPg.create({ subscription }, { transaction });
+        return await SubscriptionPg.create(
+            { 
+                subscription
+            }, 
+            { 
+                transaction
+            }
+        );
     }
  
     //Obtener suscripcion por id de empresa

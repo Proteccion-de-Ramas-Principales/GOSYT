@@ -10,8 +10,6 @@ import {
     CreatedAt,
     UpdatedAt,
 } from 'sequelize-typescript';
-
-// ─────────────────────────────────────────────────────────
 //  Modelo: Plan (Planes de suscripción disponibles)
 //
 //  Estos son los planes fijos que GOSYT ofrece:
@@ -22,7 +20,7 @@ import {
 //
 //  Los datos de esta tabla se insertan una sola vez
 //  (son los planes del producto, no cambian por empresa)
-// ─────────────────────────────────────────────────────────
+
 
 @Table({ tableName: 'plans', timestamps: true })
 export class PlanPg extends Model {

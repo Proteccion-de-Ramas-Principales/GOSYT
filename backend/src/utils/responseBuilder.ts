@@ -7,7 +7,8 @@ import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
 export const responseBuilder = (
     message?: string,
     user?: UserPg | UserPg[] | null,
-    token?: string | null,
+    accessToken?: string | null,
+    refreshToken?: string | null,
     company?: CompanyPg | null,
     subscription?: SubscriptionPg | null,
     workOrder?: WorkOrderPg | WorkOrderPg[] | null,
@@ -18,7 +19,8 @@ export const responseBuilder = (
     return {
         message,
         user,
-        token,
+        accessToken,
+        refreshToken,
         company,
         subscription,
         workOrder,

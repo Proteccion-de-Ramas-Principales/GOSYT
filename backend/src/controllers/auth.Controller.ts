@@ -31,13 +31,13 @@ class AuthController {
 
             const {email, password} = req.body;
 
-            const result = await authServices.login(email, password);
+            const result = await authServices.login({email, password});
 
              // devuelve el mensaje más los campos de resultado del servicio
             res.status(200).json(result);
 
         } catch (error: any) {
-
+ 
             next(error);
             
         }
