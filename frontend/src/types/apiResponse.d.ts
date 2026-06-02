@@ -16,7 +16,7 @@ import { Isubscription } from "./subcription";
 export interface IApiResponse{
   message?: string,
   user?:Iuser | Iuser[],
-  token?: string,
+  accessToken?: string,
   refreshToken?: string,
   company?: Icompany,
   subscription?: Isubscription,
