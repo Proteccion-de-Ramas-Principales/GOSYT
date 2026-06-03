@@ -14,19 +14,19 @@ import { getAuthData, clearAuthData, saveAuthData } from "@/utils/auth-storage";
 import { SocketProvider } from "@/contexts/SocketContext"; // Contexto global de WebSocket
 
 // interface para el contexto
-interface AuthContextType {
+interface IAuthContextType {
   user: Iuser | null;
   employees: Iuser[];
   company: Icompany | null;
-  subscription: Isubscription | null; // Añadido
+  subscription: Isubscription | null;
   setSubscription: (subscription: Isubscription) => void;
-  token: string | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   setUser: (user: Iuser) => void;
   setCompany: (company: Icompany) => void;
   setEmployees: (employees: Iuser[]) => void;
-  setToken: (token: string) => void;
+  setAccessToken: (token: string) => void;
   notificationCount: number;
   setNotificationCount: (count: number) => void;
   notifications: any[];
@@ -37,21 +37,21 @@ interface AuthContextType {
 }
 
 // interface para los props
-interface IAuthProviderProps {
+interface AuthProviderProps {
   children: React.ReactNode;
 }
 
 // crear el contexto
-const AuthContext = createContext<AuthContextType | null>(null);
+const AuthContext = createContext<IAuthContextType | null>(null);
 
 // provider
-export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Estados
   const [user, setUser] = useState<Iuser | null>(null);
   const [employees, setEmployees] = useState<Iuser[]>([]);
   const [company, setCompany] = useState<Icompany | null>(null);
   const [subscription, setSubscription] = useState<Isubscription | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [notificationCount, setNotificationCount] = useState<number>(0);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -60,8 +60,9 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   //  UseEffect para obtener token y usuario del localstorage enviado del login.Demo
   useEffect(() => {
     const dataAuthLocal = getAuthData();
-    if (dataAuthLocal?.token && dataAuthLocal?.user) {
-      setToken(dataAuthLocal.token);
+
+    if (dataAuthLocal?.accessToken && dataAuthLocal?.user) {
+      setAccessToken(dataAuthLocal.accessToken);
       setUser(dataAuthLocal.user);
       setCompany(dataAuthLocal.company);
       setSubscription(dataAuthLocal.subscription);
@@ -109,9 +110,9 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   // Borrar del localstorage y cerrar sesion
   const logout = () => {
     setUser(null);
-    setToken(null);
+    setAccessToken(null);
     setEmployees([]);
-    setSubscription(null); // Añadido
+    setSubscription(null); 
     clearAuthData();
   };
 
@@ -132,7 +133,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
         if (currentData) {
           saveAuthData(
             data.user,
-            currentData.token,
+            currentData.accessToken,
             data.company || currentData.company,
             data.subscription || currentData.subscription,
           );
@@ -155,14 +156,14 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   };
 
   // Saber si hay sesión activa
-  const isAuthenticated = !!token || !!user;
+  const isAuthenticated = !!accessToken || !!user;
 
   // useMemo: evita recalcular el valor del contexto en cada render
   const value = useMemo(
     () => ({
       user,
       employees,
-      token,
+      accessToken,
       company,
       subscription,
       isAuthenticated,
@@ -170,7 +171,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
       logout,
       setEmployees,
       setUser,
-      setToken,
+      setAccessToken,
       setCompany,
       setSubscription,
       notificationCount,
@@ -183,7 +184,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     [
       user,
       employees,
-      token,
+      accessToken,
       company,
       subscription,
       isAuthenticated,
@@ -204,7 +205,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   );
 };
 
-export const useAuth = (): AuthContextType => {
+export const useAuth = (): IAuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error("useAuth debe usarse dentro de un AuthProvider");

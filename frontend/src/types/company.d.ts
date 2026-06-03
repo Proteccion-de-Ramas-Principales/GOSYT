@@ -1,4 +1,4 @@
 export interface Icompany {
   id: number,
-  companyName: string,
+  companyName: string | null,
 }
