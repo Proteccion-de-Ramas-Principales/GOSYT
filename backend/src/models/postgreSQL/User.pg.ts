@@ -87,11 +87,11 @@ export class UserPg extends Model {
     // Avatar (URL de Cloudinary)
     @AllowNull(true)
     @Column(DataType.STRING)
-    avatar!: string | undefined;
+    avatar!: string | null;
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    avatarPublicId!: string | undefined;
+    avatarPublicId!: string | null;
 
     // ¿El usuario está activo en la plataforma?
     @AllowNull(false)

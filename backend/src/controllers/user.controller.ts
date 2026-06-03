@@ -1,6 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
-import userServicePg from "../services/user.service";
+import { userServicePg } from "../services/user.service";
 import bulkUploadService from "../services/bulkUpload.service";
 import { BadRequest } from "../utils/httpError";
 

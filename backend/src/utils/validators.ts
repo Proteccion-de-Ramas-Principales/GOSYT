@@ -69,11 +69,37 @@ export const generateRefreshToken = (id: string, role: string, companyId: string
 
 }
 
-// validar rol
-export const isRoleValid = (role: string): boolean => {
-    const validRoles = ["owner", "jefe", "tecnico"];
+// validar rol para jefe y tecnico 
+export const isRoleJefeOrTecnico = (role: string): boolean => {
+    const validRoles = ["jefe", "tecnico"];
     return validRoles.includes(role.toLowerCase()); 
 }
+
+// validar solo rol owner y jefe 
+export const isRoleJefeOrOwner = (role: string): boolean => {
+    const validRoles = ["owner", "jefe"];
+    return validRoles.includes(role.toLowerCase());
+}
+
+
+// validar solo rol owner 
+export const isRoleOwner = (role: string): boolean => {
+    const validRoles = ["owner"];
+    return validRoles.includes(role.toLowerCase());
+}
+
+// validar solo rol tecnico
+export const isRoleTecnico = (role: string): boolean => {
+    const validRoles = ["tecnico"];
+    return validRoles.includes(role.toLowerCase());
+}
+
+// validar solo rol jefe
+export const isRoleJefe = (role: string): boolean => {
+    const validRoles = ["jefe"];
+    return validRoles.includes(role.toLowerCase());
+}
+
 
 
 const validExtensions = ["jpg", "jpeg", "png", "gif", "webp"];

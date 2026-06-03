@@ -9,7 +9,7 @@ import {
     validatePasswordDemo,
     normalizeEmail,
     isEmailValid,
-    isRoleValid,
+    isRoleJefeOrOwner,
     generateAccessToken,
     sendFileToCloudinary,
 } from "../utils/validators";
@@ -92,16 +92,16 @@ class UserServicePg {
         }
 
         // 7. Validar rol: solo "jefe" o "tecnico" están permitidos aquí
-        const normalizedRole: string = role.toLowerCase();
-        if (!isRoleValid(normalizedRole)) throw BadRequest("Rol inválido. Debe ser 'jefe' o 'tecnico'");
+        const normalizedRole = role.toLowerCase();
         if (normalizedRole === "owner") throw BadRequest("No se puede crear un usuario con rol 'owner' desde aquí");
+        if (!isRoleJefeOrOwner(normalizedRole)) throw BadRequest("No tienes permiso para crear usuarios");
 
         // 8. Crear usuario en PostgreSQL via repositorio
         const newUser: UserPg = await userRepositoryPg.createUser({
             firstName,
-            secondName: secondName ?? null,
+            secondName,
             firstLastName,
-            secondLastName: secondLastName ?? null,
+            secondLastName,
             email: normalizedEmail,
             telefono,
             passwordHash,
@@ -199,4 +199,4 @@ class UserServicePg {
         return responseBuilder("Usuario eliminado correctamente", { id } as any);
     }
 }
-export const useServicePg = new UserServicePg(); 
+export const userServicePg = new UserServicePg(); 
