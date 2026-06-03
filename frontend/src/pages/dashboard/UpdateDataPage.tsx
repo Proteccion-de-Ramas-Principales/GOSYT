@@ -1,7 +1,8 @@
 
 import { useAuth } from "@/contexts/AuthContexts";
-import DetailProfile from "@/components/profile/DetailProfile";
-import { MainForm } from "@/components/profile/MainForm";
+import DetailProfile from "@/features/profile/components/DetailProfile";
+import { MainForm } from "@/features/profile/components/MainForm";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 
 
 export default function UpdateData() {
@@ -18,11 +19,10 @@ export default function UpdateData() {
                 </div>
                 <div className=" lg:w-2xs max-[640px]:m-auto ">
                     <div className="relative mb-2">
-                        <img
-                            src={
-                                user?.avatar ? user.avatar : "../avatarsinperfil.jpg"
-                            }
+                        <ImageWithFallback
+                            src={user?.avatar}
                             alt={user?.firstName}
+                            fallbackSrc={'/avatarsinperfil.jpg'}
                             className='w-40 h-40 h6 object-cover rounded-full '
                         />
                     </div>
@@ -36,7 +36,7 @@ export default function UpdateData() {
 
             <MainForm
                 mode="edit"
-                employeeId={user?._id}
+                employeeId={user?.id}
             />
 
             <hr className="my-8 border-gray-800/30 " />

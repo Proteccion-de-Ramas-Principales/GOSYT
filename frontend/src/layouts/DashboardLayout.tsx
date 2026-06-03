@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { BsChevronDoubleRight, BsChevronDoubleLeft } from "react-icons/bs";
-import Sidebar from "../components/dashboard/Sidebar";
-import HeaderDashboard from "../components/dashboard/Header";
+import Sidebar from "@/features/dashboard/components/Sidebar";
+import HeaderDashboard from "@/features/dashboard/components/Header";
 import { Outlet } from "react-router-dom";
+import { useGlobalSocketListeners } from "@/hooks/useGlobalSocketListeners";
 
 
 export default function DashboardLayout() {
+  // Activar los listeners globales de WebSocket para notificaciones
+  useGlobalSocketListeners();
+
   // estado para abrir/cerrar el sidebar en móviles
   const [isSidebarOpen, setSidebarOpen] = useState(false);
 
@@ -18,7 +22,7 @@ export default function DashboardLayout() {
       {/* Sidebar: visible en pantallas grandes, en móviles con botón para abrir */}
       <aside
         className={` shadow-md
-                      min-w-[240px] h-full hidden lg:block
+                      min-w-[220px] h-full hidden lg:block
                     ${isSidebarOpen ? "block" : "hidden"}`
         }
       >

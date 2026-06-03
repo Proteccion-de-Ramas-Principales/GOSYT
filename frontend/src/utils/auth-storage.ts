@@ -1,24 +1,38 @@
-import { Iuser, Icompany } from "@/types/auth";
+import { Iuser } from "@/types/auth";
+import { Icompany } from "@/types/company";
+import { Isubscription } from "@/types/subcription";
 
 
 // Guardar datos de autenticacion en LocalStorage
-export const saveAuthData = (user: Iuser, token:string, company:Icompany) => {
-    localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("token", token)
-    localStorage.setItem("company", JSON.stringify(company))
+export const saveAuthData = (
+    user: Iuser | Iuser[], 
+    accessToken: string, 
+    company: Icompany, 
+    subscription: any, 
+    refreshToken?: string
+) => {
+    if (user) localStorage.setItem("user", JSON.stringify(user));
+    if (accessToken) localStorage.setItem("accessToken", accessToken);
+    if (company) localStorage.setItem("company", JSON.stringify(company));
+    if (subscription) localStorage.setItem("subscription", JSON.stringify(subscription));
+    if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
 };
 
 // Obtener datos de autenticacion del localstorage
-export const getAuthData = () =>{
-    const user: Iuser | any = localStorage.getItem("user");
-    const token: string | any = localStorage.getItem("token");
-    const company: Icompany | any = localStorage.getItem("company");
+export const getAuthData = () => {
+    const user: Iuser | string | null= localStorage.getItem("user");
+    const accessToken: string | null = localStorage.getItem("accessToken");
+    const refreshToken: string | null = localStorage.getItem("refreshToken");
+    const company: Icompany | string | null = localStorage.getItem("company");
+    const subscription: Isubscription | string | null = localStorage.getItem("subscription");
 
-    if(user && token && company) {
+    if(user && accessToken && company && subscription) {
         return {
-            token,
+            accessToken,
+            refreshToken,
             user: JSON.parse(user),
-            company: JSON.parse(company)
+            company: JSON.parse(company),
+            subscription: JSON.parse(subscription),
         }
     }
 
@@ -28,6 +42,8 @@ export const getAuthData = () =>{
 // Eliminar datos de autenticacion del ususario
 export const clearAuthData = () => {
     localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
     localStorage.removeItem("company");
+    localStorage.removeItem("subscription");
 }
