@@ -27,9 +27,8 @@ import type {
 } from '../types/workOrder.types';
 
 export function useWorkOrders() {
-  
+  //Hooks
   const { user, company } = useAuth();
-
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
 
@@ -57,10 +56,9 @@ export function useWorkOrders() {
     companyRef.current = company;
   }, [user, company]);
 
-  
-
   //CARGA INICIAL — diferente según el rol del usuario
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(
+    async () => {
     const currentCompany = companyRef.current;
     if (!currentCompany?.id) return;
     setLoading(true);
@@ -76,6 +74,7 @@ export function useWorkOrders() {
         //Owner y jefe ven todas las órdenes de la empresa
         const data = await api.getCompanyOrders(currentCompany?.id);
         result = Array.isArray(data) ? data : [];
+        console.log('data-orders', result);
       }
 
       setOrders(result);
