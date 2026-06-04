@@ -1,17 +1,17 @@
 import { motion, useMotionValue, useTransform, animate } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Activity, MapPin, Sparkles, TrendingUp, Users, AlertTriangle } from "lucide-react";
 
 function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const mv = useMotionValue(0);
   const rounded = useTransform(mv, (v) => Math.round(v).toLocaleString() + suffix);
-  const [v, setV] = useState("0");
+
   useEffect(() => {
     const c = animate(mv, to, { duration: 1.8, ease: "easeOut" });
-    const unsub = rounded.on("change", setV);
-    return () => { c.stop(); unsub(); };
-  }, [to]);
-  return <span>{v}</span>;
+    return () => c.stop();
+  }, [to, mv]);
+
+  return <motion.span>{rounded}</motion.span>;
 }
 
 export function HeroDashboard() {
@@ -141,7 +141,7 @@ export function HeroDashboard() {
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ delay: 1, duration: 0.6 }}
-        className="glass hidden lg:block absolute -left-24 xl:-left-32 top-24 rounded-2xl p-3 w-48 animate-float z-10"
+        className="glass hidden xl:block absolute right-full mr-6 top-24 rounded-2xl p-3 w-48 animate-float z-10"
       >
         <div className="flex items-center gap-2">
           <div className="size-8 rounded-lg bg-brand/15 grid place-items-center">
@@ -159,7 +159,7 @@ export function HeroDashboard() {
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ delay: 1.2, duration: 0.6 }}
-        className="glass hidden lg:block absolute -right-24 xl:-right-32 bottom-16 rounded-2xl p-3 w-52 animate-float z-10"
+        className="glass hidden xl:block absolute left-full ml-6 bottom-16 rounded-2xl p-3 w-52 animate-float z-10"
         style={{ animationDelay: "1.5s" }}
       >
         <div className="flex items-center justify-between">
