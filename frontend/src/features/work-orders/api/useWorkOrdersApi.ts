@@ -8,7 +8,7 @@ import type {
 export function useWorkOrdersApi() {
   const { loading, executeApiCall } = useApiExecutor();
 
-  // ── Crear una nueva orden ─────────────────────────────
+  //Crear una nueva orden 
   const createOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
       return executeApiCall<WorkOrder>(
@@ -22,7 +22,7 @@ export function useWorkOrdersApi() {
     [executeApiCall]
   );
 
-  // ── Obtener todas las órdenes de la empresa ───────────
+  // Obtener todas las órdenes de la empresa
   const getCompanyOrders = useCallback(
     async (companyId: number) => {
       return executeApiCall<WorkOrder[]>(
@@ -36,7 +36,7 @@ export function useWorkOrdersApi() {
     [executeApiCall]
   );
 
-  // ── Obtener órdenes asignadas al técnico ──────────────
+  //Obtener órdenes asignadas al técnico 
   const getMyOrders = useCallback(
     async () => {
       return executeApiCall<WorkOrder[]>(
@@ -50,7 +50,7 @@ export function useWorkOrdersApi() {
     [executeApiCall]
   );
 
-  // ── Asignar técnicos (ahora soporta array) ─────────────
+  // Asignar técnicos (ahora soporta array)
   const assignTechnicians = useCallback(
     async (orderId: number, tecnicoIds: number[]) => {
       return executeApiCall<WorkOrder>(
@@ -64,7 +64,7 @@ export function useWorkOrdersApi() {
     [executeApiCall]
   );
 
-  // ── Actualizar estado ──────────────────────────────────
+  //Actualizar estado 
   const updateStatus = useCallback(
     async (orderId: number, estado: string) => {
       return executeApiCall<WorkOrder>(
@@ -78,7 +78,7 @@ export function useWorkOrdersApi() {
     [executeApiCall]
   );
 
-  // ── Eliminar orden ─────────────────────────────────────
+  //Eliminar orden 
   const deleteOrder = useCallback(
     async (orderId: number) => {
       return executeApiCall<void>(

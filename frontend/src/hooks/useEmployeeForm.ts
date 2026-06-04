@@ -25,7 +25,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     // Onchange para inputs
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setForm((prev: any) => ({...prev, [name]: value}));
+        setForm((prev) => ({...prev, [name]: value}));
     };
 
     // Onchange para files
@@ -34,7 +34,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
         console.log("file", file)
         if(file) {
             setAvatarFile(file);
-            setForm((prev: any)=> ({...prev, avatar: file}));
+            setForm((prev)=> ({...prev, avatar: file}));
         }
         console.log("enviando file a form", form);
     };
@@ -62,7 +62,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     }, [mode, employeeId, employees]);
     
     //Contruccion de datos para el formulario
-    const buildFormData =(): FormData | Record<string, string | File | null> => {
+    const buildFormData = (): FormData | Record<string, string | File | null> => {
 
         const hasFile = form.avatar instanceof File;
         console.log("hasfile", hasFile);
@@ -74,7 +74,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
 
             Object.entries(form).forEach(([Key, value]) => {
                 if(value !== null && value !== ""){
-                    formData.append(Key, value as any);
+                    formData.append(Key, value);
                 }
                 console.log("formData con file", formData);
             })
@@ -94,7 +94,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
     }; 
     
     // Funcion para manejar el envio del formulario
-    const handleFormSubmit = async (e: React.FormEvent) => {
+    const handleFormSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     
         e.preventDefault();
 
@@ -138,7 +138,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal}: EmployeeFormP
                         if (currentAuth) {
                             saveAuthData(
                                 { ...user, ...updatedUser },
-                                currentAuth.token,
+                                currentAuth.accessToken,
                                 currentAuth.company,
                                 currentAuth.subscription
                             );

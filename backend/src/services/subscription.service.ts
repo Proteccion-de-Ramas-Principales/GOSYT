@@ -27,4 +27,5 @@ class SubcriptionServicePg{
      }
 }
 
-export const subscriptionServicePg = new SubcriptionServicePg();
+const subscriptionServicePg = new SubcriptionServicePg();
+export default subscriptionServicePg;
