@@ -45,7 +45,7 @@ const SidebarDashboard = () => {
                 <div className="flex flex-col items-center">
                     <img src="https://i.pinimg.com/474x/1d/b6/a5/1db6a53d0dd5bb09efcade27ba019d2d.jpg" className="w-28 rounded-full border-2 border-white" />
                     <h2 className="text-center text-2xl font-extrabold text-white mb-5">
-                        {capFirst(company?.companyName)}
+                        {capFirst(company?.companyName || undefined)}
                     </h2>
                 </div>
 
