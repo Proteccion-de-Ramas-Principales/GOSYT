@@ -51,11 +51,11 @@ export default function LoginPage() {
         },
       );
       console.log("LOGIN DATOS COMPLETOS", response?.user);
-      console.log("data.token", response?.accessToken);
+      console.log("data.accessToken", response?.accessToken);
       console.log("data-users", response);
       // enviando token, user y company al localstorage para que este disponible para el AuthContext
       if (response?.accessToken && response?.user && response?.company) {
-        console.log("enviando token al localS:", response.accessToken);
+        console.log("enviando accessToken al localS:", response.accessToken);
         console.log("enviando user al localS:", response.user);
         console.log("enviando company al localS:", response.company);
         console.log("enviando subscription al localS:", response.subscription);
