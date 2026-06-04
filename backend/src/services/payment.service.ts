@@ -195,3 +195,4 @@ class PaymentServicePg {
 }
 
 export const paymentServicePg = new PaymentServicePg();
+export default paymentServicePg;
