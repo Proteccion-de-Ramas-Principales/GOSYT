@@ -1,7 +1,7 @@
 packages:
   - "frontend"
   - "backend"
-pnpm:
-  allowBuilds:
-    esbuild: true
-    unrs-resolver: true
+
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
