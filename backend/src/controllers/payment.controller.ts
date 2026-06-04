@@ -55,4 +55,4 @@ class PaymentControllerPg{
     }
 }
 export const PaymentControllerpg = new PaymentControllerPg();
- 
+export default PaymentControllerpg;

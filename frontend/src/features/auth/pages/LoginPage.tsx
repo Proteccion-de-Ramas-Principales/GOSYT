@@ -1,33 +1,49 @@
+//Importaciones
+// Componentes
 import Footer from "@/components/landing/Footer";
+//Icons
 import {
   RiMailLine,
   RiLockLine,
   RiEyeOffLine,
   RiEyeLine,
 } from "react-icons/ri";
+//Hooks
 import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
+//Utils
 import { saveAuthData } from "@/utils/auth-storage";
+//Types
 import { Iuser } from "@/types/auth";
 import { Isubscription } from "@/types/subcription";
+import { Icompany } from "@/types/company";
 
+// Pagina de Login
 export default function LoginPage() {
-  const { isAuthenticated, setToken, setUser, setCompany, setSubscription } =
+  //Variables de contexto AuthContext
+  const { isAuthenticated, setAccessToken, setUser, setCompany, setSubscription } =
     useAuth();
+  //Variables de Hook useAuthApi  
   const { loading, login } = useAuthApi();
+  //Estados de formularios
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  //Hook para navegar entre paginas
   const navigateTo = useNavigate();
 
-  const handleSubmit = async (e: any) => {
+  const handleSubmit = async (
+    e: React.SubmitEvent<HTMLFormElement>
+  ) => {
+
     e.preventDefault();
 
     try {
-      // hook useAuthApi devuelve la data de la respuesta en caso de éxito
-      const response = await login(
+      // hook useAuthApi 
+      const response = await login
+      (
         { email, password },
         {
           success: "Bienvenido",
@@ -35,11 +51,11 @@ export default function LoginPage() {
         },
       );
       console.log("LOGIN DATOS COMPLETOS", response?.user);
-      console.log("data.token", response?.accessToken);
+      console.log("data.accessToken", response?.accessToken);
       console.log("data-users", response);
       // enviando token, user y company al localstorage para que este disponible para el AuthContext
       if (response?.accessToken && response?.user && response?.company) {
-        console.log("enviando token al localS:", response.accessToken);
+        console.log("enviando accessToken al localS:", response.accessToken);
         console.log("enviando user al localS:", response.user);
         console.log("enviando company al localS:", response.company);
         console.log("enviando subscription al localS:", response.subscription);
@@ -51,9 +67,9 @@ export default function LoginPage() {
           response.subscription,
           response.refreshToken,
         );
-        setToken(response.accessToken);
+        setAccessToken(response.accessToken);
         setUser(response.user as Iuser);
-        setCompany(response.company);
+        setCompany(response.company as Icompany);
         setSubscription(response.subscription as Isubscription);
       }
 

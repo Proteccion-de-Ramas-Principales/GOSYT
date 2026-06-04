@@ -1,6 +1,6 @@
 import express from 'express';
 import { AuthenticateToken, VerifyRole } from '../middlewares/authMiddleware';
-import { checkSubscription } from '../middlewares/checkSubscription';
+import checkSubscription from '../middlewares/checkSubscription';
 import { workOrderController } from '../controllers/workOrder.controller';
 
 
