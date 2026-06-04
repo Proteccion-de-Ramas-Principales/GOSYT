@@ -32,7 +32,7 @@ export default function RegisterPage() {
   });
 
   // enviando datos al backend
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const fd = new FormData();
@@ -56,13 +56,10 @@ export default function RegisterPage() {
         });
 
     
-      if (response?.token || response?.message) { 
+      if (response?.accessToken || response?.message) { 
         clean();
         navigateTo("/login", {replace: true});
-      } else {
-      };
-
-
+      }
     } catch (err) {
     }
   };
