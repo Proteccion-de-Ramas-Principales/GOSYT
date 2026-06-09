@@ -4,6 +4,7 @@ import { Benefits } from "./Benefits"
 import { Dashboard } from "./Dashboard"
 import { Problem } from "./Problem"
 import { Solution } from "./Solution"
+import { Testimonials } from "./Testimonials"
 
 export default function HomePrincipal() {
     return (
@@ -14,6 +15,7 @@ export default function HomePrincipal() {
           <AI/> 
           <Dashboard/>
           <Benefits/>
+          <Testimonials/>
         </>
     )
 }
