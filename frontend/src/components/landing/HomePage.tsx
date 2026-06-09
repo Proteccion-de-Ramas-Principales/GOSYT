@@ -1,5 +1,6 @@
 import { Hero } from "../../components/landing/Hero"
 import { AI } from "../AI"
+import { Dashboard } from "./Dashboard"
 import { Problem } from "./Problem"
 import { Solution } from "./Solution"
 
@@ -10,6 +11,7 @@ export default function HomePrincipal() {
           <Problem/>
           <Solution/>
           <AI/> 
+          <Dashboard/>
         </>
     )
 }

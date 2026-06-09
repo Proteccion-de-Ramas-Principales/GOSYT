@@ -7,7 +7,7 @@ import {
   FileSpreadsheet,
   Brain,
 } from "lucide-react";
-import { Reveal } from "./landing/Section";
+import { Reveal } from "./landing/SectionHeader";
 
 const features = [
   {
@@ -80,19 +80,17 @@ export function AI() {
         </div>
 
         <div className="mt-14 grid md:grid-cols-2 lg:grid-cols-3 gap-4 ">
-            {features.map((f, i) => (
-                <Reveal key={f.title} delay={i * 0.9}>
-                    <div className="group h-full rounded-2xl border border-white/10 bg-white/10 backdrop-blur p-6  transition-all hover:bg-white/15 hover:-translate-y-1 ">
-                       <div>
-                        <f.icon className="size-7 text-primary-content "/>
-                       </div>
-                       <h3 className="mt-4 font-semibold">{f.title}</h3>
-                       <p className="mt-1.5 text-sm text-white/60">{f.desc}</p>
-                    </div>
-
-                </Reveal>
-            ))}
-
+          {features.map((f, i) => (
+            <Reveal key={f.title} delay={i * 0.9}>
+              <div className="group h-full rounded-2xl border border-white/10 bg-white/10 backdrop-blur p-6  transition-all hover:bg-white/15 hover:-translate-y-1 ">
+                <div>
+                  <f.icon className="size-7 text-primary-content " />
+                </div>
+                <h3 className="mt-4 font-semibold">{f.title}</h3>
+                <p className="mt-1.5 text-sm text-white/60">{f.desc}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

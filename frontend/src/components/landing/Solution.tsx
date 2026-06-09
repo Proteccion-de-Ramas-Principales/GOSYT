@@ -1,6 +1,12 @@
 import { motion } from "framer-motion";
-import { Users, ClipboardList, HardHat, Brain, FileBarChart } from "lucide-react";
-import { SectionHeader } from "./Section";
+import {
+  Users,
+  ClipboardList,
+  HardHat,
+  Brain,
+  FileBarChart,
+} from "lucide-react";
+import { SectionHeader } from "./SectionHeader";
 
 const flow = [
   { icon: Users, label: "Clientes", desc: "Solicitudes y portal" },
@@ -17,7 +23,12 @@ export function Solution() {
       <div className="mx-auto max-w-5xl">
         <SectionHeader
           eyebrow="La solución"
-          title={<>Todo conectado desde <span className="text-gradient-brand">un solo lugar</span>.</>}
+          title={
+            <>
+              Todo conectado desde{" "}
+              <span className="text-gradient-brand">un solo lugar</span>.
+            </>
+          }
           description="Un flujo continuo donde cada interacción alimenta a la siguiente. Sin silos, sin duplicidad, sin caos."
         />
 
@@ -44,7 +55,6 @@ export function Solution() {
             </motion.div>
           ))}
         </div>
-
       </div>
     </section>
   );
