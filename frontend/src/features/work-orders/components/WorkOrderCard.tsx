@@ -123,6 +123,8 @@ export default function WorkOrderCard({
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
   const isTecnico = user?.role === "tecnico";
 
+  console.log("order", order.creadoPor?.role);
+
   // Fallback seguro: si prioridad viene undefined del backend (ej. datos viejos),
   // usamos 'media' para no crashear. Regla: siempre defendé mapas con un default.
   const priorityConfig = PRIORITY_MAP[order.prioridad] ?? PRIORITY_MAP["media"];
@@ -152,9 +154,9 @@ export default function WorkOrderCard({
       "
     >
       {/* ── HEADER: número, badges, campana ───────────── */}
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2 ">
+        {/* Número de orden en estilo monoespaciado */}
         <div className="flex flex-col gap-0.5 min-w-0">
-          {/* Número de orden en estilo monoespaciado */}
           <span className="text-[11px] font-mono font-medium text-brand-text tracking-wider opacity-80">
             {order.numeroOrden}
           </span>
@@ -233,7 +235,7 @@ export default function WorkOrderCard({
           role={order.creadoPor?.role}
           label="Creado por"
         />
-
+        
         {/* Técnicos asignados (ahora soporta múltiples) */}
         <div className="flex flex-col gap-1.5 flex-1 min-w-0">
           <p className="text-[10px] text-brand-text uppercase tracking-wide leading-none">
