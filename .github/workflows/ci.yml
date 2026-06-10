@@ -39,6 +39,7 @@ jobs:
 
       # 3. Instala dependencias con npm ci (reproducible, exacto al lock)
       - name: Instalar dependencias
+        working-directory: ./
         run: pnpm install --frozen-lockfile
 
       # 4. Verifica que TypeScript compile sin errores
@@ -81,6 +82,7 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Instalar dependencias
+        working-directory: ./
         run: pnpm install --frozen-lockfile
 
       # Cuando agregues tests (Vitest/Jest) en el frontend, descomenta:
