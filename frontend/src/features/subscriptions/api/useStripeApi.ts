@@ -32,7 +32,7 @@ export function useStripePlansApi(){
             days: number;
         },
         alertMessages: IAlertMessages = {}
-    ): Promise<{ url: string}> =>{
+    ): Promise<any> =>{
         return executeApiCall(
             "payments/create-checkout-session",
             "POST",

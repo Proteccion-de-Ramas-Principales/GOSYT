@@ -46,8 +46,15 @@ export const useStripe = () => {
                 errorTitle: "Error al crear sesion de pago"
             });
 
-            if (response?.url) {
-                window.location.href = response.url;
+            console.log("Respuesta de checkout session:", response);
+
+            // Intentamos extraer la URL venga donde venga (data, workOrder, raíz)
+            const stripeUrl = response?.data?.url || response?.workOrder?.url || response?.url;
+
+            if (stripeUrl) {
+                window.location.href = stripeUrl;
+            } else {
+                console.error("No se encontró la URL en la respuesta:", response);
             }
         } catch (error) {
             console.error(error);

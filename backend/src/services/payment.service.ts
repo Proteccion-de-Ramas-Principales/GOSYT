@@ -37,12 +37,13 @@ interface ISubcription {
 const responsesBuilder = (message: string, data: any) => {
     return responseBuilder(
         message,
-        null,
-        null,
-        null,
-        null,
-        null,
-        data
+        null, // user
+        null, // accessToken
+        null, // refreshToken
+        null, // company
+        null, // subscription
+        null, // workOrder
+        data  // data
     );
 }
 
@@ -103,7 +104,7 @@ class PaymentServicePg {
 
             return responsesBuilder(
                 "Checkout session creada exitosamente",
-                { url: session.url }
+                {url: session.url}
             );
 
         } catch (error: any) {
