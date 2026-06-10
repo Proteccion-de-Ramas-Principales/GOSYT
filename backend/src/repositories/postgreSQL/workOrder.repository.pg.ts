@@ -26,12 +26,12 @@ class WorkOrderRepository {
                 { 
                     model: UserPg, 
                     as: 'creadoPor', 
-                    attributes: ['id', 'firstName', 'firstLastName', 'avatar'] 
+                    attributes: ['id', 'firstName', 'firstLastName', 'avatar', 'role'] 
                 },
                 { 
                     model: UserPg, 
                     as: 'tecnicos', 
-                    attributes: ['id', 'firstName', 'firstLastName', 'avatar'] 
+                    attributes: ['id', 'firstName', 'firstLastName', 'avatar', 'role'] 
                 },
                 { 
                     model: EvidencePg, 

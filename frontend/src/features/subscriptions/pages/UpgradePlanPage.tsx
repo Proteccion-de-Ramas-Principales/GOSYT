@@ -31,7 +31,7 @@ const UpgradePlanPage: React.FC = () => {
     return (
         <div className="p-6 lg:ml-64  space-y-12 bg-brand-bg min-h-screen text-brand-text">
             <header className="text-center max-w-3xl mx-auto space-y-4">
-                <h1 className="text-4xl mb-2 md:text-5xl font-black bg-gradient-to-r from-brand-light via-brand-accent to-brand-secondary bg-clip-text p-5 text-transparent">
+                <h1 className="text-4xl mb-2 md:text-5xl font-black bg-linear-to-r from-brand-light via-brand-accent to-brand-secondary bg-clip-text p-5 text-transparent">
                     Escala tu Negocio
                 </h1>
                 <p className="text-lg text-brand-text-muted">
@@ -67,11 +67,11 @@ const UpgradePlanPage: React.FC = () => {
 
                             <ul className="space-y-4 py-6 border-t border-slate-100">
                                 <li className="flex items-center gap-3 text-brand-surface">
-                                    <FiCheck className="text-brand-accent flex-shrink-0" />
+                                    <FiCheck className="text-brand-accent shrink-0" />
                                     <span>{plan.maxUsers || 'Ilimitados'} Usuarios Máximos</span>
                                 </li>
                                 <li className="flex items-center gap-3 text-brand-surface">
-                                    <FiCheck className="text-brand-accent flex-shrink-0" />
+                                    <FiCheck className="text-brand-accent shrink-0" />
                                     <span>Soporte {plan.name === 'enterprise' ? 'Prioritario' : 'Estándar'}</span>
                                 </li>
                                 <li className="flex items-center gap-3 text-slate-100 text-opacity-70 italic text-sm">

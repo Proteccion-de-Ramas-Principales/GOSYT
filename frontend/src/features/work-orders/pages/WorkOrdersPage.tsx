@@ -50,7 +50,9 @@ export default function WorkOrdersPage() {
   const [orderToAssign, setOrderToAssign] = useState<WorkOrder | null>(null);
 
   return (
-    <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-brand-bg">
+    <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
+      {/* Elemento de luz de fondo */}
+      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-brand/5 rounded-full blur-3xl pointer-events-none" />
       {/* ── ENCABEZADO ──────────────────────────────────── */}
       <WorkHeader
         total={total}
@@ -62,8 +64,8 @@ export default function WorkOrdersPage() {
       {/* ── LAYOUT: sidebar de filtros + grid de tarjetas ─ */}
       <div className="flex flex-col lg:flex-row gap-5">
         {/* Sidebar de filtros — columna en lg+, arriba en móvil */}
-        <aside className="lg:w-56 xl:w-64 shrink-0">
-          <div className="bg-brand-card border border-brand-border rounded-2xl p-4">
+        <aside className="lg:w-56 xl:w-64 shrink-0 relative z-10">
+          <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
             <WorkOrderFilters
               filterStatus={filterStatus}
               filterPriority={filterPriority}
@@ -84,7 +86,7 @@ export default function WorkOrdersPage() {
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="bg-brand-card border border-brand-border rounded-2xl h-52 animate-pulse"
+                  className="glass border border-white/50 rounded-2xl h-52 animate-pulse"
                 />
               ))}
             </div>
@@ -165,7 +167,7 @@ export default function WorkOrdersPage() {
           title={`${selectedOrder.numeroOrden} — ${selectedOrder.titulo}`}
         >
           {/* TODO Parte 4: Componente de detalle con chat de MongoDB */}
-          <div className="bg-brand-card rounded-xl p-5 text-brand-text-muted">
+          <div className="glass rounded-xl p-5 text-brand-text-muted border border-white/50 shadow-inner">
             <p className="text-sm font-semibold mb-2">Estado actual:</p>
             <p className="text-sm">{selectedOrder.estado}</p>
             <p className="text-sm font-semibold mt-3 mb-1">Descripción:</p>
@@ -214,7 +216,7 @@ function AssignTechnicianModal({
   };
 
   return (
-    <div className="bg-brand-card rounded-2xl border border-brand-border p-5 flex flex-col gap-4 w-full max-w-sm">
+    <div className="glass rounded-2xl border border-white/50 p-5 flex flex-col gap-4 w-full max-w-sm shadow-elegant">
       <p className="text-sm text-brand-text">
         Selecciona el técnico para esta orden:
       </p>

@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "../common/Button";
+import { Link } from "react-router-dom";
 
 const links = [
   { label: "Producto", href: "#solucion" },
@@ -28,7 +29,9 @@ export function Navbar() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex">Iniciar sesión</Button>
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link to="/login">Iniciar sesión</Link>
+            </Button>
             <Button size="sm" className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95">Solicitar Demo</Button>
           </div>
         </div>

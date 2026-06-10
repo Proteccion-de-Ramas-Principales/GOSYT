@@ -4,6 +4,7 @@ import { subscriptionRepositoryPg } from "../repositories/postgreSQL/subscriptio
 import Stripe from "stripe";
 import { responseBuilder } from "../utils/responseBuilder";
 import { BadRequest } from "../utils/httpError";
+import { planRepositoryPg } from "../repositories/postgreSQL/plan.repository.pg";
 
 
 // Instanciamos Stripe con la secret key de stripe.
@@ -36,12 +37,13 @@ interface ISubcription {
 const responsesBuilder = (message: string, data: any) => {
     return responseBuilder(
         message,
-        null,
-        null,
-        null,
-        null,
-        null,
-        data
+        null, // user
+        null, // accessToken
+        null, // refreshToken
+        null, // company
+        null, // subscription
+        null, // workOrder
+        data  // data
     );
 }
 
@@ -102,7 +104,7 @@ class PaymentServicePg {
 
             return responsesBuilder(
                 "Checkout session creada exitosamente",
-                { url: session.url }
+                {url: session.url}
             );
 
         } catch (error: any) {
@@ -169,6 +171,11 @@ class PaymentServicePg {
     // Obtener historial de pagos
     async getPaymentHistory(companyId: number) {
         return await paymentRepositoryPg.getHistoryByCompanyId(companyId);
+    }
+
+    async getAllPlans() {
+        const plans = await planRepositoryPg.getAllPlans();
+        return plans;
     }
 
     //Metodos privados

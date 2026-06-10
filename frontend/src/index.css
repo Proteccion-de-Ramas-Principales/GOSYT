@@ -1,13 +1,22 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
-@theme {
+@theme inline{
+  
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
   --color-brand: #00A797;
   --color-brand-light: #00D1BD;
   --color-brand-secondary: #4FD5C9;
   --color-brand-accent: #8AE3DD;
+  --color-brand-2: #00CEC9;
 
-  --color-main: #E0E0E0
+  --color-main: #E0E0E0;
 
   --color-brand-bg: #F0F9F8;
   --color-brand-surface: #FFFFFF;
@@ -21,10 +30,134 @@
   --color-brand-warning: #0652DD;
   --color-brand-error: #EA2027;
   --color-brand-pending: #6D9C9C;
+
+  /* Custom theme variables matching premium dashboard design */
+  --color-card: #FFFFFF;
+  --color-border: rgba(0, 167, 151, 0.15);
+  --color-muted-foreground: #64748B;
+  --color-success: #10B981;
+  --color-primary-foreground: #FFFFFF;
+   --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-dark: var(--dark);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+
+  --font-display: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  --shadow-elegant: 0 10px 30px -10px rgba(0, 167, 151, 0.15), 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 167, 151, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(0, 167, 151, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 167, 151, 0); }
+  }
 }
 
 /* Forzar colores de DaisyUI si es necesario */
 :root {
   --p: #00A797;
   --s: #4FD5C9;
+  
+  --radius: 0.75rem;
+
+  /* GOSYT brand */
+  --brand: oklch(0.74 0.13 200);          /* #00B7C6 */
+  --brand-2: oklch(0.62 0.11 200);        /* #008C95 */
+  --dark: oklch(0.36 0.05 220);           /* #114B5F */
+  --success: oklch(0.72 0.17 160);        /* #10B981 */
+
+  --background: oklch(0.985 0.002 240);   /* #F7F8FA */
+  --foreground: oklch(0.24 0.04 260);     /* #1E293B */
+  --muted: oklch(0.96 0.005 240);
+  --muted-foreground: oklch(0.55 0.03 250); /* #64748B */
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--brand);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.01 220);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.94 0.03 200);
+  --accent-foreground: var(--dark);
+
+  --destructive: oklch(0.62 0.22 25);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.92 0.01 240);
+  --input: oklch(0.92 0.01 240);
+  --ring: var(--brand);
+
+  --gradient-brand: linear-gradient(135deg, oklch(0.74 0.13 200), oklch(0.62 0.11 200));
+  --gradient-hero: radial-gradient(80% 60% at 20% 0%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 60%),
+                   radial-gradient(60% 50% at 100% 30%, color-mix(in oklab, var(--brand-2) 14%, transparent), transparent 60%);
+  --gradient-dark: linear-gradient(135deg, oklch(0.36 0.05 220), oklch(0.24 0.04 260));
+  --shadow-elegant: 0 20px 60px -20px color-mix(in oklab, var(--brand) 35%, transparent);
+  --shadow-soft: 0 8px 30px -10px oklch(0.2 0.04 260 / 0.12);
+  --glass: color-mix(in oklab, white 70%, transparent);
+}
+
+
+/* Custom premium design utilities */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(0, 167, 151, 0.06);
+}
+
+.bg-gradient-hero {
+  background: radial-gradient(circle at 50% 50%, rgba(0, 167, 151, 0.15) 0%, rgba(79, 213, 201, 0.05) 60%, transparent 100%);
+}
+
+.bg-gradient-brand {
+  background-image: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-secondary) 100%);
+}
+
+.text-gradient-brand {
+  background-image: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+.bg-gradient-dark {
+  background-image: linear-gradient(180deg, #0b151e 0%, #162432 100%);
+}
+
+@keyframes grid-move {
+  0% { background-position: 0 0; }
+  100% { background-position: 28px 28px; }
 }
