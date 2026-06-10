@@ -26,35 +26,35 @@ const STATUS_MAP: Record<
 > = {
   pendiente: {
     label: 'Pendiente',
-    classes: 'bg-statusPending/20 text-statusPending border border-statusPending/40',
+    classes: 'bg-warning/20 text-warning border border-warning/40',
   },
   asignada: {
     label: 'Asignada',
-    classes: 'bg-statusInProgress/20 text-statusInProgress border border-statusInProgress/40',
+    classes: 'bg-info/20 text-info border border-info/40',
   },
   en_progreso: {
     label: 'En progreso',
-    classes: 'bg-statusInProgress/20 text-statusInProgress border border-statusInProgress/40',
+    classes: 'bg-info/20 text-info border border-info/40',
   },
   reabierta: {
     label: 'Reabierta',
-    classes: 'bg-statusPending/20 text-statusPending border border-statusPending/40',
+    classes: 'bg-warning/20 text-warning border border-warning/40',
   },
   completada: {
     label: 'Completada',
-    classes: 'bg-statusDone/20 text-statusDone border border-statusDone/40',
+    classes: 'bg-success/20 text-success border border-success/40',
   },
   cancelada: {
     label: 'Cancelada',
-    classes: 'bg-brand-error/20 text-brand-error border border-brand-error/40',
+    classes: 'bg-error/20 text-error border border-error/40',
   },
 };
 
 // Mapa de prioridad para los badges
 export const PRIORITY_MAP = {
-  baja:  { label: 'Baja',  classes: 'bg-statusDone/20 text-statusDone' },
-  media: { label: 'Media', classes: 'bg-statusPending/20 text-statusPending' },
-  alta:  { label: 'Alta',  classes: 'bg-brand-error/20 text-brand-error' },
+  baja:  { label: 'Baja',  classes: 'bg-success/20 text-success border border-success/40' },
+  media: { label: 'Media', classes: 'bg-warning/20 text-warning border border-warning/40' },
+  alta:  { label: 'Alta',  classes: 'bg-error/20 text-error border border-error/40' },
 } as const;
 
 export default function WorkOrderStatusBadge({

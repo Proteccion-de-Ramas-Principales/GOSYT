@@ -145,20 +145,20 @@ export default function WorkOrderCard({
   return (
     <article
       className="
-        bg-brand-card border border-brand-border rounded-2xl
+        glass rounded-2xl
         p-4 flex flex-col gap-3
-        hover:shadow-md hover:border-brand-light/40
-        transition-all duration-200
+        hover:shadow-elegant hover:-translate-y-1
+        transition-all duration-300
       "
     >
       {/* ── HEADER: número, badges, campana ───────────── */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5 min-w-0">
           {/* Número de orden en estilo monoespaciado */}
-          <span className="text-[11px] font-mono text-brand-text tracking-wider">
+          <span className="text-[11px] font-mono font-medium text-brand-text tracking-wider opacity-80">
             {order.numeroOrden}
           </span>
-          <h3 className="text-sm font-bold text-brand-text-muted leading-tight truncate">
+          <h3 className="text-sm font-display font-bold text-brand-text-muted leading-tight truncate">
             {order.titulo}
           </h3>
         </div>
@@ -331,9 +331,9 @@ export default function WorkOrderCard({
             className="
               flex items-center gap-1.5 text-xs font-semibold
               px-3 py-1.5 rounded-lg
-              bg-statusInProgress/15 text-statusInProgress
-              border border-statusInProgress/30
-              hover:bg-statusInProgress/25 transition-colors cursor-pointer
+              bg-info/15 text-info
+              border border-info/30
+              hover:bg-info/25 transition-colors cursor-pointer
             "
           >
             <UserCheck size={13} />
@@ -356,9 +356,9 @@ export default function WorkOrderCard({
                   className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
-                  bg-statusPending/15 text-statusPending
-                  border border-statusPending/30
-                  hover:bg-statusPending/25 transition-colors cursor-pointer
+                  bg-warning/15 text-warning
+                  border border-warning/30
+                  hover:bg-warning/25 transition-colors cursor-pointer
                 "
                 >
                   Iniciar
@@ -371,9 +371,9 @@ export default function WorkOrderCard({
                   className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
-                  bg-statusDone/15 text-statusDone
-                  border border-statusDone/30
-                  hover:bg-statusDone/25 transition-colors cursor-pointer
+                  bg-success/15 text-success
+                  border border-success/30
+                  hover:bg-success/25 transition-colors cursor-pointer
                 "
                 >
                   Completar
@@ -423,7 +423,7 @@ export default function WorkOrderCard({
         )}
 
         {isOwnerOrJefe && order.estado === "completada" && (
-          <span className="text-[10px] text-statusDone font-medium self-center bg-statusDone/10 px-2 py-0.5 rounded italic">
+          <span className="text-[10px] text-success font-medium self-center bg-success/10 px-2 py-0.5 rounded italic">
             Trabajo finalizado
           </span>
         )}
