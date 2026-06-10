@@ -123,7 +123,6 @@ export default function WorkOrderCard({
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
   const isTecnico = user?.role === "tecnico";
 
-  console.log("order", order.creadoPor?.role);
 
   // Fallback seguro: si prioridad viene undefined del backend (ej. datos viejos),
   // usamos 'media' para no crashear. Regla: siempre defendé mapas con un default.
