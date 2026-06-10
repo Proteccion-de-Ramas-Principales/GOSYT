@@ -3,21 +3,22 @@ import { useAuth } from "@/contexts/AuthContexts";
 
 export const useStripe = () => {
     const { user, company } = useAuth();
-    const { 
-        getAllPlansService, 
-        createCheckoutSession, 
+    const {
+        getAllPlansService,
+        createCheckoutSession,
         getPaymentHistory
     } = useStripePlansApi();
 
 
     // Hook para obtener los planes de stripe 
-    const fetchPlans = async() => {
+    const fetchPlans = async () => {
         try {
 
-            if(!company?.id || user?.role !== "owner") return;
+            if (!company?.id || user?.role !== "owner") return;
             const plans = await getAllPlansService({
                 errorTitle: "Error al obtener los planes"
             });
+            console.log("plan desde useStripe", plans);
             return plans;
         } catch (error) {
             console.error(error);
@@ -27,7 +28,7 @@ export const useStripe = () => {
     // Hook para crear una sesion de checkout
     const createCheckoutSessionPlan = async (plan: any) => {
 
-        if(!company?.id || user?.role !== "owner") return;
+        if (!company?.id || user?.role !== "owner") return;
 
         const payload = {
             companyId: company?.id || 0,
@@ -45,9 +46,9 @@ export const useStripe = () => {
                 errorTitle: "Error al crear sesion de pago"
             });
 
-            if(response?.url){
+            if (response?.url) {
                 window.location.href = response.url;
-            }           
+            }
         } catch (error) {
             console.error(error);
         }
@@ -55,11 +56,11 @@ export const useStripe = () => {
 
     // Hook para obtener el historial de pagos
     const fetchPaymentHistory = async () => {
-        if(!company?.id || user?.role !== "owner") return;
+        if (!company?.id || user?.role !== "owner") return;
         try {
             const response = await getPaymentHistory({
                 success: "Historial de pagos obtenido",
-                errorTitle:"Error al obtener historial de pagos"
+                errorTitle: "Error al obtener historial de pagos"
             });
             return response;
         } catch (error) {
@@ -67,7 +68,7 @@ export const useStripe = () => {
         }
     }
 
-    return{
+    return {
         fetchPlans,
         createCheckoutSessionPlan,
         fetchPaymentHistory,

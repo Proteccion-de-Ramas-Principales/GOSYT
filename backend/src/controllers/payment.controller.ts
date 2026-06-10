@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import paymentServicePg from "../services/payment.service";
+import { planRepositoryPg } from "../repositories/postgreSQL/plan.repository.pg";
 
 //Controlador de pagos
 class PaymentControllerPg{
@@ -44,11 +45,9 @@ class PaymentControllerPg{
     // Obtener todos los planes disponibles
     async getAllPlans(_req: Request, res: Response, next: NextFunction) {
         try {
-            // Importación dinámica para evitar ciclos si fuera necesario, 
-            // aunque aquí llamaremos directamente al repo para ser directos.
-            const planRepositoryPg = require("../repositories/postgreSQL/planRepository.pg").default;
-            const plans = await planRepositoryPg.getAllPlans();
-            res.status(200).json(plans);
+            
+            const getAllPlans = await planRepositoryPg.getAllPlans();
+            res.status(200).json(getAllPlans);
         } catch (error) {
             next(error);
         }
