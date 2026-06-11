@@ -43,7 +43,7 @@ export default function UploadEmployees() {
     return (
         <>
             {/* Header Section - Controles principales  className="  w-full min-h-screen p-4 md:p-6 lg:ml-[220px] lg:w-[calc(100%-220px)] */}
-            <section className="w-full min-h-screen p-4 md:p-6 lg:ml-[220px] lg:w-[calc(100%-220px)]">
+            <section className="w-full max-w-7xl mx-auto min-h-screen p-4 md:p-6">
                 {/* Container principal con diseño responsivo */}
                 <div className="flex flex-col gap-4 sm:gap-6">
 

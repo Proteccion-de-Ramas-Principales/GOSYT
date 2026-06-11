@@ -29,7 +29,7 @@ const UpgradePlanPage: React.FC = () => {
     if (loading) return <div className="p-6 text-center text-white">Cargando planes...</div>;
 
     return (
-        <div className="p-6 lg:ml-64  space-y-12 bg-brand-bg min-h-screen text-brand-text">
+        <div className="p-6 space-y-12 bg-brand-bg min-h-screen text-brand-text">
             <header className="text-center max-w-3xl mx-auto space-y-4">
                 <h1 className="text-4xl mb-2 md:text-5xl font-black bg-linear-to-r from-brand-light via-brand-accent to-brand-secondary bg-clip-text p-5 text-transparent">
                     Escala tu Negocio

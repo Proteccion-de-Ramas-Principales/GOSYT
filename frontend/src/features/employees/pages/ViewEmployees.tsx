@@ -41,7 +41,7 @@ export default function ViewEmployees() {
     return (
         <>
             {/* Controles principales */}
-            <section className=" w-full p-4 md:p-6 lg:ml-[220px] lg:w-[calc(100%-220px)]">
+            <section className="w-full max-w-7xl mx-auto p-4 md:p-6">
                 {/* Container principal */}
                 <div className="flex flex-col gap-4 sm:gap-6">
                     {/* Barra de búsqueda por nombre, cargo, area, etc */}
@@ -67,7 +67,7 @@ export default function ViewEmployees() {
             </section>
             {/* Section para la lista de Empleados */}
             <section 
-                className="w-full max-w-7xl mx-auto p-4 md:p-6  lg:ml-[220px] lg:w-[calc(100%-220px)]"
+                className="w-full max-w-7xl mx-auto p-4 md:p-6"
                 style={{display: showEmployeeList ? 'block' : 'none'}}
             >
                 <ContainerCard 

@@ -8,7 +8,7 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
     src, 
     fallbackSrc = "/avatarsinperfil.jpg", 
     alt, 
-    className, 
+    className,  
     ...props 
 }) => {
     // Sincronizar el estado interno cuando el src de las props cambie

@@ -53,16 +53,18 @@ export default function WorkOrdersPage() {
     <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
       {/* Elemento de luz de fondo */}
       <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-brand/5 rounded-full blur-3xl pointer-events-none" />
-      {/* ── ENCABEZADO ──────────────────────────────────── */}
-      <WorkHeader
-        total={total}
-        loading={loading}
-        reloadOrders={reloadOrders}
-        isOwnerOrJefe={isOwnerOrJefe}
-        setShowCreateModal={setShowCreateModal}
-      />
-      {/* ── LAYOUT: sidebar de filtros + grid de tarjetas ─ */}
-      <div className="flex flex-col lg:flex-row gap-5">
+      {/* Container principal centrado */}
+      <div className="w-full max-w-[1400px] mx-auto flex flex-col gap-5 relative z-10">
+        {/* ── ENCABEZADO ──────────────────────────────────── */}
+        <WorkHeader
+          total={total}
+          loading={loading}
+          reloadOrders={reloadOrders}
+          isOwnerOrJefe={isOwnerOrJefe}
+          setShowCreateModal={setShowCreateModal}
+        />
+        {/* ── LAYOUT: sidebar de filtros + grid de tarjetas ─ */}
+        <div className="flex flex-col lg:flex-row gap-5">
         {/* Sidebar de filtros — columna en lg+, arriba en móvil */}
         <aside className="lg:w-56 xl:w-64 shrink-0 relative z-10">
           <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
@@ -132,6 +134,7 @@ export default function WorkOrdersPage() {
             </div>
           )}
         </main>
+      </div>
       </div>
       {/* ── MODAL: Crear nueva orden ─────────────────────── */}
       {showCreateModal && (

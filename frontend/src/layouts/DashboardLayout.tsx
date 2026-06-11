@@ -18,11 +18,11 @@ export default function DashboardLayout() {
   const closeSidebar = () => setSidebarOpen(false);
 
   return (
-    <div className="min-h-screen flex flex-col ">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Sidebar: visible en pantallas grandes, en móviles con botón para abrir */}
       <aside
         className={` shadow-md
-                      min-w-[220px] h-full hidden lg:block
+                      min-w-[225px] h-full hidden lg:block
                     ${isSidebarOpen ? "block" : "hidden"}`
         }
       >
