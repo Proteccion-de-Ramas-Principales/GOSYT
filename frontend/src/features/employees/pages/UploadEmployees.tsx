@@ -55,12 +55,12 @@ export default function UploadEmployees() {
                                 <p>si ya tienes personal registrado, puedes descargar la plantilla para actualizarlo</p>
                             </div>
                             <button
-                                className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-light text-brand-card font-bold rounded-xl cursor-pointer hover:bg-brand-accent active:scale-95 transition-all shadow-lg hover:shadow-xl"
+                                className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark font-bold rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
                             >
                                 Descargar plantilla
                             </button>
                             <label htmlFor="file"
-                                className="sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-light text-brand-card text-center font-bold rounded-xl cursor-pointer hover:bg-brand-accent active:scale-95 transition-all shadow-lg hover:shadow-xl"
+                                className="sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark text-center font-bold rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
                                 
                             >
                                 <input 
@@ -72,7 +72,7 @@ export default function UploadEmployees() {
                                     onChange={handleFileChange}
 
                                 /> 
-                                  <span className="text-brand-card font-bold">Cargar plantilla de Empleados</span>
+                                  <span className="text-brand-dark font-bold">Cargar plantilla de Empleados</span>
                             </label>
                         </div>
                     </div>
@@ -85,7 +85,7 @@ export default function UploadEmployees() {
                         <p className="text-brand-text-muted">Archivo seleccionado: {file.name}</p>
                         <button
                           onClick={handleUploadFile}
-                          className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-light text-brand-card font-bold rounded-xl cursor-pointer hover:bg-brand-accent active:scale-95 transition-all shadow-lg hover:shadow-xl "
+                          className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark font-bold rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl "
                         >
                           Subir
                         </button>

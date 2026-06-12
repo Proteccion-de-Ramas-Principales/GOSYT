@@ -35,7 +35,7 @@ const SidebarDashboard = () => {
     return (
         <>
             <div
-                className={` bg-brand xl:h-[100vh] overflow-y-scroll fixed  w-[225px] h-full top-0 bg-secondary-100 p-4 flex flex-col justify-between z-50 `}
+                className={` bg-brand-dark xl:h-[100vh] overflow-y-scroll fixed  w-[225px] h-full top-0 p-4 flex flex-col justify-between z-50 `}
             >
                 <h1 className="text-center text-2xl font-extrabold text-white mt-10">
                     GOSYT
@@ -56,7 +56,7 @@ const SidebarDashboard = () => {
                         <li>
                             <Link
                                 to="/dashboard/work-orders"
-                                className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-brand-light transition-colors"
+                                className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors"
                             >
                                 <TbHeartRateMonitor className="text-brand-card w-6 h-6" /> Dashboard
                             </Link>
@@ -68,7 +68,7 @@ const SidebarDashboard = () => {
                                 <li>
                                     <Link
                                         to="/dashboard/created-work-order"
-                                        className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors hover:bg-brand-light"
+                                        className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors hover:bg-white/10"
                                     >
                                         <AiOutlineTool className="text-brand-card w-6 h-6" /> Ordenes 
                                     </Link>
@@ -76,7 +76,7 @@ const SidebarDashboard = () => {
                                 <li>
                                     <Link
                                         to="/dashboard/created-empleado"
-                                        className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors hover:bg-brand-light"
+                                        className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors hover:bg-white/10"
                                     >
                                         <AiOutlineUsergroupAdd className="text-brand-card w-8 h-6" /> Cargar personal
                                     </Link>
@@ -84,7 +84,7 @@ const SidebarDashboard = () => {
                                 <li>
                                     <Link 
                                         to="/dashboard/view-employees"
-                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-brand-light"
+                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-white/10"
                                     >
                                         <AiOutlineUsergroupAdd className="text-brand-card w-6 h-6"/>
                                         Ver personal
@@ -93,7 +93,7 @@ const SidebarDashboard = () => {
                                 <li>
                                     <Link 
                                         to="/dashboard/billing"
-                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-brand-light"
+                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-white/10"
                                     >
                                         <AiOutlineCreditCard className="text-brand-card w-6 h-6"/>
                                         Facturación
@@ -102,7 +102,7 @@ const SidebarDashboard = () => {
                                 <li>
                                     <Link 
                                         to="/dashboard/upgrade"
-                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-brand-light"
+                                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg  transition-colors hover:bg-white/10"
                                     >
                                         <AiOutlineThunderbolt className="text-brand-card w-6 h-6"/>
                                         Mejorar Plan
@@ -114,7 +114,7 @@ const SidebarDashboard = () => {
                         <li>
                             <Link
                                 to="/tickets"
-                                className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-brand-light"
+                                className=" text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors"
                             >
                                 <RiCustomerService2Line className="text-brand-card w-6 h-6" /> Soporte
                                 técnico
@@ -123,7 +123,7 @@ const SidebarDashboard = () => {
                         <li>
                             <Link
                                 to="/"
-                                className=" text-brand-card flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors hover:bg-brand-light"
+                                className=" text-brand-card flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors"
                             >
                                 <RiCalendarTodoLine className="text-brand-card w-6 h-6" /> Calendario
                             </Link>
@@ -152,9 +152,9 @@ const SidebarDashboard = () => {
                 <nav>
                     <button
                         onClick={handleSubmit}
-                        className="text-brand-card font-bold flex items-center gap-4 py-2 px-4 rounded-lg hover:bg-secondary-900 transition-colors bg-accent cursor-pointer hover:bg-accent-content"
+                        className="text-brand-dark font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors bg-brand-accent cursor-pointer hover:bg-brand-accent/80"
                     >
-                        <RiLogoutCircleRLine className="text-primary" /> Cerrar sesión
+                        <RiLogoutCircleRLine className="text-brand-dark" /> Cerrar sesión
                     </button> 
                 </nav>
             </div>

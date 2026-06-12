@@ -43,7 +43,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
                             value={form[input.name] as string || ""}
                             autoComplete={input.name == "password" ? "new-password" : "off"}
                             onChange={handleInputChange}
-                            className="p-3 bg-brand-accent rounded-lg text-brand-text-muted border border-transparent focus:border-brand-accent focus:ring-2 focus:ring-brand-accent transition-all placeholder:text-brand-text-muted"
+                            className="p-3 bg-brand-bg border border-brand-border rounded-lg text-brand-text focus:border-brand-accent focus:ring-2 focus:ring-brand-accent transition-all placeholder:text-brand-text-muted"
                         />
                     </div>
                 ))
@@ -60,10 +60,10 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
                     type="file"
                     name="avatar"
                     onChange={handleFileChange}
-                    className="p-3 bg-brand-accent rounded-lg text-brand-text-muted border border-transparent focus:border-brand-accent focus:ring-2 focus:ring-brand-accent cursor-pointer transition-all placeholder:text-brand-text-muted"
+                    className="p-3 bg-brand-bg border border-brand-border rounded-lg text-brand-text focus:border-brand-accent focus:ring-2 focus:ring-brand-accent cursor-pointer transition-all placeholder:text-brand-text-muted"
                 />
             </div>
-            <button className="bg-brand-light text-brand-text-muted px-6 rounded-lg font-bold cursor-pointer w-1xl hover:bg-brand-accent ">
+            <button className="bg-brand-accent text-brand-dark px-6 py-3 rounded-lg font-bold cursor-pointer w-1xl hover:bg-brand-accent/80 transition-colors">
                 {
                     mode == "create" ? "Crear Empleado" : "Actualizar Empleado"
                 }

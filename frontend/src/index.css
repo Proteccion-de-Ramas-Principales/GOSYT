@@ -10,21 +10,22 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
 
-  --color-brand: #00A797;
-  --color-brand-light: #00D1BD;
-  --color-brand-secondary: #4FD5C9;
-  --color-brand-accent: #8AE3DD;
-  --color-brand-2: #00CEC9;
+  --color-brand: #00C8C8;
+  --color-brand-light: #4DD8D8;
+  --color-brand-secondary: #00A3A3;
+  --color-brand-accent: #00C8C8;
+  --color-brand-2: #008B8B;
+  --color-brand-dark: #0A192F;
 
-  --color-main: #E0E0E0;
+  --color-main: #F8FAFC;
 
-  --color-brand-bg: #F0F9F8;
+  --color-brand-bg: #F8FAFC;
   --color-brand-surface: #FFFFFF;
   --color-brand-card: #FFFFFF;
-  --color-brand-border: #BDE8E5;
+  --color-brand-border: #E2E8F0;
 
-  --color-brand-text: #356D69;
-  --color-brand-text-muted: #052C29;
+  --color-brand-text: #1E293B;
+  --color-brand-text-muted: #64748B;
 
   --color-brand-success: #00CEC9;
   --color-brand-warning: #0652DD;
@@ -89,15 +90,15 @@
   --radius: 0.75rem;
 
   /* GOSYT brand */
-  --brand: oklch(0.74 0.13 200);          /* #00B7C6 */
-  --brand-2: oklch(0.62 0.11 200);        /* #008C95 */
-  --dark: oklch(0.36 0.05 220);           /* #114B5F */
-  --success: oklch(0.72 0.17 160);        /* #10B981 */
+  --brand: #00C8C8;
+  --brand-2: #008C95;
+  --dark: #0A192F;
+  --success: #10B981;
 
-  --background: oklch(0.985 0.002 240);   /* #F7F8FA */
-  --foreground: oklch(0.24 0.04 260);     /* #1E293B */
-  --muted: oklch(0.96 0.005 240);
-  --muted-foreground: oklch(0.55 0.03 250); /* #64748B */
+  --background: #F8FAFC;
+  --foreground: #1E293B;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -138,7 +139,7 @@
 }
 
 .bg-gradient-hero {
-  background: radial-gradient(circle at 50% 50%, rgba(0, 167, 151, 0.15) 0%, rgba(79, 213, 201, 0.05) 60%, transparent 100%);
+  background: radial-gradient(circle at 50% 50%, rgba(0, 200, 200, 0.15) 0%, rgba(0, 200, 200, 0.05) 60%, transparent 100%);
 }
 
 .bg-gradient-brand {

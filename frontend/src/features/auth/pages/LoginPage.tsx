@@ -92,10 +92,10 @@ export default function LoginPage() {
     <>
       <div className="bg-brand-bg min-h-screen overflow-hidden text-brand-text-muted">
         {/** seccion Titulo principal Demo */}
-        <div className="lg:h-30 md:h-25 bg-brand text-white p-6 rounded-xl shadow-sm mt-5 mx-4 text-center">
+        <div className="lg:h-30 md:h-25 bg-brand-dark text-white p-6 rounded-xl shadow-sm mt-5 mx-4 text-center">
           <h1 className="lg:text-2xl md:text-[17px] font-bold tracking-[5px]">
             Prueba la Demo de{" "}
-            <span className="text-brand-secondary">20 Dias</span>
+            <span className="text-brand-accent">20 Dias</span>
             para gestionar Todas las ordenes de trabajo desde un solo lugar.
             Asigna tareas en segundos y lleva el control de tus técnicos en
             tiempo real.
@@ -106,7 +106,7 @@ export default function LoginPage() {
           <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-brand-border">
             {/* Título del formulario de Inicio sesion Demo */}
             <h2 className="lg:text-3xl text-center uppercase font-bold tracking-[5px] mb-4 text-brand-text">
-              Iniciar<span className="text-brand">Demo</span>
+              Iniciar<span className="text-brand-accent">Demo</span>
             </h2>
             {/* Formulario de Inicio sesion Demo */}
             <form className="space-y-4" onSubmit={handleSubmit}>
@@ -154,7 +154,7 @@ export default function LoginPage() {
               <div>
                 <button
                   type="submit"
-                  className="bg-brand text-white font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-brand-light transition-colors cursor-pointer shadow-md"
+                  className="bg-brand-accent text-brand-dark font-bold uppercase text-sm w-full py-3 px-4 rounded-lg hover:bg-brand-accent/80 transition-colors cursor-pointer shadow-md"
                 >
                   {loading ? "cargando..." : "Iniciar Demo"}
                 </button>

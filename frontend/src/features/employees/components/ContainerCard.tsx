@@ -37,7 +37,7 @@ export default function ContainerCard({ showEmployeeList }: ContainerCard) {
   return (
     <>
       {showEmployeeList && (
-        <div className="overflow-y-auto w-full shadow-2xl bg-brand-accent backdrop-blur-sm rounded-2xl p-4 max-h-[600px] border border-white/10">
+        <div className="overflow-y-auto w-full shadow-2xl bg-brand-card rounded-2xl p-4 max-h-[600px] border border-brand-border">
           <h2 className="text-brand-text-muted text-xl font-bold mb-4 sticky top-0 bg-brand-card backdrop-blur-sm p-3 rounded-lg -mx-2">
             Lista de Empleados ({employees?.length || 0})
           </h2>

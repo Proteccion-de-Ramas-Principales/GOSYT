@@ -30,7 +30,7 @@ export default function WorkOrderCard({
   return (
     <article
       className="
-        glass rounded-2xl
+        bg-brand-card shadow-sm border border-gray-100 rounded-2xl
         p-4 flex flex-col gap-3
         hover:shadow-elegant hover:-translate-y-1
         transition-all duration-300

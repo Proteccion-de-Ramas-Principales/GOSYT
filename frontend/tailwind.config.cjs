@@ -7,6 +7,12 @@ module.exports = {
       colors: {
         brand: 'var(--brand)',
         'brand-2': 'var(--brand-2)',
+        'brand-dark': '#0A192F',
+        'brand-bg': '#F8FAFC',
+        'brand-card': '#FFFFFF',
+        'brand-accent': '#00C8C8',
+        'brand-text': '#1E293B',
+        'brand-text-muted': '#64748B',
         dark: 'var(--dark)',
         success: 'var(--success)',
         background: 'var(--background)',

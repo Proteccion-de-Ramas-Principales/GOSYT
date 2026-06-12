@@ -49,7 +49,7 @@ export default function ViewEmployees() {
                     {/* Botones de mostrar/ocultar y crear empleados */}
                     <div className="flex lg:flex-row max-[630px]:flex-col gap-3">
                         <Button
-                            className={'flex sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-light text-brand-text-muted font-medium rounded-xl cursor-pointer hover:bg-brand-accent active:scale-95 transition-all shadow-lg hover:shadow-xl'} 
+                            className={'flex sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark font-medium rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl'} 
                             onClick={toggleEmployeeList}
                         >
                             {showEmployeeList ? "Ocultar Empleados" : "Mostrar Empleados"}
@@ -57,7 +57,7 @@ export default function ViewEmployees() {
                         </Button> 
                         <Button
                             onClick={toggleCreatingEmployee}
-                            className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-light text-brand-text-muted font-medium rounded-xl cursor-pointer hover:bg-brand-accent active:scale-95 transition-all shadow-lg hover:shadow-xl"
+                            className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark font-medium rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
                         >
                             {creatingEmployee ? "Cancelar" : "Crear Empleado"}
 
