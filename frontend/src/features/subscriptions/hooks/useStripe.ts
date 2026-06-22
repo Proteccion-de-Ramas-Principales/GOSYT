@@ -18,7 +18,6 @@ export const useStripe = () => {
             const plans = await getAllPlansService({
                 errorTitle: "Error al obtener los planes"
             });
-            console.log("plan desde useStripe", plans);
             return plans;
         } catch (error) {
             console.error(error);
@@ -45,8 +44,6 @@ export const useStripe = () => {
                 success: "Sesion de pago creada",
                 errorTitle: "Error al crear sesion de pago"
             });
-
-            console.log("Respuesta de checkout session:", response);
 
             // Intentamos extraer la URL venga donde venga (data, workOrder, raíz)
             const stripeUrl = response?.data?.url || response?.workOrder?.url || response?.url;

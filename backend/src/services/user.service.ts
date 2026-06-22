@@ -160,7 +160,6 @@ class UserServicePg {
             data.email = normalizeEmail(data.email);
         }
         
-        console.log("file", file);
         // Si viene archivo de imagen
         if (file) {
             //console.log("Archivo recibido", file);

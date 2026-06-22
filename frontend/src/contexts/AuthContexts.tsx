@@ -126,8 +126,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         if (data.company) setCompany(data.company);
         if (data.subscription) setSubscription(data.subscription);
 
-        console.log("refrehs profile", data);
-
         // Actualizar localStorage para que persista el refresco
         const currentData = getAuthData();
         if (currentData) {

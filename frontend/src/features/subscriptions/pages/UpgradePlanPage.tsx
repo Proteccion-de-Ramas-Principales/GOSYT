@@ -17,7 +17,6 @@ const UpgradePlanPage: React.FC = () => {
             const data = await fetchPlans();
             if (data) setPlans(data.filter((p: any) => p.name !== 'demo')); // No mostramos demo aquí
             setLoading(false);
-            console.log("planes", data);
         };
         loadPlans();
     }, []);

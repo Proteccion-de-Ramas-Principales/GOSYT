@@ -74,7 +74,6 @@ export function useWorkOrders() {
         //Owner y jefe ven todas las órdenes de la empresa
         const data = await api.getCompanyOrders(currentCompany?.id);
         result = Array.isArray(data) ? data : [];
-        console.log('data-orders', result);
       }
 
       setOrders(result);
