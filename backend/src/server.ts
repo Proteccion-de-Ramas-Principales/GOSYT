@@ -32,7 +32,7 @@ const allowedOrigins = [
 ].filter(Boolean) as string[];
 
 app.use(cors({
-    origin: (origin, callback) => {
+    origin: ( origin, callback) => {
         // Sin origin = requests del mismo servidor o herramientas como Postman
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
