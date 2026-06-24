@@ -35,3 +35,11 @@ docker-data/
 postgres_data/
 mongo_data/
 data/
+
+sonar-project.properties
+sonar-scan.ps1
+git-pre-push.ps1
+powershell.exe
+.angular/cache
+
+
