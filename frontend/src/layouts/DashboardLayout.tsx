@@ -48,21 +48,22 @@ export default function DashboardLayout() {
       {/* Botón flotante para abrir el Sidebar en móvil */}
       {/* Botón flotante manejo de cambio del boton */}
       {
-        isSidebarOpen ? <button
-          className="fixed z-50 w-[60px] font-extrabold top-3 left-4 lg:hidden p-3 rounded-full bg-brand-accent text-white shadow-lg cursor-pointer"
+        isSidebarOpen ? 
+        <button
+          className="fixed z-50 w-[30px] font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
           onClick={openSidebar}
           aria-label="Abrir menú de navegación"
           title="Abrir menú"
         >
-          <BsChevronDoubleLeft className="text-2xl font-extrabold ml-[6px]" />
+          <BsChevronDoubleLeft className="text-1xl font-extrabold " />
         </button>
           : <button
-            className="fixed z-50 w-[60px] top-3 left-4 lg:hidden p-3 rounded-full bg-brand-accent text-white shadow-lg cursor-pointer"
+            className="fixed z-50 w-[30px] font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
             onClick={openSidebar}
             aria-label="Abrir menú de navegación"
             title="Abrir menú"
           >
-            <BsChevronDoubleRight className="text-2xl ml-[6px]" />
+            <BsChevronDoubleRight className="text-1xl " />
           </button>
       }
 

@@ -43,7 +43,6 @@ export class BulkUploadService {
 
     // 5. Construir el array de nuevos usuarios
     const usersToCreate = normalizedData.map((row: any) => {
-      console.log('Fila leída:', row);
       return { 
         firstName: row['Primer Nombre']?.trim(),
         secondName: row['Segundo Nombre']?.trim(),

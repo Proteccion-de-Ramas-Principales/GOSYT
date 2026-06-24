@@ -11,7 +11,6 @@ export default function UploadEmployees() {
         const selectedFile = e.target.files?.[0];
         if(selectedFile){
             setFile(selectedFile);
-            console.log(selectedFile);
         }
     }
 
@@ -38,8 +37,6 @@ export default function UploadEmployees() {
         }
     };
 
-    console.log("Archivo seleccionado", file);
-   
     return (
         <>
             {/* Header Section - Controles principales  className="  w-full min-h-screen p-4 md:p-6 lg:ml-[220px] lg:w-[calc(100%-220px)] */}

@@ -9,7 +9,7 @@ import {
     validatePasswordDemo,
     normalizeEmail,
     isEmailValid,
-    isRoleJefeOrOwner,
+    isRoleJefeOrTecnico,
     generateAccessToken,
     sendFileToCloudinary,
 } from "../utils/validators";
@@ -94,7 +94,7 @@ class UserServicePg {
         // 7. Validar rol: solo "jefe" o "tecnico" están permitidos aquí
         const normalizedRole = role.toLowerCase();
         if (normalizedRole === "owner") throw BadRequest("No se puede crear un usuario con rol 'owner' desde aquí");
-        if (!isRoleJefeOrOwner(normalizedRole)) throw BadRequest("No tienes permiso para crear usuarios");
+        if (!isRoleJefeOrTecnico(normalizedRole)) throw BadRequest("No tienes permiso para crear usuarios");
 
         // 8. Crear usuario en PostgreSQL via repositorio
         const newUser: UserPg = await userRepositoryPg.createUser({
@@ -129,7 +129,7 @@ class UserServicePg {
             throw NotFound("No se encontraron empleados para esta empresa");
         }
 
-        return employees;
+        return responseBuilder("Empleados obtenidos correctamente", employees);
     }
 
     // ── Actualizar datos de un empleado ───────────────────
@@ -160,7 +160,6 @@ class UserServicePg {
             data.email = normalizeEmail(data.email);
         }
         
-        console.log("file", file);
         // Si viene archivo de imagen
         if (file) {
             //console.log("Archivo recibido", file);

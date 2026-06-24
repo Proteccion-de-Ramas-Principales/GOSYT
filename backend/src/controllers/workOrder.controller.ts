@@ -25,7 +25,6 @@ class WorkOrderController {
             const companyId = Number((req as any).user?.companyId);
             const result = await workOrderService.getCompanyOrders(companyId);
             res.status(200).json(result);
-            console.log("ordenes-empresa", result);
         } catch (error) {
             next(error);
         }

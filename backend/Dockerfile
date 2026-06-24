@@ -7,18 +7,19 @@ RUN npm install -g pnpm
 WORKDIR /app
 
 # copiar los archivos necesarios
-COPY pnpm-workspace.yaml ./
-COPY pnpm-lock.yaml ./
-COPY backend/package*.json ./ 
+# Copiamos la configuración del workspace de la raíz
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+# Copiamos el package.json en la subcarpeta del backend 
+COPY backend/package*.json ./backend/
 
-#Instalar dependencias
+#Instalar todas dependencias
 RUN pnpm install --frozen-lockfile
 
-#copiar todo el codigo
+#copiar todo el codigo del monorepo
 COPY . .
 
-#Compilar Typescript is usamos typesscriot
-RUN pnpm run build
+# Compilamo el backend (los archivos van a parar a backend/dist)
+RUN pnpm --filter backend run build
 
 #2 estapa 2 : ejecutar el servidor compilado
 FROM node:20-alpine AS production
@@ -29,15 +30,17 @@ RUN npm install -g pnpm
 WORKDIR /app
 
 #copiar los archivos compilados desde la etapa anterior
-COPY --from=build /app/dist ./dist
-COPY package*.json ./
+COPY --from=build /app/backend/dist ./backend/dist
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY backend/package*.json ./backend/
 
 
 #Inatalar solo dpendencias necesarias para produccion
 RUN pnpm install --prod --frozen-lockfile
 
+# Nos movemos a la subcarpeta para arrancar la app
+WORKDIR /app/backend
 #exponer el puerto 
 EXPOSE 4000
-
 #comando para ejecutar el servidor
 CMD [ "pnpm", "start"]

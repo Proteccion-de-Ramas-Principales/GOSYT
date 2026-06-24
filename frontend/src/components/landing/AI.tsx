@@ -7,7 +7,7 @@ import {
   FileSpreadsheet,
   Brain,
 } from "lucide-react";
-import { Reveal } from "./landing/SectionHeader";
+import { Reveal } from "./SectionHeader";
 
 const features = [
   {
