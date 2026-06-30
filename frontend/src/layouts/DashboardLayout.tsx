@@ -39,9 +39,11 @@ export default function DashboardLayout() {
 
       {/* Overlay cuando está abierto en móvil */}
       {isSidebarOpen && (
-        <div
+        <button
           className="fixed inset-0 bg-black opacity-50 z-5 lg:hidden"
           onClick={closeSidebar}
+          aria-label="Cerrar menú de navegación"
+          title="Cerrar menú"
         />
       )}
 
