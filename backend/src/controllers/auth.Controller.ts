@@ -45,7 +45,7 @@ class AuthController {
     // Obtener perfil actual
     async getMe(req: Request, res: Response, next: NextFunction) {
         try {
-            const userId = (req as any).user?.id;
+            const userId = (req as any).user.id;
             const result = await authServices.getMe(userId);
             res.status(200).json(result);
         } catch (error) {

@@ -20,7 +20,7 @@ class NotificationController {
     async notifyUsers(req: Request, res: Response, next: NextFunction) {
         try {
             const { targetRoles, specificUserIds, data } = req.body;
-            const companyId: number = Number((req as any).user?.companyId);
+            const companyId: number = Number((req as any).user.companyId);
             const actorId: number = Number((req as any).user.id);
 
             const result = await notificationService.notifyUsers(companyId, data, targetRoles, specificUserIds, actorId);
