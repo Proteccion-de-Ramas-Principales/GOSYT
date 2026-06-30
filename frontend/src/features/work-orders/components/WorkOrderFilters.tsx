@@ -1,13 +1,5 @@
-// ─────────────────────────────────────────────────────────
-//  WorkOrderFilters — Filtros de lista de órdenes
-//
-//  Permite filtrar la lista de órdenes por:
-//    - Estado (pendiente, en_progreso, completada, etc.)
-//    - Prioridad (baja, media, alta)
-//
-//  Estilos: exclusivamente tokens brand-* de GOSYT
-// ─────────────────────────────────────────────────────────
 
+//  WorkOrderFilters — Filtros de lista de órdenes
 import type { WorkOrderStatus } from "../types/workOrder.types";
 
 interface WorkOrderFiltersProps {
@@ -57,11 +49,11 @@ export default function WorkOrderFilters({
         órdenes
       </p>
 
-      {/* ── Filtro por Estado ──────────────────────────── */}
+      {/*Filtro por Estado*/}
       <div className="flex flex-col gap-1.5">
-        <label className="text-[11px] text-brand-text uppercase tracking-wide font-semibold">
+        <span className="text-[11px] text-brand-text uppercase tracking-wide font-semibold">
           Estado
-        </label>
+        </span>
         <div className="flex flex-wrap gap-1.5">
           {STATUS_OPTIONS.map((opt) => (
             <button
@@ -82,11 +74,11 @@ export default function WorkOrderFilters({
         </div>
       </div>
 
-      {/* ── Filtro por Prioridad ───────────────────────── */}
+      {/*Filtro por Prioridad*/}
       <div className="flex flex-col gap-1.5">
-        <label className="text-[11px] text-brand-text uppercase tracking-wide font-semibold">
+        <span className="text-[11px] text-brand-text uppercase tracking-wide font-semibold">
           Prioridad
-        </label>
+        </span>
         <div className="flex flex-wrap gap-1.5">
           {PRIORITY_OPTIONS.map((opt) => (
             <button
