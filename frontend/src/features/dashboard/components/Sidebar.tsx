@@ -40,7 +40,11 @@ const SidebarDashboard = () => {
       >
         <div className="flex justify-center items-center">
           <div className="bg-white w-auto rounded-full mr-2">
-            <img src="/gosytLogo.png" className="w-15" />
+            <img 
+              src="/gosytLogo.png"
+              alt="logo de Gosyt" 
+              className="w-15" 
+            />
           </div>
           <h1 className="text-center text-2xl text-white mt-2">GOSYT</h1>
         </div>
