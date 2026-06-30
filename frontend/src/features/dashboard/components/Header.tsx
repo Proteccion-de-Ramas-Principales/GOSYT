@@ -60,6 +60,7 @@ export default function HeaderDashboard() {
                 >
                   <img
                     src={n.fromAvatar || "/avatarsinperfil.jpg"}
+                    alt={n.title || ""}
                     className="w-10 h-10 object-cover rounded-full border border-brand-secondary/30"
                   />
                   <div className="text-xs flex flex-col flex-1">
