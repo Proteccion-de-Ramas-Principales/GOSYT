@@ -46,7 +46,7 @@ export function Problem() {
             <Reveal key={it.title} delay={i * 0.08}>
               <div className="group h-full rounded-2xl border border-border bg-card p-6 shadow-soft transition-all hover:-translate-y-1 hover:shadow-elegant">
                 <div className="size-11 rounded-xl bg-brand/10 grid place-items-center group-hover:bg-gradient-brand transition-colors">
-                  <it.icon className="size-5 text-brand group-hover:text-primary-foreground transition-colors" />
+                  <it.icon className="size-5 text-brand group-hover:text-primary-foreground transition-colors"/>
                 </div>
                 <h3 className="mt-4 font-semibold text-base">{it.title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">
