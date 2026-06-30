@@ -87,10 +87,8 @@ export default function LoginPage() {
         <div className="lg:h-30 md:h-25 bg-brand-dark text-white p-6 rounded-xl shadow-sm mt-5 mx-4 text-center">
           <h1 className="lg:text-2xl md:text-[17px] font-bold tracking-[5px]">
             Prueba la Demo de{" "}
-            <span className="text-brand-accent">20 Dias</span>
-            para gestionar Todas las ordenes de trabajo desde un solo lugar.
-            Asigna tareas en segundos y lleva el control de tus técnicos en
-            tiempo real.
+            <span className="text-brand-accent">20 Dias</span>{" "}
+            para gestionar Todas las ordenes de trabajo desde un solo lugar. Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
           </h1>
         </div>
         {/** seccion Formulario Registro Demo */}

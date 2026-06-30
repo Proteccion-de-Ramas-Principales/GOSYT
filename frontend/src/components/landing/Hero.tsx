@@ -23,8 +23,7 @@ export function Hero() {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 backdrop-blur px-3 py-1 text-xs text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-success animate-pulse"/>
-            Plataforma operativa con IA · v3.0
+            <span className="size-1.5 rounded-full bg-success animate-pulse"/> Plataforma operativa con IA · v3.0
           </motion.div> 
 
           <motion.h1

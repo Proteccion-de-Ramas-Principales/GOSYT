@@ -35,8 +35,7 @@ export function Problem() {
               Cuando la operación crece,{" "}
               <span className="text-gradient-brand">
                 Excel deja de funcionar
-              </span>
-              .
+              </span>.
             </>
           }
           description="Lo que ayer era ágil, hoy se vuelve un cuello de botella. Esto pasa cuando escalas sin un sistema operativo real."
