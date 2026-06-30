@@ -30,7 +30,6 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
             src={imgSrc}
             alt={alt}
             className={className}
-            onError={handleError}
         />
     );
 };
