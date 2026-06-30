@@ -18,7 +18,7 @@ export default function AssignedTechnicians({ order }: AssignedTechniciansProps)
           </p>
           {order?.tecnicos.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <div
+              <button
                 className="flex -space-x-2 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
                 onClick={() => setShowTeamNames(!showTeamNames)}
               >
@@ -43,7 +43,7 @@ export default function AssignedTechnicians({ order }: AssignedTechniciansProps)
                     className="ml-2 self-center text-brand-text"
                   />
                 )}
-              </div>
+              </button>
 
               {/* Lista desplegable de nombres y roles */}
               {showTeamNames && (
