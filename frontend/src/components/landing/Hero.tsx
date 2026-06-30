@@ -23,9 +23,9 @@ export function Hero() {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 backdrop-blur px-3 py-1 text-xs text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-success animate-pulse" />
+            <span className="size-1.5 rounded-full bg-success animate-pulse"/>
             Plataforma operativa con IA · v3.0
-          </motion.div>
+          </motion.div> 
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
