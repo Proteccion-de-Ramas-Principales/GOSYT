@@ -1,15 +1,5 @@
-// ─────────────────────────────────────────────────────────
+
 //  WorkOrderForm — Formulario de Creación de Orden
-//
-//  Permite al jefe/owner crear una orden con:
-//    - Título y descripción (requeridos)
-//    - Prioridad (selector)
-//    - Fecha límite (opcional)
-//    - Asignación de técnico desde la lista de empleados
-//
-//  Se usa dentro del Modal.tsx existente en common/
-//  Estilos: exclusivamente tokens brand-* de GOSYT
-// ─────────────────────────────────────────────────────────
 
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
@@ -33,7 +23,7 @@ export default function WorkOrderForm({
   // Los técnicos disponibles para asignar
   const tecnicos = employees.filter((e) => e.role === 'tecnico');
 
-  // ── Estado del formulario ─────────────────────────────
+  //Estado del formulario 
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [prioridad, setPrioridad] = useState<WorkOrderPriority>('media');
@@ -41,14 +31,14 @@ export default function WorkOrderForm({
   const [tecnicoIds, setTecnicoIds] = useState<number[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // ── Toggle de selección de técnicos ────────────────────
+  //Toggle de selección de técnicos
   const toggleTecnico = (id: number) => {
     setTecnicoIds((prev) =>
       prev.includes(id) ? prev.filter((tid) => tid !== id) : [...prev, id]
     );
   };
 
-  // ── Validaciones básicas ───────────────────────────────
+  //Validaciones básicas
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!titulo.trim())       newErrors.titulo       = 'El título es requerido';
@@ -58,7 +48,7 @@ export default function WorkOrderForm({
     return Object.keys(newErrors).length === 0;
   };
 
-  // ── Enviar formulario ─────────────────────────────────
+  //Enviar formulario
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
@@ -72,7 +62,7 @@ export default function WorkOrderForm({
     });
   };
 
-  // ── Estilo compartido de inputs ───────────────────────
+  //Estilo compartido de inputs
   const inputClass = `
     w-full px-3 py-2 text-sm rounded-xl
     bg-brand-bg border border-brand-border
@@ -93,10 +83,11 @@ export default function WorkOrderForm({
         Nueva Orden de Trabajo
       </h2>
 
-      {/* ── Título ──────────────────────────────────────── */}
+      {/*Título*/}
       <div className="flex flex-col gap-1">
-        <label className={labelClass}>Título *</label>
+        <label htmlFor='titulo' className={labelClass}>Título *</label>
         <input
+          id='titulo'
           type="text"
           className={inputClass}
           placeholder="Ej: Revisión eléctrica zona norte"
@@ -109,8 +100,9 @@ export default function WorkOrderForm({
 
       {/* ── Descripción ─────────────────────────────────── */}
       <div className="flex flex-col gap-1">
-        <label className={labelClass}>Descripción *</label>
+        <label htmlFor='descripcion' className={labelClass}>Descripción *</label>
         <textarea
+          id='descripcion'
           className={`${inputClass} resize-none`}
           placeholder="Detalla el problema o trabajo a realizar..."
           rows={3}
@@ -123,8 +115,9 @@ export default function WorkOrderForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Prioridad */}
         <div className="flex flex-col gap-1">
-          <label className={labelClass}>Prioridad</label>
+          <label htmlFor='prioridad' className={labelClass}>Prioridad</label>
           <select
+            id='prioridad'
             className={inputClass}
             value={prioridad}
             onChange={(e) => setPrioridad(e.target.value as WorkOrderPriority)}
@@ -137,8 +130,9 @@ export default function WorkOrderForm({
 
         {/* Fecha Límite */}
         <div className="flex flex-col gap-1">
-          <label className={labelClass}>Fecha límite (opcional)</label>
+          <label htmlFor='fechalimite' className={labelClass}>Fecha límite (opcional)</label>
           <input
+            id='fechalimite'
             type="date"
             className={inputClass}
             value={fechaLimite}
@@ -148,13 +142,14 @@ export default function WorkOrderForm({
         </div>
       </div>
 
-      {/* ── Asignar técnicos (Checklist) ────────────────── */}
+      {/*Asignar técnicos (Checklist)*/}
       <div className="flex flex-col gap-2">
-        <label className={labelClass}>Asignar Técnicos ({tecnicoIds.length})</label>
+        <span className={labelClass}>Asignar Técnicos ({tecnicoIds.length})</span>
         <div className="max-h-32 overflow-y-auto border border-brand-border rounded-xl bg-brand-bg/50 p-2 space-y-1 custom-scrollbar">
           {tecnicos.length > 0 ? (
             tecnicos.map((t) => (
               <label
+                htmlFor={`check-${t.id}`}
                 key={t.id}
                 className={`
                   flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors
@@ -162,6 +157,7 @@ export default function WorkOrderForm({
                 `}
               >
                 <input
+                  id={`check-${t.id}`}
                   type="checkbox"
                   className="w-4 h-4 accent-brand"
                   checked={tecnicoIds.includes(t.id)}
@@ -188,7 +184,7 @@ export default function WorkOrderForm({
         </div>
       </div>
 
-      {/* ── Botones ─────────────────────────────────────── */}
+      {/*Botones*/}
       <div className="flex gap-2 justify-end pt-1">
         <button
           type="button"
