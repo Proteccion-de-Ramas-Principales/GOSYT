@@ -19,7 +19,7 @@ export function Navbar() {
     >
       <div className="mx-auto mt-4 max-w-6xl px-4">
         <div className="glass flex items-center justify-between rounded-2xl px-5 py-3">
-          <a href="#" className="flex items-center gap-2">
+          <a href="/" className="flex items-center gap-2">
             <div className="bg-gradient-brand size-8 rounded-lg shadow-elegant grid place-items-center text-primary-foreground font-display font-bold">G</div>
             <span className="font-display text-lg font-semibold tracking-tight">GOSYT</span>
           </a>
