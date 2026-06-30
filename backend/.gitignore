@@ -6,3 +6,6 @@ wiredTiger*
 
 dist/
 uploads/
+
+# Cobertura de pruebas (Coverage reports)
+**/coverage/

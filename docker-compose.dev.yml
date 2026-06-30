@@ -20,7 +20,6 @@ services:
     ports:
       - "15432:5432"
 
-
     environment:
       POSTGRES_USER: gosyt_user
       POSTGRES_PASSWORD: gosyt_pass
