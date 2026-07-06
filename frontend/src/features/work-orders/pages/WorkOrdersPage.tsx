@@ -199,7 +199,9 @@ function AssignTechnicianModal({
   onCancel: () => void;
 }) {
   const { employees } = useAuth();
+
   const tecnicos = employees.filter((e) => e.role === "tecnico");
+
   // Inicializamos con los IDs que ya tiene la orden
   const [selectedIds, setSelectedIds] = useState<number[]>(
     order.tecnicoIds || [],
