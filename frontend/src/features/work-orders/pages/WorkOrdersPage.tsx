@@ -46,16 +46,17 @@ export default function WorkOrdersPage() {
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
-  // ── Estado local: orden para asignación de técnico ────
+  //Estado local: orden para asignación de técnico
   const [orderToAssign, setOrderToAssign] = useState<WorkOrder | null>(null);
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
       {/* Elemento de luz de fondo */}
       <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-brand/5 rounded-full blur-3xl pointer-events-none" />
+
       {/* Container principal centrado */}
-      <div className="w-full max-w-[1400px] mx-auto flex flex-col gap-5 relative z-10">
-        {/* ── ENCABEZADO ──────────────────────────────────── */}
+      <section className="w-full max-w-[1400px] mx-auto flex flex-col gap-5 relative z-10">
+        {/* ENCABEZADO*/}
         <WorkHeader
           total={total}
           loading={loading}
@@ -63,80 +64,81 @@ export default function WorkOrdersPage() {
           isOwnerOrJefe={isOwnerOrJefe}
           setShowCreateModal={setShowCreateModal}
         />
-        {/* ── LAYOUT: sidebar de filtros + grid de tarjetas ─ */}
+        {/*LAYOUT: sidebar de filtros + grid de tarjetas*/}
         <div className="flex flex-col lg:flex-row gap-5">
-        {/* Sidebar de filtros — columna en lg+, arriba en móvil */}
-        <aside className="lg:w-56 xl:w-64 shrink-0 relative z-10">
-          <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
-            <WorkOrderFilters
-              filterStatus={filterStatus}
-              filterPriority={filterPriority}
-              onStatusChange={setFilterStatus}
-              onPriorityChange={setFilterPriority}
-              total={total}
-              showing={orders.length}
-            />
-          </div>
-        </aside>
-
-        {/* Grid de tarjetas de órdenes */}
-        <main className="flex-1 min-w-0">
-          {/* Estado de carga */}
-          {loading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {/* Skeletons de carga — 6 placeholders */}
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="glass border border-white/50 rounded-2xl h-52 animate-pulse"
-                />
-              ))}
+          {/* Sidebar de filtros — columna en lg+, arriba en móvil */}
+          <aside className="lg:w-56 xl:w-64 shrink-0 relative z-10">
+            <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
+              <WorkOrderFilters
+                filterStatus={filterStatus}
+                filterPriority={filterPriority}
+                onStatusChange={setFilterStatus}
+                onPriorityChange={setFilterPriority}
+                total={total}
+                showing={orders.length}
+              />
             </div>
-          )}
+          </aside>
 
-          {/* Estado vacío — sin órdenes */}
-          {!loading && orders.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-20 gap-3">
-              <ClipboardList size={40} className="text-brand-border-card" />
-              <p className="text-brand-text font-medium">
-                {total === 0
-                  ? "Aún no hay órdenes de trabajo."
-                  : "Ninguna orden coincide con los filtros."}
-              </p>
-              {isOwnerOrJefe && total === 0 && (
-                <button
-                  onClick={() => setShowCreateModal(true)}
-                  className="
+          {/* Grid de tarjetas de órdenes */}
+          <main className="flex-1 min-w-0">
+            {/* Estado de carga */}
+            {loading && (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {/* Skeletons de carga — 6 placeholders */}
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="glass border border-white/50 rounded-2xl h-52 animate-pulse"
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Estado vacío — sin órdenes */}
+            {!loading && orders.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-20 gap-3">
+                <ClipboardList size={40} className="text-brand-border-card" />
+                <p className="text-brand-text font-medium">
+                  {total === 0
+                    ? "Aún no hay órdenes de trabajo."
+                    : "Ninguna orden coincide con los filtros."}
+                </p>
+                {isOwnerOrJefe && total === 0 && (
+                  <button
+                    onClick={() => setShowCreateModal(true)}
+                    className="
                     text-sm px-4 py-2 rounded-xl
                     bg-brand text-white
                     hover:bg-brand-light transition-colors cursor-pointer
                   "
-                >
-                  Crear primera orden
-                </button>
-              )}
-            </div>
-          )}
+                  >
+                    Crear primera orden
+                  </button>
+                )}
+              </div>
+            )}
 
-          {/* Grid de tarjetas */}
-          {!loading && orders.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {orders.map((order) => (
-                <WorkOrderCard
-                  key={order.id}
-                  order={order}
-                  onStatusChange={handleUpdateStatus}
-                  onDelete={handleDelete}
-                  onAssign={(o) => setOrderToAssign(o)}
-                  onSelect={(o) => setSelectedOrder(o)}
-                />
-              ))}
-            </div>
-          )}
-        </main>
-      </div>
-      </div>
-      {/* ── MODAL: Crear nueva orden ─────────────────────── */}
+            {/* Grid de tarjetas */}
+            {!loading && orders.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {orders.map((order) => (
+                  <WorkOrderCard
+                    key={order.id}
+                    order={order}
+                    onStatusChange={handleUpdateStatus}
+                    onDelete={handleDelete}
+                    onAssign={(o) => setOrderToAssign(o)}
+                    onSelect={(o) => setSelectedOrder(o)}
+                  />
+                ))}
+              </div>
+            )}
+          </main>
+        </div>
+      </section>
+
+      {/*MODAL: Crear nueva orden*/}
       {showCreateModal && (
         <Modal onClose={() => setShowCreateModal(false)} title="Nueva Orden">
           <WorkOrderForm
@@ -146,13 +148,13 @@ export default function WorkOrdersPage() {
           />
         </Modal>
       )}
-      {/* ── MODAL: Asignar técnico ────────────────────────── */}
+      {/*MODAL: Asignar técnico*/}
       {orderToAssign && (
         <Modal
           onClose={() => setOrderToAssign(null)}
           title={`Asignar técnico — ${orderToAssign.titulo}`}
         >
-          {/* TODO Parte 4: Componente de asignación de técnico con lista de empleados */}
+          {/*Componente de asignación de técnico con lista de empleados*/}
           <AssignTechnicianModal
             order={orderToAssign}
             onAssign={async (tecnicoIds) => {
@@ -163,13 +165,13 @@ export default function WorkOrdersPage() {
           />
         </Modal>
       )}
-      {/* ── MODAL: Detalle de orden / Chat ───────────────── */}
+      {/* MODAL: Detalle de orden / Chat*/}
       {selectedOrder && (
         <Modal
           onClose={() => setSelectedOrder(null)}
           title={`${selectedOrder.numeroOrden} — ${selectedOrder.titulo}`}
         >
-          {/* TODO Parte 4: Componente de detalle con chat de MongoDB */}
+          {/* Componente de detalle con chat de MongoDB */}
           <div className="glass rounded-xl p-5 text-brand-text-muted border border-white/50 shadow-inner">
             <p className="text-sm font-semibold mb-2">Estado actual:</p>
             <p className="text-sm">{selectedOrder.estado}</p>
@@ -187,7 +189,7 @@ export default function WorkOrdersPage() {
   );
 }
 
-// ── Sub-componente inline: Asignación de técnico ─────────
+// Sub-componente inline: Asignación de técnico
 // Componente simple para seleccionar técnico de la lista
 function AssignTechnicianModal({
   order,
@@ -204,7 +206,7 @@ function AssignTechnicianModal({
 
   // Inicializamos con los IDs que ya tiene la orden
   const [selectedIds, setSelectedIds] = useState<number[]>(
-    order.tecnicoIds || [],
+    order?.tecnicos?.map((t) => t.id) || [],
   );
   const [loading, setLoading] = useState(false);
 
