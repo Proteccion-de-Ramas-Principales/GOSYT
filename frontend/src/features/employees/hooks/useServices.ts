@@ -4,8 +4,21 @@ import { Iuser } from "@/types/auth";
 import { showConfirmDialog, showErrorDialog } from "@/services/swal";
 
 export const useServices = () => {
-    const { company, employees, setEmployees, user, setUser } = useAuth();
-    const {  registerEmployee, registerEmployeesMassive, updateProfile, getAllUsersByCompany, deleteUser } = useAuthApi();
+    const { 
+        company, 
+        employees, 
+        setEmployees, 
+        user, 
+        setUser 
+    } = useAuth();
+
+    const {  
+        registerEmployee, 
+        registerEmployeesMassive, 
+        updateProfile, 
+        getAllUsersByCompany, 
+        deleteUser 
+    } = useAuthApi();
     
    // Funcion para crear un solo empleado
    const createEmployee = async (employee: FormData | Record<string, string | File | null>) => {
@@ -142,7 +155,8 @@ export const useServices = () => {
                 success: "Empleados cargados",
                 errorTitle: "Error al cargar empleados"
             });
-            return response;
+            if(response && Array.isArray(response)) setEmployees(response);
+            return;
         } catch (error: any) {
             showErrorDialog(
                 "Error",

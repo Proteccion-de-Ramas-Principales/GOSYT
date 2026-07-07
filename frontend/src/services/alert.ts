@@ -9,7 +9,7 @@ export const showSuccessToast = (title: string) => {
         title,
         toast: true,
         position: "top-end",
-        timer: 1900,
+        timer: 3000,
         showConfirmButton: false
     });
 };
