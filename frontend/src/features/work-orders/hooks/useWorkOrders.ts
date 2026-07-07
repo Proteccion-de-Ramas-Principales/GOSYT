@@ -25,6 +25,7 @@ import type {
   CreateWorkOrderPayload,
   WorkOrderStatus,
 } from '../types/workOrder.types';
+import { showConfirmDialog } from '@/services/swal';
 
 export function useWorkOrders() {
   //Hooks
@@ -180,12 +181,15 @@ export function useWorkOrders() {
     [api]
   );
 
+  
   //Eliminar una orden
   const handleDelete = useCallback(
     async (orderId: number) => {
-      await api.deleteOrder(orderId);
-      //Remover localmente (el backend elimina, no hay evento WS para delete)
-      setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      const confirm = await showConfirmDialog('Eliminar Orden', '¿Estas seguro de eliminar la orden?' );
+      if(confirm.isConfirmed) {
+        await api.deleteOrder(orderId);
+        setOrders((prev) => prev.filter((o) => o.id !== orderId)); 
+      }
     },
     [api]
   );

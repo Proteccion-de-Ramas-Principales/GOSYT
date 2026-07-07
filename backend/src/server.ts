@@ -28,7 +28,7 @@ const httpServer = http.createServer(app);
 const allowedOrigins = [
     process.env.FRONTEND_URL?.trim() || "",     // URL de Vercel en producción
     "http://localhost:5173",             // Desarrollo local con Vite
-    "http://localhost:4000",
+    "http://localhost:4005",
 ].filter(Boolean) as string[];
 
 app.use(cors({
