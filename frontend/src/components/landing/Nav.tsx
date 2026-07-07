@@ -21,18 +21,35 @@ export function Navbar() {
         <div className="glass flex items-center justify-between rounded-2xl px-5 py-3">
           <a href="/" className="flex items-center gap-2">
             <img src="gosytLogo.png" alt="GOSYT" className="w-20" />
-            <span className="font-display text-lg font-semibold tracking-tight">GOSYT</span>
+            <span className="font-display text-lg font-semibold tracking-tight">
+              GOSYT
+            </span>
           </a>
           <nav className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
             {links.map((l) => (
-              <a key={l.href} href={l.href} className="hover:text-[#00A4C4] transition-colors">{l.label}</a>
+              <a
+                key={l.href}
+                href={l.href}
+                className="hover:text-[#00A4C4] transition-colors"
+              >
+                {l.label}
+              </a>
             ))}
           </nav>
           <div className="flex items-center gap-2 ">
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex border ">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden sm:inline-flex border "
+            >
               <Link to="/login">Iniciar sesión</Link>
             </Button>
-            <Button size="sm" className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95">Solicitar Demo</Button>
+            <Button
+              size="sm"
+              className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95"
+            >
+              Solicitar Demo
+            </Button>
           </div>
         </div>
       </div>
