@@ -11,7 +11,7 @@ const links = [
 
 export function Navbar() {
   return (
-    <motion.header
+    <motion.nav
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
@@ -20,23 +20,23 @@ export function Navbar() {
       <div className="mx-auto mt-4 max-w-6xl px-4">
         <div className="glass flex items-center justify-between rounded-2xl px-5 py-3">
           <a href="/" className="flex items-center gap-2">
-            <div className="bg-gradient-brand size-8 rounded-lg shadow-elegant grid place-items-center text-primary-foreground font-display font-bold">G</div>
+            <img src="gosytLogo.png" alt="GOSYT" className="w-20" />
             <span className="font-display text-lg font-semibold tracking-tight">GOSYT</span>
           </a>
           <nav className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
             {links.map((l) => (
-              <a key={l.href} href={l.href} className="hover:text-foreground transition-colors">{l.label}</a>
+              <a key={l.href} href={l.href} className="hover:text-[#00A4C4] transition-colors">{l.label}</a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <div className="flex items-center gap-2 ">
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex border ">
               <Link to="/login">Iniciar sesión</Link>
             </Button>
             <Button size="sm" className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95">Solicitar Demo</Button>
           </div>
         </div>
       </div>
-    </motion.header>
+    </motion.nav>
   );
 }
 
