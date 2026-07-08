@@ -118,10 +118,10 @@ function Counter({ to, suffix = "" }: HeroDashboardProps) {
 
 export function HeroDashboard() {
   return (
-    <div className="relative h-[560px] w-full ">
+    <div className="relative h-140 w-full ">
       {/* Glow */}
-      <div className="absolute inset-0 -z-10 bg-gradient-hero blur-2xl" />
-
+      <div className="absolute inset-0 -z-50 bg-gradient-hero blur-2xl" />
+ 
       {/* Main dashboard card */}
       <motion.div
         initial={{ opacity: 0, y: 30, rotateX: 8 }}
@@ -129,7 +129,7 @@ export function HeroDashboard() {
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         className="glass absolute inset-0 rounded-3xl p-5 overflow-hidden"
         style={{ transformPerspective: 1200 }}
-      > 
+      >
         {/* Header bar */}
         <div className="flex items-center justify-between pb-4 border-b border-border/60">
           <div className="flex items-center gap-2">
