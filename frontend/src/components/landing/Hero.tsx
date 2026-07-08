@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Button from "../common/Button";
 import { HeroDashboard } from "./HeroDashboard";
 
@@ -23,7 +23,7 @@ export function Hero() {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 backdrop-blur px-3 py-1 text-xs text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-success animate-pulse"/> Plataforma operativa con IA · v3.0
+            <span className="size-1.5 rounded-full bg-success animate-pulse"/> Plataforma Inteligente de Operaciones.
           </motion.div> 
 
           <motion.h1
@@ -76,12 +76,12 @@ export function Hero() {
             className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
           >
             {[
-              "Sin tarjeta de crédito",
-              "Configuración rápida",
-              "Soporte incluido",
+              " 🛡️ Pagos seguros, finzalizando Demo",
+              " ⚡ Configuración rápida",
+              " 🎧 Soporte incluido",
             ].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
-                <Check className="size-4 text-success" /> {t}
+                {t}
               </li>
             ))}
           </motion.ul>
