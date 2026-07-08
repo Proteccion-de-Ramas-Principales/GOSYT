@@ -31,6 +31,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [justLoggedIn, setJustLoggedIn] = useState<boolean>(false);
   //Hook para navegar entre paginas
   const navigateTo = useNavigate();
 
@@ -66,7 +67,11 @@ export default function LoginPage() {
         setSubscription(response.subscription as Isubscription);
       }
 
-      navigateTo("/dashboard", { replace: true });
+      setJustLoggedIn(true);
+
+      setTimeout(() => {
+        navigateTo("/dashboard", { replace: true });
+      }, 3000);
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres
       console.error("Error de login", err);
@@ -74,11 +79,11 @@ export default function LoginPage() {
   };
 
   // Redirección automática si ya está autenticado
-  useEffect(() => {
-    if (isAuthenticated) {
+  useEffect(() => { 
+    if (isAuthenticated && !justLoggedIn) {
       navigateTo("/dashboard/work-orders", { replace: true });
     }
-  }, [isAuthenticated, navigateTo]);
+  }, [isAuthenticated, navigateTo, justLoggedIn]);
 
   return (
     <>

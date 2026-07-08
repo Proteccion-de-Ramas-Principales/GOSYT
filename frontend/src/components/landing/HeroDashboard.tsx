@@ -1,8 +1,30 @@
-import { motion, useMotionValue, useTransform, animate } from "framer-motion";
+import { 
+  motion, 
+  useMotionValue, 
+  useTransform, 
+  animate 
+} from "framer-motion";
 import { useEffect } from "react";
-import { Activity, MapPin, Sparkles, TrendingUp, Users, AlertTriangle } from "lucide-react";
+import {  
+  MapPin, 
+  Sparkles, 
+  AlertTriangle 
+} from "lucide-react";
 
-function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
+interface HeroDashboardProps {
+  to: number;
+  suffix?: string;
+}
+
+const kpis = [
+  { icon: "📋", title: "Ordenes Activas", valueTo: 128, suffix: "", text: "+16% vs ayer" },
+  { icon: "👥", title: "Tecnicos Activos", valueTo: 47, suffix: "", text: "En Campo" },
+  { icon: "⏱️", title: "Cumplimiento SLA", valueTo: 96, suffix: "%", text: "Excelente" },
+
+
+]
+
+function Counter({ to, suffix = "" }: HeroDashboardProps) {
   const mv = useMotionValue(0);
   const rounded = useTransform(mv, (v) => Math.round(v).toLocaleString() + suffix);
 
@@ -11,7 +33,7 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
     return () => c.stop();
   }, [to, mv]);
 
-  return <motion.span>{rounded}</motion.span>;
+  return <motion.span className="text-[18px] font-s text-muted-foreground">{rounded}</motion.span>;
 }
 
 export function HeroDashboard() {
@@ -43,23 +65,21 @@ export function HeroDashboard() {
 
         {/* KPIs */}
         <div className="grid grid-cols-3 gap-3 mt-4">
-          {[
-            { icon: Activity, label: "Órdenes activas", value: 1284, color: "text-brand" },
-            { icon: Users, label: "Técnicos online", value: 47, color: "text-success" },
-            { icon: TrendingUp, label: "Productividad", value: 94, suffix: "%", color: "text-brand-2" },
-          ].map((k, i) => (
+          {kpis.map((k, i) => (
             <motion.div
-              key={k.label}
+              key={k.title}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 + i * 0.1 }}
               className="rounded-xl bg-card/70 border border-border/60 p-3"
             >
-              <k.icon className={`size-4 ${k.color}`} />
-              <div className="text-xl font-display font-semibold mt-1.5">
-                <Counter to={k.value} suffix={k.suffix} />
+              
+              <div className="text-xl flex items-center gap-0.5 font-display font-semibold mt-1.5">
+                <p className="text-[12px] text-muted-foreground mt-0.5">{k.title}</p>
+                <span className="size-8 rounded-lg bg-brand/15 grid place-items-center" >{k.icon}</span>
               </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5">{k.label}</div>
+              <Counter  to={k.valueTo} suffix={k.suffix} />
+              <div className="text-[10px] text-muted-foreground mt-0.5">{k.text}</div>
             </motion.div>
           ))}
         </div>

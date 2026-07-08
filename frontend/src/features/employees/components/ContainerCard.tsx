@@ -3,18 +3,20 @@ import { useState } from "react";
 import { Iuser } from "@/types/auth";
 // Hooks
 import { useAuth } from "@/contexts/AuthContexts";
-import { useServices } from "@/features/employees/hooks/useUsers";
+import { useServices } from "@/features/employees/hooks/useServices";
 // Componentes
 import EmployeeCard from "./EmployeeCard";
 import { MainForm } from "@/features/profile/components/MainForm";
 import Modal from "@/components/common/Modal";
 
 // Interfaces de los props
-interface ContainerCard {
+interface ContainerCardProps {
   showEmployeeList: boolean;
 }
 
-export default function ContainerCard({ showEmployeeList }: ContainerCard) {
+export default function ContainerCard({
+  showEmployeeList,
+}: ContainerCardProps) {
   // hooks
   const { employees } = useAuth();
   const { deleteEmployee } = useServices();
