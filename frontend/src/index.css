@@ -134,7 +134,7 @@
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(172, 167, 167, 0.5);
   box-shadow: 0 8px 32px 0 rgba(0, 167, 151, 0.06);
 }
 
@@ -161,4 +161,209 @@
 @keyframes grid-move {
   0% { background-position: 0 0; }
   100% { background-position: 28px 28px; }
+}
+
+/* Map Dashboard classes from HeroDashboard2 */
+.mockup-map-area {
+  margin-top: 1rem; /* mt-4 */
+  position: relative;
+  border-radius: 0.75rem; /* rounded-xl */
+  background-image: linear-gradient(180deg, #0b151e 0%, #162432 100%); /* bg-gradient-dark */
+  height: 250px;
+  overflow: hidden;
+}
+
+.map-streets-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-networks-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.radar-center {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.radar-ring {
+  position: absolute;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+}
+
+.radar-ring.core {
+  width: 8px;
+  height: 8px;
+  background-color: #00c8c8;
+  box-shadow: 0 0 8px #00c8c8;
+}
+
+.radar-ring.wave-1 {
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(0, 200, 200, 0.4);
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
+}
+
+.radar-ring.wave-2 {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(0, 200, 200, 0.2);
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
+  animation-delay: 0.5s;
+}
+
+.map-tech-pin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  transition: all 0.3s ease;
+}
+
+.map-tech-pin:hover {
+  transform: translate(-50%, -50%) scale(1.15);
+  z-index: 10;
+}
+
+.tech-avatar {
+  width: 1.5rem; /* size-6 */
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 1.5px solid #00c8c8;
+  background-color: #0a192f;
+}
+
+.pin-marker {
+  font-size: 10px;
+  margin-top: -4px;
+}
+
+.card-completed-orders {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(10, 25, 47, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 5;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.completed-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.card-subtitle {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.card-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.card-stat {
+  font-size: 8px;
+}
+
+.card-stat.text-green {
+  color: #10b981;
+}
+
+.wave-chart-container {
+  width: 60px;
+  height: 25px;
+}
+
+.wave-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.card-productivity {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(10, 25, 47, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+  width: 140px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.prod-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.prod-dots {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+}
+
+.prod-main-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.bar-chart-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 35px;
+  margin-top: 6px;
+  gap: 3px;
+}
+
+.bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.bar {
+  width: 100%;
+  background: linear-gradient(180deg, #00c8c8 0%, #008b8b 100%);
+  border-radius: 1px;
+  transition: height 0.3s ease;
+}
+
+.bar-day {
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2px;
 }
