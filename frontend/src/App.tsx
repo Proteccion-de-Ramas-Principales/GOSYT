@@ -21,6 +21,7 @@ import './App.css'
 
 
 
+
 function App() {
 
 
@@ -34,7 +35,7 @@ function App() {
       </Route>
 
       {/* Páginas de Registro e Inicio de sesión */}
-      <Route path='/demo' element={<RegisterPage />} />
+      <Route path='/onboarding-premium-gosyt'  />
       <Route path='/login' element={<LoginPage />} />
 
       {/* Páginas protegidas por autenticación */}

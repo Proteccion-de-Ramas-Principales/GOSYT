@@ -2,8 +2,23 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Button from "../common/Button";
 import { HeroDashboard } from "./HeroDashboard";
+import { useState } from "react";
+import { LeadModal } from "./LeadModal";
 
 export function Hero() {
+  
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
+  const openModal = () => {
+    setIsModalOpen(true);
+  }
+
+  const closedModal = () => {
+    setIsModalOpen(false);
+  }
+
+
+
   return (
     <section className="relative pt-32 pb-20 overflow-hidden">
       <div
@@ -57,6 +72,7 @@ export function Hero() {
             <Button
               size="lg"
               className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95 h-12 px-6"
+              onClick={openModal}
             >
               Solicitar Demo <ArrowRight className="ml-1 size-4" />
             </Button>
@@ -65,7 +81,7 @@ export function Hero() {
               variant="outline"
               className="h-12 px-6 border-foreground/15 hover:bg-card"
             >
-              Probar Gratis 20 Días
+              Iniciar Sesión
             </Button>
           </motion.div>
 
@@ -91,6 +107,11 @@ export function Hero() {
           <HeroDashboard />
         </div>
       </div>
+      <LeadModal
+        isOpen={isModalOpen}
+        onClose={closedModal}
+      />
+
     </section>
   );
 }
