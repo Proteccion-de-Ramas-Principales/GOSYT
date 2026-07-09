@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "../common/Button";
 import { Link } from "react-router-dom";
-
+import { LeadModal } from "./LeadModal";
 const links = [
   { label: "Producto", href: "#solucion" },
   { label: "IA", href: "#ia" },
@@ -10,6 +11,16 @@ const links = [
 ];
 
 export function Navbar() {
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState<boolean>(false);
+
+  const openModal = () => {
+    setIsDemoModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsDemoModalOpen(false);
+  };
+
   return (
     <motion.nav
       initial={{ y: -20, opacity: 0 }}
@@ -46,6 +57,7 @@ export function Navbar() {
             </Button>
             <Button
               size="sm"
+              onClick={openModal}
               className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95"
             >
               Solicitar Demo
@@ -53,6 +65,7 @@ export function Navbar() {
           </div>
         </div>
       </div>
+      <LeadModal isOpen={isDemoModalOpen} onClose={closeModal} />
     </motion.nav>
   );
 }
