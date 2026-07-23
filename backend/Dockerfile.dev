@@ -4,6 +4,9 @@ FROM node:24-alpine
 # Instalar pnpm como herramienta global
 RUN npm install -g pnpm
 
+# Instalar pnpm como herramienta global
+RUN npm install -g pnpm
+
 # Instalar dependencias del sistema necesarias
 RUN apk add --no-cache python3 make g++
 

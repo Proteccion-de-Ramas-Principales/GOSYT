@@ -1,16 +1,17 @@
-import { NextFunction, Response } from "express";
-import { SubscriptionPg } from "../models/pg/Subscription.pg";
+import { NextFunction, Response, Request } from "express";
+import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
 import { BadRequest, Forbidden} from "../utils/httpError";
 
-export const checkSubscription = async (req: any, _res: Response, next: NextFunction) => {
+//Middleware para verificar si una empresa tiene una suscripcion valida activa.
+export const checkSubscription = async (req: Request, _res: Response, next: NextFunction) => {
 
     try {
 
-        const companyId = req.user?.companyId;
+        const companyId = Number((req as any).user?.companyId);
 
         if(!companyId) throw BadRequest("No se encontro la empresa");
 
-        const subscription = await SubscriptionPg.findOne({where: {companyId: companyId}});
+        const subscription = await SubscriptionPg.findOne({where: {companyId}});
 
         if(!subscription) throw BadRequest("No se encontro la suscripcion");
 
