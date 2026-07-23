@@ -27,13 +27,12 @@ class EmailService{
     constructor(){
         //Configuracion del transportador de Nodemailer
         this.transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-            port: Number(process.env.SMTP_PORT) || 587,
-            secure: process.env.SMTP_SECURE === 'true', //true 465, false 587
+            host: process.env.SMTP_HOST?.trim() || 'smtp.ethereal.email',
+            port: Number(process.env.SMTP_PORT?.trim()) || 587,
+            secure: Number(process.env.SMTP_PORT?.trim()) === 465 || process.env.SMTP_SECURE?.trim() === 'true', 
             auth: {
-                user: process.env.SMTP_USER || '',
-                pass: process.env.SMTP_PASS || '',
-                
+                user: process.env.SMTP_USER?.trim() || '',
+                pass: process.env.SMTP_PASS?.trim() || '',
             },
         });
     }
