@@ -26,15 +26,17 @@ class EmailService{
 
     constructor(){
         //Configuracion del transportador de Nodemailer
-        this.transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST?.trim() || 'smtp.ethereal.email',
-            port: Number(process.env.SMTP_PORT?.trim()) || 587,
-            secure: Number(process.env.SMTP_PORT?.trim()) === 465 || process.env.SMTP_SECURE?.trim() === 'true', 
+        const mailConfig: any = {
+            host: process.env.SMTP_HOST ? process.env.SMTP_HOST.trim() : 'smtp.ethereal.email',
+            port: process.env.SMTP_PORT ? Number(process.env.SMTP_PORT.trim()) : 587,
+            secure: process.env.SMTP_PORT ? (Number(process.env.SMTP_PORT.trim()) === 465 || (process.env.SMTP_SECURE ? process.env.SMTP_SECURE.trim() === 'true' : false)) : false, 
             auth: {
-                user: process.env.SMTP_USER?.trim() || '',
-                pass: process.env.SMTP_PASS?.trim() || '',
+                user: process.env.SMTP_USER ? process.env.SMTP_USER.trim() : '',
+                pass: process.env.SMTP_PASS ? process.env.SMTP_PASS.trim() : '',
             },
-        });
+            family: 4, // Fuerza estricta a IPv4
+        };
+        this.transporter = nodemailer.createTransport(mailConfig);
     }
 
     //Metodo para enviar correo electronico
