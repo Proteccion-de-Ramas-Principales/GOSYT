@@ -10,12 +10,13 @@ import { BsCaretDownFill, BsCaretUpFill } from "react-icons/bs";
 import { useAuth } from "@/contexts/AuthContexts";
 
 // Hooks
-import { useServices } from "../hooks/useServices";
+import { useEmployees } from "../../../hooks/useEmployees";
+import SearchBar from "../components/SearchBar";
 
 export default function ViewEmployees() {
   const { employees } = useAuth();
 
-  const { fetchEmployees } = useServices(); // employees unused here
+  const { fetchEmployees } = useEmployees(); // employees unused here
 
   // Estado para mostrar la lista de empleados
   const [showEmployeeList, setShowEmployeeList] = useState<boolean>(false);
@@ -29,7 +30,7 @@ export default function ViewEmployees() {
 
   // Funcion toggle para mostrar/ocultar lista de empleados
   const toggleEmployeeList = async () => {
-    if(!showEmployeeList && employees.length === 0) await fetchEmployees();
+    if (!showEmployeeList && employees.length === 0) await fetchEmployees();
     setShowEmployeeList(!showEmployeeList);
   };
 

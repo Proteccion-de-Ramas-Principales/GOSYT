@@ -1,16 +1,17 @@
 import { renderHook, act } from '@testing-library/react';
 import { useAuthApi } from '@/features/auth/api/useAuthApi';
-import { peticionAuth } from '@/services/http/request';
+import { request } from '@/services/http/request';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
+
 
 // ─── Mocks ───
 // Falsificamos las dependencias externas para aislar la lógica del Hook
 vi.mock('@/services/http/request', () => ({
-  peticionAuth: vi.fn(),
+  request: vi.fn(),
 }));
 
 vi.mock('@/services/alert', () => ({
-  showErrorAlert: vi.fn(),
+  showErrorToast: vi.fn(),
   showSuccessToast: vi.fn(),
 }));
 
@@ -28,7 +29,7 @@ describe('useAuthApi Hook', () => {
         } 
     };
     // Le decimos al mock qué devolver cuando sea llamado
-    (peticionAuth as any).mockResolvedValueOnce(mockResponse);
+    (request as any).mockResolvedValueOnce(mockResponse);
 
     // Renderizamos el hook de React en memoria
     const { result } = renderHook(() => useAuthApi());
@@ -41,7 +42,7 @@ describe('useAuthApi Hook', () => {
 
     // 3. Assert (Verificar)
     // Verificamos que la petición se hizo al endpoint correcto
-    expect(peticionAuth).toHaveBeenCalledWith(
+    expect(request).toHaveBeenCalledWith(
         'login-users', 
         { email: 'test@test.com', password: '123' }, 
         expect.any(Object)
@@ -54,7 +55,7 @@ describe('useAuthApi Hook', () => {
     // 1. Arrange (Preparar)
     // Tal como dijiste, simulamos una respuesta simple porque borrar no devuelve datos complejos
     const mockResponse = { data: { message: "Usuario eliminado correctamente", id: 99 } };
-    (peticionAuth as any).mockResolvedValueOnce(mockResponse);
+    (request as any).mockResolvedValueOnce(mockResponse);
 
     const { result } = renderHook(() => useAuthApi());
 
@@ -65,7 +66,7 @@ describe('useAuthApi Hook', () => {
 
     // 3. Assert (Verificar)
     // Tal como dijiste, la ruta concreta incluye el ID. El payload es null y usamos DELETE.
-    expect(peticionAuth).toHaveBeenCalledWith(
+    expect(request).toHaveBeenCalledWith(
         'users/99', 
         null, 
         expect.objectContaining({ method: 'DELETE' })

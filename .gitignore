@@ -1,6 +1,8 @@
 # ─── Dependencias ───
 node_modules/
 .npm
+.pnpm-store/
+**/.pnpm-store/
 
 # ─── Builds ───
 dist/
@@ -18,6 +20,10 @@ uploads/tmp-*
 *.tmp
 *.log
 npm-debug.log*
+jest_output.txt
+test-results.json
+coverage/
+**/coverage/
 
 # ─── Sistema operativo ───
 .DS_Store

@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import Jwt  from "jsonwebtoken";
 import { BadRequest } from "./httpError";
-import { uploadImageFromBuffer } from "../services/cloudinay.service";
+import { uploadImageFromBuffer } from "../services/postgreSQL/cloudinay.service";
 
 
 dotenv.config();

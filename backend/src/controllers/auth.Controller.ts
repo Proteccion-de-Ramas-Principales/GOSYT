@@ -6,15 +6,15 @@
 // Cada usuario pertenece a una sola empresa (company).
 
 import { Request, Response, NextFunction } from "express";
-import authServices from "../services/auth.service";
+import authServices from "../services/postgreSQL/auth.service";
 
 
 // Controlador de registro y login
 class AuthController {
     // Registro de administrador y empresa
-    async registerOwnerAndCompany( req: Request, res: Response, next: NextFunction){
+    async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
-            
+
             const result = await authServices.registerOwnerAndCompany(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
@@ -22,24 +22,24 @@ class AuthController {
 
         } catch (error: any) {
 
-            next(error);           
+            next(error);
         }
     };
     // Login de todos los usuarios
-    async login(req: Request, res: Response, next: NextFunction ){
+    async login(req: Request, res: Response, next: NextFunction) {
         try {
 
-            const {email, password} = req.body;
+            const { email, password } = req.body;
 
-            const result = await authServices.login({email, password});
+            const result = await authServices.login({ email, password });
 
-             // devuelve el mensaje más los campos de resultado del servicio
+            // devuelve el mensaje más los campos de resultado del servicio
             res.status(200).json(result);
 
         } catch (error: any) {
- 
+
             next(error);
-            
+
         }
     };
     // Obtener perfil actual
@@ -61,6 +61,6 @@ class AuthController {
         } catch (error) {
             next(error);
         }
-    }    
+    }
 };
 export const authController = new AuthController();

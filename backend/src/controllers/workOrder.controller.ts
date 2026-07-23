@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import workOrderService from '../services/workOrder.service';
+import workOrderService from '../services/postgreSQL/workOrder.service';
 
 //  WorkOrderController
 //  Responsabilidad: extraer datos de req y pasar al servicio.
@@ -63,7 +63,7 @@ class WorkOrderController {
             const estado = req.body.estado;
             const companyId = Number((req as any).user.companyId);
             const actorId = Number((req as any).user.id);
-        
+
             const result = await workOrderService.updateStatus(orderId, estado, companyId, actorId);
             res.status(200).json(result);
         } catch (error) {

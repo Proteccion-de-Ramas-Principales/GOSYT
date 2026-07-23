@@ -3,21 +3,18 @@ import { ArrowRight } from "lucide-react";
 import Button from "../common/Button";
 import { HeroDashboard } from "./HeroDashboard";
 import { useState } from "react";
-import { LeadModal } from "./LeadModal";
+import { LeadModal } from "../../features/lead/components/LeadModal";
 
 export function Hero() {
-  
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const openModal = () => {
     setIsModalOpen(true);
-  }
+  };
 
   const closedModal = () => {
     setIsModalOpen(false);
-  }
-
-
+  };
 
   return (
     <section className="relative pt-32 pb-20 overflow-hidden">
@@ -38,8 +35,9 @@ export function Hero() {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 backdrop-blur px-3 py-1 text-xs text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-success animate-pulse"/> Plataforma Inteligente de Operaciones.
-          </motion.div> 
+            <span className="size-1.5 rounded-full bg-success animate-pulse" />{" "}
+            Plataforma Inteligente de Operaciones.
+          </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -107,11 +105,7 @@ export function Hero() {
           <HeroDashboard />
         </div>
       </div>
-      <LeadModal
-        isOpen={isModalOpen}
-        onClose={closedModal}
-      />
-
+      <LeadModal isOpen={isModalOpen} onClose={closedModal} />
     </section>
   );
 }

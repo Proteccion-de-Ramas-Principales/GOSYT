@@ -1,4 +1,4 @@
-import { userServicePg } from '../../services/user.service';
+import { userServicePg } from '../../services/postgreSQL/user.service';
 import { userRepositoryPg } from '../../repositories/postgreSQL/user.repository.pg';
 import { subscriptionRepositoryPg } from '../../repositories/postgreSQL/subscription.repository.pg';
 
@@ -64,9 +64,9 @@ describe('UserService - createUserByOwnerOrAdmin', () => {
 
     const result = await userServicePg.createEmployee(payload, mockCompanyId, undefined);
 
-    expect(result.user).toEqual(mockUserResponse);
+    expect(result.data?.user).toEqual(mockUserResponse);
     expect(result.message).toBe("Usuario creado correctamente");
-    expect(result.accessToken).toBeDefined();
+    expect(result.data?.accessToken).toBeDefined();
     expect(userRepositoryPg.createUser).toHaveBeenCalledWith(expect.objectContaining({
       email: 'juan@gmsil.com'
     }));
@@ -78,7 +78,7 @@ describe('UserService - createUserByOwnerOrAdmin', () => {
 
 
 describe('UserService - getAllEmployees', () => {
-  
+
   beforeEach(() => {
     // Limpiamos los mocks antes de cada prueba
     jest.clearAllMocks();
@@ -91,7 +91,7 @@ describe('UserService - getAllEmployees', () => {
       { id: 1, firstName: 'Juan', role: 'tecnico' },
       { id: 2, firstName: 'Maria', role: 'jefe' }
     ];
-    
+
     // Le decimos al mock qué devolver cuando lo llamen
     (userRepositoryPg.getAllByCompany as jest.Mock).mockResolvedValue(mockEmployees);
 
@@ -99,7 +99,7 @@ describe('UserService - getAllEmployees', () => {
     const result = await userServicePg.getAllEmployees(companyId);
 
     // Assert (Afirmar)
-    expect(result.user).toEqual(mockEmployees);
+    expect(result.data?.user).toEqual(mockEmployees);
     expect(result.message).toBe("Empleados obtenidos correctamente");
     expect(userRepositoryPg.getAllByCompany).toHaveBeenCalledWith(companyId);
     expect(userRepositoryPg.getAllByCompany).toHaveBeenCalledTimes(1);

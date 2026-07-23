@@ -1,5 +1,5 @@
 # Etapa 1 construir la app
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 # Intalar pnpm como herramienta global
 RUN npm install -g pnpm
 WORKDIR /app

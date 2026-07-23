@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "../common/Button";
 import { Link } from "react-router-dom";
-import { LeadModal } from "./LeadModal";
+import { LeadModal } from "../../features/lead/components/LeadModal";
 const links = [
   { label: "Producto", href: "#solucion" },
   { label: "IA", href: "#ia" },

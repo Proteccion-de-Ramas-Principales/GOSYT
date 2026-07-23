@@ -1,7 +1,7 @@
 
 import { Request, Response, NextFunction } from "express";
-import { userServicePg } from "../services/user.service";
-import bulkUploadService from "../services/bulkUpload.service";
+import { userServicePg } from "../services/postgreSQL/user.service";
+import bulkUploadService from "../services/postgreSQL/bulkUpload.service";
 import { BadRequest } from "../utils/httpError";
 
 // Controlador de usuarios
@@ -25,7 +25,7 @@ class UserController {
     // Crear empleados masivamente
     async createBulkUsers(req: Request, res: Response, next: NextFunction) {
         try {
-            if(!req.file || !req.file.buffer) return next( BadRequest("Archivo no encontrado")); 
+            if (!req.file || !req.file.buffer) return next(BadRequest("Archivo no encontrado"));
 
             // req.file es un objeto de multer que contiene el archivo excel
             const fileBuffer: Buffer = req.file.buffer;
@@ -33,7 +33,7 @@ class UserController {
 
             const result = await bulkUploadService.processExcelFile(fileBuffer, companyId);
             res.status(201).json(result);
-        
+
         } catch (error) {
             next(error);
         }
