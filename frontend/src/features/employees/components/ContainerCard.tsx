@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Iuser } from "@/types/auth";
 // Hooks
 import { useAuth } from "@/contexts/AuthContexts";
-import { useServices } from "@/features/employees/hooks/useServices";
+import { useEmployees } from "@/hooks/useEmployees";
 // Componentes
 import EmployeeCard from "./EmployeeCard";
 import { MainForm } from "@/features/profile/components/MainForm";
@@ -19,7 +19,7 @@ export default function ContainerCard({
 }: ContainerCardProps) {
   // hooks
   const { employees } = useAuth();
-  const { deleteEmployee } = useServices();
+  const { deleteEmployee } = useEmployees();
 
   // states - Id del empleado que esta siendo editado (null = ninguno)
   const [editingEmployeeId, setEditingEmployeeId] = useState<number | null>(

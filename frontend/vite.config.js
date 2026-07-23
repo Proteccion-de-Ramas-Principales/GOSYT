@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -16,10 +17,7 @@ export default defineConfig({
   // Configuración para desarrollo (Docker)
   server: {
     host: true,
-    port: 5173,
-    watch: {
-      usePolling: true
-    }
+    port: 5173
   },
 
   // Configuración para producción

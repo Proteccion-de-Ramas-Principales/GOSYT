@@ -13,14 +13,10 @@ import { Isubscription } from "./subcription";
  */
 
 // respuesta esperada para login y registro
-export interface IApiResponse{
-  message?: string,
-  user?:Iuser | Iuser[],
-  accessToken?: string,
-  refreshToken?: string,
-  company?: Icompany,
-  subscription?: Isubscription,
-  ok:boolean,
+export interface IApiResponse<T = any> {
+  success: boolean;
+  message?: string;
+  data?: T;
 }
 
 // respuesta esperada para crear y actualizat perfil

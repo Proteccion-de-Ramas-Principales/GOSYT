@@ -29,3 +29,6 @@ dist-ssr
 *.sw?
 
 data/
+
+sonar-scan.ps1
+

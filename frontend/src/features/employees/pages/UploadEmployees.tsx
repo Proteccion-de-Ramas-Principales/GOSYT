@@ -1,9 +1,9 @@
 import React, { useState, useRef } from "react";
-import { useServices } from "@/features/employees/hooks/useServices";
+import { useEmployees } from "@/hooks/useEmployees";
 import { showErrorDialog } from "@/services/swal";
 
 export default function UploadEmployees() {
-  const { createEmployeesMassive } = useServices();
+  const { createEmployeesMassive } = useEmployees();
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 

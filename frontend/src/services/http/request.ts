@@ -1,3 +1,4 @@
+import { IApiResponse } from "@/types/apiResponse";
 import { getAuthData } from "@/utils/auth-storage";
 export interface RequestOptions {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -6,11 +7,7 @@ export interface RequestOptions {
     onSuccessMessage?: (data: any) => string;
 };
 
-export interface PeticionResponse<T = any> {
-    ok: boolean,
-    data: T,
-    message: string,
-};
+
 
 // Variables para manejar el refresco de tokens de forma robusta
 let isRefreshing = false;
@@ -31,13 +28,12 @@ export async function request<T = any>(
     enpoint: string,
     payload: any = null,
     options: RequestOptions
-): Promise<PeticionResponse<T>> {
+): Promise<IApiResponse<T>> {
 
     const {
         method = 'GET',
         headers = {},
         onErrorMessage,
-        onSuccessMessage,
     } = options;
 
     const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL;
@@ -146,8 +142,7 @@ export async function request<T = any>(
             throw new Error(errorText);
         }
 
-        const successMessage = onSuccessMessage?.(data) ?? "Operacion exitosa";
-        return { ok: true, data, message: successMessage };
+        return data;
 
     } catch (error: any) {
         // Si el error ya fue manejado (como lanzar "Sesión expirada"), lo re-lanzamos
@@ -155,4 +150,3 @@ export async function request<T = any>(
     }
 }
 
-export { request as peticionAuth };

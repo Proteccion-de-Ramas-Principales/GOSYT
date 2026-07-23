@@ -9,3 +9,5 @@ uploads/
 
 # Cobertura de pruebas (Coverage reports)
 **/coverage/
+jest_output.txt
+test-results.json

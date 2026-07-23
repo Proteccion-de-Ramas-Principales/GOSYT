@@ -1,4 +1,4 @@
-import { useEmployeeForm } from "@/hooks/useEmployeeForm";
+import { useEmployeeForm } from "@/features/employees/hooks/useEmployeeForm";
 import { INPUT_CONFIG } from "@/config/inputs";
 
 interface FormEmpleadoProps {

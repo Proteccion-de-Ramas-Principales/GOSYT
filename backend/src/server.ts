@@ -8,6 +8,7 @@ import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
 import { errorHandler } from './utils/errorHandler';
 import routerSubscription from './routes/subscription.routes';
+import routerLead from './routes/lead.routes';
 import routeAuth from './routes/auth.routes';
 import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
@@ -49,6 +50,9 @@ app.use('/gosyt', routerPayment);
 
 // Middleware para parsear JSON (Importante: después del webhook para no interferir con el raw body)
 app.use(express.json());
+
+//Rutas de Leads
+app.use('/gosyt/leads', routerLead);
 
 //Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);

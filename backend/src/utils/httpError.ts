@@ -6,7 +6,7 @@ export const BadRequest = (msg: string) => new AppError(msg, 400);
 export const Unauthorized = (msg: string) => new AppError(msg, 401);
 //prohibido
 export const Forbidden = (msg: string) => new AppError(msg, 403);
-// no encontrad
+// no encontrado
 export const NotFound = (msg: string) => new AppError(msg, 404);
 // conflicto
 export const Conflict = (msg: string) => new AppError(msg, 409);

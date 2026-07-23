@@ -1,0 +1,53 @@
+
+import { Schema, model, Document, Model } from "mongoose";
+
+export interface Ilead extends Document {
+    nombre: string,
+    correo: string,
+    codigoPais: string,
+    celular: string,
+    empresa: string,
+    isVerified: boolean,
+    verificationCode: string,
+    createdAt: Date,
+}
+
+const LeadSchema = new Schema<Ilead>({
+    nombre:{
+        type: String,
+        required: true,
+    },
+    correo:{
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true,
+        trim:true,
+    },
+    codigoPais:{
+        type: String,
+        required: true,
+    },
+    celular:{
+       type: String,
+       required: true,
+    },
+    empresa:{
+        type: String,
+        required: true,
+    },
+    isVerified:{
+        type: Boolean,
+        default: false,
+    },
+    verificationCode:{
+        type: String,
+        required: true,
+    },
+    createdAt:{
+        type: Date,
+        default: Date.now,
+    }
+});
+
+export const LeadModel: Model<Ilead> = model<Ilead>('Lead', LeadSchema);

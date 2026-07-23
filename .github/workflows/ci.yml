@@ -27,8 +27,6 @@ jobs:
       # 2. Configura Node 20 (igual que en producción)
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
-        with:
-            version: 11.5.1
 
       - name: Setup Node.js 24.16.0
         uses: actions/setup-node@v4
@@ -71,8 +69,6 @@ jobs:
       
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
-        with: 
-          version: 11.5.1
           
       - name: Setup Node.js 24.16.0
         uses: actions/setup-node@v4
@@ -104,8 +100,6 @@ jobs:
 
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 11.5.1
           
       - name: Auditar dependencias de todo el proyecto
         run: pnpm audit --audit-level=critical    

@@ -2,12 +2,12 @@ import request from 'supertest';
 import express from 'express';
 // Note el casing: auth.Controller para evitar problemas en Windows/Linux
 import { authController } from '../../controllers/auth.Controller';
-import authService from '../../services/auth.service';
+import authService from '../../services/postgreSQL/auth.service';
 import { errorHandler } from '../../utils/errorHandler';
 import AppError from '../../utils/AppError';
 
 // Mockeamos el servicio de auth para no tocar la BD real durante la prueba de la API
-jest.mock('../../services/auth.service', () => ({
+jest.mock('../../services/postgreSQL/auth.service', () => ({
   __esModule: true,
   default: {
     login: jest.fn(),
