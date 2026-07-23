@@ -135,13 +135,16 @@ class AuthService {
             );
 
             return responseBuilder(
-                    "Empresa registrada exitosamente",
+                true,
+                "Empresa registrada exitosamente",
+                {
                     user,
                     accessToken,
                     refreshToken,
                     company,
-                    subscription,
-                )
+                    subscription
+                }
+            );
 
 
         } catch (error) {
@@ -188,13 +191,16 @@ class AuthService {
         const refreshToken = generateRefreshToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
 
         return responseBuilder(
-                "Inicio de sesion exitoso",
+            true,
+            "Inicio de sesion exitoso",
+            {
                 user,
                 accessToken,
                 refreshToken,
                 company,
-                subscription,
-            );
+                subscription
+            }
+        );
     };
 
     // Obtener perfil actual del usuario (para refrescar datos como la suscripción)
@@ -206,12 +212,13 @@ class AuthService {
         const subscription = await subscriptionRepositoryPg.getSubscriptionByCompanyId(user?.companyId || 0);
 
         return responseBuilder(
+            true,
             "Perfil recuperado con éxito",
-            user,
-            null,
-            null,
-            company,
-            subscription,
+            {
+                user,
+                company,
+                subscription
+            }
         );
     }
 
