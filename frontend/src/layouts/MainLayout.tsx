@@ -6,7 +6,7 @@ export default function MainLayout() {
     return (
         <div className="min-h-screen flex flex-col">
             <Nav />
-            <main className="flex-1 bg-[#f5f5f5]">
+            <main className="flex-1 bg-brand-bg">
                 <Outlet />
             </main>
             <Footer />

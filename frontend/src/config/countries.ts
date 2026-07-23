@@ -2,12 +2,12 @@
  * Códigos de país para selección de teléfono
  */
 
-export interface CountryCode {
+export interface ICountryCode {
     label: string;
     value: string;
 }
 
-export const COUNTRY_CODES: CountryCode[] = [
+export const COUNTRY_CODES: ICountryCode[] = [
     { label: "Colombia (+57)", value: "+57" },
     { label: "España (+34)", value: "+34" },
     { label: "EE. UU. (+1)", value: "+1" },

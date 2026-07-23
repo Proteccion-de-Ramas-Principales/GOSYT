@@ -1,25 +1,34 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
+import http from 'http';
 import express, { Application } from 'express';
-import routeAuth from './routes/auth.routes';
-import bodyParser from 'body-parser';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import { connectPostgres } from './config/dbPostgres';
-import dotenv from 'dotenv';
-import fileUpload from 'express-fileupload';
-import { errorHandler } from './middlewares/errorHandler';
+import { errorHandler } from './utils/errorHandler';
+import routerSubscription from './routes/subscription.routes';
+import routerLead from './routes/lead.routes';
+import routeAuth from './routes/auth.routes';
+import routerPayment from './routes/payment.routes';
+import routerUser from './routes/user.routes';
+import routerOrders from './routes/workOrder.routes';
+import routerNotifications from './routes/notification.routes';
+import { seedPlans } from './seeds/plans.seed';
+import { seedDemoData } from './seeds/demo.seed';
+import { initSocketServer } from './sockets/socketServer';
 
 
-dotenv.config();
-// inicializacion de express
+
+// inicializacion de express.
 const app: Application = express();
-app.use(fileUpload({
-    useTempFiles: true,
-    tempFileDir: "./uploads",
-}));
+
+// Servidor HTTP (necesario para que Socket.io comparta el mismo puerto que Express)
+const httpServer = http.createServer(app);
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
-    process.env.FRONTEND_URL?.trim()|| "",     // URL de Vercel en producción
+    process.env.FRONTEND_URL?.trim() || "",     // URL de Vercel en producción
     "http://localhost:5173",             // Desarrollo local con Vite
     "http://localhost:4000",
 ].filter(Boolean) as string[];
@@ -35,42 +44,64 @@ app.use(cors({
     },
     credentials: true,
 }));
-app.use(express.json());
-app.use(bodyParser.json());
 
-// rutas de admin y inicios de sesion usuarios 
+//Ruta de payment (El webhook usa su propio raw parser internamente)
+app.use('/gosyt', routerPayment);
+
+// Middleware para parsear JSON (Importante: después del webhook para no interferir con el raw body)
+app.use(express.json());
+
+//Rutas de Leads
+app.use('/gosyt/leads', routerLead);
+
+//Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);
 
-// middleware de error
+//Rutas de suscripcion
+app.use('/gosyt', routerSubscription);
+
+//Rutas de usuarios
+app.use('/gosyt/users', routerUser);
+
+//Rutas de órdenes de trabajo
+app.use('/gosyt/orders', routerOrders);
+
+//Rutas de notificaciones
+app.use('/gosyt/notifications', routerNotifications);
+
+//Middleware de error
 app.use(errorHandler)
 
-// puerto
+//Puerto
 const PORT = parseInt(process.env.PORT || '4000', 10);
 
-// funcion para iniciar postgres
+//Funcion para iniciar postgres
 const startPostgres = async () => {
     try {
         await connectPostgres();
+        await seedPlans();
+        await seedDemoData();
     } catch (error) {
         console.error('⚠️ PostgreSQL no disponible:', error);
         // No crashear — el servidor sigue funcionando sin PG por ahora
     }
-}    
+}
 
 startPostgres();
 
-// funcion para iniciar el servidor
-app.listen(PORT, "0.0.0.0", () => {
+// Inicializar WebSockets (debe ir antes de httpServer.listen)
+initSocketServer(httpServer);
 
-    
+// Iniciar servidor (HTTP + WebSocket en el mismo puerto)
+httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`✅ Server is running on port ${PORT}`);
-
+    console.log(`🔌 WebSocket server ready on ws://0.0.0.0:${PORT}`);
 }).on("error", (err) => {
     console.error('❌ Error starting server:', err);
     process.exit(1);
 })
 
-// funcion para cerrar la base de datos
+//Funcion para cerrar la base de datos
 process.on("SIGINT", async () => {
     try {
         await dbClient.cerrandoBD();

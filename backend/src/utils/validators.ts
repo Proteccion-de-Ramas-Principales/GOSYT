@@ -1,12 +1,13 @@
 import dotenv from "dotenv";
 import Jwt  from "jsonwebtoken";
 import { BadRequest } from "./httpError";
-import { uploadImage } from "../services/cloudinay";
+import { uploadImageFromBuffer } from "../services/postgreSQL/cloudinay.service";
 
 
 dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET || "";
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
 
 
 // validar campos requeridos
@@ -54,18 +55,51 @@ export const validatePasswordDemo = (password: string): boolean => {
 }
 
 
-// Generar token JWT
-export const generateToken = (id: string, role: string, companyId: string): string => {
+// Generar Access Token JWT (1 hora de duración)
+export const generateAccessToken = (id: string, role: string, companyId: string): string => {
 
-    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "1d"}); 
+    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "1h"}); 
 
 }
 
-// validar rol
-export const isRoleValid = (role: string): boolean => {
-    const validRoles = ["owner", "jefe", "tecnico"];
+// Generar Refresh Token JWT (7 días de duración)
+export const generateRefreshToken = (id: string, role: string, companyId: string): string => {
+
+    return Jwt.sign({id, role, companyId}, JWT_REFRESH_SECRET as string, { expiresIn: "7d"}); 
+
+}
+
+// validar rol para jefe y tecnico 
+export const isRoleJefeOrTecnico = (role: string): boolean => {
+    const validRoles = ["jefe", "tecnico"];
     return validRoles.includes(role.toLowerCase()); 
 }
+
+// validar solo rol owner y jefe 
+export const isRoleJefeOrOwner = (role: string): boolean => {
+    const validRoles = ["owner", "jefe"];
+    return validRoles.includes(role.toLowerCase());
+}
+
+
+// validar solo rol owner 
+export const isRoleOwner = (role: string): boolean => {
+    const validRoles = ["owner"];
+    return validRoles.includes(role.toLowerCase());
+}
+
+// validar solo rol tecnico
+export const isRoleTecnico = (role: string): boolean => {
+    const validRoles = ["tecnico"];
+    return validRoles.includes(role.toLowerCase());
+}
+
+// validar solo rol jefe
+export const isRoleJefe = (role: string): boolean => {
+    const validRoles = ["jefe"];
+    return validRoles.includes(role.toLowerCase());
+}
+
 
 
 const validExtensions = ["jpg", "jpeg", "png", "gif", "webp"];
@@ -75,23 +109,23 @@ export const isValidFileExtension = (fileName: string): boolean => {
     return validExtensions.includes(ex || "");
 }
 
-export const sendFileToCloudinary = async (files: any | undefined) => {
+export const sendFileToCloudinary = async (file: Express.Multer.File | undefined) => {
 
-    if (!files || !files.avatar) return null;
+    if (!file ) return null;
 
     try {
         // si hay archivos y es un array toma el primer archivo
-        const fileImage = Array.isArray(files.avatar) ? files.avatar : [files.avatar];
-        const file = fileImage[0];
+        const fileImage = file;
 
         // validar extension de la imagen
-        if (!isValidFileExtension(file.name)) throw BadRequest("Extension de archivo no valida");
-        const filePath = file.tempFilePath || file.path;
+        if (!isValidFileExtension(fileImage.originalname)) throw BadRequest("Extension de archivo no valida");
 
-        if(!filePath) throw BadRequest("No se encontro el archivo");
+        if(!fileImage.buffer) throw BadRequest("No se encontro el archivo en memoria");
 
-        const result = await uploadImage(filePath);
+        //console.log("🚀 ~ sendFileToCloudinary ~ fileImage.buffer:", fileImage.buffer); 
 
+        const result = await uploadImageFromBuffer(fileImage.buffer);
+        //console.log(" result", result);
         return { secure_url: result.secure_url, public_id: result.public_id };
         
     } catch (error) {
@@ -101,6 +135,8 @@ export const sendFileToCloudinary = async (files: any | undefined) => {
     }
 }
 
-
-
-
+// Validar si el rol es válido (usado en tests)
+export const isRoleValid = (role: string): boolean => {
+    const validRoles = ["owner", "jefe", "tecnico"];
+    return validRoles.includes(role.toLowerCase());
+};

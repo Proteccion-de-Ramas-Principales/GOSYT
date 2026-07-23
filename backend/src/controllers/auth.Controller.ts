@@ -1,24 +1,18 @@
 
 // Reglas:
-
 // Solo se registra un administrador la primera vez.
-
 // Cuando se crea un administrador, también se crea una nueva empresa.
-
 // Los demás usuarios (jefe, técnico) serán creados desde el panel del admin.
-
 // Cada usuario pertenece a una sola empresa (company).
 
-
 import { Request, Response, NextFunction } from "express";
-import authServices from "../services/auth.services";
+import authServices from "../services/postgreSQL/auth.service";
 
 
 // Controlador de registro y login
 class AuthController {
-    
-    // Registro de administrador
-    async registerOwnerAndCompany( req: Request, res: Response, next: NextFunction){
+    // Registro de administrador y empresa
+    async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
 
             const result = await authServices.registerOwnerAndCompany(req.body);
@@ -28,29 +22,45 @@ class AuthController {
 
         } catch (error: any) {
 
-            next(error);           
+            next(error);
         }
     };
-    
     // Login de todos los usuarios
-    async login(req: Request, res: Response, next: NextFunction ){
+    async login(req: Request, res: Response, next: NextFunction) {
         try {
 
-            const {email, password} = req.body;
+            const { email, password } = req.body;
 
-            const result = await authServices.login(email, password);
+            const result = await authServices.login({ email, password });
 
-             // devuelve el mensaje más los campos de resultado del servicio
+            // devuelve el mensaje más los campos de resultado del servicio
             res.status(200).json(result);
 
         } catch (error: any) {
 
             next(error);
-            
+
         }
     };
-
-    
+    // Obtener perfil actual
+    async getMe(req: Request, res: Response, next: NextFunction) {
+        try {
+            const userId = (req as any).user.id;
+            const result = await authServices.getMe(userId);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+    // Refrescar token
+    async refresh(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { refreshToken } = req.body;
+            const result = await authServices.refreshToken(refreshToken);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
 };
-
 export const authController = new AuthController();

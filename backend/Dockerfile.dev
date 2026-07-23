@@ -1,5 +1,8 @@
 # Usa una imagen base oficial de Node (ligera)
-FROM node:20-alpine
+FROM node:24-alpine
+
+# Instalar pnpm como herramienta global
+RUN npm install -g pnpm
 
 # Instalar dependencias del sistema necesarias
 RUN apk add --no-cache python3 make g++
@@ -7,20 +10,24 @@ RUN apk add --no-cache python3 make g++
 # Crear y usar el directorio de trabajo dentro del contenedor
 WORKDIR /app
 
-# Copiar package.json
-COPY package.json ./
+# Copiamos la configuración del workspace de la raíz
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+
+# Copiamos los archivos del backend en su subcarpeta
+COPY backend/package*.json ./backend/
 
 # Instalar dependencias globales
 RUN npm install -g nodemon ts-node typescript
-
-# Copiar el resto del código fuente
-COPY . .
-
 # Instalar dependencias del proyecto (si no existen)
-RUN if [ ! -d "node_modules" ]; then npm install; fi
+RUN pnpm install --frozen-lockfile
 
+# Copiamos el código fuente en su respectiva subcarpeta
+COPY backend/ ./backend/
+
+# Nos movemos a la subcarpeta del backend para ejecutar comandos
+WORKDIR /app/backend
 # Exponer puerto
 EXPOSE 4000
 
 # Comando para desarrollo
-CMD ["npm", "run", "dev"]
+CMD ["pnpm", "run", "dev"]

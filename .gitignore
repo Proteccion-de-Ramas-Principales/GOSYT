@@ -1,6 +1,8 @@
 # ─── Dependencias ───
 node_modules/
 .npm
+.pnpm-store/
+**/.pnpm-store/
 
 # ─── Builds ───
 dist/
@@ -18,6 +20,10 @@ uploads/tmp-*
 *.tmp
 *.log
 npm-debug.log*
+jest_output.txt
+test-results.json
+coverage/
+**/coverage/
 
 # ─── Sistema operativo ───
 .DS_Store
@@ -35,3 +41,30 @@ docker-data/
 postgres_data/
 mongo_data/
 data/
+
+sonar-project.properties
+sonar-scan.ps1
+git-pre-push.ps1
+powershell.exe
+.angular/cache
+scratch_list_issues.js
+
+# ─── Documentacion interna y temporal ───
+DOCS_EVIDENCIA_SENA.md
+Docker_GOSYT_Guía.md
+ESTRATEGIA_IMPLEMENTACION.md
+EVIDENCIA_SENA_RELACIONAL.md
+IMPLEMENTACION_SAAS.md
+ROADMAP_IMPLEMENTACION.md
+SETUP_COMPLETED.md
+estrutura,txt
+requeriments.md
+
+# ─── Scripts temporales ───
+backend/dockertextguia.txt
+backend/test-excel.ts
+frontend/final-fixes.cjs
+frontend/fix-anomalies.cjs
+frontend/fix-relative-imports.cjs
+frontend/refactor-fda.cjs
+
