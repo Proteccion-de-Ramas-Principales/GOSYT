@@ -80,11 +80,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return () => window.removeEventListener('auth-logout', handleForcedLogout);
   }, []);
 
-  // obtener todos los empleados de la empresa
-  useEffect(() => {
-    const isOwnerOrJefe =
-      company?.id && (user?.role === "owner" || user?.role === "jefe");
-    if (!isOwnerOrJefe) return;
 
   // Borrar del localstorage y cerrar sesion
   const logout = () => {
