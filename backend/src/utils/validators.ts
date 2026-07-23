@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import Jwt  from "jsonwebtoken";
 import { BadRequest } from "./httpError";
-import { uploadImageFromBuffer } from "../services/cloudinay.service";
+import { uploadImageFromBuffer } from "../services/postgreSQL/cloudinay.service";
 
 
 dotenv.config();
@@ -126,7 +126,6 @@ export const sendFileToCloudinary = async (file: Express.Multer.File | undefined
 
         const result = await uploadImageFromBuffer(fileImage.buffer);
         //console.log(" result", result);
-
         return { secure_url: result.secure_url, public_id: result.public_id };
         
     } catch (error) {
@@ -135,3 +134,9 @@ export const sendFileToCloudinary = async (file: Express.Multer.File | undefined
         
     }
 }
+
+// Validar si el rol es válido (usado en tests)
+export const isRoleValid = (role: string): boolean => {
+    const validRoles = ["owner", "jefe", "tecnico"];
+    return validRoles.includes(role.toLowerCase());
+};

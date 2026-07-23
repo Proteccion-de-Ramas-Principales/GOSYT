@@ -18,11 +18,11 @@ export default function DashboardLayout() {
   const closeSidebar = () => setSidebarOpen(false);
 
   return (
-    <div className="min-h-screen flex flex-col ">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Sidebar: visible en pantallas grandes, en móviles con botón para abrir */}
       <aside
         className={` shadow-md
-                      min-w-[220px] h-full hidden lg:block
+                      min-w-[225px] h-full hidden lg:block
                     ${isSidebarOpen ? "block" : "hidden"}`
         }
       >
@@ -39,30 +39,33 @@ export default function DashboardLayout() {
 
       {/* Overlay cuando está abierto en móvil */}
       {isSidebarOpen && (
-        <div
+        <button
           className="fixed inset-0 bg-black opacity-50 z-5 lg:hidden"
           onClick={closeSidebar}
+          aria-label="Cerrar menú de navegación"
+          title="Cerrar menú"
         />
       )}
 
       {/* Botón flotante para abrir el Sidebar en móvil */}
       {/* Botón flotante manejo de cambio del boton */}
       {
-        isSidebarOpen ? <button
-          className="fixed z-50 w-[60px] font-extrabold top-3 left-4 lg:hidden p-3 rounded-full bg-brand-light text-white shadow-lg cursor-pointer"
+        isSidebarOpen ? 
+        <button
+          className="fixed z-50 w-[30px] font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
           onClick={openSidebar}
           aria-label="Abrir menú de navegación"
           title="Abrir menú"
         >
-          <BsChevronDoubleLeft className="text-2xl font-extrabold ml-[6px]" />
+          <BsChevronDoubleLeft className="text-1xl font-extrabold " />
         </button>
           : <button
-            className="fixed z-50 w-[60px] top-3 left-4 lg:hidden p-3 rounded-full bg-brand-light text-white shadow-lg cursor-pointer"
+            className="fixed z-50 w-[30px] font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
             onClick={openSidebar}
             aria-label="Abrir menú de navegación"
             title="Abrir menú"
           >
-            <BsChevronDoubleRight className="text-2xl ml-[6px]" />
+            <BsChevronDoubleRight className="text-1xl " />
           </button>
       }
 
@@ -70,7 +73,7 @@ export default function DashboardLayout() {
       {/* Área principal: header + contenido outlet */}
       <main className="flex-1">
         <HeaderDashboard />
-        <section className="bg-[#E0E0E0] h-[90vh] overflow-y-scroll">
+        <section className="bg-brand-bg h-[90vh] overflow-y-scroll">
           <Outlet />
         </section>
       </main>

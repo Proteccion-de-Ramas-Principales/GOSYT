@@ -14,7 +14,7 @@ export default function FilteredSearch() {
             id="buscar"
             type="text"
             placeholder="Nombre, cargo, area, etc..."
-            className="w-full text-brand-text sm:flex-1 bg-brand-accent p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            className="w-full text-brand-text sm:flex-1 bg-brand-bg border border-brand-border p-3 rounded-xl focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent transition-all"
         />
     </div>
   )

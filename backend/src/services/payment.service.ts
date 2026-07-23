@@ -35,13 +35,9 @@ interface ISubcription {
 
 const responsesBuilder = (message: string, data: any) => {
     return responseBuilder(
+        true,
         message,
-        null,
-        null,
-        null,
-        null,
-        null,
-        data
+        { webhooks: data }
     );
 }
 

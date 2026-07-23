@@ -36,7 +36,7 @@ export default function EmployeeCard (
     }: EmployeeCardProps) {
 
     return (
-        <div className="bg-white  w-full flex   p-2 rounded-lg">
+        <div className="bg-brand-card border border-brand-border w-full flex p-2 rounded-lg">
             <ImageWithFallback
                 src={avatar || undefined}
                 alt={`${firstName} ${firstLastName}`}
@@ -62,7 +62,7 @@ export default function EmployeeCard (
                     <Button
                         name="Editar"
                         onClick={onEditing}
-                        className='bg-blue-400 p-2 rounded-lg text-white font-bold cursor-pointer hover:bg-blue-500 transition-colors'
+                        className='bg-brand-accent p-2 rounded-lg text-brand-dark font-bold cursor-pointer hover:bg-brand-accent/80 transition-colors'
                     >
                         {isEditing ? "Cancelar" : "Editar"}
 
@@ -70,7 +70,7 @@ export default function EmployeeCard (
                     <Button
                         name='Eliminar'
                         onClick={onDelete}
-                        className='bg-red-400 p-2 rounded-lg text-white font-bold cursor-pointer hover:bg-red-500 transition-colors'
+                        className='bg-red-500 p-2 rounded-lg text-white font-bold cursor-pointer hover:bg-red-600 transition-colors'
                     >
                         Eliminar
 

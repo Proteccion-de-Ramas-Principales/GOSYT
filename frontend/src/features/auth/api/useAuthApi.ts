@@ -98,7 +98,7 @@ export function useAuthApi() {
       "GET",
       null,
       alertMessages,
-      (response: any) => response?.data ?? []
+      (response: any) => response?.data?.user ?? []
     )
 
   }, [executeApiCall])

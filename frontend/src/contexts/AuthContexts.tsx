@@ -55,7 +55,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [notificationCount, setNotificationCount] = useState<number>(0);
   const [notifications, setNotifications] = useState<any[]>([]);
-  const { getAllUsersByCompany, getMe } = useAuthApi();
+  const { getMe } = useAuthApi();
 
   //  UseEffect para obtener token y usuario del localstorage enviado del login.Demo
   useEffect(() => {
@@ -80,32 +80,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return () => window.removeEventListener('auth-logout', handleForcedLogout);
   }, []);
 
-  // obtener todos los empleados de la empresa
-  useEffect(() => {
-    const isOwnerOrJefe =
-      company?.id && (user?.role === "owner" || user?.role === "jefe");
-    if (!isOwnerOrJefe) return;
-
-    const fetchEmployees = async () => {
-      if (!company?.id) return;
-      const data = await getAllUsersByCompany(company.id);
-      if (data) setEmployees(data);
-    };
-
-    // Carga inicial
-    fetchEmployees();
-
-    // Polling cada 60 segundos como fallback robusto
-    const interval = setInterval(() => {
-      if (subscription?.status === "active") {
-        fetchEmployees();
-      }
-    }, 60000 * 20);
-
-    return () => {
-      clearInterval(interval);
-    };
-  }, [company?.id, user?.role]);
 
   // Borrar del localstorage y cerrar sesion
   const logout = () => {
@@ -125,8 +99,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(data.user);
         if (data.company) setCompany(data.company);
         if (data.subscription) setSubscription(data.subscription);
-
-        console.log("refrehs profile", data);
 
         // Actualizar localStorage para que persista el refresco
         const currentData = getAuthData();

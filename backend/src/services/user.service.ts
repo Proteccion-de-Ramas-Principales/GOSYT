@@ -118,7 +118,7 @@ class UserServicePg {
             String(newUser.companyId),
         );
 
-        return responseBuilder("Usuario creado correctamente", newUser, token);
+        return responseBuilder(true, "Usuario creado correctamente", { user: newUser, accessToken: token });
     }
 
     // ── Obtener todos los empleados de una empresa ────────
@@ -185,7 +185,7 @@ class UserServicePg {
             console.warn('⚠️ WebSocket no disponible al emitir employee:updated');
         }
 
-        return responseBuilder("Usuario actualizado exitosamente", updatedUser);
+        return responseBuilder(true, "Usuario actualizado exitosamente", { user: updatedUser });
     }
 
     // ── Eliminar un empleado ──────────────────────────────
@@ -196,7 +196,7 @@ class UserServicePg {
 
         await userRepositoryPg.deleteUser(id);
 
-        return responseBuilder("Usuario eliminado correctamente", { id } as any);
+        return responseBuilder(true, "Usuario eliminado correctamente", { user: { id } as any });
     }
 }
 export const userServicePg = new UserServicePg(); 

@@ -97,7 +97,7 @@ export class BulkUploadService {
 
     const finalUsers: UserPg[] = Array.isArray(createdUsers[0]) ? createdUsers[0] : createdUsers as UserPg[];
 
-    return responseBuilder(message, finalUsers);
+    return responseBuilder(true, message, { user: finalUsers });
 
 
   }

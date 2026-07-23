@@ -1,4 +1,4 @@
-import authServices from '../../services/auth.service';
+import authServices from '../../services/postgreSQL/auth.service';
 import { UserPg } from '../../models/postgreSQL/User.pg';
 import jwt from 'jsonwebtoken';
 import AppError from '../../utils/AppError';
@@ -39,7 +39,7 @@ describe('AuthService - refreshToken', () => {
         (jwt.verify as jest.Mock).mockReturnValue({ id: '1', role: 'owner', companyId: '10' });
         // Mock jwt.sign para devolver un token ficticio
         (jwt.sign as jest.Mock).mockReturnValue('new_mock_access_token');
-        
+
         // Mock UserPg.findByPk para devolver el usuario
         (UserPg.findByPk as jest.Mock).mockResolvedValue({
             id: 1,
@@ -49,8 +49,8 @@ describe('AuthService - refreshToken', () => {
 
         const result = await authServices.refreshToken(mockToken);
 
-        expect(result).toHaveProperty('accessToken');
-        expect(result.accessToken).toBe('new_mock_access_token');
+        expect(result.data).toHaveProperty('accessToken');
+        expect(result.data?.accessToken).toBe('new_mock_access_token');
         expect(jwt.verify).toHaveBeenCalledWith(mockToken, 'test_refresh_secret');
     });
 

@@ -1,5 +1,8 @@
 # Usa una imagen base oficial de Node (ligera)
-FROM node:20-alpine
+FROM node:24-alpine
+
+# Instalar pnpm como herramienta global
+RUN npm install -g pnpm
 
 # Instalar pnpm como herramienta global
 RUN npm install -g pnpm

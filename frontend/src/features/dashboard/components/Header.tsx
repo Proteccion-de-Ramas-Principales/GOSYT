@@ -16,11 +16,11 @@ export default function HeaderDashboard() {
   const handleSubmit = logout;
 
   return (
-    <header className='bg-brand h-[10vh] md:h-[10vh] border-b  p-4 flex items-center justify-end'>
+    <header className='bg-brand-card h-[10vh] md:h-[10vh] border-b border-brand-border p-4 flex items-center justify-end shadow-sm'>
       <nav className=' flex items-center gap-2'>
         {/*Navegacion Notificaciones */}
         <Menu menuButton={
-          <MenuButton className="relative cursor-pointer p-2 rounded-lg  hover:bg-brand-secondary transition-colors text-white font-extrabold">
+          <MenuButton className="relative cursor-pointer p-2 rounded-lg hover:bg-brand-bg transition-colors text-brand-text font-extrabold">
             <RiNotification3Line />
             {notificationCount > 0 && (
               <span className='absolute -top-0.5 right-0 bg-brand-error text-white py-0.5 px-[5px] box-content rounded-full text-[10px] font-bold animate-pulse'>
@@ -60,11 +60,12 @@ export default function HeaderDashboard() {
                 >
                   <img
                     src={n.fromAvatar || "/avatarsinperfil.jpg"}
+                    alt={n.title || ""}
                     className="w-10 h-10 object-cover rounded-full border border-brand-secondary/30"
                   />
                   <div className="text-xs flex flex-col flex-1">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className='font-bold text-white'>{n.title}</span>{" "}
+                      <span className='font-bold text-brand-text'>{n.title}</span>{" "}
                       <span className="text-[9px] opacity-60">
                         {new Date(n.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
@@ -81,7 +82,7 @@ export default function HeaderDashboard() {
 
         {/*Navegacion Perfil */}
         <Menu menuButton={
-          <MenuButton className="  text-white  font-bold flex items-center gap-x-3 cursor-pointer hover:bg-brand-secondary p-2 rounded-lg transition-colors">
+          <MenuButton className="text-brand-text font-bold flex items-center gap-x-3 cursor-pointer hover:bg-brand-bg p-2 rounded-lg transition-colors">
             <ImageWithFallback
               src={user?.avatar}
               alt={user?.firstName}

@@ -3,7 +3,7 @@ import { responseBuilder } from '../utils/responseBuilder';
 import { workOrderRepository } from '../repositories/postgreSQL/workOrder.repository.pg';
 import { validateRequiredFields } from '../utils/validators';
 import { getIO } from '../sockets/socketServer';
-import { WorkOrderPg } from '../models/postgreSQL/WorkOrder.pg';
+
 import { companyRepositoryPg } from '../repositories/postgreSQL/company.repository.pg';
 
 
@@ -21,17 +21,6 @@ import { companyRepositoryPg } from '../repositories/postgreSQL/company.reposito
 // Estados válidos para el ciclo de vida de una orden
 const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'asignada', 'reabierta', 'completada', 'cancelada'];
 
-//Funcion para construir respuestas de ordenes
-const responsesBuilder = ( message: string, order: WorkOrderPg | WorkOrderPg[] | null) => {
-    return responseBuilder(
-        message,
-        null,
-        null,
-        null,
-        null,
-        order,
-    );
-}
 
 //Clase para manejar la logica de negocio de las ordenes
 class WorkOrderService {
@@ -72,7 +61,13 @@ class WorkOrderService {
         }
 
         //6: Retornar orden creada
-        return responsesBuilder("Orden creada Exitosamente", order);
+        return responseBuilder(
+            true,
+            "Orden creada Exitosamente", 
+            {
+                workOrder: order
+            }
+        );
     }
 
     // ── Listar órdenes de la empresa ──────────────────────
@@ -87,8 +82,8 @@ class WorkOrderService {
         
         //3: Retornar ordenes
         return orders.length > 0 
-        ? responsesBuilder("Ordenes encontradas", orders) 
-        : responsesBuilder("No se encontraron ordenes", []);
+        ? responseBuilder(true, "Ordenes encontradas", { workOrder: orders }) 
+        : responseBuilder(true, "No se encontraron ordenes", { workOrder: [] });
     }
 
     // ── Ver solo las órdenes del técnico autenticado ──────
@@ -103,8 +98,8 @@ class WorkOrderService {
         
         //3: Retornar ordenes
         return orders.length > 0 
-        ? responsesBuilder("Ordenes encontradas", orders)
-        : responsesBuilder("No se encontraron ordenes", []);
+        ? responseBuilder(true, "Ordenes encontradas", { workOrder: orders })
+        : responseBuilder(true, "No se encontraron ordenes", { workOrder: [] });
     }
 
     // ── Asignar técnicos (Múltiples) ───────────────────────
@@ -134,7 +129,7 @@ class WorkOrderService {
         }
 
         // 4: Retornar con responseBuilder
-        return responsesBuilder("Orden actualizada exitosamente", updated);
+        return responseBuilder(true, "Orden actualizada exitosamente", { workOrder: updated });
     } 
 
     // ── Cambiar estado ────────────────────────────────────
@@ -160,7 +155,7 @@ class WorkOrderService {
         }
 
         // 5: Retornar con responseBuilder
-        return responsesBuilder("Orden actualizada exitosamente", updated);
+        return responseBuilder(true, "Orden actualizada exitosamente", { workOrder: updated });
     }
 
     // ── Eliminar orden ────────────────────────────────────
@@ -173,7 +168,7 @@ class WorkOrderService {
         const orderDeleted = await workOrderRepository.delete(orderId, companyId);
         if(!orderDeleted) throw NotFound("No se encontro la orden");
 
-        return responseBuilder("Orden eliminada exitosamente");
+        return responseBuilder(true, "Orden eliminada exitosamente");
     }
 } 
 

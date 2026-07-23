@@ -31,3 +31,4 @@ export const checkSubscription = async (req: Request, _res: Response, next: Next
         return next(error);
     }
 }
+export default checkSubscription;

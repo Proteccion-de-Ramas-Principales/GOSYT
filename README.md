@@ -242,23 +242,20 @@ Este es un proyecto de aprendizaje. Las sugerencias y mejoras son bienvenidas.
 
 ## 📝 Roadmap
 
-### Prioridad Alta
-
-- [ ] Implementar testing (Jest + Supertest)
-- [ ] Agregar validación con Zod
-- [ ] Mejorar manejo de errores en frontend
-
-### Prioridad Media
-
-- [ ] Documentación de API con Swagger
-- [ ] Logging con Winston
-- [ ] Monitoring con Sentry
-
-### Prioridad Baja
-
-- [ ] Caching con Redis
-- [ ] CI/CD con GitHub Actions
-- [ ] Analytics de uso
+- ✅ **Fase 1:** Setup + TypeScript + Docker
+- ✅ **Fase 2:** Autenticación + JWT + Roles
+- ✅ **Fase 3:** Suscripciones + Demo 20 días
+- ✅ **Fase 4:** Stripe + Webhooks + Panel de pago
+- ✅ **Fase 5:** CRUD Usuarios + Bulk Upload
+- 🔄 **Fase 6:** Órdenes de Trabajo + Chat (En progreso)
+- ⏳ **Fase 6B:** Notificaciones In-App y WhatsApp
+- ⏳ **Fase 6C:** Solicitud de Materiales e Inventario
+- ⏳ **Fase 3b:** Avisos de Suscripción y correos
+- ⏳ **Fase 5b:** Bulk Upsert (Mejora carga masiva)
+- ⏳ **Fase 7:** IA y Analítica
+- ⏳ **Fase 8:** Gamificación
+- ⏳ **Fase 9:** DevOps, Tests E2E, CI/CD y Escalabilidad
+- ⏳ **Fase 4b:** Métodos de pago adicionales
 
 ## 📄 Licencia
 

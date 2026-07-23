@@ -23,6 +23,14 @@ class dbClient {
                 serverSelectionTimeoutMS: 5000,
                 socketTimeoutMS: 45000,
             });
+
+            // Limpiar automáticamente el índice TTL viejo (createdAt_1) en MongoDB Atlas
+            try {
+                await mongoose.connection.collection('leads').dropIndex('createdAt_1');
+                console.log('🧹 Índice TTL (createdAt_1) eliminado con éxito de MongoDB Atlas.');
+            } catch (e) {
+                // Si el índice ya fue eliminado, se ignora silenciosamente el error
+            }
         
         } catch (error) {
             console.error(' ❌ Error a la conexion base de Datos', error)

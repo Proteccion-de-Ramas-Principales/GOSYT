@@ -4,26 +4,70 @@ import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg"
 import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
 
 
-export const responseBuilder = (
+interface IResponseWebhooks{
+    url?: string,
+    status?: string,
+    companyId?: number,
+    planId?: number,
+    days?: number,
+    paidAt?: string,
+}
+
+export interface INotificationResponse{
+    title?: string,
     message?: string,
-    user?: UserPg | UserPg[] | null,
-    accessToken?: string | null,
-    refreshToken?: string | null,
-    company?: CompanyPg | null,
-    subscription?: SubscriptionPg | null,
-    workOrder?: WorkOrderPg | WorkOrderPg[] | null,
-    data?: any | any[] | null,
+    type?: string,
+    link?: string,
+}
+
+
+export interface IMarkedNotificationResponse {
+    notificationId?: number | number[] | null,
+}
+
+interface IresponseLead {
+    nombre?: string,
+    correo?: string,
+    codigoPais?: string,
+    celular?: string,
+    empresa?: string,
+}
+
+
+export const responseBuilder = (
+    success: boolean,
+    message: string,
+    data?: {
+        user?: UserPg | UserPg[] | null,
+        accessToken?: string | null,
+        refreshToken?: string | null,
+        company?: CompanyPg | null,
+        subscription?: SubscriptionPg | null,
+        workOrder?: WorkOrderPg | WorkOrderPg[] | null,
+        webhooks?: IResponseWebhooks | IResponseWebhooks[] | null,
+        lead?: IresponseLead | IresponseLead[] | null,
+        notification?: INotificationResponse | INotificationResponse[] | null,
+        notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
+    } | null,
+    // user?: UserPg | UserPg[] | null,
+    // accessToken?: string | null,
+    // refreshToken?: string | null,
+    // company?: CompanyPg | null,
+    // subscription?: SubscriptionPg | null,
+    // workOrder?: WorkOrderPg | WorkOrderPg[] | null,
+    // data?: any | any[] | null,
 
 ) => {
 
     return {
+        success,
         message,
-        user,
-        accessToken,
-        refreshToken,
-        company,
-        subscription,
-        workOrder,
+        // user,
+        // accessToken,
+        // refreshToken,
+        // company,
+        // subscription,
+        // workOrder,
         data,
     }
 

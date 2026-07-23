@@ -1,4 +1,5 @@
-
+import { IApiResponse } from "@/types/apiResponse";
+import { getAuthData } from "@/utils/auth-storage";
 export interface RequestOptions {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     headers?: Record<string, string>;
@@ -6,20 +7,16 @@ export interface RequestOptions {
     onSuccessMessage?: (data: any) => string;
 };
 
-export interface PeticionResponse<T = any> {
-    ok: boolean,
-    data: T,
-    message: string,
-};
+
 
 // Variables para manejar el refresco de tokens de forma robusta
 let isRefreshing = false;
 let failedQueue: any[] = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: any, accessToken: string | null = null) => {
     failedQueue.forEach((prom) => {
         if (error) prom.reject(error);
-        else prom.resolve(token);
+        else prom.resolve(accessToken);
     });
     failedQueue = [];
 };
@@ -31,22 +28,23 @@ export async function request<T = any>(
     enpoint: string,
     payload: any = null,
     options: RequestOptions
-): Promise<PeticionResponse<T>> {
+): Promise<IApiResponse<T>> {
 
     const {
         method = 'GET',
         headers = {},
         onErrorMessage,
-        onSuccessMessage,
     } = options;
 
     const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL;
     const url = `${API_URL}/gosyt/${enpoint}`;
     
     // Obtenemos el token actual del localStorage
-    const getAccessToken = () => localStorage.getItem("token");
 
-    const isFormData = payload instanceof FormData;
+    const getAccessToken = () => getAuthData()?.accessToken || null;
+    const getRefreshToken = () => getAuthData()?.refreshToken || null;
+
+    const isFormData = payload instanceof FormData; 
     const headersObj: Record<string, string> = { ...headers };
     
     if (!isFormData) headersObj['Content-Type'] = 'application/json';
@@ -87,7 +85,7 @@ export async function request<T = any>(
             }
 
             isRefreshing = true;
-            const refreshToken = localStorage.getItem("refreshToken");
+            const refreshToken = getRefreshToken();
 
             if (!refreshToken) {
                 isRefreshing = false;
@@ -110,7 +108,7 @@ export async function request<T = any>(
                 const newAccessToken = refreshData.accessToken;
 
                 // Guardar el nuevo token
-                localStorage.setItem("token", newAccessToken);
+                localStorage.setItem("accessToken", newAccessToken);
                 
                 // Procesar la cola con el nuevo token
                 processQueue(null, newAccessToken);
@@ -123,7 +121,7 @@ export async function request<T = any>(
             } catch (refreshError) {
                 processQueue(refreshError, null);
                 isRefreshing = false;
-                localStorage.removeItem("token");
+                localStorage.removeItem("accessToken");
                 localStorage.removeItem("refreshToken");
                 window.dispatchEvent(new CustomEvent('auth-logout'));
                 throw new Error("Sesión expirada");
@@ -144,8 +142,7 @@ export async function request<T = any>(
             throw new Error(errorText);
         }
 
-        const successMessage = onSuccessMessage?.(data) ?? "Operacion exitosa";
-        return { ok: true, data, message: successMessage };
+        return data;
 
     } catch (error: any) {
         // Si el error ya fue manejado (como lanzar "Sesión expirada"), lo re-lanzamos
@@ -153,4 +150,3 @@ export async function request<T = any>(
     }
 }
 
-export { request as peticionAuth };

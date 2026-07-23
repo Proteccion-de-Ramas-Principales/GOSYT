@@ -1,7 +1,7 @@
 
 import { Request, Response, NextFunction } from "express";
-import { userServicePg } from "../services/user.service";
-import bulkUploadService from "../services/bulkUpload.service";
+import { userServicePg } from "../services/postgreSQL/user.service";
+import bulkUploadService from "../services/postgreSQL/bulkUpload.service";
 import { BadRequest } from "../utils/httpError";
 
 // Controlador de usuarios
@@ -11,9 +11,9 @@ class UserController {
 
         try {
 
-            const data = req?.body;
-            const companyId = Number((req as any).user?.companyId);
-            const file = req?.files;
+            const data = req.body;
+            const companyId = Number((req as any).user.companyId);
+            const file = req.files;
 
             const result = await userServicePg.createEmployee(data, companyId, file);
             res.status(201).json(result);
@@ -25,15 +25,15 @@ class UserController {
     // Crear empleados masivamente
     async createBulkUsers(req: Request, res: Response, next: NextFunction) {
         try {
-            if(!req?.file || !req?.file?.buffer) return next( BadRequest("Archivo no encontrado")); 
+            if (!req.file || !req.file.buffer) return next(BadRequest("Archivo no encontrado"));
 
             // req.file es un objeto de multer que contiene el archivo excel
-            const fileBuffer: Buffer = req?.file?.buffer;
+            const fileBuffer: Buffer = req.file.buffer;
             const companyId = Number((req as any).user.companyId);
 
             const result = await bulkUploadService.processExcelFile(fileBuffer, companyId);
             res.status(201).json(result);
-        
+
         } catch (error) {
             next(error);
         }
@@ -41,9 +41,9 @@ class UserController {
     // Actualizar usuario - PUT /update-user/:id
     async updateUser(req: Request, res: Response, next: NextFunction) {
         try {
-            const id = Number(req?.params?.id);
-            const data = req?.body;
-            const file = req?.file;
+            const id = Number(req.params.id);
+            const data = req.body;
+            const file = req.file;
             const currentUser = (req as any).user;
 
             const result = await userServicePg.updateEmployee(id, data, file, currentUser);
