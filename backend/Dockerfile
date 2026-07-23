@@ -22,7 +22,7 @@ COPY . .
 RUN pnpm --filter gosyt-backend run build
 
 #2 estapa 2 : ejecutar el servidor compilado
-FROM node:20-alpine AS production
+FROM node:24-alpine AS production
 
 # Intalar pnpm como herramienta global
 RUN npm install -g pnpm
