@@ -1,5 +1,5 @@
 
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 export interface ISendMail{
     correoDestino: string;
@@ -21,23 +21,13 @@ export interface ILeadData{
 }
 
 
+const resend = new Resend(process.env.API_KEY_RESEND);
+const EMAIL_FROM = 'GOSYT <onboarding@resend.dev>';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'tu_correo_de_resend@gmail.com';
+
+
 class EmailService{
-    private transporter;
-
-    constructor(){
-        //Configuracion del transportador de Nodemailer
-        this.transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-            port: Number(process.env.SMTP_PORT) || 587,
-            secure: process.env.SMTP_SECURE === 'true', //true 465, false 587
-            auth: {
-                user: process.env.SMTP_USER || '',
-                pass: process.env.SMTP_PASS || '',
-                
-            },
-        });
-    }
-
+    
     //Metodo para enviar correo electronico
     async sendMail(
         {
@@ -46,19 +36,25 @@ class EmailService{
             html
         } : ISendMail
     ): Promise<boolean> {
-        const mailOptions = {
-            from: `"GOSYT" <${process.env.SMTP_USER}>`,
-            to: correoDestino,
-            subject: `${asunto}`,
-            html: html
-        }
+
         try {
-            await this.transporter.sendMail(mailOptions);
-            console.log('Correo enviado exitosamente a: ', correoDestino);
+            const { data, error } = await resend.emails.send({
+                from: `${EMAIL_FROM}`,
+                to: correoDestino,
+                subject: asunto,
+                html: html,
+            });
+
+            if(error){
+                console.log('❌ Error devuelto por Resend:', error);
+                return false;
+            }
+
+            console.log(`✅ Correo enviado exitosamente a: ${correoDestino} ID: ${data?.id}`);
             return true
 
         } catch (error) {
-            console.error('❌ Error fatal en Nodemailer:', error);
+            console.error('❌ Error fatal al conectar con Resend:', error);
             return false;
         }
     }
@@ -123,9 +119,9 @@ class EmailService{
 
             const result = await this.sendMail(
                 {
-                    correoDestino,
-                    asunto,
-                    html,
+                    correoDestino: correoDestino,
+                    asunto: asunto,
+                    html: html,
                 }
             );
             console.log("resultado", result);
@@ -220,11 +216,11 @@ class EmailService{
         try {
             const result = await this.sendMail(
                 {
-                    correoDestino: process.env.ADMIN_EMAIL || '',
+                    correoDestino: ADMIN_EMAIL,
                     asunto: asunto,
                     html: html
                 }
-            );
+            ); 
 
             if (!result) throw new Error('No se pudo enviar notificación de nuevo lead'); 
 
