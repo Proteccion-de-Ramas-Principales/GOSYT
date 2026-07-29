@@ -1,4 +1,9 @@
 
+import dns from 'dns';
+try {
+    dns.setDefaultResultOrder('ipv4first');
+} catch (e) {}
+
 import { Resend } from "resend";
 
 export interface ISendMail {
