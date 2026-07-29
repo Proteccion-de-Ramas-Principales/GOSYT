@@ -11,6 +11,3 @@ uploads/
 **/coverage/
 jest_output.txt
 test-results.json
-.scratch_test_domain.ts
-.scratch_test_single.ts
-

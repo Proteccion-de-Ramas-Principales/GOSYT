@@ -1,7 +1,7 @@
 
 import { Resend } from "resend";
 
-export interface ISendMail{
+export interface ISendMail {
     correoDestino: string;
     asunto: string;
     html: string;
@@ -10,9 +10,9 @@ export interface ISendMail{
 export interface ISendVerificationCode {
     correoDestino: string;
     codigo?: string;
-} 
+}
 
-export interface ILeadData{
+export interface ILeadData {
     nombre: string;
     correo: string;
     codigoPais: string;
@@ -20,15 +20,15 @@ export interface ILeadData{
     empresa: string;
 }
 
-class EmailService{
-    
+class EmailService {
+
     //Metodo para enviar correo electronico
     async sendMail(
         {
-            correoDestino, 
-            asunto,  
+            correoDestino,
+            asunto,
             html
-        } : ISendMail
+        }: ISendMail
     ): Promise<boolean> {
 
         const email_from = process.env.EMAIL_FROM || 'GOSYT <gosyt-account@gosyt.co>';
@@ -48,7 +48,7 @@ class EmailService{
                 html: html,
             });
 
-            if(error){
+            if (error) {
                 console.log('❌ Error devuelto por Resend:', error);
                 return false;
             }
@@ -62,12 +62,12 @@ class EmailService{
         }
     }
 
-   async sendVerificationCode(
+    async sendVerificationCode(
         {
-            correoDestino, 
+            correoDestino,
             codigo
         }: ISendVerificationCode
-    ): Promise<boolean>{
+    ): Promise<boolean> {
 
         console.log("correo destino", correoDestino, codigo)
 
@@ -129,7 +129,7 @@ class EmailService{
             );
             console.log("resultado", result);
 
-            if(!result) throw new Error('No se pudo enviar correo de verificacion');
+            if (!result) throw new Error('No se pudo enviar correo de verificacion');
 
             return true;
         } catch (error) {
@@ -137,16 +137,16 @@ class EmailService{
             throw error;
         }
 
-   }
+    }
 
     //Notificar al adminitrador de un nuevo lead verificado
     async notifyNewLeadVerified(
         {
-            nombre, 
-            correo, 
+            nombre,
+            correo,
             codigoPais,
-            celular, 
-            empresa, 
+            celular,
+            empresa,
         }: ILeadData
     ): Promise<boolean> {
 
@@ -226,9 +226,9 @@ class EmailService{
                     asunto: asunto,
                     html: html
                 }
-            ); 
+            );
 
-            if (!result) throw new Error('No se pudo enviar notificación de nuevo lead'); 
+            if (!result) throw new Error('No se pudo enviar notificación de nuevo lead');
 
             return true;
         } catch (error) {

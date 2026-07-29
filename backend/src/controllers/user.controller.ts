@@ -55,7 +55,7 @@ class UserController {
     // Obtener todos los empleados de una empresa - GET /users-company/:companyId
     async getAllUserByCompany(req: Request, res: Response, next: NextFunction) {
         try {
-            const companyId = Number(req?.params?.companyId);
+            const companyId = Number(req.params.companyId);
             const result = await userServicePg.getAllEmployees(companyId);
             res.status(200).json(result);
         } catch (error: any) {
@@ -65,7 +65,7 @@ class UserController {
     // Eliminar usuario (empleado: jefe, tecnico) - DELETE /delete-user/:id
     async deleteUser(req: Request, res: Response, next: NextFunction) {
         try {
-            const id = Number(req?.params?.id);
+            const id = Number(req.params.id);
             const result = await userServicePg.deleteEmployee(id);
             res.status(200).json(result);
         } catch (error: any) {

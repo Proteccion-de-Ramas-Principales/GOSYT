@@ -1,5 +1,6 @@
 #Imagen base de Node
 FROM node:24-alpine AS build
+
 # Instalar pnpm como herramienra global
 RUN npm install -g pnpm
 
@@ -19,7 +20,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 
 # Compilamo el backend (los archivos van a parar a backend/dist)
-RUN pnpm --filter gosyt-backend run build
+RUN pnpm --filter backend run build
 
 #2 estapa 2 : ejecutar el servidor compilado
 FROM node:20-alpine AS production
