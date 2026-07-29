@@ -3,7 +3,7 @@ import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg";
 import { BadRequest, Forbidden} from "../utils/httpError";
 
 //Middleware para verificar si una empresa tiene una suscripcion valida activa.
-export const checkSubscription = async (req: Request, _res: Response, next: NextFunction) => {
+const checkSubscription = async (req: Request, _res: Response, next: NextFunction) => {
 
     try {
 

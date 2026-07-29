@@ -14,7 +14,7 @@ class AuthController {
     // Registro de administrador y empresa
     async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
-            
+
             const result = await authServices.registerOwnerAndCompany(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
@@ -37,7 +37,7 @@ class AuthController {
             res.status(200).json(result);
 
         } catch (error: any) {
- 
+
             next(error);
 
         }

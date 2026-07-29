@@ -101,9 +101,9 @@ docker system prune -a --volumes
 
 ## 🧠 4️⃣ Tips útiles
 
-- Si cambias dependencias:
+- Si cambias dependencias o variables de entorno (.env):
   ```bash
-  docker compose -f docker-compose.dev.yml build backend
+  docker compose -f docker-compose.dev.yml up --build --force-recreate backend
   ```
 
 - Entrar a contenedores:
@@ -121,6 +121,7 @@ docker system prune -a --volumes
 | Acción | Comando |
 |--------|----------|
 | Iniciar desarrollo | `docker compose -f docker-compose.dev.yml up --build` |
+| Reconstruir Backend (Recargar .env) | `docker compose -f docker-compose.dev.yml up --build --force-recreate backend` |
 | Ver logs backend | `docker logs -f backend_dev` |
 | Ver logs frontend | `docker logs -f frontend_dev` |
 | Apagar desarrollo | `docker compose -f docker-compose.dev.yml down` |

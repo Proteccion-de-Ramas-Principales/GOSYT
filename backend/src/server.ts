@@ -1,3 +1,4 @@
+console.log('NODE_OPTIONS is:', process.env.NODE_OPTIONS);
 import dotenv from 'dotenv';
 dotenv.config();
 
