@@ -48,6 +48,7 @@ services:
     environment:
       - NODE_ENV=development
       - CI=true
+      - NODE_OPTIONS=--dns-result-order=ipv4first
     command: pnpm run dev
     depends_on:
       mongo:

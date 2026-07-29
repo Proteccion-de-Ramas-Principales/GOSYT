@@ -58,8 +58,8 @@ class EmailService {
                 return false;
             }
 
-            console.log(`✅ Correo enviado exitosamente a: ${correoDestino} ID: ${data?.id}`);
-            return true
+            console.log(`📧 Correo enviado exitosamente a: ${correoDestino} ID: ${data?.id}`);
+            return true;
 
         } catch (error) {
             console.error('❌ Error fatal al conectar con Resend:', error);
