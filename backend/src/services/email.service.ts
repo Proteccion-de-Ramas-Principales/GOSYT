@@ -54,7 +54,7 @@ class EmailService {
             });
 
             if (error) {
-                console.log('❌ Error devuelto por Resend:', error);
+                console.error('❌ Error devuelto por Resend:', error);
                 return false;
             }
 
