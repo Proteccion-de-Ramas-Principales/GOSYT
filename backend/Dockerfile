@@ -1,5 +1,6 @@
 #Imagen base de Node
 FROM node:24-alpine AS build
+
 # Instalar pnpm como herramienra global
 RUN npm install -g pnpm
 

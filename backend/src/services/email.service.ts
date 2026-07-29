@@ -1,7 +1,12 @@
 
-import nodemailer from "nodemailer";
+import dns from 'dns';
+try {
+    dns.setDefaultResultOrder('ipv4first');
+} catch (e) {}
 
-export interface ISendMail{
+import { Resend } from "resend";
+
+export interface ISendMail {
     correoDestino: string;
     asunto: string;
     html: string;
@@ -10,9 +15,9 @@ export interface ISendMail{
 export interface ISendVerificationCode {
     correoDestino: string;
     codigo?: string;
-} 
+}
 
-export interface ILeadData{
+export interface ILeadData {
     nombre: string;
     correo: string;
     codigoPais: string;
@@ -20,55 +25,54 @@ export interface ILeadData{
     empresa: string;
 }
 
-
-class EmailService{
-    private transporter;
-
-    constructor(){
-        //Configuracion del transportador de Nodemailer
-        this.transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-            port: Number(process.env.SMTP_PORT) || 587,
-            secure: process.env.SMTP_SECURE === 'true', //true 465, false 587
-            auth: {
-                user: process.env.SMTP_USER || '',
-                pass: process.env.SMTP_PASS || '',
-                
-            },
-        });
-    }
+class EmailService {
 
     //Metodo para enviar correo electronico
     async sendMail(
         {
-            correoDestino, 
-            asunto,  
+            correoDestino,
+            asunto,
             html
-        } : ISendMail
+        }: ISendMail
     ): Promise<boolean> {
-        const mailOptions = {
-            from: `"GOSYT" <${process.env.SMTP_USER}>`,
-            to: correoDestino,
-            subject: `${asunto}`,
-            html: html
+
+        const email_from = process.env.EMAIL_FROM || 'GOSYT <gosyt-account@gosyt.co>';
+        const apiKey = process.env.API_KEY_RESEND;
+        if (!apiKey) {
+            console.error('❌ Error: API_KEY_RESEND no está definida en las variables de entorno (.env)');
+            return false;
         }
+
+        const resend = new Resend(apiKey.trim());
+
         try {
-            await this.transporter.sendMail(mailOptions);
-            console.log('Correo enviado exitosamente a: ', correoDestino);
-            return true
+            const { data, error } = await resend.emails.send({
+                from: email_from,
+                to: correoDestino,
+                subject: asunto,
+                html: html,
+            });
+
+            if (error) {
+                console.error('❌ Error devuelto por Resend:', error);
+                return false;
+            }
+
+            console.log(`📧 Correo enviado exitosamente a: ${correoDestino} ID: ${data?.id}`);
+            return true;
 
         } catch (error) {
-            console.error('❌ Error fatal en Nodemailer:', error);
+            console.error('❌ Error fatal al conectar con Resend:', error);
             return false;
         }
     }
 
-   async sendVerificationCode(
+    async sendVerificationCode(
         {
-            correoDestino, 
+            correoDestino,
             codigo
         }: ISendVerificationCode
-    ): Promise<boolean>{
+    ): Promise<boolean> {
 
         console.log("correo destino", correoDestino, codigo)
 
@@ -123,14 +127,14 @@ class EmailService{
 
             const result = await this.sendMail(
                 {
-                    correoDestino,
-                    asunto,
-                    html,
+                    correoDestino: correoDestino,
+                    asunto: asunto,
+                    html: html,
                 }
             );
             console.log("resultado", result);
 
-            if(!result) throw new Error('No se pudo enviar correo de verificacion');
+            if (!result) throw new Error('No se pudo enviar correo de verificacion');
 
             return true;
         } catch (error) {
@@ -138,18 +142,21 @@ class EmailService{
             throw error;
         }
 
-   }
+    }
 
     //Notificar al adminitrador de un nuevo lead verificado
     async notifyNewLeadVerified(
         {
-            nombre, 
-            correo, 
+            nombre,
+            correo,
             codigoPais,
-            celular, 
-            empresa, 
+            celular,
+            empresa,
         }: ILeadData
     ): Promise<boolean> {
+
+        const admin_email = process.env.ADMIN_EMAIL || 'felixstiven12@gmail.com';
+
         const asunto = `Nuevo Lead Verificado - ${nombre}`;
 
         const html = `
@@ -220,13 +227,13 @@ class EmailService{
         try {
             const result = await this.sendMail(
                 {
-                    correoDestino: process.env.ADMIN_EMAIL || '',
+                    correoDestino: admin_email,
                     asunto: asunto,
                     html: html
                 }
             );
 
-            if (!result) throw new Error('No se pudo enviar notificación de nuevo lead'); 
+            if (!result) throw new Error('No se pudo enviar notificación de nuevo lead');
 
             return true;
         } catch (error) {

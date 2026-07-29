@@ -4,4 +4,4 @@ dist
 .gitignore
 README.md
 .vscode
-
+node_modules
