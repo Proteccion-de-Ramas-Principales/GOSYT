@@ -25,6 +25,7 @@ export interface ILeadData {
     empresa: string;
 }
 
+
 class EmailService {
 
     //Metodo para enviar correo electronico

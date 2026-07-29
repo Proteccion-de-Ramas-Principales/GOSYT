@@ -19,14 +19,31 @@ dotenv.config();
 //  TypeScript sin escribir SQL manualmente.
 // ─────────────────────────────────────────────────────────
 
-const sequelize = new Sequelize({
+const sequelize = process.env.DATABASE_URL 
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect: 'postgres',
+      logging: false,
+      pool: {
+        max: 5,
+        min: 0,
+        acquire: 30000,
+        idle: 10000
+      },
+      models: [CompanyPg, UserPg, PlanPg, SubscriptionPg, PaymentPg, WorkOrderPg, EvidencePg, WorkOrderTechnicianPg, NotificationPg]
+    })
+  : new Sequelize({
     dialect: 'postgres',
     host: process.env.POSTGRES_HOST || 'localhost',
     port: Number(process.env.POSTGRES_PORT) || 5432,
     username: process.env.POSTGRES_USER || 'gosyt_user',
     password: process.env.POSTGRES_PASSWORD || 'gosyt_pass',
     database: process.env.POSTGRES_DB || 'gosyt_db',
-    // Registrar modelos explícitamente (Sequelize los asocia con la BD)
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000
+    },
     models: [
         CompanyPg,
         UserPg,
