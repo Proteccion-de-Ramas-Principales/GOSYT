@@ -20,12 +20,6 @@ export interface ILeadData{
     empresa: string;
 }
 
-
-const resend = new Resend(process.env.API_KEY_RESEND);
-const EMAIL_FROM = 'GOSYT <onboarding@resend.dev>';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'tu_correo_de_resend@gmail.com';
-
-
 class EmailService{
     
     //Metodo para enviar correo electronico
@@ -37,9 +31,18 @@ class EmailService{
         } : ISendMail
     ): Promise<boolean> {
 
+        const email_from = process.env.EMAIL_FROM || 'GOSYT <gosyt-account@gosyt.co>';
+        const apiKey = process.env.API_KEY_RESEND;
+        if (!apiKey) {
+            console.error('❌ Error: API_KEY_RESEND no está definida en las variables de entorno (.env)');
+            return false;
+        }
+
+        const resend = new Resend(apiKey.trim());
+
         try {
             const { data, error } = await resend.emails.send({
-                from: `${EMAIL_FROM}`,
+                from: email_from,
                 to: correoDestino,
                 subject: asunto,
                 html: html,
@@ -146,6 +149,9 @@ class EmailService{
             empresa, 
         }: ILeadData
     ): Promise<boolean> {
+
+        const admin_email = process.env.ADMIN_EMAIL || 'felixstiven12@gmail.com';
+
         const asunto = `Nuevo Lead Verificado - ${nombre}`;
 
         const html = `
@@ -216,7 +222,7 @@ class EmailService{
         try {
             const result = await this.sendMail(
                 {
-                    correoDestino: ADMIN_EMAIL,
+                    correoDestino: admin_email,
                     asunto: asunto,
                     html: html
                 }
