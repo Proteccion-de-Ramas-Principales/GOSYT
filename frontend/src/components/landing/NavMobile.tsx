@@ -10,20 +10,20 @@ export interface NavMobileProps {
 export default function NavMobile({ links, isOpen, openModal }: NavMobileProps) {
 
   return (
-    <div className={`${isOpen} ? "block" : "hidden" md:hidden glass rounded-2xl px-5 py-3 mt-2 w-75 ml-2`}>
+    <div className={`${isOpen ? "block" : "hidden"} md:hidden glass rounded-2xl px-5 py-3 mt-2 w-75 ml-2`}>
       <div>
-        <nav className="flex items-center gap-7 text-sm text-muted-foreground">
+        <nav className="flex flex-col items-center gap-2 text-sm text-muted-foreground ">
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="hover:text-[#00A4C4] transition-colors"
+              className="hover:text-[#00A4C4] transition-colors border-b"
             >
               {l.label}
             </a>
           ))}
         </nav>
-        <div className="items-center  gap-1">
+        <div className=" flex  flex-col gap-2 items-center  mt-4">
                     <Button
                       variant="ghost"
                       size="sm"
