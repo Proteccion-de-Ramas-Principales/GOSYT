@@ -4,7 +4,9 @@ import { Button } from "../common/Button";
 import NavMobile from "./NavMobile";
 import { Link } from "react-router-dom";
 import { LeadModal } from "../../features/lead/components/LeadModal";
-const links = [
+import type { NavLink } from "./NavMobile";
+
+const links: NavLink[] = [
   { label: "Producto", href: "#solucion" },
   { label: "IA", href: "#ia" },
   { label: "Dashboard", href: "#dashboard" },
@@ -49,7 +51,7 @@ export function Navbar() {
               <a
                 key={l.href}
                 href={l.href}
-                className="hover:text-[#00A4C4] transition-colors"
+                className="hover:text-brand-accent transition-colors"
               >
                 {l.label}
               </a>
@@ -80,13 +82,12 @@ export function Navbar() {
           </button>
         </div>
         {/* NavMobile */}
-        { 
-            isNavMobileOpen && <NavMobile 
-                                  links={links} 
-                                  isOpen={isNavMobileOpen}
-                                  openModal={openModal}
-                                />
-        }
+        <NavMobile
+          links={links}
+          isOpen={isNavMobileOpen}
+          openModal={openModal}
+          onClose={() => setIsNavMobileOpen(false)}
+        />
       </div>
       <LeadModal isOpen={isDemoModalOpen} onClose={closeModal} />
     </motion.nav>
