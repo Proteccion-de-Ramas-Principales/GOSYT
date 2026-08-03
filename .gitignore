@@ -83,3 +83,5 @@ backend/src/test_*.ts
 backend/src/test_*.js
 
 
+.vercel
+.env*
