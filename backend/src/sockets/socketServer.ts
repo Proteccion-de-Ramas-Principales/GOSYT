@@ -5,13 +5,20 @@ import { Server as SocketIOServer, Socket } from 'socket.io';
 let io: SocketIOServer;
 
 export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
+    console.log('🚀 Inicializando Socket.io...');
+    const corsOrigin = (() => {
+        const origins = ([
+            process.env.FRONTEND_URL?.trim(),
+            "https://gosyt.vercel.app",
+            "http://localhost:5173",
+            "http://localhost:4000",
+        ].filter(Boolean) as string[]);
+        return [ ...new Set(origins.map(o => o.endsWith("/") ? o.slice(0, -1) : o))];
+    })();
+
     io = new SocketIOServer(httpServer, {
         cors: {
-            origin: [
-                process.env.FRONTEND_URL?.trim() || '',
-                'http://localhost:5173',
-                'http://localhost:4000',
-            ].filter(Boolean),
+            origin: corsOrigin,
             credentials: true,
         },
     });
