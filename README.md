@@ -1,272 +1,162 @@
-# GOSYT - Sistema de Gestión Empresarial
+# GOSYT - Sistema de Gestión de Órdenes de Trabajo
 
-Sistema de gestión empresarial con control de acceso basado en roles (RBAC), desarrollado con MERN stack + TypeScript.
+GOSYT es una plataforma web integral diseñada para la **gestión de órdenes de trabajo en operaciones de campo, mantenimiento y construcción**. Facilita la coordinación entre equipos al permitir el seguimiento de tareas, captura de evidencias en tiempo real, pedidos de materiales y fomento del desempeño a través de mecánicas de gamificación. 
 
-## 🚀 Características Principales
-
-- ✅ Autenticación JWT con refresh tokens
-- ✅ Control de acceso basado en roles (RBAC)
-- ✅ Gestión completa de empleados
-- ✅ Dashboard responsivo con diseño mobile-first
-- ✅ Perfil de usuario editable
-- ✅ Carga de imágenes con Cloudinary
-- ✅ Validación de formularios
-- ✅ Notificaciones con SweetAlert2
-- ✅ Docker para desarrollo y producción
-- ✅ Arquitectura escalable y organizada por features
-- ✅ Pagos integrados con Stripe y sistema de suscripciones
-
-## 🛠️ Stack Tecnológico
-
-### Backend
-
-- **Node.js** + **Express**
-- **TypeScript**
-- **MongoDB** + **Mongoose**
-- **JWT** para autenticación
-- **Cloudinary** para gestión de imágenes
-- **Docker** para containerización
-- **PostgreSQL** para gestión de suscripciones
-- **Sequelize** para ORM de PostgreSQL
-- **Stripe** para pagos
-- **Stripe SDK** para procesamiento de pagos
-
-### Frontend
-
-- **React 18** + **TypeScript**
-- **Vite** como bundler
-- **Tailwind CSS** para estilos
-- **Context API** para estado global
-- **SweetAlert2** para notificaciones
-- **Arquitectura basada en features**
-
-## 📁 Estructura del Proyecto
-
-```
-RedConectada/
-├── backend/
-│   ├── src/
-│   │   ├── config/         # Configuración (DB, Cloudinary, etc.)
-│   │   ├── controllers/    # Controladores de rutas
-│   │   ├── middlewares/    # Middleware (auth, errors)
-│   │   ├── models/         # Modelos de Mongoose
-│   │   ├── repositories/   # Patrón Repository
-│   │   ├── routes/         # Rutas de la API
-│   │   ├── services/       # Lógica de negocio
-│   │   └── utils/          # Utilidades
-│   ├── Dockerfile.dev      # Docker para desarrollo
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── components/     # Componentes organizados por feature
-│   │   │   ├── common/     # Componentes reutilizables (Button, etc.)
-│   │   │   ├── dashboard/  # Componentes del dashboard (Sidebar, Header)
-│   │   │   ├── employees/  # Componentes de empleados (EmployeeCard, etc.)
-│   │   │   └── forms/      # Componentes de formularios
-│   │   ├── config/         # Configuraciones (countries, inputs, etc.)
-│   │   ├── contexts/       # Context API (AuthContext)
-│   │   ├── features/       # Features organizadas por dominio
-│   │   │   └── auth/       # Feature de autenticación
-│   │   │       └── pages/  # Páginas de auth (LoginPage)
-│   │   ├── hooks/          # Custom Hooks (useAuthApi, useServices)
-│   │   ├── layouts/        # Layouts (DashboardLayout)
-│   │   ├── pages/          # Páginas principales
-│   │   │   └── dashboard/  # Páginas del dashboard
-│   │   │       ├── EmployeesPage.tsx
-│   │   │       ├── ProfilePage.tsx
-│   │   │       └── DashboardHome.tsx
-│   │   ├── routes/         # Configuración de rutas (PrivateRoute)
-│   │   ├── services/       # Servicios de API
-│   │   │   └── api/        # Servicios organizados (auth.service.ts)
-│   │   ├── types/          # Tipos TypeScript (auth.d.ts, etc.)
-│   │   └── utils/          # Utilidades
-│   │       ├── formatters/ # Formateadores (names, index)
-│   │       └── http/       # Utilidades HTTP (request.ts)
-│   ├── Dockerfile.dev
-│   └── package.json
-├── docs/                   # 📚 Documentación
-│   ├── README.md           # Índice de documentación
-│   ├── evaluacion_proyecto.md
-│   └── guia_permisos_roles.md
-├── docker-compose.dev.yml  # Docker Compose desarrollo
-└── docker-compose.yml      # Docker Compose producción
-```
-
-## 🚦 Inicio Rápido
-
-### Prerrequisitos
-
-- Docker y Docker Compose instalados
-- Node.js 18+ (si ejecutas sin Docker)
-
-### Desarrollo con Docker (Recomendado)
-
-```bash
-# Clonar el repositorio
-git clone <repository-url>
-cd GOSYT
-
-# Iniciar servicios en modo desarrollo
-docker-compose -f docker-compose.dev.yml up
-
-# El backend estará en: http://localhost:4000
-# El frontend estará en: http://localhost:5173
-```
-
-### Desarrollo sin Docker
-
-#### Backend
-
-```bash
-cd backend
-npm install
-cp .env.example .env  # Configurar variables de entorno
-npm run dev
-```
-
-#### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-## 🔐 Roles y Permisos
-
-### Admin
-
-- ✅ Gestión completa de empleados
-- ✅ Visualización de todas las actividades
-- ✅ Gestión de la empresa
-- ✅ Gestión de planes
-
-### Jefe
-
-- ✅ Gestión de su equipo
-- ✅ Creación de órdenes y tareas
-- ✅ Asignación de tareas
-- ✅ Visualización de órdenes de su equipo
-
-### Técnico
-
-- ✅ Visualización de sus tareas asignadas
-- ✅ Carga de evidencias
-- ✅ Actualización de estado de tareas
-
-## 📚 Documentación
-
-Para documentación detallada, consulta la carpeta [`docs/`](./docs/):
-
-- [📊 Evaluación del Proyecto](./docs/evaluacion_proyecto.md) - Análisis completo del proyecto
-- [🔒 Guía de Permisos y Roles](./docs/guia_permisos_roles.md) - RBAC y seguridad
-- [📖 Índice de Documentación](./docs/README.md) - Todas las guías disponibles
-
-## 🔧 Variables de Entorno
-
-### Backend (.env)
-
-```env
-
-# ─── Servidor ───
-PORT=4000
-NODE_ENV=development
-
-USERDB=gosyt_user
-PASSWORDDB=gosyt_pass
-SERVERDB=localhost
-DB_HOST=localhost
-DB_NAME=testing
-
-JWT_SECRET=testing
-TOKEN_SECRET=testing
-
-CLOUD_NAME=testing
-API_KEY=testing
-API_SECRET=testing
-
-# PostgreSQL
-POSTGRES_HOST=postgres
-POSTGRES_PORT=5432
-POSTGRES_USER=gosyt_user
-POSTGRES_PASSWORD=gosyt_pass
-POSTGRES_DB=testing
-
-FRONTEND_URL=https://gosyt.vercel.app
-
-#Stripe
-STRIPE_SECRET_KEY=sk_testing
-STRIPE_WEBHOOK_SECRET=whsec_testing
-
-```
-
-### Frontend (.env)
-
-```env
-VITE_API_URL=http://localhost:4000
-```
-
-## 🧪 Testing
-
-```bash
-# Backend
-cd backend
-npm test
-
-# Frontend
-cd frontend
-npm test
-```
-
-> **Nota:** El proyecto actualmente no tiene tests implementados. Consulta la [evaluación del proyecto](./docs/evaluacion_proyecto.md) para el roadmap de testing.
-
-## 🚀 Despliegue
-
-### Producción con Docker
-
-```bash
-docker-compose up -d
-```
-
-### Variables de entorno de producción
-
-Asegúrate de configurar:
-
-- `JWT_SECRET` con un valor seguro
-- `MONGO_URI` apuntando a tu base de datos de producción
-- `NODE_ENV=production`
-
-## 🤝 Contribuciones
-
-Este es un proyecto de aprendizaje. Las sugerencias y mejoras son bienvenidas.
-
-## 📝 Roadmap
-
-- ✅ **Fase 1:** Setup + TypeScript + Docker
-- ✅ **Fase 2:** Autenticación + JWT + Roles
-- ✅ **Fase 3:** Suscripciones + Demo 20 días
-- ✅ **Fase 4:** Stripe + Webhooks + Panel de pago
-- ✅ **Fase 5:** CRUD Usuarios + Bulk Upload
-- 🔄 **Fase 6:** Órdenes de Trabajo + Chat (En progreso)
-- ⏳ **Fase 6B:** Notificaciones In-App y WhatsApp
-- ⏳ **Fase 6C:** Solicitud de Materiales e Inventario
-- ⏳ **Fase 3b:** Avisos de Suscripción y correos
-- ⏳ **Fase 5b:** Bulk Upsert (Mejora carga masiva)
-- ⏳ **Fase 7:** IA y Analítica
-- ⏳ **Fase 8:** Gamificación
-- ⏳ **Fase 9:** DevOps, Tests E2E, CI/CD y Escalabilidad
-- ⏳ **Fase 4b:** Métodos de pago adicionales
-
-## 📄 Licencia
-
-Este proyecto es de código abierto para fines educativos.
-
-## 🙏 Agradecimientos
-
-Desarrollado con el apoyo de IA para aprendizaje y mejora continua.
+Desarrollada bajo una arquitectura robusta, cuenta con un sólido control de acceso basado en roles (RBAC) y un diseño *mobile-first* optimizado para el uso técnico en el terreno.
 
 ---
 
-**Versión:** 1.1.0  
-**Última actualización:** 2026-01-27  
-**Estado:** En desarrollo activo 🚧
+## 🚀 Características Principales
+
+- ✅ **Gestión de Órdenes de Trabajo:** Creación, asignación y seguimiento en tiempo real.
+- ✅ **Evidencias en Terreno:** Carga de fotografías y actualizaciones de estado desde dispositivos móviles.
+- ✅ **Control de Acceso Basado en Roles (RBAC):** Perfiles definidos para Admin, Jefe y Técnico.
+- ✅ **Autenticación Segura:** Implementación de JWT con *refresh tokens*.
+- ✅ **Dashboard Administrativo:** Gestión completa de empleados y métricas de desempeño.
+- ✅ **Pagos y Suscripciones:** Integración con Stripe para gestionar los planes de la empresa.
+- ✅ **Despliegue y Desarrollo Containerizado:** Configuración completa con Docker.
+
+---
+
+## 🛠️ Arquitectura y Stack Tecnológico
+
+GOSYT está desarrollado utilizando el stack MERN ampliado con TypeScript para mayor seguridad y escalabilidad.
+
+### Backend
+- **Core:** Node.js + Express + TypeScript
+- **Bases de Datos:** 
+  - MongoDB + Mongoose (Chat, evidencias, lead)
+  - PostgreSQL + Sequelize (Suscripciones, Datos principales)
+- **Seguridad:** JWT (JSON Web Tokens)
+- **Almacenamiento de Archivos:** Cloudinary
+- **Pagos:** Stripe API & SDK
+
+### Frontend
+- **Core:** React 18 + TypeScript + Vite
+- **Estilos e Interfaz:** Tailwind CSS (Arquitectura Mobile-First)
+- **Estado Global:** Context API
+- **Notificaciones:** SweetAlert2
+
+### DevOps
+- **Containerización:** Docker & Docker Compose
+
+---
+
+## 🚦 Guía Paso a Paso: Clonar e Instalar Localmente
+
+Sigue estos pasos para levantar el proyecto en tu máquina local. Se recomienda usar Docker para asegurar la compatibilidad del entorno entre todos los miembros del equipo.
+
+### Prerrequisitos
+- [Git](https://git-scm.com/)
+- [Docker](https://www.docker.com/) y Docker Compose
+- (Opcional) Node.js 18+ si deseas ejecutar sin Docker.
+
+### Paso 1: Clonar el repositorio
+```bash
+git clone <URL_DEL_REPOSITORIO>
+cd GOSYT
+```
+
+### Paso 2: Configurar las Variables de Entorno
+Crea los archivos `.env` en las carpetas correspondientes usando los ejemplos proporcionados. **Pide las credenciales reales de desarrollo al Líder Técnico.**
+
+**En `backend/`:**
+```bash
+cd backend
+cp .env.example .env
+```
+Abre `.env` y completa los valores.
+
+**En `frontend/`:**
+```bash
+cd ../frontend
+cp .env.example .env
+```
+Asegúrate de que `VITE_API_URL=http://localhost:4000`
+
+### Paso 3: Levantar el Proyecto (Con Docker - Recomendado)
+Regresa a la raíz del proyecto. Asegúrate de tener Docker Desktop abierto y ejecuta:
+```bash
+docker-compose -f docker-compose.dev.yml up --build
+```
+- **Backend:** Disponible en `http://localhost:4000`
+- **Frontend:** Disponible en `http://localhost:5173`
+
+---
+
+## 📁 Estructura de Carpetas de la App
+
+El proyecto se divide en dos grandes bloques: Backend (API) y Frontend (Cliente).
+
+```text
+GOSYT/
+├── backend/
+│   ├── src/
+│   │   ├── config/         # Configuración de base de datos, Stripe, Cloudinary
+│   │   ├── controllers/    # Lógica de manejo de peticiones HTTP
+│   │   ├── middlewares/    # Interceptores (Auth, manejo de errores)
+│   │   ├── models/         # Modelos de bases de datos (MongoDB/Mongoose)
+│   │   ├── repositories/   # Capa de acceso a datos (Patrón Repository)
+│   │   ├── routes/         # Definición de endpoints de la API
+│   │   ├── services/       # Lógica de negocio core
+│   │   └── sockets/        # Lógica de WebSockets (tiempo real)
+│   └── Dockerfile.dev      # Configuración de Docker para backend
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # Componentes visuales reutilizables
+│   │   ├── contexts/       # Estados globales (AuthContext, SocketContext)
+│   │   ├── features/       # Módulos organizados por dominio (auth, dashboard)
+│   │   ├── hooks/          # Custom hooks de React (useSocket, useAuth)
+│   │   ├── layouts/        # Envoltorios de páginas
+│   │   ├── pages/          # Vistas principales de la aplicación
+│   │   ├── routes/         # Enrutamiento protegido y público
+│   │   ├── services/       # Conexiones con la API del backend
+│   │   └── utils/          # Funciones de apoyo para el cliente
+│   └── Dockerfile.dev      # Configuración de Docker para frontend
+│
+└── docker-compose.dev.yml  # Orquestación de servicios en desarrollo
+```
+
+---
+
+## 🤝 Reglas de Contribución para el Equipo
+
+Para mantener el orden y asegurar la calidad del código para la presentación del SENA, el equipo seguirá un flujo de trabajo estructurado basado en **Git Flow**:
+
+1. **Ramas Principales:**
+   - `main`: **SOLO CÓDIGO ESTABLE.** Esta rama está protegida. Refleja lo que se presentará en la sustentación.
+   - `develop`: **RAMA DE INTEGRACIÓN.** Todo el desarrollo activo se une aquí. Todos deben basar sus nuevas tareas en esta rama.
+
+2. **Crear una Rama de Trabajo:**
+   Nunca trabajes directamente en `develop` o `main`. Crea tu propia rama a partir de `develop`:
+   ```bash
+   git checkout develop
+   git pull origin develop
+   git checkout -b feature/nombre-de-tu-tarea
+   # Ejemplo: git checkout -b feature/login-ui
+   ```
+
+3. **Commits Claros:**
+   Haz commits descriptivos:
+   ```bash
+   git commit -m "feat: agrega formulario de login"
+   git commit -m "fix: corrige error de validación"
+   ```
+
+4. **Subir Cambios y Crear Pull Request (PR):**
+   ```bash
+   git push origin feature/nombre-de-tu-tarea
+   ```
+   Ve a GitHub y crea un **Pull Request** hacia `develop`. 
+   **Importante:** Un PR requiere revisión de código (Code Review) en equipo antes de ser fusionado.
+
+5. **Mantenerse Actualizado:**
+   Si hay cambios nuevos en `develop`, actualiza tu rama:
+   ```bash
+   git pull origin develop
+   ```
+
+---
+
+*Desarrollado con dedicación para el proyecto de sustentación del SENA.*
