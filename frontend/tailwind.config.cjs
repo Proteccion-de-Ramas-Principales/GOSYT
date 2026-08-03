@@ -4,6 +4,9 @@ module.exports = {
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
+      width: {
+        '75': '18.75rem',
+      },
       colors: {
         brand: 'var(--brand)',
         'brand-2': 'var(--brand-2)',
