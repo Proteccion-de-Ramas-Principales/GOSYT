@@ -30,9 +30,13 @@ coverage/
 Thumbs.db
 desktop.ini
 
-# ─── Editores ───
+# ─── Editores e IA ───
 .vscode/
 .idea/
+.agents/
+.gemini/
+skills/
+prompts/
 *.swp
 *.swo
 
@@ -51,7 +55,6 @@ scratch_list_issues.js
 
 # ─── Documentacion interna y temporal ───
 DOCS_EVIDENCIA_SENA.md
-Docker_GOSYT_Guía.md
 ESTRATEGIA_IMPLEMENTACION.md
 EVIDENCIA_SENA_RELACIONAL.md
 IMPLEMENTACION_SAAS.md
@@ -64,6 +67,7 @@ GUIA_LIDER_TECNICO.md
 # ─── Scripts temporales ───
 backend/dockertextguia.txt
 backend/test-excel.ts
+backend/scratch_nodemailer_test.js
 frontend/final-fixes.cjs
 frontend/fix-anomalies.cjs
 frontend/fix-relative-imports.cjs
