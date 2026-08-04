@@ -1,12 +1,4 @@
 /**
- * useSocket.ts — Hook de WebSocket para GOSYT
- *
- * ── PRÁCTICA PARA EL ALUMNO ─────────────────────────────────────────────
- *
- * CONCEPTO: ¿Qué es un WebSocket?
- *   HTTP normal:  Cliente ──pide──▶ Servidor ──responde──▶ Cliente (y se cierra)
- *   WebSocket:    Cliente ◀──────── Servidor  (conexión abierta, el server empuja)
- *
  * Este hook crea y mantiene la conexión Socket.io con el backend.
  * Cuando el usuario hace login, se "une" a la sala de su empresa.
  * El servidor podrá enviarle eventos sin que el cliente tenga que pedirlos.
@@ -18,8 +10,6 @@
  *   4. El servidor lo mete en la sala "company_42" (o cualquiera)
  *   5. Cuando otro usuario se actualiza → el servidor emite "employee:updated"
  *   6. Este hook puede escuchar ese evento desde el contexto
- *
- * ────────────────────────────────────────────────────────────────────────
  */
 
 import { useEffect, useRef } from 'react';

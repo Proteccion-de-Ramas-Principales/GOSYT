@@ -21,8 +21,10 @@ import React, {
 import { io, Socket } from "socket.io-client";
 
 // URL del servidor WebSocket
-const SOCKET_URL =
-  import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL;
+const SOCKET_URL = import.meta.env.DEV
+  ? (import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL)
+  : import.meta.env.VITE_API_URL;
+
 
 // ── Tipos del contexto
 interface SocketContextType {
@@ -30,13 +32,13 @@ interface SocketContextType {
   isConnected: boolean;
 }
 
-// ── Crear el contexto
+// Crear el contexto
 const SocketContext = createContext<SocketContextType>({
   socket: null,
   isConnected: false,
 });
 
-// ── Props del Provider
+// Props del Provider
 interface SocketProviderProps {
   children: React.ReactNode;
   // companyId: se pasa desde el AuthProvider una vez que el usuario está logueado.
@@ -44,13 +46,13 @@ interface SocketProviderProps {
   companyId: number | string | null | undefined;
 }
 
-//  SocketProvider — Singleton de conexión WebSocket
+// SocketProvider — Singleton de conexión WebSocket
 
 export const SocketProvider: React.FC<SocketProviderProps> = ({
   children,
   companyId,
 }) => {
-  // ── Refs: no causan re-renders al cambiar
+  // Refs: no causan re-renders al cambiar
   // El socket se guarda en ref para que los consumidores siempre
   // accedan a la instancia actual sin provocar renders del árbol.
   const socketRef = useRef<Socket | null>(null);
