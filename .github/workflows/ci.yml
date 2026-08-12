@@ -1,4 +1,4 @@
-name: CI — Tests y Validación
+name: CI — CD Pipeline
 
 on:
   pull_request:
@@ -99,6 +99,29 @@ jobs:
           
       - name: Auditar dependencias de todo el proyecto
         run: pnpm audit --audit-level=critical    
+
+
+  # JOB: Despliegue automático en la torre
+  deploy:
+    name: 🚀 Desplegar en la Torre (CD)
+    needs: [backend-tests] # Solo se ejecuta si los tests de backend pasaron con éxito
+
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: self-hosted # Utiliza el runner de GitHub Actions que está en mi torre
+
+    steps:
+      - name: 1. Checkout del código
+        uses: actions/checkout@v4
+
+      - name: 2. Sincronizar código con el repositorio remoto
+        run: |
+          git fetch origin ${{ github.ref_name }}
+          git reset --hard origin/${{ github.ref_name }}
+
+      - name: 3. Reiniciar contenedores Docker
+        run: |
+          docker compose down
+          docker compose up -d --build    
 
       # - name: Auditar dependencias del backend
       #   run: pnpm audit --audit-level=critical
