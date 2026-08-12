@@ -4,6 +4,11 @@ FROM node:24-alpine AS build
 RUN npm install -g pnpm
 WORKDIR /app
 
+# Inyectar argumentos de compilación para Vite
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+
+RUN corepack enable
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY frontend/package*.json ./frontend/
@@ -11,6 +16,7 @@ COPY frontend/package*.json ./frontend/
 
 RUN pnpm install --frozen-lockfile
 COPY . .
+
 RUN pnpm --filter frontend run build
 
 #Etapa 2: servir la app con Nginx
