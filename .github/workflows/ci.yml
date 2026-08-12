@@ -100,6 +100,30 @@ jobs:
       - name: Auditar dependencias de todo el proyecto
         run: pnpm audit --audit-level=critical    
 
+
+  # JOB: Despliegue automático en la torre
+  deploy:
+    name: 🚀 Desplegar en la Torre (CD)
+    needs: [backend-tests] # Solo se ejecuta si los tests de backend pasaron con éxito
+    runs-on: self-hosted # Utiliza el runner de GitHub Actions que está en mi torre
+
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: 1. Checkout del código
+        uses: actions/checkout@v4
+
+      - name: 2. Traer los cambios más recientes
+        run: |
+          git pull origin develop
+
+      - name: 3. Reiniciar contenedores Docker
+        run: |
+          docker compose down
+          docker compose up -d --build    
+
       # - name: Auditar dependencias del backend
       #   run: pnpm audit --audit-level=critical
       #   working-directory: ./backend
