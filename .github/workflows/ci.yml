@@ -26,10 +26,10 @@ jobs:
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: "20" 
+          node-version: "24" 
           cache: "pnpm" # cachea node_modules entre ejecuciones
           cache-dependency-path: pnpm-lock.yaml
 
@@ -67,10 +67,10 @@ jobs:
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
           
-      - name: Setup Node.js 20
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "pnpm"
           cache-dependency-path: pnpm-lock.yaml
 
