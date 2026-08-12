@@ -17,7 +17,9 @@ COPY frontend/package*.json ./frontend/
 RUN pnpm install --frozen-lockfile
 COPY . .
 
-RUN pnpm --filter frontend run build
+
+WORKDIR /app/frontend
+RUN pnpm build
 
 #Etapa 2: servir la app con Nginx
 FROM nginx:alpine
