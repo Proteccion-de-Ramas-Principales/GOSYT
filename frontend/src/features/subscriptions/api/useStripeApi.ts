@@ -15,7 +15,7 @@ export function useStripePlansApi(){
             "GET",
             null,
             alertMessages,
-            (response: any) => response?.data ?? []
+            (response: any) => Array.isArray(response) ? response : response?.data ?? []
         );
 
     }, [executeApiCall]);
@@ -51,7 +51,7 @@ export function useStripePlansApi(){
             "GET",
             null,
             alertMessages,
-            (response: any) => response?.data ?? []
+            (response: any) => Array.isArray(response) ? response : response?.data ?? []
         );
     }, [executeApiCall]);
 
