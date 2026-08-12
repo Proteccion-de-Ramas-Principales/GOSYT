@@ -62,11 +62,12 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL}
     container_name: frontend_app
     restart: unless-stopped
     ports:
-      - "80:5173"
-      - "5173:5173"
+      - "80:80"
     depends_on:
       - backend
 
