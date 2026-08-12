@@ -118,9 +118,13 @@ jobs:
           git fetch origin ${{ github.ref_name }}
           git reset --hard origin/${{ github.ref_name }}
 
+      - name: 2.5. Cargar variables de entorno del servidor
+        run: |
+          cp /home/felix2/env/gosyt-backend.env ./backend/.env
+
       - name: 3. Reiniciar contenedores Docker
         run: |
-          docker compose down
+          docker compose down 
           docker compose up -d --build    
 
       # - name: Auditar dependencias del backend
