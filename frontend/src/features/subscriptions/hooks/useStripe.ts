@@ -45,8 +45,8 @@ export const useStripe = () => {
                 errorTitle: "Error al crear sesion de pago"
             });
 
-            // Intentamos extraer la URL venga donde venga (data, workOrder, raíz)
-            const stripeUrl = response?.data?.url || response?.workOrder?.url || response?.url;
+            // Intentamos extraer la URL venga donde venga (webhooks, data, workOrder, raíz)
+            const stripeUrl = response?.webhooks?.url || response?.data?.url || response?.workOrder?.url || response?.url;
 
             if (stripeUrl) {
                 window.location.href = stripeUrl;

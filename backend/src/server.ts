@@ -1,9 +1,12 @@
-console.log('NODE_OPTIONS is:', process.env.NODE_OPTIONS);
 import dotenv from 'dotenv';
 dotenv.config();
 
+console.log('ℹ️ [Info] NODE_OPTIONS is:', process.env.NODE_OPTIONS || 'Not Defined (Local OS Default)');
+
 import dns from 'node:dns';
-dns.setDefaultResultOrder('ipv4first');
+if (dns && typeof dns.setDefaultResultOrder === 'function') {
+    dns.setDefaultResultOrder('ipv4first');
+}
 
 import http from 'http';
 import express, { Application } from 'express';
