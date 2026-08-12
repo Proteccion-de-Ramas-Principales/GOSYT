@@ -45,6 +45,7 @@ docker-data/
 postgres_data/
 mongo_data/
 data/
+docker-compose.override.yml
 
 sonar-project.properties
 sonar-scan.ps1
