@@ -14,9 +14,8 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY frontend/package*.json ./frontend/
 
 
-RUN pnpm install --frozen-lockfile
+RUN RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY . .
-
 
 WORKDIR /app/frontend
 RUN pnpm build
