@@ -124,7 +124,9 @@ jobs:
 
       - name: 3. Reiniciar contenedores Docker
         run: |
-          docker compose down 
+          docker compose down --remove-orphans
+          docker compose up -d mongo postgres
+          sleep 20
           docker compose up -d --build    
 
       # - name: Auditar dependencias del backend
