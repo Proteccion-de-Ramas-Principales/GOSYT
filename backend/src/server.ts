@@ -37,10 +37,13 @@ const httpServer = http.createServer(app);
 const allowedOrigins = [
     (process.env.FRONTEND_URL?.trim().endsWith('/') ? process.env.FRONTEND_URL.trim().slice(0, -1) : process.env.FRONTEND_URL?.trim()) || "",     // URL de Vercel en producción
     "https://gosyt.vercel.app",
-    "http://localhost:5173",             // Desarrollo local con Vite
-    "http://localhost:4000",
+    "http://localhost:5173",
+    "http://192.168.40.4",
+    "http://192.168.40.4:4000",   
+    "http://192.168.40.4:4001",          
+    "http://localhost:4000", 
 ].filter(Boolean) as string[];
-
+ 
 app.use(cors({
     origin: ( origin, callback) => {
         console.log("CORS Check - Origin:", origin, "Allowed:", allowedOrigins);
