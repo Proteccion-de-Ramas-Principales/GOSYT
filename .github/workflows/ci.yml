@@ -124,11 +124,23 @@ jobs:
 
       - name: 3. Reiniciar contenedores Docker
         run: |
-          docker compose down --remove-orphans
-          docker compose up -d mongo postgres
-          sleep 20
-          docker compose up -d --build    
+          # 1. Apaga el entorno de desarrollo si estaba corriendo con su flag de proyecto
+          docker compose -f docker-compose.dev.yml -p gosyt-dev down --remove-orphans || true
+          
+          # 2. Apaga los contenedores del entorno de producción/despliegue
+          docker compose down --remove-orphans || true
 
+          # 3. Eliminar forzar liberacion de contenedores residuales
+          docker rm -f backend_app frontend_app 2>/dev/null || true
+
+          # 4. Levantar primero la base de datos 
+          docker compose up -d mongo postgres
+
+          # 5. Esperar que se inicialicen
+          sleep 20
+
+          # 6. Reconstruye y levanta las aplicaciones (Backend / Frontend)
+          docker compose up -d --build
       # - name: Auditar dependencias del backend
       #   run: pnpm audit --audit-level=critical
       #   working-directory: ./backend
