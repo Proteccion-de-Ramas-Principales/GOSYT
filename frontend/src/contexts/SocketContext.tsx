@@ -21,9 +21,9 @@ import React, {
 import { io, Socket } from "socket.io-client";
 
 // URL del servidor WebSocket
-const SOCKET_URL = import.meta.env.DEV
+const SOCKET_URL = (import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL)
-  : import.meta.env.VITE_API_URL;
+  : import.meta.env.VITE_API_URL) || window.location.origin;
 
 
 // ── Tipos del contexto

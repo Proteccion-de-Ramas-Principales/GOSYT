@@ -51,7 +51,7 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        - VITE_API_URL=${VITE_API_URL:-http://192.168.40.4:4000}
+        - VITE_API_URL=${VITE_API_URL:-}
     container_name: frontend_app
     restart: unless-stopped
     ports:

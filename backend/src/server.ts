@@ -40,7 +40,8 @@ const allowedOrigins = [
     "http://localhost:5173",
     "http://192.168.40.4",
     "http://192.168.40.4:4000",   
-    "http://192.168.40.4:4001",          
+    "http://192.168.40.4:4001", 
+    "http://100.102.36.67",         
     "http://localhost:4000", 
 ].filter(Boolean) as string[];
  

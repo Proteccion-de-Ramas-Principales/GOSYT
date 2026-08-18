@@ -36,7 +36,8 @@ export async function request<T = any>(
         onErrorMessage,
     } = options;
 
-    const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL;
+    const API_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : (import.meta.env.VITE_API_URL || "");
+ 
     const url = `${API_URL}/gosyt/${enpoint}`;
     
     // Obtenemos el token actual del localStorage

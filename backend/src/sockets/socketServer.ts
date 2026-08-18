@@ -11,6 +11,7 @@ export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
             process.env.FRONTEND_URL?.trim(),
             "https://gosyt.vercel.app",
             "http://localhost:5173",
+            "http://100.102.36.67", 
             "http://192.168.40.4",
             "http://192.168.40.4:4000",   
             "http://192.168.40.4:4001",          
