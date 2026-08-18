@@ -1,7 +1,7 @@
 services:
   # ─── Base de datos No Relacional (chat, evidencias, órdenes) ───
   mongo:
-    image: mongo:latest
+    image: mongo:4.4.29
     container_name: mongo_db
     restart: unless-stopped
     volumes:
