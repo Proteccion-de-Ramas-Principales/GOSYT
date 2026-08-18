@@ -2,6 +2,7 @@
 FROM node:24-alpine AS build
 # Intalar pnpm como herramienta global
 RUN npm install -g pnpm
+
 WORKDIR /app
 
 # Inyectar argumentos de compilación para Vite
