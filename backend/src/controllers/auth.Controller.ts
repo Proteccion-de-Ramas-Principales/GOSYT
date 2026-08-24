@@ -7,6 +7,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import authServices from "../services/postgreSQL/auth.service";
+import { leadService } from "../services/mongoDB/lead.service";
 
 
 // Controlador de registro y login
@@ -15,7 +16,8 @@ class AuthController {
     async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
 
-            const result = await authServices.registerOwnerAndCompany(req.body);
+            const { token } = req.body;
+            const result = await authServices.registerOwnerAndCompany(req.body, token);
 
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(201).json(result);
@@ -57,6 +59,16 @@ class AuthController {
         try {
             const { refreshToken } = req.body;
             const result = await authServices.refreshToken(refreshToken);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async validateInvitationToken(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { token } = req.query as { token: string };
+            const result = await leadService.validateInvitationToken(token);
             res.status(200).json(result);
         } catch (error) {
             next(error);

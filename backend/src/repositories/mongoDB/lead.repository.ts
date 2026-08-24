@@ -26,6 +26,26 @@ class LeadRepository {
             {new: true}
         )
     }
+    
+    // Actualizar lead y codigo de verificacion si no esta verificado
+    async updateLeadAndCode(data: Partial<Ilead>): Promise<Ilead | null>{
+        
+        return await LeadModel.findOneAndUpdate(
+            {correo: data.correo},
+            {
+                $set: {
+                    nombre: data.nombre,
+                    codigoPais: data.codigoPais,
+                    celular: data.celular,
+                    empresa: data.empresa,
+                    verificationCode: data.verificationCode,
+                    createdAt: data.createdAt,
+                }
+            },
+            {new: true},
+        );
+    }
+
     // Limpiar cosigo de verificacion
     async clearVerificationCode(correo: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
@@ -66,7 +86,7 @@ class LeadRepository {
             {new: true},
         );
     }
-    
+
 };
 
 export default new LeadRepository();

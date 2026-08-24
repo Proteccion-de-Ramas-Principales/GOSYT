@@ -74,7 +74,7 @@ export const generateRefreshToken = (id: string, role: string, companyId: string
 export const generateInvitationToken = () => crypto.randomBytes(32).toString('hex');
 
 //Generar fecha de expiracion token de invitacion
-export const generateInvitationExpirationDate = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
+export const generateInvitationExpirationDate = () => new Date(Date.now() + 60 * 60 * 1000);
 
 // validar rol para jefe y tecnico 
 export const isRoleJefeOrTecnico = (role: string): boolean => {

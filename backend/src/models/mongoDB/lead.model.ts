@@ -9,6 +9,9 @@ export interface Ilead extends Document {
     empresa: string,
     isVerified: boolean,
     verificationCode: string,
+    invitationToken?: string,
+    invitationExpiration?: Date,
+    isRegistered?: boolean,
     createdAt: Date,
 }
 
@@ -44,6 +47,18 @@ const LeadSchema = new Schema<Ilead>({
         type: String,
         required: true,
     },    
+    invitationToken:{
+        type: String,
+        required: false,
+    },
+    invitationExpiration:{
+        type: Date,
+        required: false,
+    },
+    isRegistered:{
+        type: Boolean,
+        default: false,
+    },
     createdAt:{
         type: Date,   
         default: Date.now,

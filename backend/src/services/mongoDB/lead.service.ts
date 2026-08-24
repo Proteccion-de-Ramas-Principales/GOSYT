@@ -3,7 +3,9 @@ import { emailService } from "../email.service";
 import {
     validateRequiredFields,
     normalizeEmail,
-    isEmailValid
+    isEmailValid,
+    generateInvitationToken,
+    generateInvitationExpirationDate,
 } from "../../utils/validators";
 import {
     ILeadData,
@@ -11,6 +13,7 @@ import {
 } from "../email.service";
 import { responseBuilder } from "../../utils/responseBuilder";
 import { BadRequest } from "../../utils/httpError";
+import { UserPg } from "../../models/postgreSQL/User.pg";
 
 
 
@@ -51,24 +54,21 @@ class LeadService {
                     throw BadRequest("Este correo ya ha solicitado una Demo.");
                 }
                 //Si existe y no esta verificado, actualizamos el registro con los nuevos datos y el nuevo cosigo.
-                existingLead.set(
-                    {
-                        nombre,
-                        codigoPais,
-                        celular,
-                        empresa,
-                        verificationCode: generatedCode,
-                        createdAt: new Date(),
-    
-                    }
-                );
-                await existingLead.save();
+                const updatedLead = await leadRepository.updateLeadAndCode({
+                    correo: normalizedEmail,
+                    nombre,
+                    codigoPais,
+                    celular,
+                    empresa,
+                    verificationCode: generatedCode,
+                    createdAt: new Date(),
+                });
     
                 //Enviar codigo de verificacion al lead registrado
                 await emailService.sendVerificationCode(
                     {
                         correoDestino: existingLead.correo,
-                        codigo: generatedCode,
+                        codigo: updatedLead?.verificationCode,
                     }
                 )
                 return  responseBuilder( 
@@ -76,11 +76,11 @@ class LeadService {
                     'Datos enviados correctamente',
                     {
                         lead: {
-                            correo: existingLead.correo,
-                            nombre: existingLead.nombre,
-                            codigoPais: existingLead.codigoPais,
-                            celular: existingLead.celular,
-                            empresa: existingLead.empresa,
+                            correo:     updatedLead?.correo,
+                            nombre:     updatedLead?.nombre,
+                            codigoPais: updatedLead?.codigoPais,
+                            celular:    updatedLead?.celular,
+                            empresa:    updatedLead?.empresa,
                         } 
                     }
                 );
@@ -127,6 +127,7 @@ class LeadService {
         const {
             correoDestino,
             codigo,
+            urlFront
         } = data;
 
         try {
@@ -150,9 +151,14 @@ class LeadService {
 
             //Mracar lead como veririficado
             await leadRepository.verifyLead(normalizedEmail);
-
             //Limpiar codigo de verificacion
             await leadRepository.clearVerificationCode(normalizedEmail);
+
+            //Generar token de invitacion y expiraxion del mismo.
+            const invitationToken = generateInvitationToken();
+            const expirationTimeToken = generateInvitationExpirationDate();
+
+            await leadRepository.saveInviteTokenAndExpiration(normalizedEmail, invitationToken, expirationTimeToken);
 
             //Notificar a los administradores que el lead ha sido verificado
             await emailService.notifyNewLeadVerified(
@@ -165,13 +171,53 @@ class LeadService {
                 }
             );
 
+            //Enviar correo de bienvenida al lead verificado
+            await emailService.sendInvitationLead({
+                correoDestino: normalizedEmail,
+                invitationToken: invitationToken,
+                enlaceInvitation: `${urlFront}/plan-demo?token=${invitationToken}`
+            })
+
             return responseBuilder(
                 true,
-                'Verificacion exitosa, nos comunicaremos contigo pronto.'
+                'Verificacion exitosa, en breve recibirás un correo con la información de tu plan Demo.'
             );
             
         } catch (error) {
             console.error('Erro al verificar Lead: ', error);
+            throw error;
+        }
+    }
+
+    async validateInvitationToken(invitationToken: string) {
+        try {
+            const existingLead = await leadRepository.findByInvitationToken(invitationToken);
+
+            if(!existingLead) throw BadRequest("Token de invitacion invalido. Puede que ya haya expirado.");
+
+            //Verificar que el token no haya expirado
+            const now = new Date();
+            const isExpired = now > existingLead?.invitationExpiration!;
+
+            if(isExpired) throw BadRequest("Token de invitacion ha expirado.");
+
+            if(existingLead.isRegistered) throw BadRequest("Ya se ha utilizado este token de invitacion, Contacta con soporte si tienes problemas.");
+
+
+
+            return responseBuilder(
+                true,
+                "Token validado correctamente.",
+                {
+                    lead: {
+                        correo: existingLead?.correo,
+                        empresa: existingLead?.empresa,
+                    }
+                }
+            )
+            
+        } catch (error) {
+            console.error('Error al validar token: ', error);
             throw error;
         }
     }
