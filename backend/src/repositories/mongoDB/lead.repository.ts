@@ -26,7 +26,7 @@ class LeadRepository {
             {new: true}
         )
     }
-
+    // Limpiar cosigo de verificacion
     async clearVerificationCode(correo: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
             {correo},
@@ -34,6 +34,39 @@ class LeadRepository {
             {new:true},
         );
     }
+
+    // Guardar token de invitacion y expiracion
+    async saveInviteTokenAndExpiration(correo: string, token: string, expirationDate: Date): Promise<Ilead | null>{
+        return await LeadModel.findOneAndUpdate(
+            {correo},
+            {$set:{invitationToken: token, invitationExpiration: expirationDate}},
+            {new: true}
+        )
+    }
+
+    // Buscar Lead por token de invitacion
+    async findByInvitationToken(token: string): Promise<Ilead | null> {
+        return await LeadModel.findOne({invitationToken: token});
+    }
+
+    // Limpiar token de invitacion
+    async clearInvitationToken(correo: string): Promise<Ilead | null> {
+        return await LeadModel.findOneAndUpdate(
+            {correo},
+            {$set: {invitationToken: null, invitationExpiration: null}},
+            {new: true},
+        );
+    }
+
+    // Macar lead como registrado para probar plan Demo
+    async markAsRegistered(correo: string): Promise<Ilead | null>{
+        return await LeadModel.findOneAndUpdate(
+            {correo},
+            {$set: {isRegistered: true}},
+            {new: true},
+        );
+    }
+    
 };
 
 export default new LeadRepository();
