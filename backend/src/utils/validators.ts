@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import crypto from "crypto";
 import Jwt  from "jsonwebtoken";
 import { BadRequest } from "./httpError";
 import { uploadImageFromBuffer } from "../services/postgreSQL/cloudinay.service";
@@ -68,6 +69,12 @@ export const generateRefreshToken = (id: string, role: string, companyId: string
     return Jwt.sign({id, role, companyId}, JWT_REFRESH_SECRET as string, { expiresIn: "7d"}); 
 
 }
+
+//Generar token de invitacion para el registro
+export const generateInvitationToken = () => crypto.randomBytes(32).toString('hex');
+
+//Generar fecha de expiracion token de invitacion
+export const generateInvitationExpirationDate = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
 
 // validar rol para jefe y tecnico 
 export const isRoleJefeOrTecnico = (role: string): boolean => {
