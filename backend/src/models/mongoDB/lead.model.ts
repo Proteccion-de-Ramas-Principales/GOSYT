@@ -43,9 +43,9 @@ const LeadSchema = new Schema<Ilead>({
     verificationCode:{
         type: String,
         required: true,
-    },
+    },    
     createdAt:{
-        type: Date,
+        type: Date,   
         default: Date.now,
     }
 });
