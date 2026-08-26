@@ -1,6 +1,8 @@
 
 import { Schema, model, Document, Model } from "mongoose";
 
+export type LeadStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export interface Ilead extends Document {
     nombre: string,
     correo: string,
@@ -9,6 +11,8 @@ export interface Ilead extends Document {
     empresa: string,
     isVerified: boolean,
     verificationCode: string,
+    status: LeadStatus,
+    rejectionReason?: string,
     invitationToken?: string,
     invitationExpiration?: Date,
     isRegistered?: boolean,
@@ -46,7 +50,17 @@ const LeadSchema = new Schema<Ilead>({
     verificationCode:{
         type: String,
         required: true,
-    },    
+    },
+    // El Lead espera aprobación manual del SuperAdmin GOSYT
+    status: {
+        type: String,
+        enum: ['PENDING', 'APPROVED', 'REJECTED'],
+        default: 'PENDING',
+    },
+    rejectionReason: {
+        type: String,
+        required: false,
+    },
     invitationToken:{
         type: String,
         required: false,

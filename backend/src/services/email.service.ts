@@ -45,9 +45,9 @@ class EmailService {
     ): Promise<boolean> {
 
         const email_from = process.env.EMAIL_FROM || 'GOSYT <gosyt-account@gosyt.co>';
-        const apiKey = process.env.API_KEY_RESEND;
+        const apiKey = process.env.RESEND_API_KEY;
         if (!apiKey) {
-            console.error('❌ Error: API_KEY_RESEND no está definida en las variables de entorno (.env)');
+            console.error('❌ Error: RESEND_API_KEY no está definida en las variables de entorno (.env)'); 
             return false;
         }
 
@@ -240,6 +240,7 @@ class EmailService {
                     html: html
                 }
             );
+            console.log("result", result)
 
             if (!result) throw new Error('No se pudo enviar notificación de nuevo lead');
 

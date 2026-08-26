@@ -87,6 +87,46 @@ class LeadRepository {
         );
     }
 
+    //SuperAdmin Dashboard 
+    // Listar todos los leads verificados pendientes de revision
+    async findAllVerified(): Promise<Ilead[]>{
+        return await LeadModel.find({ isVerified: true }).sort({ createdAt: -1 });
+    }
+
+    // Buscar lead por ID de Mongo (para acciones del SuperAdmin)
+    async findById(id: string): Promise<Ilead | null>{
+        return await LeadModel.findById(id);
+    }
+
+    // Aprobar lead: cambia status a APPROVED y guarda el Magic Link Token
+    async approveLead(correo: string, token: string, expirationDate: Date): Promise<Ilead | null>{
+        return await LeadModel.findOneAndUpdate(
+            { correo },
+            {
+                $set: {
+                    status: 'APPROVED',
+                    invitationToken: token,
+                    invitationExpiration: expirationDate,
+                }
+            },
+            { new: true }
+        );
+    }
+
+    // Rechazar lead: cambia status a REJECTED con motivo opcional
+    async rejectLead(correo: string, reason?: string): Promise<Ilead | null>{
+        return await LeadModel.findOneAndUpdate(
+            { correo },
+            {
+                $set: {
+                    status: 'REJECTED',
+                    rejectionReason: reason || 'Solicitud rechazada por el equipo GOSYT.',
+                }
+            },
+            { new: true }
+        );
+    }
+
 };
 
 export default new LeadRepository();
