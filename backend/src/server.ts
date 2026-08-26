@@ -21,6 +21,7 @@ import routerPayment from './routes/payment.routes';
 import routerUser from './routes/user.routes';
 import routerOrders from './routes/workOrder.routes';
 import routerNotifications from './routes/notification.routes';
+import routerSuperAdmin from './routes/superAdmin.routes';
 import { seedPlans } from './seeds/plans.seed';
 import { seedDemoData } from './seeds/demo.seed';
 import { initSocketServer } from './sockets/socketServer';
@@ -35,15 +36,22 @@ const httpServer = http.createServer(app);
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
-    (process.env.FRONTEND_URL?.trim().endsWith('/') ? process.env.FRONTEND_URL.trim().slice(0, -1) : process.env.FRONTEND_URL?.trim()) || "",     // URL de Vercel en producción
+    // Producción (Vercel) — leído desde el .env
+    (process.env.FRONTEND_URL?.trim().endsWith('/') ? process.env.FRONTEND_URL.trim().slice(0, -1) : process.env.FRONTEND_URL?.trim()) || "",
     "https://gosyt.vercel.app",
+    // Desarrollo Local (laptop)
     "http://localhost:5173",
-    "http://192.168.40.4",
-    "http://192.168.40.4:4000",   
-    "http://192.168.40.4:4001", 
-    "http://100.102.36.67",         
-    "http://localhost:4000", 
+    "http://localhost:4000",
+    // La Torre (192.168.40.150) — servidor de staging/desarrollo
+    "http://192.168.40.150",
+    "http://192.168.40.150:5173",   // Frontend dev en La Torre
+    "http://192.168.40.150:4000",   // Backend directo en La Torre
+    "http://192.168.40.150:4001",   // Backend staging en La Torre
+    // Tailscale
+    "http://100.102.36.67",
+    "http://100.102.36.67:5173",
 ].filter(Boolean) as string[];
+
  
 app.use(cors({
     origin: ( origin, callback) => {
@@ -81,6 +89,9 @@ app.use('/gosyt/orders', routerOrders);
 
 //Rutas de notificaciones
 app.use('/gosyt/notifications', routerNotifications);
+
+//Rutas de SuperAdmin GOSYT (Panel Interno - requiere rol superadmin)
+app.use('/gosyt/superadmin', routerSuperAdmin);
 
 //Middleware de error
 app.use(errorHandler)

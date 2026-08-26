@@ -127,7 +127,6 @@ class LeadService {
         const {
             correoDestino,
             codigo,
-            urlFront
         } = data;
 
         try {
@@ -149,18 +148,15 @@ class LeadService {
 
             if(now > codigoExpiracion) throw BadRequest('El codigo de verificacion ha expirado, solicita uno nuevo');
 
-            //Mracar lead como veririficado
+            //Marcar lead como verificado y status PENDING (esperando aprobacion del SuperAdmin)
             await leadRepository.verifyLead(normalizedEmail);
             //Limpiar codigo de verificacion
             await leadRepository.clearVerificationCode(normalizedEmail);
 
-            //Generar token de invitacion y expiraxion del mismo.
-            const invitationToken = generateInvitationToken();
-            const expirationTimeToken = generateInvitationExpirationDate();
+            // NOTA: NO generamos ni enviamos el Magic Link aqui.
+            // El flujo es: Lead verifica -> queda PENDING -> SuperAdmin aprueba -> Lead recibe Magic Link
 
-            await leadRepository.saveInviteTokenAndExpiration(normalizedEmail, invitationToken, expirationTimeToken);
-
-            //Notificar a los administradores que el lead ha sido verificado
+            //Notificar al Admin GOSYT que hay un lead nuevo verificado pendiente de revision
             await emailService.notifyNewLeadVerified(
                 {
                     nombre: lead.nombre,
@@ -171,16 +167,9 @@ class LeadService {
                 }
             );
 
-            //Enviar correo de bienvenida al lead verificado
-            await emailService.sendInvitationLead({
-                correoDestino: normalizedEmail,
-                invitationToken: invitationToken,
-                enlaceInvitation: `${urlFront}/plan-demo?token=${invitationToken}`
-            })
-
             return responseBuilder(
                 true,
-                'Verificacion exitosa, en breve recibirás un correo con la información de tu plan Demo.'
+                'Verificacion exitosa. En breve el equipo de GOSYT revisara tu solicitud y te contactara.'
             );
             
         } catch (error) {
@@ -263,6 +252,82 @@ class LeadService {
             );
         } catch (error) {
             console.error('Error al reenviar codigo de verificacion: ', error);
+            throw error;
+        }
+    }
+
+    // SuperAdmin Dashboard
+
+    // Listar todos los leads verificados (para el panel GOSYT)
+    async getVerifiedLeads() {
+        try {
+            const leads = await leadRepository.findAllVerified();
+            return responseBuilder(true, 'Leads obtenidos correctamente', {
+                lead: leads.map(l => ({
+                    correo:    l.correo,
+                    nombre:    l.nombre,
+                    empresa:   l.empresa,
+                    celular:   l.celular,
+                    codigoPais: l.codigoPais,
+                    status:    l.status,
+                    isRegistered: l.isRegistered,
+                    createdAt: l.createdAt,
+                }))
+            });
+        } catch (error) {
+            console.error('Error al obtener leads: ', error);
+            throw error;
+        }
+    }
+
+    // Aprobar lead: genera el Magic Link y se lo envía al cliente
+    async approveLead(correo: string, urlFront: string) {
+        try {
+            const normalizedEmail = normalizeEmail(correo);
+            const lead = await leadRepository.findByEmail(normalizedEmail);
+
+            if (!lead) throw BadRequest('Lead no encontrado.');
+            if (!lead.isVerified) throw BadRequest('El lead aún no ha verificado su correo.');
+            if (lead.status === 'APPROVED') throw BadRequest('Este lead ya fue aprobado anteriormente.');
+            if (lead.isRegistered) throw BadRequest('Este lead ya completó su registro.');
+
+            // Generar Magic Link Token y su fecha de expiración
+            const invitationToken = generateInvitationToken();
+            const expirationTimeToken = generateInvitationExpirationDate();
+
+            // Guardar token + cambiar status a APPROVED
+            await leadRepository.approveLead(normalizedEmail, invitationToken, expirationTimeToken);
+
+            // Enviar el Magic Link al correo del cliente
+            await emailService.sendInvitationLead({
+                correoDestino: normalizedEmail,
+                invitationToken: invitationToken,
+                enlaceInvitation: `${urlFront}/plan-demo?token=${invitationToken}`
+            });
+
+            return responseBuilder(true, `Lead aprobado. Enlace de registro enviado a ${normalizedEmail}.`);
+
+        } catch (error) {
+            console.error('Error al aprobar lead: ', error);
+            throw error;
+        }
+    }
+
+    // Rechazar lead con motivo opcional
+    async rejectLead(correo: string, reason?: string) {
+        try {
+            const normalizedEmail = normalizeEmail(correo);
+            const lead = await leadRepository.findByEmail(normalizedEmail);
+
+            if (!lead) throw BadRequest('Lead no encontrado.');
+            if (lead.isRegistered) throw BadRequest('Este lead ya completó su registro, no se puede rechazar.');
+
+            await leadRepository.rejectLead(normalizedEmail, reason);
+
+            return responseBuilder(true, `Lead ${normalizedEmail} rechazado correctamente.`);
+
+        } catch (error) {
+            console.error('Error al rechazar lead: ', error);
             throw error;
         }
     }

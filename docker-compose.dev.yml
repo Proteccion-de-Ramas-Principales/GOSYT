@@ -1,17 +1,14 @@
 services:
   # ─── Base de datos No Relacional (chat, evidencias, logs) ───
   mongo:
-    image: mongo:7
+    # IMPORTANTE: La Torre no tiene soporte AVX (instrucción de CPU).
+    # MongoDB 5+ requiere AVX → usar 4.4 que es la última versión compatible.
+    image: mongo:4.4
     container_name: mongo_db_dev
     ports:
       - "27017:27017"
     volumes:
       - mongo_dev_data:/data/db
-    #healthcheck:
-      #test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      #interval: 10s
-      #timeout: 5s
-      #retries: 5
 
   # ─── Base de datos Relacional (usuarios, roles, pagos) ───
   postgres:
