@@ -54,21 +54,29 @@ class EmailService {
         const resend = new Resend(apiKey.trim());
 
         try {
-            const { data, error } = await resend.emails.send({
-                from: email_from,
-                to: correoDestino,
-                subject: asunto,
-                html: html,
+            const res = await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${apiKey.trim()}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    from: email_from,
+                    to: correoDestino,
+                    subject: asunto,
+                    html: html
+                })
             });
+            const respondeData = await res.json();
 
-            if (error) {
-                console.error('❌ Error devuelto por Resend:', error);
+            if (!res.ok) {
+                console.error('❌ Error devuelto por Resend:', respondeData.error || respondeData);
                 return false;
             }
 
-            console.log(`📧 Correo enviado exitosamente a: ${correoDestino} ID: ${data?.id}`);
+            console.log(`📧 Correo enviado exitosamente a: ${correoDestino} ID: ${respondeData?.id}`);
             return true;
-
+ 
         } catch (error) {
             console.error('❌ Error fatal al conectar con Resend:', error);
             return false;
@@ -285,7 +293,7 @@ class EmailService {
 
             <div style="background: #fff; padding: 20px; border-radius: 8px;">
                     <p style="font-size: 16px; color: #333;">
-                        Ingresa el siguiente token en la siguiente url para probar el plan demo:
+                        Ingresa al siguiente enlace para probar GOSYT:
                     </p>
                     
                     <div style="margin: 20px 0; padding: 15px; background: #ecf0f1;">
