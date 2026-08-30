@@ -1,5 +1,6 @@
 
 import ViewData from "./ViewData";
+import PanelAdmin from "./PanelAdmin";
 
 export default function AdminMain() {
   return (
@@ -10,6 +11,9 @@ export default function AdminMain() {
           <ViewData number={58} text="Solicitudes Pendientes"/>
           <ViewData number={58} text="Solicitudes Aprobadas"/>
         </div> 
+        
+        <PanelAdmin />
+        
     </div>
   )
 }
