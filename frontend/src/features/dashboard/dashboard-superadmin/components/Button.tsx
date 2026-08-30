@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface PropsButton {
     text: string;
     color: string;
