@@ -1,20 +1,27 @@
 import MetricCard from "../MetricCard";
-import DemoRequest from "../DemoRequest";
+import DemoRequest, { DemoRequestItem } from "../DemoRequest";
 import { useSuperAdminApi } from "../api/UseSuperAdminApi";
-import { useEffect } from "react";
-import { sync } from "framer-motion";
+import { useEffect, useState } from "react";
 
 export default function AdminMainPage() {
   const { loading, getAllLeads } = useSuperAdminApi();
+  const [leads, setLeads] = useState<DemoRequestItem[]>([]);
 
-  useEffect(() =>{
-    const leads = getAllLeads();
-    console.log("leads: ", leads);
-  },[])
+  useEffect(() => {
+    const fetchLeads = async () => {
+      try {
+        const response = await getAllLeads();
+        setLeads(response);
+        console.log("Leads Obtenidos: ", response);
+      } catch (error) {
+        console.error("Error fetching leads: ", error);
+      }
+    };
+    fetchLeads();
+  }, [getAllLeads]);
 
   return (
     <div className="flex flex-col gap-5  lg:ml-58 max-lg:mx-2   min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
-
       {/**Metricas generales */}
       <div className="grid max-lg:grid-cols-4 mt-4 lg:grid-cols-4 gap-2 max-md:grid-cols-2 max-h-60">
         <MetricCard value={58} label="Empresas Demo Activas" />
@@ -24,9 +31,7 @@ export default function AdminMainPage() {
       </div>
 
       {/**Solictud de Demos */}
-      <DemoRequest />
-
-      
+      <DemoRequest dataDemo={leads} />
     </div>
   );
 }

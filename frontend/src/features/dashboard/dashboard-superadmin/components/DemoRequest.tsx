@@ -1,43 +1,25 @@
 import { useState } from "react";
 import Button from "./ButtonStatus";
 
-interface PropsDemoRequest {
-  id: string | number;
+export interface DemoRequestItem {
+  id?: string | number;
   name: string;
-  company: string;
-  phone: string;
+  company?: string;
   email: string;
-  codeCountry: string;
-  isRegistered: boolean;
-  
+  phone?: string;
+  phoneNumber?: string;
+  codeCountry?: string;
+  status: 'Pendiente' | 'Aprobado' | 'Rechazado';
+  isRegistered?: boolean;
 }
 
-const dataDemo = [
-  {
-    id: 1,
-    name: "Empresa Demo",
-    email: "[EMAIL_ADDRESS]",
-    phone: "123456789",
-    status: "Pendiente",
-  },
-  {
-    id: 2,
-    name: "Empresa Demo 2",
-    email: "[EMAIL_ADDRESS]",
-    phone: "123456789",
-    status: "Aprobado",
-  },
-  {
-    id: 3,
-    name: "Empresa Demo 3",
-    email: "[EMAIL_ADDRESS]",
-    phone: "123456789",
-    status: "Rechazado",
-  },
-];
+interface PropsDemoRequest {
+  dataDemo: DemoRequestItem[];
+}
 
-export default function DemoRequest() {
+export default function DemoRequest({ dataDemo = [] }: PropsDemoRequest) {
   const [filtro, setFiltro] = useState<'Pendiente' | 'Aprobado' | 'Rechazado'>('Pendiente');
+  
 
   return (
     <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
@@ -63,14 +45,13 @@ export default function DemoRequest() {
           </div>
         </div>
         <div className="w-full flex flex-col gap-1">
-          {dataDemo
-            .filter((data) => data.status === filtro)
+          {dataDemo?.filter((data) => data.status === filtro)
             .map((data) => (
               <div
                 className="bg-brand-card border flex justify-between border-gray-200 w-full h-full py-2 px-4 rounded-2xl shadow-sm hover:shadow-elegant hover:translate-y-0.3 transition-all duration-300"
-                key={data.id}
+                key={data.id || data.email}
               >
-                <p className="">{data.name}</p>
+                <p className="">{data.company}</p>
                 <button className="rounded-lg bg-brand py-1 px-2 text-white text-xs font-semibold hover:bg-brand-light transition-all duration-300 cursor-pointer">
                   Ver detalle
                 </button>
