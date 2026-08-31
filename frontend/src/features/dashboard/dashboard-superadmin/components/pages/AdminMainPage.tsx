@@ -1,7 +1,17 @@
 import MetricCard from "../MetricCard";
 import DemoRequest from "../DemoRequest";
+import { useSuperAdminApi } from "../api/UseSuperAdminApi";
+import { useEffect } from "react";
+import { sync } from "framer-motion";
 
 export default function AdminMainPage() {
+  const { loading, getAllLeads } = useSuperAdminApi();
+
+  useEffect(() =>{
+    const leads = getAllLeads();
+    console.log("leads: ", leads);
+  },[])
+
   return (
     <div className="flex flex-col gap-5  lg:ml-58 max-lg:mx-2   min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
 
