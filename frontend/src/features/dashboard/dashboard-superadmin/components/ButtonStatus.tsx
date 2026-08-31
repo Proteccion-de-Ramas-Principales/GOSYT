@@ -4,7 +4,7 @@ interface PropsButton {
     onClick: () => void;
 }
 
-export default function Button({text, color, onClick}:PropsButton) {
+export default function ButtonStatus({text, color, onClick}:PropsButton) {
     return (
         <button 
             onClick={onClick} 

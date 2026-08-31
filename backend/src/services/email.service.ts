@@ -3,33 +3,34 @@ import dns from 'dns';
 try {
     dns.setDefaultResultOrder('ipv4first');
 } catch (e) {}
+//import { Resend } from "resend";
 
-import { Resend } from "resend";
+
 
 export interface ISendMail {
-    correoDestino: string;
-    asunto: string;
-    html: string;
+    destinationEmail?: string;
+    subject?: string;
+    html?: string;
+}
+
+interface INotifyAdminLeadVerified{
+    company?: string;
+    name?: string;
+    email?: string;
+    codeCountry?: string | number;
+    phoneNumber?: string | number;
 }
 
 export interface ISendVerificationCode {
-    correoDestino: string;
-    codigo?: string;
+    destinationEmail?: string;
+    verificationCode?: string;
     urlFront?: string;
 }
 
-export interface ILeadData {
-    nombre: string;
-    correo: string;
-    codigoPais: string;
-    celular: string;
-    empresa: string;
-}
-
 export interface InvitationData{
-    correoDestino: string,
+    destinationEmail: string,
     invitationToken: string,
-    enlaceInvitation: string,
+    urlInvitation: string,
 }
 
 
@@ -38,8 +39,8 @@ class EmailService {
     //Metodo para enviar correo electronico
     async sendMail(
         {
-            correoDestino,
-            asunto,
+            destinationEmail,
+            subject,
             html
         }: ISendMail
     ): Promise<boolean> {
@@ -51,7 +52,7 @@ class EmailService {
             return false;
         }
 
-        const resend = new Resend(apiKey.trim());
+        //const resend = new Resend(apiKey.trim());
 
         try {
             const res = await fetch("https://api.resend.com/emails", {
@@ -62,8 +63,8 @@ class EmailService {
                 },
                 body: JSON.stringify({
                     from: email_from,
-                    to: correoDestino,
-                    subject: asunto,
+                    to: destinationEmail,
+                    subject: subject,
                     html: html
                 })
             });
@@ -74,7 +75,7 @@ class EmailService {
                 return false;
             }
 
-            console.log(`📧 Correo enviado exitosamente a: ${correoDestino} ID: ${respondeData?.id}`);
+            console.log(`📧 Correo enviado exitosamente a: ${destinationEmail} ID: ${respondeData?.id}`);
             return true;
  
         } catch (error) {
@@ -85,14 +86,14 @@ class EmailService {
 
     async sendVerificationCode(
         {
-            correoDestino,
-            codigo
+            destinationEmail,
+            verificationCode
         }: ISendVerificationCode
     ): Promise<boolean> {
 
-        console.log("correo destino", correoDestino, codigo)
+        console.log("correo destino", destinationEmail, verificationCode)
 
-        const asunto = "Codigo de verificacion - GOSYT";
+        const subject = "Codigo de verificacion - GOSYT";
         const html = `  
             <div style="
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -122,7 +123,7 @@ class EmailService {
                     </p>
                     
                     <div style="margin: 20px 0; padding: 15px; background: #ecf0f1;">
-                        <p style="margin: 8px 0;"><strong>Codigo:</strong> ${codigo}</p>
+                        <p style="margin: 8px 0;"><strong>Codigo:</strong> ${verificationCode}</p>
                     </div>
                     
                     <p style="font-size: 16px; color: #333;">
@@ -143,8 +144,8 @@ class EmailService {
 
             const result = await this.sendMail(
                 {
-                    correoDestino: correoDestino,
-                    asunto: asunto,
+                    destinationEmail: destinationEmail,
+                    subject: subject,
                     html: html,
                 }
             );
@@ -163,17 +164,17 @@ class EmailService {
     //Notificar al adminitrador de un nuevo lead verificado
     async notifyNewLeadVerified(
         {
-            nombre,
-            correo,
-            codigoPais,
-            celular,
-            empresa,
-        }: ILeadData
+            company,
+            name,
+            email,
+            codeCountry,
+            phoneNumber,
+        }: INotifyAdminLeadVerified
     ): Promise<boolean> {
 
         const admin_email = process.env.ADMIN_EMAIL || 'felixstiven12@gmail.com';
 
-        const asunto = `Nuevo Lead Verificado - ${nombre}`;
+        const subject = `Nuevo Lead Verificado - ${company}`;
 
         const html = `
             <div style="
@@ -204,10 +205,10 @@ class EmailService {
                     </p>
                     
                     <div style="margin: 20px 0; padding: 15px; background: #ecf0f1;">
-                        <p style="margin: 8px 0;"><strong>Nombre:</strong> ${nombre}</p>
-                        <p style="margin: 8px 0;"><strong>Correo:</strong> ${correo}</p>
-                        <p style="margin: 8px 0;"><strong>Celular:</strong> ${codigoPais} ${celular}</p>
-                        <p style="margin: 8px 0;"><strong>Empresa:</strong> ${empresa}</p>
+                        <p style="margin: 8px 0;"><strong>Nombre:</strong> ${name}</p>
+                        <p style="margin: 8px 0;"><strong>Correo:</strong> ${email}</p>
+                        <p style="margin: 8px 0;"><strong>Celular:</strong> ${codeCountry} ${phoneNumber}</p>
+                        <p style="margin: 8px 0;"><strong>Empresa:</strong> ${company}</p>
                     </div>
                     
                     <p style="font-size: 16px; color: #333;">
@@ -243,8 +244,8 @@ class EmailService {
         try {
             const result = await this.sendMail(
                 {
-                    correoDestino: admin_email,
-                    asunto: asunto,
+                    destinationEmail: admin_email,
+                    subject: subject,
                     html: html
                 }
             );
@@ -261,13 +262,13 @@ class EmailService {
 
     async sendInvitationLead(
         {
-            correoDestino,
+            destinationEmail,
             invitationToken,
-            enlaceInvitation
+            urlInvitation
         }: InvitationData
     ): Promise<boolean> {
 
-        const asunto = "Invitacion a Probar plan Demo - GOSYT";
+        const subject = "Invitacion a Probar plan Demo - GOSYT";
         const html = `  
             <div style="
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -298,7 +299,7 @@ class EmailService {
                     
                     <div style="margin: 20px 0; padding: 15px; background: #ecf0f1;">
                         <p style="margin: 8px 0;"><strong>Token:</strong> ${invitationToken}</p>
-                        <p style="margin: 8px 0;"><strong>Enlace:</strong> ${enlaceInvitation}</p>
+                        <p style="margin: 8px 0;"><strong>Enlace:</strong> ${urlInvitation}</p>
                     </div>
                     
                     <p style="font-size: 16px; color: #333;">
@@ -318,8 +319,8 @@ class EmailService {
         try {
             const result = await this.sendMail(
                 {
-                    correoDestino: correoDestino,
-                    asunto: asunto,
+                    destinationEmail: destinationEmail,
+                    subject: subject,
                     html: html,
                 }
             );
@@ -349,7 +350,7 @@ class EmailService {
         }
     ): Promise<boolean> {
         const admin_email = process.env.ADMIN_EMAIL || 'felixstiven12@gmail.com';
-        const asunto = `Nuevo Ticket de Soporte - Ticket #${ticket_id}`;
+        const subject = `Nuevo Ticket de Soporte - Ticket #${ticket_id}`;
 
         const html = `
             <div style="
@@ -420,8 +421,8 @@ class EmailService {
 
         try {
             const result = await this.sendMail({
-                correoDestino: admin_email,
-                asunto: asunto,
+                destinationEmail: admin_email,
+                subject: subject,
                 html: html
             });
 
@@ -453,7 +454,7 @@ class EmailService {
         }
     ): Promise<boolean> {
         const admin_email = process.env.ADMIN_EMAIL || 'felixstiven12@gmail.com';
-        const asunto = `Ticket #${ticket_id} Actualizado - ${estado_nuevo}`;
+        const subject = `Ticket #${ticket_id} Actualizado - ${estado_nuevo}`;
 
         const html = `
             <div style="
@@ -525,8 +526,8 @@ class EmailService {
 
         try {
             const result = await this.sendMail({
-                correoDestino: admin_email,
-                asunto: asunto,
+                destinationEmail: admin_email,
+                subject: subject,
                 html: html
             });
             if (!result) throw new Error('No se pudo enviar notificación de ticket actualizado');
@@ -552,7 +553,7 @@ class EmailService {
         }
     ): Promise<boolean> {
         const admin_email = process.env.ADMIN_EMAIL || 'felixstiven12@gmail.com';
-        const asunto = `Ticket #${ticket_id} Cerrado`;
+        const subject = `Ticket #${ticket_id} Cerrado`;
 
         const html = `
             <div style="
@@ -622,8 +623,8 @@ class EmailService {
 
         try {
             const result = await this.sendMail({
-                correoDestino: admin_email,
-                asunto: asunto,
+                destinationEmail: admin_email,
+                subject: subject,
                 html: html
             });
             if (!result) throw new Error('No se pudo enviar notificación de ticket cerrado');

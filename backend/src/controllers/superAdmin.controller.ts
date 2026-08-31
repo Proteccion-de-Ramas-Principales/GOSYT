@@ -22,10 +22,10 @@ class SuperAdminController {
     async approveLead(req: Request, res: Response, next: NextFunction) {
         try {
             // El correo del lead viene en el body, la URL del frontend en el env
-            const { correo } = req.body;
+            const { email } = req.body;
             const urlFront = process.env.FRONTEND_URL || 'http://localhost:5173';
 
-            const result = await leadService.approveLead(correo, urlFront);
+            const result = await leadService.approveLead(email, urlFront);
             res.status(200).json(result);
         } catch (error) {
             next(error);
@@ -36,8 +36,8 @@ class SuperAdminController {
     // Rechaza un lead con un motivo opcional
     async rejectLead(req: Request, res: Response, next: NextFunction) {
         try {
-            const { correo, reason } = req.body;
-            const result = await leadService.rejectLead(correo, reason);
+            const { email, reason } = req.body;
+            const result = await leadService.rejectLead(email, reason);
             res.status(200).json(result);
         } catch (error) {
             next(error);

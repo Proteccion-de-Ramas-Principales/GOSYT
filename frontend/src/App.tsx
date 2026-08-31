@@ -15,7 +15,7 @@ import BillingPanel from "@/features/subscriptions/pages/BillingPanel";
 import NotFoundPage from "./components/landing/NotFoundPage";
 import { PrivateRoute } from "./routes/PrivateRoute";
 import WorkOrdersPage from "@/features/work-orders/pages/WorkOrdersPage";
-import AdminMain from "@/features/dashboard/dashboard-superadmin/components/pages/AdminMain";
+import AdminMain from "@/features/dashboard/dashboard-superadmin/components/pages/AdminMainPage";
 
 import "./App.css";
 

@@ -6,23 +6,23 @@ class LeadRepository {
         return await LeadModel.create(data);
     }
     // Buscar Lead por correo
-    async findByEmail(correo: string): Promise<Ilead | null>{
-        return await LeadModel.findOne({correo});
+    async findByEmail(email: string): Promise<Ilead | null>{
+        return await LeadModel.findOne({email});
     }
     // Verificar Lead
-    async verifyLead(correo: string): Promise<Ilead | null>{
+    async verifyLead(email: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            {correo},
+            {email},
             {isVerified: true},
             {new:true}
         )
     }
 
     // Actualizar codigo de verificacion
-    async updateVerificationCode(correo: string, code: string):Promise<Ilead | null>{
+    async updateVerificationCode(email: string, verificationCode: string):Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            {correo},
-            {$set: {verificationCode: code, createdAt: new Date()}},
+            {email},
+            {$set: {verificationCode: verificationCode, createdAt: new Date()}},
             {new: true}
         )
     }
@@ -31,13 +31,13 @@ class LeadRepository {
     async updateLeadAndCode(data: Partial<Ilead>): Promise<Ilead | null>{
         
         return await LeadModel.findOneAndUpdate(
-            {correo: data.correo},
+            {email: data.email},
             {
                 $set: {
-                    nombre: data.nombre,
-                    codigoPais: data.codigoPais,
-                    celular: data.celular,
-                    empresa: data.empresa,
+                    name: data.name,
+                    codeCountry: data.codeCountry,
+                    phoneNumber: data.phoneNumber,
+                    company: data.company,
                     verificationCode: data.verificationCode,
                     createdAt: data.createdAt,
                 }
@@ -47,18 +47,18 @@ class LeadRepository {
     }
 
     // Limpiar cosigo de verificacion
-    async clearVerificationCode(correo: string): Promise<Ilead | null>{
+    async clearVerificationCode(email: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            {correo},
+            {email},
             {verificationCode: ''},
             {new:true},
         );
     }
 
     // Guardar token de invitacion y expiracion
-    async saveInviteTokenAndExpiration(correo: string, token: string, expirationDate: Date): Promise<Ilead | null>{
+    async saveInviteTokenAndExpiration(email: string, token: string, expirationDate: Date): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            {correo},
+            {email},
             {$set:{invitationToken: token, invitationExpiration: expirationDate}},
             {new: true}
         )
@@ -70,18 +70,18 @@ class LeadRepository {
     }
 
     // Limpiar token de invitacion
-    async clearInvitationToken(correo: string): Promise<Ilead | null> {
+    async clearInvitationToken(email: string): Promise<Ilead | null> {
         return await LeadModel.findOneAndUpdate(
-            {correo},
+            {email},
             {$set: {invitationToken: null, invitationExpiration: null}},
             {new: true},
         );
     }
 
     // Macar lead como registrado para probar plan Demo
-    async markAsRegistered(correo: string): Promise<Ilead | null>{
+    async markAsRegistered(email: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            {correo},
+            {email},
             {$set: {isRegistered: true}},
             {new: true},
         );
@@ -99,12 +99,12 @@ class LeadRepository {
     }
 
     // Aprobar lead: cambia status a APPROVED y guarda el Magic Link Token
-    async approveLead(correo: string, token: string, expirationDate: Date): Promise<Ilead | null>{
+    async approveLead(email: string, token: string, expirationDate: Date): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            { correo },
+            { email },
             {
                 $set: {
-                    status: 'APPROVED',
+                    status: 'Aprobado',
                     invitationToken: token,
                     invitationExpiration: expirationDate,
                 }
@@ -114,12 +114,12 @@ class LeadRepository {
     }
 
     // Rechazar lead: cambia status a REJECTED con motivo opcional
-    async rejectLead(correo: string, reason?: string): Promise<Ilead | null>{
+    async rejectLead(email: string, reason?: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
-            { correo },
+            { email },
             {
                 $set: {
-                    status: 'REJECTED',
+                    status: 'Rechazado',
                     rejectionReason: reason || 'Solicitud rechazada por el equipo GOSYT.',
                 }
             },
