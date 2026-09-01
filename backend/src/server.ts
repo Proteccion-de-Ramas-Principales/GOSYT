@@ -8,6 +8,7 @@ if (dns && typeof dns.setDefaultResultOrder === 'function') {
     dns.setDefaultResultOrder('ipv4first');
 }
 
+import cookieParser from'cookie-parser';
 import http from 'http';
 import express, { Application } from 'express';
 import cors from 'cors';
@@ -30,6 +31,9 @@ import { initSocketServer } from './sockets/socketServer';
 
 // inicializacion de express.
 const app: Application = express();
+
+// Configurar cookie-parser
+app.use(cookieParser());
 
 // Servidor HTTP (necesario para que Socket.io comparta el mismo puerto que Express)
 const httpServer = http.createServer(app);

@@ -35,9 +35,18 @@ class AuthController {
 
             const result = await authServices.login({ email, password });
 
+            const refreshToken = result?.data?.refreshToken;
+
+                res.cookie("refreshToken", refreshToken, {
+                    httpOnly: true,
+                    secure: process.env.NODE_ENV === "production", // Cambiar a true en producción con HTTPS
+                    sameSite: "strict", // O 'lax' dependiendo de tus necesidades
+                    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días
+                    path:"/gosyt/refresh",
+                });
+            delete result.data?.refreshToken;   
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(200).json(result);
-
         } catch (error: any) {
 
             next(error);

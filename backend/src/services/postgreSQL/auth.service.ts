@@ -169,12 +169,12 @@ class AuthService {
                 {
                     user,
                     accessToken,
-                    refreshToken,
                     company,
                     subscription,
-                }
-            )
+                    refreshToken,
+                },
 
+            )
 
         } catch (error) {
             // Si hay error se revierte la transaccion.
