@@ -156,9 +156,7 @@ class AuthService {
             );
             // Generar refrehs token
             const refreshToken = generateRefreshToken(
-                user.id.toString(),
-                user.role,
-                company.id.toString()
+                user.id.toString()
             );
             
             //Marcar usuario como registrado y limpiar token de invitacion.
@@ -219,7 +217,7 @@ class AuthService {
 
         // generacion de tokens
         const accessToken = generateAccessToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
-        const refreshToken = generateRefreshToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
+        const refreshToken = generateRefreshToken(user?.id?.toString());
 
         return responseBuilder(
             true,
@@ -254,12 +252,12 @@ class AuthService {
     }
 
     // Refrescar token de acceso usando un refresh token
-    async refreshToken(token: string) {
-        if (!token) throw Unauthorized("Refresh token no proporcionado");
+    async refreshToken(refreshToken: string) {
+        if (!refreshToken) throw Unauthorized("Refresh token no proporcionado");
 
         try {
-            const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
-            const payload = jwt.verify(token, JWT_REFRESH_SECRET);
+            const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+            const payload = jwt.verify(refreshToken, JWT_REFRESH_SECRET!);
 
             // Narrow type: jwt.verify puede retornar string | JwtPayload
             if (typeof payload === 'string' || !payload) {
