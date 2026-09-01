@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react'; // Ícono para cerra
-import { showSuccessToast } from '@/services/alert';
+import { showErrorToast, showSuccessToast } from '@/services/alert';
 import { useLead } from '../hooks/useLead';
 import LeadConfirm from './LeadConfirm';
 
@@ -15,26 +15,27 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
     const { handleCreateLead, loading} = useLead();
     const [isOpenLeadConfirm, setIsOpenLeadConfirm] = useState<boolean>(false);
 
+    // Estado para el formulario
+    const [formData, setFormData] = useState({
+        name:"",
+        email:"",
+        codeCountry:"+57",
+        phoneNumber:"",
+        company:"",
+    });
 
+    // Funcion para limpiar el formulario
     const resetForm = () => {
         setFormData({
-            nombre:"",
-            correo:"",
-            celular:"",
-            empresa:"",
-            codigoPais:"+57"
+            name:"",
+            email:"",
+            codeCountry:"+57",
+            phoneNumber:"",
+            company:"",
         })
     }
 
-    // Aquí pondrás tus estados para el formulario
-    const [formData, setFormData] = useState({
-        nombre: '',
-        correo: '',
-        celular: '',
-        empresa: '',
-        codigoPais: '+57'
-    });
-
+    // Funcion para manejar cambios en el fomrulario
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
@@ -51,17 +52,20 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
             if(response?.success){
                 // Guardar el correo en localStorage usando directamente el que el usuario digitó
-                localStorage.setItem('lead_email', response.data?.lead?.correo);
-                //console.log("Correo guardado en local:", response.data.lead.correo);
-
+                localStorage.setItem('lead_email', response.data?.lead?.email);
+        
                 showSuccessToast(`${response.message}`);
                 setTimeout(() => {
                     setIsOpenLeadConfirm(true);
                 }, 1000); 
             }
             
-        } catch (error: any) {
-            showSuccessToast(error.message)
+        } catch (error: unknown) {
+            if(error instanceof Error){
+                showErrorToast("Error", error.message);
+            }else{
+                showErrorToast("Error ", "Error al Registrar");
+            }
         }
     }
 
@@ -113,11 +117,11 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
                     {/* Inputs (Refactorizarlos para un feature en el futuro)*/}
                     <div>
-                        <label htmlFor='nombre' className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                        <label htmlFor='name' className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
                         <input
-                            id='nombre'
-                            name='nombre'
-                            value={formData.nombre}
+                            id='name'
+                            name='name'
+                            value={formData.name}
                             onChange={handleInputChange}
                             type="text"
                             required
@@ -127,11 +131,11 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                     </div>
 
                     <div>
-                        <label htmlFor='correo' className="block text-sm font-medium text-gray-700 mb-1">Correo</label>
+                        <label htmlFor='email' className="block text-sm font-medium text-gray-700 mb-1">Correo</label>
                         <input
-                            id='correo'
-                            name='correo'
-                            value={formData.correo}
+                            id='email'
+                            name='email'
+                            value={formData.email}
                             onChange={handleInputChange}
                             type="email"
                             required
@@ -141,12 +145,13 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                     </div>
 
                     <div>
-                        <label htmlFor='celular' className="block text-sm font-medium text-gray-700 mb-1">Número de celular</label>
                         <div className='mb-1 w-1/3'>
+                            <label htmlFor='codeCountry' className="block text-sm font-medium text-gray-700 mb-1">Código pais</label>
                             <select
-                            value={formData.codigoPais}
-                                name="codigo-pais" id="codigo-pais"
-                                onChange={(e) => setFormData((prev) => ({ ...prev, codigoPais: e.target.value }))}
+                            value={formData.codeCountry}
+                                name="codeCountry" 
+                                id="codeCountry"
+                                onChange={(e) => setFormData((prev) => ({ ...prev, codeCountry: e.target.value }))}
                                 className='w-full px-3 py-2 bg-white border border-gray-700 rounded-lg text-dark focus:outline-none focus:border-brand transition-colors'
                             >
                                 <option value="+1">USA</option>
@@ -163,10 +168,11 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                                 <option value="+595">PARAGUAY</option>
                             </select>
                         </div>
+                        <label htmlFor='phoneNumber' className="block text-sm font-medium text-gray-700 mb-1">Número celular</label>
                         <input
-                            id='celular'
-                            name='celular'
-                            value={formData.celular}
+                            id='phoneNumber'
+                            name='phoneNumber'
+                            value={formData.phoneNumber}
                             onChange={handleInputChange}
                             type="text"
                             required
@@ -176,11 +182,11 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                     </div>
 
                     <div>
-                        <label htmlFor='empresa' className="block text-sm font-medium text-gray-700 mb-1">Empresa</label>
+                        <label htmlFor='company' className="block text-sm font-medium text-gray-700 mb-1">Empresa</label>
                         <input
-                            id='empresa'
-                            name='empresa'
-                            value={formData.empresa}
+                            id='company'
+                            name='company'
+                            value={formData.company}
                             onChange={handleInputChange}
                             type="text"
                             required

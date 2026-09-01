@@ -1,16 +1,16 @@
 export interface ICreateLeadPayLoad{
-    nombre: string;
-    correo: string;
-    celular: string;
-    empresa: string;
-    codigoPais: string;
+    name: string;
+    email: string;
+    codeCountry: string;
+    phoneNumber: string;
+    company: string;
 }
 
 export interface IConfirmLeadPayload{
-    correo: string;
-    codigo: string;
+    email: string;
+    verificationCode: string;
 }
 
 export interface IResendCodePayload{
-    correo: string;
+    email: string;
 }

@@ -28,8 +28,6 @@ const LeadSchema = new Schema<Ilead>({
         type: String,
         required: true,
         unique: true,
-        lowercase: true,
-        trim:true,
     },
     codeCountry:{
         type: String,

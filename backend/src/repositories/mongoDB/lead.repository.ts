@@ -7,9 +7,9 @@ class LeadRepository {
     }
     // Buscar Lead por correo
     async findByEmail(email: string): Promise<Ilead | null>{
-        return await LeadModel.findOne({email});
+        return await LeadModel.findOne({ email: email });
     }
-    // Verificar Lead
+    // Verificar Lead/
     async verifyLead(email: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
             {email},

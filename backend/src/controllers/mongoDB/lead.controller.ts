@@ -30,6 +30,7 @@ class LeadController {
             email,
             verificationCode,
         } = req.body;
+        console.log("llego al controlador: ", req.body);
         try {
             const result = await leadService.verifyLead({
                 destinationEmail: email,

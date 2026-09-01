@@ -251,7 +251,7 @@ class EmailService {
             );
             console.log("result", result)
 
-            if (!result) throw new Error('No se pudo enviar notificación de nuevo lead');
+            if (!result) throw new Error('Fallo al enviar');
 
             return true;
         } catch (error) {

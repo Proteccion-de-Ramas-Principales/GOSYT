@@ -35,18 +35,25 @@ class LeadService {
         } = data;
 
         try{
+            console.log("llego al register: ", data);
             //Validar datos
             validateRequiredFields(data, ["company", "email", "name", "codeCountry","phoneNumber"]);
     
             const normalizedEmail = normalizeEmail(email!);
+
+            console.log("normalizedEmail: ", normalizedEmail);
     
-            if (!isEmailValid(normalizedEmail)) throw BadRequest("Correo electronico invalido");
+            if(!isEmailValid(normalizedEmail)) throw BadRequest("Correo electronico invalido");
+            console.log("paso la validacion de correo: ", isEmailValid(normalizedEmail));
     
             //Generar cosigo de veriricacion para tenerlo listo
             const generatedCode = this.generateVerificationCode();
     
             //Verificar si el correo ya existe
+            // Diagnóstico: imprimir exactamente qué busca en Mongo
+            console.log("[findByEmail] Buscando email exacto en Mongo:", JSON.stringify(normalizedEmail));
             const existingLead = await leadRepository.findByEmail(normalizedEmail);
+            console.log("correo existente:", existingLead);
             if (existingLead) {
                 if (existingLead.isVerified) {
                     throw BadRequest("Este correo ya ha solicitado una Demo.");
@@ -114,20 +121,26 @@ class LeadService {
                 }
             );
 
-        }catch(error){
-            console.error('Errror al registrar Lead: ', error);
+        }catch(error: any){
+            console.error('Error al registrar Lead: ', error);
+            // E11000: MongoDB duplicate key → el email ya existe pero findByEmail no lo encontró
+            // (puede pasar si el dato en BD tiene formato levemente distinto al normalizado)
+            if(error?.code === 11000 || error?.name === 'MongoServerError'){
+                throw BadRequest("Este correo ya ha solicitado una Demo. Intenta con verificar tu código o solicita uno nuevo.");
+            }
             throw error;
         }
     }
 
-    async verifyLead(data: ISendVerificationCode){
+    async verifyLead(data: ISendVerificationCode){ 
         const {
             destinationEmail,
             verificationCode,
         } = data;
 
         try {
-
+            
+            console.log("dataverificar: ", data);
             //Normalizar correo
             const normalizedEmail = normalizeEmail(destinationEmail!);
 
