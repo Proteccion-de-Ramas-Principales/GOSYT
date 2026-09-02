@@ -8,7 +8,7 @@
 import { Request, Response, NextFunction } from "express";
 import authServices from "../services/postgreSQL/auth.service";
 import { leadService } from "../services/mongoDB/lead.service";
-
+import { Unauthorized } from "../utils/httpError";
 
 // Controlador de registro y login
 class AuthController {
@@ -36,6 +36,8 @@ class AuthController {
             const result = await authServices.login({ email, password });
 
             const refreshToken = result?.data?.refreshToken;
+
+            if (!refreshToken) throw new Error("No se pudo generar el refresh token.");
 
                 res.cookie("refreshToken", refreshToken, {
                     httpOnly: true,
@@ -66,8 +68,14 @@ class AuthController {
     // Refrescar token
     async refresh(req: Request, res: Response, next: NextFunction) {
         try {
-            const { refreshToken } = req.body;
+            const refreshToken = req.cookies.refreshToken;
+
+            if (!refreshToken) {
+                    throw Unauthorized("Refresh token no proporcionado");
+            }
+
             const result = await authServices.refreshToken(refreshToken);
+            
             res.status(200).json(result);
         } catch (error) {
             next(error);

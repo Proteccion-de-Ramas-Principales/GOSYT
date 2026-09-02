@@ -14,7 +14,6 @@ import { getAuthData, clearAuthData, saveAuthData } from "@/utils/auth-storage";
 import { SocketProvider } from "@/contexts/SocketContext"; // Contexto global de WebSocket
 import { refreshToken } from "@/features/auth/api/refreshToken";
 import { 
-  getMemoryAccessToken,
   setMemoryAccessToken ,
   clearMemoryAccessToken,
 } from "@/utils/access-token";
