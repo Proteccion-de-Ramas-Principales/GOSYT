@@ -38,7 +38,7 @@ export function useAuthApi() {
       "POST",
       payload,
       alertMessages,
-      (response: any) => response?.data
+      (response: any) => response
     );
   }, [executeApiCall]);
 
@@ -62,13 +62,13 @@ export function useAuthApi() {
   const registerEmployeesMassive = useCallback( async (
     payload: FormData,
     alertMessages: IAlertMessages = {}
-  ): Promise<IApiResponse> => {
+  ): Promise<IApiResponse<Iuser[]>> => {
     return executeApiCall(
       "users/bulk-upload",
       "POST",
       payload,
       alertMessages,
-      (response: any) => response?.data
+      (response: any) => response
     )
 
   }, [executeApiCall]); 
