@@ -9,8 +9,8 @@ async function testEmailService() {
     console.log("Testing with ipv4first...");
     try {
         const res = await emailService.sendVerificationCode({
-            correoDestino: 'felixstiven12@gmail.com',
-            codigo: '123456'
+            destinationEmail: 'felixstiven12@gmail.com',
+            verificationCode: '123456'
         });
         console.log("Result:", res);
     } catch (e) {
