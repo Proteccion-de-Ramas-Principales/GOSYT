@@ -3,14 +3,15 @@ import { emailService } from "../email.service";
 import {
     validateRequiredFields,
     normalizeEmail,
-    isEmailValid
+    isEmailValid,
+    generateInvitationToken,
+    generateInvitationExpirationDate,
 } from "../../utils/validators";
-import {
-    ILeadData,
-    ISendVerificationCode
-} from "../email.service";
+import { ISendVerificationCode } from "../email.service";
+import { Ilead } from "../../models/mongoDB/lead.model";
 import { responseBuilder } from "../../utils/responseBuilder";
 import { BadRequest } from "../../utils/httpError";
+
 
 
 
@@ -23,52 +24,56 @@ class LeadService {
     }
 
     //Metodo para crear un nuevo lead
-    async registerLead(data: Partial<ILeadData>) {
+    async registerLead(data: Partial<Ilead>) {
 
         const {
-            nombre,
-            correo,
-            codigoPais,
-            celular,
-            empresa,
+            company,
+            email,
+            name,
+            phoneNumber,
+            codeCountry,
         } = data;
 
         try{
+            console.log("llego al register: ", data);
             //Validar datos
-            validateRequiredFields(data, ["nombre", "codigoPais", "celular", "empresa"]);
+            validateRequiredFields(data, ["company", "email", "name", "codeCountry","phoneNumber"]);
     
-            const normalizedEmail = normalizeEmail(correo!);
+            const normalizedEmail = normalizeEmail(email!);
+
+            console.log("normalizedEmail: ", normalizedEmail);
     
-            if (!isEmailValid(normalizedEmail)) throw BadRequest("Correo electronico invalido");
+            if(!isEmailValid(normalizedEmail)) throw BadRequest("Correo electronico invalido");
+            console.log("paso la validacion de correo: ", isEmailValid(normalizedEmail));
     
             //Generar cosigo de veriricacion para tenerlo listo
             const generatedCode = this.generateVerificationCode();
     
             //Verificar si el correo ya existe
+            // Diagnóstico: imprimir exactamente qué busca en Mongo
+            console.log("[findByEmail] Buscando email exacto en Mongo:", JSON.stringify(normalizedEmail));
             const existingLead = await leadRepository.findByEmail(normalizedEmail);
+            console.log("correo existente:", existingLead);
             if (existingLead) {
                 if (existingLead.isVerified) {
                     throw BadRequest("Este correo ya ha solicitado una Demo.");
                 }
                 //Si existe y no esta verificado, actualizamos el registro con los nuevos datos y el nuevo cosigo.
-                existingLead.set(
-                    {
-                        nombre,
-                        codigoPais,
-                        celular,
-                        empresa,
-                        verificationCode: generatedCode,
-                        createdAt: new Date(),
-    
-                    }
-                );
-                await existingLead.save();
+                const updatedLead = await leadRepository.updateLeadAndCode({
+                    email: normalizedEmail,
+                    name,
+                    codeCountry,
+                    phoneNumber,
+                    company,
+                    verificationCode: generatedCode,
+                    createdAt: new Date(),
+                });
     
                 //Enviar codigo de verificacion al lead registrado
                 await emailService.sendVerificationCode(
                     {
-                        correoDestino: existingLead.correo,
-                        codigo: generatedCode,
+                        destinationEmail: existingLead.email,
+                        verificationCode: updatedLead?.verificationCode,
                     }
                 )
                 return  responseBuilder( 
@@ -76,11 +81,11 @@ class LeadService {
                     'Datos enviados correctamente',
                     {
                         lead: {
-                            correo: existingLead.correo,
-                            nombre: existingLead.nombre,
-                            codigoPais: existingLead.codigoPais,
-                            celular: existingLead.celular,
-                            empresa: existingLead.empresa,
+                            company:     updatedLead?.company,
+                            email:       updatedLead?.email,
+                            name:        updatedLead?.name,
+                            codeCountry: updatedLead?.codeCountry,
+                            phoneNumber:     updatedLead?.phoneNumber,
                         } 
                     }
                 );
@@ -88,19 +93,19 @@ class LeadService {
     
             //Crear nuevo Lead si no esta en la base de datos
             const newLead = await leadRepository.createLead({
-                nombre,
-                correo: normalizedEmail,
-                codigoPais,
-                celular,
-                empresa,
+                company,
+                email: normalizedEmail,
+                name,
+                codeCountry,
+                phoneNumber,
                 verificationCode: generatedCode,
                 isVerified: false,
             });
             //Enviar codigo de verificacion al lead
             await emailService.sendVerificationCode(
                 {
-                    correoDestino: newLead.correo,
-                    codigo: generatedCode,
+                    destinationEmail: newLead.email,
+                    verificationCode: generatedCode,
                 }
             );
             return responseBuilder(
@@ -108,31 +113,36 @@ class LeadService {
                 'Datos enviados correctamente',
                 {
                     lead: {
-                        correo: newLead.correo,
-                        nombre: newLead.nombre,
-                        codigoPais: newLead.codigoPais,
-                        celular: newLead.celular,
-                        empresa: newLead.empresa,
+                        company: newLead.company,
+                        email: newLead.email,
+                        codeCountry: newLead.codeCountry,
+                        phoneNumber: newLead.phoneNumber,
                     }
                 }
             );
 
-        }catch(error){
-            console.error('Errror al registrar Lead: ', error);
+        }catch(error: any){
+            console.error('Error al registrar Lead: ', error);
+            // E11000: MongoDB duplicate key → el email ya existe pero findByEmail no lo encontró
+            // (puede pasar si el dato en BD tiene formato levemente distinto al normalizado)
+            if(error?.code === 11000 || error?.name === 'MongoServerError'){
+                throw BadRequest("Este correo ya ha solicitado una Demo. Intenta con verificar tu código o solicita uno nuevo.");
+            }
             throw error;
         }
     }
 
-    async verifyLead(data: ISendVerificationCode){
+    async verifyLead(data: ISendVerificationCode){ 
         const {
-            correoDestino,
-            codigo,
+            destinationEmail,
+            verificationCode,
         } = data;
 
         try {
-
+            
+            console.log("dataverificar: ", data);
             //Normalizar correo
-            const normalizedEmail = normalizeEmail(correoDestino);
+            const normalizedEmail = normalizeEmail(destinationEmail!);
 
             const lead = await leadRepository.findByEmail(normalizedEmail);
 
@@ -140,34 +150,36 @@ class LeadService {
 
             if(lead.isVerified) throw BadRequest('Este correo ya ha sido Verificado, si tienes problemas contacta con soporte.');
 
-            if(lead.verificationCode !== codigo) throw BadRequest('El codigo de verificacion es incorrecto.');
+            if(lead.verificationCode !== verificationCode) throw BadRequest('El codigo de verificacion es incorrecto.');
 
             //Verificar que el codigo no haya expirado
             const now = new Date();
-            const codigoExpiracion = new Date(lead.createdAt.getTime() + 15 * 60 * 1000);
+            const verificationCodeExpiration = new Date(lead.createdAt!.getTime() + 15 * 60 * 1000);
 
-            if(now > codigoExpiracion) throw BadRequest('El codigo de verificacion ha expirado, solicita uno nuevo');
+            if(now > verificationCodeExpiration) throw BadRequest('El codigo de verificacion ha expirado, solicita uno nuevo');
 
-            //Mracar lead como veririficado
+            //Marcar lead como verificado y status PENDING (esperando aprobacion del SuperAdmin)
             await leadRepository.verifyLead(normalizedEmail);
-
             //Limpiar codigo de verificacion
             await leadRepository.clearVerificationCode(normalizedEmail);
 
-            //Notificar a los administradores que el lead ha sido verificado
+            // NOTA: NO generamos ni enviamos el Magic Link aqui.
+            // El flujo es: Lead verifica -> queda PENDING -> SuperAdmin aprueba -> Lead recibe Magic Link
+
+            //Notificar al Admin GOSYT que hay un lead nuevo verificado pendiente de revision
             await emailService.notifyNewLeadVerified(
                 {
-                    nombre: lead.nombre,
-                    correo: lead.correo,
-                    codigoPais: lead.codigoPais,
-                    celular: lead.celular,
-                    empresa: lead.empresa
+                    company: lead.company,
+                    email: lead.email,
+                    name: lead.name,
+                    codeCountry: lead.codeCountry,
+                    phoneNumber: lead.phoneNumber,
                 }
             );
 
             return responseBuilder(
                 true,
-                'Verificacion exitosa, nos comunicaremos contigo pronto.'
+                'Verificacion exitosa. En breve el equipo de GOSYT revisara tu solicitud y te contactara.'
             );
             
         } catch (error) {
@@ -176,12 +188,47 @@ class LeadService {
         }
     }
 
+    async validateInvitationToken(invitationToken: string) {
+        try {
+            const existingLead = await leadRepository.findByInvitationToken(invitationToken);
+
+            if(!existingLead) throw BadRequest("Token de invitacion invalido. Puede que ya haya expirado.");
+
+            //Verificar que el token no haya expirado
+            const now = new Date();
+            const isExpired = now > existingLead?.invitationExpiration!;
+
+            if(isExpired) throw BadRequest("Token de invitacion ha expirado.");
+
+            if(existingLead.isRegistered) throw BadRequest("Ya se ha utilizado este token de invitacion, Contacta con soporte si tienes problemas.");
+
+
+
+            return responseBuilder(
+                true,
+                "Token validado correctamente.",
+                {
+                    lead: {
+                        email: existingLead?.email,
+                        company: existingLead?.company,
+                    }
+                }
+            )
+            
+        } catch (error) {
+            console.error('Error al validar token: ', error);
+            throw error;
+        }
+    }
+
     async resendVerificationCode(data:ISendVerificationCode){
         const {
-            correoDestino,
+            destinationEmail,
         } = data;
         try {
-            const normalizedEmail = normalizeEmail(correoDestino);
+
+            if(!destinationEmail) throw BadRequest("Correo electronico es requerido");
+            const normalizedEmail = normalizeEmail(destinationEmail);
             if(!isEmailValid(normalizedEmail)) throw BadRequest("Correo electronico invalido");
 
             //Buscar Lead
@@ -198,8 +245,8 @@ class LeadService {
 
             //Reenviar codigo al correo electronico
             await emailService.sendVerificationCode({
-                correoDestino: normalizedEmail,
-                codigo: generatedCode,
+                destinationEmail: normalizedEmail,
+                verificationCode: generatedCode,
             });
 
             return responseBuilder(
@@ -207,16 +254,91 @@ class LeadService {
                 'Codigo reenviado correctamente, tienes 15 minutos para verificar tu cuenta.',
                 {
                     lead: {
-                        correo: updatedLead?.correo,
-                        nombre: updatedLead?.nombre,
-                        codigoPais: updatedLead?.codigoPais,
-                        celular: updatedLead?.celular,
-                        empresa: updatedLead?.empresa,
+                        company: updatedLead?.company,
+                        email: updatedLead?.email,
+                        codeCountry: updatedLead?.codeCountry,
+                        phoneNumber: updatedLead?.phoneNumber,
                     },
                 },
             );
         } catch (error) {
             console.error('Error al reenviar codigo de verificacion: ', error);
+            throw error;
+        }
+    }
+
+    // SuperAdmin Dashboard
+
+    // Listar todos los leads verificados (para el panel GOSYT)
+    async getVerifiedLeads() {
+        try {
+            const leads = await leadRepository.findAllVerified();
+            return responseBuilder(true, 'Leads obtenidos correctamente', {
+                lead: leads.map(l => ({
+                    company:      l.company,
+                    email:        l.email,
+                    name:         l.name,
+                    phoneNumber:  l.phoneNumber,
+                    codeCountry:  l.codeCountry,
+                    status:       l.status,
+                    isRegistered: l.isRegistered,
+                    createdAt:    l.createdAt,
+                }))
+            });
+        } catch (error) {
+            console.error('Error al obtener leads: ', error);
+            throw error;
+        }
+    }
+
+    // Aprobar lead: genera el Magic Link y se lo envía al cliente
+    async approveLead(email: string, urlFront: string) {
+        try {
+            const normalizedEmail = normalizeEmail(email);
+            const lead = await leadRepository.findByEmail(normalizedEmail);
+
+            if (!lead) throw BadRequest('Lead no encontrado.');
+            if (!lead.isVerified) throw BadRequest('El lead aún no ha verificado su correo.');
+            if (lead.status === 'Aprobado') throw BadRequest('Este lead ya fue aprobado anteriormente.');
+            if (lead.isRegistered) throw BadRequest('Este lead ya completó su registro.');
+
+            // Generar Magic Link Token y su fecha de expiración
+            const invitationToken = generateInvitationToken();
+            const expirationTimeToken = generateInvitationExpirationDate();
+
+            // Guardar token + cambiar status a APPROVED
+            await leadRepository.approveLead(normalizedEmail, invitationToken, expirationTimeToken);
+
+            // Enviar el Magic Link al correo del cliente
+            await emailService.sendInvitationLead({
+                destinationEmail: normalizedEmail,
+                invitationToken: invitationToken,
+                urlInvitation: `${urlFront}/plan-demo?token=${invitationToken}`
+            });
+
+            return responseBuilder(true, `Lead aprobado. Enlace de registro enviado a ${normalizedEmail}.`);
+
+        } catch (error) {
+            console.error('Error al aprobar lead: ', error);
+            throw error;
+        }
+    }
+
+    // Rechazar lead con motivo opcional
+    async rejectLead(email: string, reason?: string) {
+        try {
+            const normalizedEmail = normalizeEmail(email);
+            const lead = await leadRepository.findByEmail(normalizedEmail);
+
+            if (!lead) throw BadRequest('Lead no encontrado.');
+            if (lead.isRegistered) throw BadRequest('Este lead ya completó su registro, no se puede rechazar.');
+
+            await leadRepository.rejectLead(normalizedEmail, reason);
+
+            return responseBuilder(true, `Lead ${normalizedEmail} rechazado correctamente.`);
+
+        } catch (error) {
+            console.error('Error al rechazar lead: ', error);
             throw error;
         }
     }

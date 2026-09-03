@@ -15,6 +15,7 @@ import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
 //Utils
 import { saveAuthData } from "@/utils/auth-storage";
+import { setMemoryAccessToken } from "@/utils/access-token";
 //Types
 import { Iuser } from "@/types/auth";
 import { Isubscription } from "@/types/subcription";
@@ -23,9 +24,15 @@ import { Icompany } from "@/types/company";
 // Pagina de Login
 export default function LoginPage() {
   //Variables de contexto AuthContext
-  const { isAuthenticated, setAccessToken, setUser, setCompany, setSubscription } =
-    useAuth();
-  //Variables de Hook useAuthApi  
+  const {
+    isAuthenticated,
+    setUser,
+    setAccessToken,
+    setCompany,
+    setSubscription,
+  } = useAuth();
+
+  //Variables de Hook useAuthApi
   const { loading, login } = useAuthApi();
   //Estados de formularios
   const [showPassword, setShowPassword] = useState(false);
@@ -35,16 +42,12 @@ export default function LoginPage() {
   //Hook para navegar entre paginas
   const navigateTo = useNavigate();
 
-  const handleSubmit = async (
-    e: React.SubmitEvent<HTMLFormElement>
-  ) => {
-
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
-      // hook useAuthApi 
-      const response = await login
-      (
+      // hook useAuthApi
+      const response = await login(
         { email, password },
         {
           success: "Bienvenido",
@@ -52,19 +55,26 @@ export default function LoginPage() {
         },
       );
       // enviando token, user y company al localstorage para que este disponible para el AuthContext
-      if(response?.accessToken && response?.user && response?.company) {
 
+      if (
+        response?.data?.user &&
+        response?.data?.company &&
+        response?.data?.subscription &&
+        response?.data?.accessToken
+      ) {
         saveAuthData(
-          response.user,
-          response.accessToken,
-          response.company,
-          response.subscription,
-          response.refreshToken,
+          response?.data?.user,
+          response?.data?.company,
+          response?.data?.subscription,
         );
-        setAccessToken(response.accessToken);
-        setUser(response.user as Iuser);
-        setCompany(response.company as Icompany);
-        setSubscription(response.subscription as Isubscription);
+
+        setMemoryAccessToken(response.data.accessToken);
+
+        setAccessToken(response.data.accessToken);
+
+        setUser(response.data.user as Iuser);
+        setCompany(response.data.company as Icompany);
+        setSubscription(response.data.subscription as Isubscription);
       }
 
       setJustLoggedIn(true);
@@ -79,7 +89,7 @@ export default function LoginPage() {
   };
 
   // Redirección automática si ya está autenticado
-  useEffect(() => { 
+  useEffect(() => {
     if (isAuthenticated && !justLoggedIn) {
       navigateTo("/dashboard/work-orders", { replace: true });
     }
@@ -91,9 +101,10 @@ export default function LoginPage() {
         {/** seccion Titulo principal Demo */}
         <div className="lg:h-30 md:h-25 bg-brand-dark text-white p-6 rounded-xl shadow-sm mt-5 mx-4 text-center">
           <h1 className="lg:text-2xl md:text-[17px] font-bold tracking-[5px]">
-            Prueba la Demo de{" "}
-            <span className="text-brand-accent">20 Dias</span>{" "}
-            para gestionar Todas las ordenes de trabajo desde un solo lugar. Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
+            Prueba la Demo de <span className="text-brand-accent">20 Dias</span>{" "}
+            para gestionar Todas las ordenes de trabajo desde un solo lugar.
+            Asigna tareas en segundos y lleva el control de tus técnicos en
+            tiempo real.
           </h1>
         </div>
         {/** seccion Formulario Registro Demo */}

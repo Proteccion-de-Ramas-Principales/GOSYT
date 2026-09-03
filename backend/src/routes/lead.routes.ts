@@ -1,4 +1,4 @@
-import  express  from "express";
+import express from "express";
 import { leadController } from "../controllers/mongoDB/lead.controller";
 
 const routerLead = express.Router();

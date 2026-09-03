@@ -133,7 +133,6 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
                         if (currentAuth) {
                             saveAuthData(
                                 { ...user, ...updatedUser },
-                                currentAuth.accessToken,
                                 currentAuth.company,
                                 currentAuth.subscription
                             );

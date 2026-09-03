@@ -8,5 +8,8 @@
         "dist"
     ],
     "exec": "ts-node --transpile-only src/server.ts",
-    "legacyWatch": true
+    "legacyWatch": true,
+    "env": {
+        "NODE_OPTIONS": "--dns-result-order=ipv4first"
+    }
 }

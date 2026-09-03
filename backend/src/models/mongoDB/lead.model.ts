@@ -1,38 +1,43 @@
 
 import { Schema, model, Document, Model } from "mongoose";
 
+export type LeadStatus = 'Pendiente' | 'Aprobado' | 'Rechazado';
+
 export interface Ilead extends Document {
-    nombre: string,
-    correo: string,
-    codigoPais: string,
-    celular: string,
-    empresa: string,
+    company: string,
+    email: string,
+    name: string,
+    codeCountry: string | number,
+    phoneNumber: string | number,
     isVerified: boolean,
     verificationCode: string,
-    createdAt: Date,
+    status?: LeadStatus,
+    rejectionReason?: string,
+    invitationToken?: string,
+    invitationExpiration?: Date,
+    isRegistered?: boolean,
+    createdAt?: Date,
 }
 
 const LeadSchema = new Schema<Ilead>({
-    nombre:{
+    name:{
         type: String,
         required: true,
     },
-    correo:{
+    email:{
         type: String,
         required: true,
         unique: true,
-        lowercase: true,
-        trim:true,
     },
-    codigoPais:{
+    codeCountry:{
         type: String,
         required: true,
     },
-    celular:{
+    phoneNumber:{
        type: String,
        required: true,
     },
-    empresa:{
+    company:{
         type: String,
         required: true,
     },
@@ -44,8 +49,30 @@ const LeadSchema = new Schema<Ilead>({
         type: String,
         required: true,
     },
-    createdAt:{
+    // El Lead espera aprobación manual del SuperAdmin GOSYT
+    status: {
+        type: String,
+        enum: ['Pendiente', 'Aprobado', 'Rechazado'],
+        default: 'Pendiente',
+    },
+    rejectionReason: {
+        type: String,
+        required: false,
+    },
+    invitationToken:{
+        type: String,
+        required: false,
+    },
+    invitationExpiration:{
         type: Date,
+        required: false,
+    },
+    isRegistered:{
+        type: Boolean,
+        default: false,
+    },
+    createdAt:{
+        type: Date,   
         default: Date.now,
     }
 });

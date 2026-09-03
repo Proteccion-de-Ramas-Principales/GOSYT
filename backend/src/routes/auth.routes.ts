@@ -8,6 +8,9 @@ const routeAuth = express.Router();
 //Registro de administrador owner con empresa y suscripcion
 routeAuth.post("/register-owner", (req: Request, res: Response, next) => authController.registerOwnerAndCompany(req, res, next));
 
+//Validar token de invitacion
+routeAuth.get("/validate-token", (req: Request, res: Response, next) => authController.validateInvitationToken(req, res, next)); 
+
 // Inicio de sesion (Adm owner, jefes, tecnicos)
 routeAuth.post("/login-users", (req: Request, res: Response, next) => authController.login(req, res, next));
 

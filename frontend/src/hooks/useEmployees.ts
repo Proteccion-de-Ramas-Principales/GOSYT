@@ -2,44 +2,45 @@ import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
 import { Iuser } from "@/types/auth";
 import { showConfirmDialog, showErrorDialog } from "@/services/swal";
+import { getAuthData, saveAuthData } from "@/utils/auth-storage";
 
 export const useEmployees = () => {
-    const { 
-        company, 
-        employees, 
-        setEmployees, 
-        user, 
-        setUser  
+    const {
+        company,
+        employees,
+        setEmployees,
+        user,
+        setUser
     } = useAuth();
 
-    const {  
-        registerEmployee, 
-        registerEmployeesMassive, 
-        updateProfile, 
-        getAllUsersByCompany, 
-        deleteUser 
+    const {
+        registerEmployee,
+        registerEmployeesMassive,
+        updateProfile,
+        getAllUsersByCompany,
+        deleteUser
     } = useAuthApi();
-    
-   // Funcion para crear un solo empleado
-   const createEmployee = async (employee: FormData | Record<string, string | File | null>) => {
+
+    // Funcion para crear un solo empleado
+    const createEmployee = async (employee: FormData | Record<string, string | File | null>) => {
         try {
             const companyId = company?.id;
-            if(!companyId){
+            if (!companyId) {
                 showErrorDialog(
                     "Error",
                     "No se encontro la empresa"
                 );
                 return;
-            }        
-            const response = await  registerEmployee(employee, {
+            }
+            const response = await registerEmployee(employee, {
                 success: "Empleado registrado",
                 errorTitle: "Error al registrar empleado"
             });
-            if(response?.user){
-                 setEmployees([...employees, response.user]) ;
+            if (response?.user) {
+                setEmployees([...employees, response.user]);
             }
             return response;
-           
+
         } catch (error: any) {
             console.error("Error al registrar empleado", error);
             showErrorDialog(
@@ -47,59 +48,62 @@ export const useEmployees = () => {
                 error.message
             );
         };
-   };
+    };
 
-   //Funcion para crear empleados masivamente
-   const createEmployeesMassive = async (file: File) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
+    //Funcion para crear empleados masivamente
+    const createEmployeesMassive = async (file: File) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
 
-        const companyId = company?.id;
-        if(!companyId){
+            const companyId = company?.id;
+            if (!companyId) {
+                showErrorDialog(
+                    "Error",
+                    "No se encontro la empresa"
+                );
+                return;
+            }
+
+            const response = await registerEmployeesMassive(formData, {
+                success: "Archivo enviado correctamente",
+                errorTitle: "Error al enviar archivo"
+            });
+
+            if (response && response?.data && Array.isArray(response?.data)) {
+                const newEmployees = response?.data;
+
+                const updateList = [...employees];
+                newEmployees.forEach(newEmp => {
+                    const existIndex = updateList.findIndex(e => e.id === newEmp.id || e.email === newEmp.email);
+                    if (existIndex >= 0) {
+                        updateList[existIndex] = newEmp //Actualiza el existente
+                    } else {
+                        updateList.push(newEmp) // Agrega el nuevo
+                    }
+                });
+                setEmployees(updateList);
+            }
+
+            return response;
+
+        } catch (error: any) {
+            console.error("Error al enviar archivo", error);
             showErrorDialog(
                 "Error",
-                "No se encontro la empresa"
+                error.message
             );
-            return;
         }
-
-        const response = await registerEmployeesMassive(formData, {
-            success: "Archivo enviado correctamente",
-            errorTitle: "Error al enviar archivo"
-        });
-
-        if(response && response.user && Array.isArray(response.user)){
-            const newEmployees = response.user;
-
-            const updateList = [...employees];
-            newEmployees.forEach(newEmp => {
-                const existIndex = updateList.findIndex(e => e.id === newEmp.id || e.email === newEmp.email);
-                if(existIndex >=0){
-                    updateList[existIndex] = newEmp //Actualiza el existente
-                }else {
-                    updateList.push(newEmp) // Agrega el nuevo
-                }
-            });
-            setEmployees(updateList);
-        }
-
-        return response;
-        
-    } catch (error: any) {
-        console.error("Error al enviar archivo", error);
-        showErrorDialog(
-            "Error",
-            error.message
-       );
     }
-   }
 
-   // Funcion para actualizar un empleado
-   const updateEmployee = async (employeeId: number | undefined, data: Iuser  | FormData | Record<string, string | File | null>) => {
+    // Funcion para actualizar un empleado
+    const updateEmployee = async (employeeId: number | undefined, data: Iuser | FormData | Record<string, string | File | null>) => {
 
-     const id = employeeId || user?.id;
-        if(!id){
+        const company = getAuthData()?.company;
+        const subscription = getAuthData()?.subscription;
+
+        const id = employeeId || user?.id;
+        if (!id) {
             showErrorDialog(
                 "Error",
                 "No se encontro el empleado"
@@ -108,9 +112,10 @@ export const useEmployees = () => {
         };
 
         const updatedEmployeeInList = (updateUser: Iuser) => {
-            if(id === user?.id){
+            if (id === user?.id) {
                 setUser(updateUser);
-                localStorage.setItem("user", JSON.stringify(updateUser));
+                const user = updateUser;
+                saveAuthData(user, company, subscription);
             }
             const updatedEmployees = employees.map((emp) => emp.id === id ? updateUser : emp);
             setEmployees(updatedEmployees);
@@ -125,37 +130,37 @@ export const useEmployees = () => {
                     errorTitle: " Error al actualizar empleado"
                 }
             );
-            if(response?.user){
+            if (response?.user) {
                 updatedEmployeeInList(response.user);
             }
             return response;
-            
+
         } catch (error: any) {
             console.error("Error al actualizar empleado", error);
             showErrorDialog(
                 "Error",
                 error.message
             );
-            
+
         }
-   }
+    }
 
 
     // funcion para obtener los empleados
     const fetchEmployees = async (): Promise<Iuser[] | undefined> => {
- 
+
         try {
             const companyId = company?.id;
 
             if (!companyId) {
                 return;
             }
-            
+
             const response = await getAllUsersByCompany(companyId, {
                 success: "Empleados cargados",
                 errorTitle: "Error al cargar empleados"
             });
-            if(response && Array.isArray(response)) setEmployees(response);
+            if (response && Array.isArray(response)) setEmployees(response);
             return;
         } catch (error: any) {
             showErrorDialog(

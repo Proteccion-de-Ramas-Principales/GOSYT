@@ -5,19 +5,19 @@ class LeadController {
 
     async registerLead(req:Request, res:Response, next: NextFunction){
         const {
-            nombre,
-            correo,
-            codigoPais,
-            celular,
-            empresa, 
+            company,
+            email,
+            name,
+            codeCountry,
+            phoneNumber, 
         } = req.body;
         try {
             const result = await leadService.registerLead({
-                nombre,
-                correo,
-                codigoPais,
-                celular,
-                empresa
+                company,
+                email,
+                name,
+                codeCountry,
+                phoneNumber,
             });
             res.status(201).json(result);
         } catch (error) {
@@ -27,13 +27,14 @@ class LeadController {
     
     async verifyLead(req: Request, res: Response, next:NextFunction){
         const {
-            correo,
-            codigo,
+            email,
+            verificationCode,
         } = req.body;
+        console.log("llego al controlador: ", req.body);
         try {
             const result = await leadService.verifyLead({
-                correoDestino: correo,
-                codigo,
+                destinationEmail: email,
+                verificationCode,
             });
             res.status(200).json(result);
         } catch (error) {
@@ -43,12 +44,12 @@ class LeadController {
 
     async resendVerificationCode(req: Request, res: Response, next: NextFunction){
         const {
-            correo
+            email
         } = req.body;
 
         try {
             const result = await leadService.resendVerificationCode({
-                correoDestino: correo
+                destinationEmail: email,
             });
             res.status(200).json(result);
         } catch (error) {

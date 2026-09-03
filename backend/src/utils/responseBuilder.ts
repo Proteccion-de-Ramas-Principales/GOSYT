@@ -26,11 +26,14 @@ export interface IMarkedNotificationResponse {
 }
 
 interface IresponseLead {
-    nombre?: string,
-    correo?: string,
-    codigoPais?: string,
-    celular?: string,
-    empresa?: string,
+    company?: string ;
+    email?: string;
+    name?: string;
+    phoneNumber?: number | string;
+    codeCountry?: number | string;
+    status?: string;
+    isRegistered?: boolean;
+    createdAt?: Date;
 }
 
 
@@ -45,7 +48,7 @@ export const responseBuilder = (
         subscription?: SubscriptionPg | null,
         workOrder?: WorkOrderPg | WorkOrderPg[] | null,
         webhooks?: IResponseWebhooks | IResponseWebhooks[] | null,
-        lead?: IresponseLead | IresponseLead[] | null,
+        lead?: IresponseLead | IresponseLead[] | null ,
         notification?: INotificationResponse | INotificationResponse[] | null,
         notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
     } | null,

@@ -55,7 +55,7 @@ export default function WorkOrdersPage() {
       <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-brand/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Container principal centrado */}
-      <div className="w-full max-w-[1400px] mx-auto flex flex-col gap-5 relative z-10">
+      <div className="w-full max-w-350 mx-auto flex flex-col gap-5 relative z-10">
         {/* ENCABEZADO*/}
         <header>
           <WorkHeader

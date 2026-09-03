@@ -73,4 +73,8 @@ frontend/final-fixes.cjs
 frontend/fix-anomalies.cjs
 frontend/fix-relative-imports.cjs
 frontend/refactor-fda.cjs
+backend/src/scripts/
+backend/src/test_*.ts
+backend/src/test_*.js
+
 

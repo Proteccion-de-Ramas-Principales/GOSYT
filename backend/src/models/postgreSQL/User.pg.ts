@@ -76,8 +76,8 @@ export class UserPg extends Model {
 
     // Rol del usuario dentro de su empresa
     @AllowNull(false)
-    @Column(DataType.ENUM('owner', 'jefe', 'tecnico'))
-    role!: 'owner' | 'jefe' | 'tecnico';
+    @Column(DataType.ENUM('superadmin','owner', 'jefe', 'tecnico'))
+    role!: 'superadmin' | 'owner' | 'jefe' | 'tecnico';
 
     // Teléfono opcional
     @AllowNull(true)

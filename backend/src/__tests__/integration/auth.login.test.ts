@@ -29,15 +29,29 @@ describe('Auth Login API Integration', () => {
   it('debería retornar 200 y el token si el login es exitoso', async () => {
     // Arrange
     const mockResponse = {
+      success: true,
       message: "Inicio de sesión exitoso",
-      user: { id: 1, email: "test@gosyt.com" },
-      accessToken: "fake-jwt-token"
+      data: {
+        user: { 
+          id: 1, 
+          email: "test@gosyt.com" 
+        },
+        accessToken: "fake-jwt-token",
+        refreshToken: "fake-jwt-refresh-token", // si pasa a produccion se elimina
+        company:{
+          id: 1,
+          companyName:"Test-Demo-Co"
+        },
+        subscription:{
+          id:1
+        }
+      }
     };
     (authService.login as jest.Mock).mockResolvedValue(mockResponse);
 
     const payload = {
-      email: "test@gosyt.com",
-      password: "Password123!"
+      email: "owner@gosyt.com",
+      password: "Password123"
     };
 
     // Act
@@ -47,10 +61,16 @@ describe('Auth Login API Integration', () => {
       .set('Content-Type', 'application/json');
 
     // Assert
-    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
     expect(response.body.message).toBe("Inicio de sesión exitoso");
-    expect(response.body.accessToken).toBe("fake-jwt-token");
+    expect(response.body.data.accessToken).toBe("fake-jwt-token");
+    expect(response.body.data.company).toBeDefined();
+    expect(response.body.data.company.id).toBe(1);
+    expect(response.body.data.company.companyName).toBe("Test-Demo-Co");
+    expect(response.body.data.subscription).toBeDefined();
+    expect(response.body.data.subscription.id).toBe(1);
     expect(authService.login).toHaveBeenCalledWith(payload);
+    expect(response.header['set-cookie'][0]).toContain("refreshToken"); //si pasa el refres fue eliminado despues de enviar a cookies
   });
 
   it('debería retornar 400 si faltan credenciales', async () => {

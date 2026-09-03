@@ -6,7 +6,7 @@ import { IApiResponse } from "@/types/apiResponse";
 
 
 // Tipo para la funcion que extrae los datos de la respuesta
-export type DataExtractor<T = any> = (response: IApiResponse<T>) => T;
+export type DataExtractor<T = any> = (response: IApiResponse<any>) => T;
 
 //hook para ejecutar peticiones
 export const useApiExecutor = () => {
@@ -20,14 +20,14 @@ export const useApiExecutor = () => {
         method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
         alertMessages?: IAlertMessages | undefined,
-        dataExtractor?: DataExtractor,
-    ): Promise<IApiResponse<T>> => {
+        dataExtractor?: DataExtractor<T>,
+    ): Promise<T> => {
         setLoading(true);
         try {
-        const response = await request<T>(endpoint, payload, {
+        const response = await request(endpoint, payload, {
             method,
-            onErrorMessage: (data) => data?.message ?? alertMessages?.error ?? "Error inesperado",
-            onSuccessMessage: (data) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
+            onErrorMessage: (data: any) => data?.message ?? alertMessages?.error ?? "Error inesperado",
+            onSuccessMessage: (data: any) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
         });
         // Mostrar toast de éxito usando el mensaje del backend si existe,
         // o el mensaje hardcodeado como fallback
@@ -35,8 +35,8 @@ export const useApiExecutor = () => {
         if (successMsg) {
             showSuccessToast(successMsg);
         }
-        // Devolver extracción personalizada de datos
-        return dataExtractor ? dataExtractor(response) : response;
+        // Devolver extracción personalizada de datos o la respuesta completa
+        return (dataExtractor ? dataExtractor(response) : response) as T;
 
 
         } catch (error: unknown) {
@@ -47,7 +47,7 @@ export const useApiExecutor = () => {
         } finally {
         setLoading(false);
         }
-    }, [showErrorToast]);
+    }, []);
 
     return { loading, executeApiCall };
 };

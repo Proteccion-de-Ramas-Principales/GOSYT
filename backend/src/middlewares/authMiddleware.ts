@@ -7,6 +7,7 @@ dotenv.config();
 const JWT_SECRET = process.env.JWT_SECRET;
 // Estructura de los roles y sus permisos.
 const ROLE_PERMISSIONS = {
+    "superadmin":                         ["superadmin"],          // Rol interno GOSYT (panel de leads)
     "owner":                              ["owner"],
     "auditor":                            ["auditor"],
     "administrador":                      ["administrador"],

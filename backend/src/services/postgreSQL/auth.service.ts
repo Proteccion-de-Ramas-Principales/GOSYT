@@ -25,6 +25,7 @@ import { companyRepositoryPg } from '../../repositories/postgreSQL/company.repos
 import { userRepositoryPg } from '../../repositories/postgreSQL/user.repository.pg';
 import { planRepositoryPg } from '../../repositories/postgreSQL/plan.repository.pg';
 import { subscriptionRepositoryPg } from '../../repositories/postgreSQL/subscription.repository.pg';
+import leadRepository from '../../repositories/mongoDB/lead.repository';
 
 // Interface para el registro de administrador y compañia
 interface IRegisterOwnerAndCompany extends UserPg {
@@ -45,7 +46,7 @@ interface ILogin {
 // AuthService registro de administrador, login de usuarios
 class AuthService {
     //Registro de administrador
-    async registerOwnerAndCompany(payload: IRegisterOwnerAndCompany) {
+    async registerOwnerAndCompany(payload: IRegisterOwnerAndCompany, token?: string) {
         // Desestructuracion de datos
         const {
             companyName,
@@ -59,15 +60,41 @@ class AuthService {
 
         //validacion de campos
         validateRequiredFields(payload, ["companyName", "firstName", "firstLastName", "email", "password"]);
+
         //Normalizar email y validar email formato correcto
         const normalizedEmail = normalizeEmail(email);
+
         if (!isEmailValid(normalizedEmail)) throw BadRequest("Email invalido");
+
         // Validar si ya exite compañia
         const companyExists = await companyRepositoryPg.findByName(companyName);
+
         if (companyExists) throw BadRequest("El nombre de la empresa ya existe.");
+
         // validar si correo electronico  ya esta registrado
         const emailExists = await userRepositoryPg.getUserByEmail(normalizedEmail);
         if (emailExists) throw BadRequest("El correo ya esta registrado");
+
+        // validar el usuario si tiene permisos y token para el registro
+        const existinguserVerify = await leadRepository.findByEmail(normalizedEmail);
+
+        if(!existinguserVerify) {
+            throw BadRequest("No se encontró ninguna solicitud de Demo para este correo.");
+        }
+
+        if(!existinguserVerify.isVerified) {
+            throw BadRequest("El correo no ha sido verificado todavía.");
+        }
+
+        if (existinguserVerify.invitationToken !== token) {
+            throw BadRequest("Token de invitación inválido.");
+        }
+
+        const now = new Date();
+        if (existinguserVerify.invitationExpiration && now > existinguserVerify.invitationExpiration) {
+            throw BadRequest("El token de invitación ha expirado.");
+        }
+        
         // validar longitud de contraseña
         if (!validatePasswordDemo(password)) throw BadRequest("Contraseña debil");
 
@@ -129,10 +156,12 @@ class AuthService {
             );
             // Generar refrehs token
             const refreshToken = generateRefreshToken(
-                user.id.toString(),
-                user.role,
-                company.id.toString()
+                user.id.toString()
             );
+            
+            //Marcar usuario como registrado y limpiar token de invitacion.
+            await leadRepository.markAsRegistered(normalizedEmail);
+            await leadRepository.clearInvitationToken(normalizedEmail);
 
             return responseBuilder(
                 true,
@@ -140,12 +169,12 @@ class AuthService {
                 {
                     user,
                     accessToken,
-                    refreshToken,
                     company,
                     subscription,
-                }
-            )
+                    refreshToken,
+                },
 
+            )
 
         } catch (error) {
             // Si hay error se revierte la transaccion.
@@ -188,7 +217,7 @@ class AuthService {
 
         // generacion de tokens
         const accessToken = generateAccessToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
-        const refreshToken = generateRefreshToken(user?.id?.toString(), user?.role, user?.companyId?.toString());
+        const refreshToken = generateRefreshToken(user?.id?.toString());
 
         return responseBuilder(
             true,
@@ -223,12 +252,12 @@ class AuthService {
     }
 
     // Refrescar token de acceso usando un refresh token
-    async refreshToken(token: string) {
-        if (!token) throw Unauthorized("Refresh token no proporcionado");
+    async refreshToken(refreshToken: string) {
+        if (!refreshToken) throw Unauthorized("Refresh token no proporcionado");
 
         try {
-            const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
-            const payload = jwt.verify(token, JWT_REFRESH_SECRET);
+            const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+            const payload = jwt.verify(refreshToken, JWT_REFRESH_SECRET!);
 
             // Narrow type: jwt.verify puede retornar string | JwtPayload
             if (typeof payload === 'string' || !payload) {
