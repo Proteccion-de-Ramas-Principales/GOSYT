@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop, main] # corre en PRs a develop y main
   push:
-    branches: [develop] # también corre al pushear directo a develop
+    branches: [develop, main] # también corre al pushear directo a develop
 
 jobs:
   #  JOB 1: Tests del Backend
@@ -104,7 +104,9 @@ jobs:
   # JOB: Despliegue automático en la torre
   deploy:
     name: 🚀 Desplegar en la Torre (CD)
-    needs: [backend-tests] # Solo se ejecuta si los tests de backend pasaron con éxito
+    needs: 
+      - backend-tests
+      - frontend-tests # Solo se ejecuta si los tests de backend pasaron con éxito
 
     if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: self-hosted # Utiliza el runner de GitHub Actions que está en mi torre
