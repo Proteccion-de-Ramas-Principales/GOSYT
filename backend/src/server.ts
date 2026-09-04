@@ -40,19 +40,17 @@ const httpServer = http.createServer(app);
 
 // ─── CORS: permite el frontend según el entorno ───
 const allowedOrigins = [
-    // Producción (Vercel) — leído desde el .env
-    (process.env.FRONTEND_URL?.trim().endsWith('/') ? process.env.FRONTEND_URL.trim().slice(0, -1) : process.env.FRONTEND_URL?.trim()) || "",
+    (process.env.FRONTEND_URL?.trim().endsWith('/') ? process.env.FRONTEND_URL.trim().slice(0, -1) : process.env.FRONTEND_URL?.trim()) || "",     // URL de Vercel en producción
     "https://gosyt.vercel.app",
-    // Desarrollo Local (laptop)
-    "http://localhost:5173",
+    "http://localhost:5173",             // Desarrollo local con Vite
     "http://localhost:4000",
     // La Torre (192.168.40.150) — servidor de staging/desarrollo
     "http://192.168.40.150",
     "http://192.168.40.150:5173",   // Frontend dev en La Torre
-    "http://192.168.40.150:4000",   // Backend directo en La Torre
-    "http://192.168.40.150:4001",   // Backend staging en La Torre
+    "http://192.168.40.150:4000",   // Backend directo en La Torre // Backend staging en La Torre
     // Tailscale
     "http://100.102.36.67",
+    "http://100.102.36.67:4000",
     "http://100.102.36.67:5173",
 ].filter(Boolean) as string[];
 

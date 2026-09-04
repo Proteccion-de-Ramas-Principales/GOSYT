@@ -44,9 +44,6 @@ GOSYT está desarrollado utilizando el stack MERN ampliado con TypeScript para m
 
 ## 🚦 Guía Paso a Paso: Clonar e Instalar Localmente
 
-> [!NOTE]
-> Para una guía técnica detallada de la arquitectura híbrida (Local - Staging - Producción), la estrategia de base de datos y flujos de CI/CD, consulta la [Guía de Contribución y Desarrollo Técnico (CONTRIBUTING.md)](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/CONTRIBUTING.md).
-
 Sigue estos pasos para levantar el proyecto en tu máquina local. Se recomienda usar Docker para asegurar la compatibilidad del entorno entre todos los miembros del equipo.
 
 ### Prerrequisitos
@@ -124,9 +121,6 @@ GOSYT/
 ---
 
 ## 🤝 Reglas de Contribución para el Equipo
-
-> [!TIP]
-> Tienes detalles completos sobre la política de Pull Requests, convenciones de nomenclatura de ramas y el ciclo automatizado de CI/CD en la [Guía de Contribución y Desarrollo Técnico (CONTRIBUTING.md)](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/CONTRIBUTING.md).
 
 Para mantener el orden y asegurar la calidad del código para la presentación del SENA, el equipo seguirá un flujo de trabajo estructurado basado en **Git Flow**:
 
