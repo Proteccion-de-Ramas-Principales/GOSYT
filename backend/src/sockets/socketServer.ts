@@ -9,6 +9,7 @@ export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
     const corsOrigin = (() => {
         const origins = ([
             process.env.FRONTEND_URL?.trim(),
+            "https://torreserver-1.tail336f63.ts.net",
             "https://gosyt.vercel.app",
             "http://localhost:5173",
             "http://localhost:4000",
