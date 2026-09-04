@@ -53,6 +53,8 @@ const allowedOrigins = [
     "http://192.168.40.150:4001",   // Backend staging en La Torre
     // Tailscale
     "http://100.102.36.67",
+    "http://100.102.36.67:4000",
+    "http://100.102.36.67:4001",
     "http://100.102.36.67:5173",
 ].filter(Boolean) as string[];
 
