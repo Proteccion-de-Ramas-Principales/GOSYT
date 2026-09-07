@@ -19,7 +19,7 @@ export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
             "http://192.168.40.150",
             "http://192.168.40.150:5173",
             "http://192.168.40.150:4000",            
-        ].filter(Boolean) as string[]);
+                    ].filter(Boolean) as string[]);
         return [ ...new Set(origins.map(o => o.endsWith("/") ? o.slice(0, -1) : o))];
     })();
 
