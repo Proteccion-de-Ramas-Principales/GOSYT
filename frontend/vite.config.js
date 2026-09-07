@@ -1,8 +1,11 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "path";
+import { fileURLToPath } from "url";
 
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -10,32 +13,36 @@ export default defineConfig({
   // Alias para importaciones más limpias
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      "@": path.resolve(__dirname, "./src"),
     },
   },
 
   // Configuración para desarrollo (Docker)
   server: {
-    host: true,
-    port: 5173
+    host: "0.0.0.0", // 1. Esto es lo más IMPORTANTE (con comillas)
+    port: 5173,
+    watch: {
+      usePolling: true,
+      ignored: ["**/node_modules/**", "**/.pnpm-store/**"],
+    },
   },
 
   // Configuración para producción
   build: {
-    outDir: 'dist',
+    outDir: "dist",
     sourcemap: false, // Cambia a true si necesitas debuggear en producción
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-        }
-      }
-    }
+          vendor: ["react", "react-dom", "react-router-dom"],
+        },
+      },
+    },
   },
   ///<reference types="vitest"/>
   test: {
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/test/setup.ts",
-  }
-})
+  },
+});

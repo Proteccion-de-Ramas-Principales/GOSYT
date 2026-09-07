@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BsChevronDoubleRight, BsChevronDoubleLeft } from "react-icons/bs";
 import Sidebar from "@/features/dashboard/components/Sidebar";
-import HeaderDashboard from "@/features/dashboard/components/Header";
+import HeaderDashboard from "@/features/dashboard/components/HeaderDashboard";
 import { Outlet } from "react-router-dom";
 import { useGlobalSocketListeners } from "@/hooks/useGlobalSocketListeners";
 
@@ -22,7 +22,7 @@ export default function DashboardLayout() {
       {/* Sidebar: visible en pantallas grandes, en móviles con botón para abrir */}
       <aside
         className={` shadow-md
-                      min-w-[225px] h-full hidden lg:block
+                      min-w h-full hidden lg:block
                     ${isSidebarOpen ? "block" : "hidden"}`
         }
       >
@@ -52,7 +52,7 @@ export default function DashboardLayout() {
       {
         isSidebarOpen ? 
         <button
-          className="fixed z-50 w-[30px] font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
+          className="fixed z-50 w-7.5 font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
           onClick={openSidebar}
           aria-label="Abrir menú de navegación"
           title="Abrir menú"
@@ -60,7 +60,7 @@ export default function DashboardLayout() {
           <BsChevronDoubleLeft className="text-1xl font-extrabold " />
         </button>
           : <button
-            className="fixed z-50 w-[30px] font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
+            className="fixed z-50 w-7.5 font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
             onClick={openSidebar}
             aria-label="Abrir menú de navegación"
             title="Abrir menú"

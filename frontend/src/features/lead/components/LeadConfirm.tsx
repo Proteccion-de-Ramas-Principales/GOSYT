@@ -91,8 +91,8 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
     try {
       const storedEmail = localStorage.getItem('lead_email') || "";
       const response = await handleVerify({
-        correo: storedEmail,
-        codigo: verificationCode
+        email: storedEmail,
+        verificationCode: verificationCode
       });
       if(response?.success){
         localStorage.removeItem('lead_email');
@@ -116,7 +116,7 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
 
     try {
       const storedEmail = localStorage.getItem('lead_email') || "";
-      const response = await handleResendVerifiCode({correo: storedEmail});
+      const response = await handleResendVerifiCode({email: storedEmail});
       console.log("respuesta de reenvio: ", response)
       if(response?.success){
         showSuccessToast(`${response?.message}`);

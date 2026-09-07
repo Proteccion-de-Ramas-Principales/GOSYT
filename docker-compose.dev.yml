@@ -1,17 +1,14 @@
 services:
   # ─── Base de datos No Relacional (chat, evidencias, logs) ───
   mongo:
-    image: mongo:7
+    # IMPORTANTE: La Torre no tiene soporte AVX (instrucción de CPU).
+    # MongoDB 5+ requiere AVX → usar 4.4 que es la última versión compatible.
+    image: mongo:4.4
     container_name: mongo_db_dev
     ports:
       - "27017:27017"
     volumes:
       - mongo_dev_data:/data/db
-    healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   # ─── Base de datos Relacional (usuarios, roles, pagos) ───
   postgres:
@@ -38,7 +35,7 @@ services:
       dockerfile: backend/Dockerfile.dev
     container_name: backend_dev
     ports:
-      - "4000:4000"
+      - "4001:4000" 
     env_file:
       - ./backend/.env
     volumes:
@@ -51,10 +48,9 @@ services:
       - NODE_OPTIONS=--dns-result-order=ipv4first
     command: pnpm run dev
     depends_on:
-      mongo:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
+      - mongo
+      - postgres
+      
 
   frontend:
     build:
@@ -70,6 +66,8 @@ services:
     command: pnpm run dev
     environment:
       - CI=true
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
     depends_on:
       - backend
 

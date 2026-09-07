@@ -12,6 +12,7 @@ import { Isubscription } from "./subcription";
  * @property {boolean} ok - Estado de la operación
  */
 
+
 // respuesta esperada para login y registro
 export interface IApiResponse<T = any> {
   success: boolean;

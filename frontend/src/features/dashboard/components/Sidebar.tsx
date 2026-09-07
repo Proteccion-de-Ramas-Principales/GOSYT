@@ -14,29 +14,47 @@ import { useAuth } from "@/contexts/AuthContexts";
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
 
-const className = {
-  subtitle:
-    "text-brand-card flex items-center text-[14px] gap-4 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors",
-  icon: "text-brand-card w-5 h-5",
-};
-
-const SidebarDashboard = () => {
-  const { user, company, subscription, logout } = useAuth();
-
-  const getPlanName = (planId: number | any) => {
-    if (planId === 1) return "Demo";
-    if (planId === 2) return "Basic";
-    if (planId === 3) return "Pro";
-    if (planId === 4) return "Enterprise";
-    return "Sin plan";
+  const className = {
+    subtitle:
+      "text-brand-card flex items-center text-[14px] gap-4 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors",
+    icon: "text-brand-card w-5 h-5",
   };
+  
+  const SidebarDashboard = () => {
+    const { user, company, subscription, logout } = useAuth();
+  
+    const getPlanName = (planId: number | any) => {
+      if (planId === 1) return "Demo";
+      if (planId === 2) return "Basic";
+      if (planId === 3) return "Pro";
+      if (planId === 4) return "Enterprise";
+      return "Sin plan";
+    };
+
+  const routerDashboard = (role: string) => {
+    switch (role) {
+      case "owner":
+        return "/dashboard-owner"
+      case "jefe":
+        return "/dashboard-jefe"
+      case "tecnico":
+        return "/dashboard-tecnico"
+      case "superadmin":
+        return "/dashboard/superadmin"
+      default:
+        return "/dashboard"
+    }
+
+  }
+
+
 
   const handleSubmit = logout;
 
   return (
     <>
       <div
-        className={` bg-brand-dark xl:h-screen overflow-y-scroll fixed  w-[225px] h-full top-0 p-4 flex flex-col justify-between z-50 `}
+        className={` bg-brand-dark xl:h-screen overflow-y-scroll fixed  w-56.25 h-full top-0 p-4 flex flex-col justify-between z-50 `}
       >
         <div className="flex justify-center items-center">
           <div className="bg-white w-auto rounded-full mr-2">
@@ -62,12 +80,12 @@ const SidebarDashboard = () => {
           <div>
             <ul>
               <li>
-                <Link to="/" className={className.subtitle}>
+                <Link to={routerDashboard(user?.role || "")} className={className.subtitle}>
                   <TbHeartRateMonitor className={className.icon} /> Dashboard
                 </Link>
               </li>
 
-              {/** Permisos para ADMINISTRADOR */}
+              {/** Permisos para Dueño de Empresa registrada */}
               {user?.role == "owner" ? (
                 <>
                   <li>

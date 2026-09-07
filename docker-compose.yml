@@ -1,16 +1,16 @@
 services:
   # ─── Base de datos No Relacional (chat, evidencias, órdenes) ───
   mongo:
-    image: mongo:latest
+    image: mongo:4.4.29
     container_name: mongo_db
     restart: unless-stopped
     volumes:
       - mongo_data:/data/db
-    healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-      interval: 15s
-      timeout: 5s
-      retries: 5
+    #healthcheck:
+    #test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+    #interval: 15s
+    #timeout: 5s
+    #retries: 5
 
   # ─── Base de datos Relacional (usuarios, roles, suscripciones) ───
   postgres:
@@ -26,17 +26,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-
-  sonarqube:
-    image: sonarqube:10.5-community
-    container_name: sonarqube_local
-    ports:
-      - "9000:9000"
-    volumes:
-      - sonarqube_data:/opt/sonarqube/data
-      - sonarqube_extensions:/opt/sonarqube/extensions
-      - sonarqube_logs:/opt/sonarqube/logs
-    restart: unless-stopped      
+      start_period: 30s
 
   # ─── Backend Node.js ───
   backend:
@@ -52,27 +42,24 @@ services:
     environment:
       - NODE_ENV=production
     depends_on:
-      mongo:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
+      - mongo
+      - postgres
 
   # ─── Frontend React (Vite build estático servido por nginx) ───
   frontend:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL:-}
     container_name: frontend_app
     restart: unless-stopped
     ports:
-      - "80:5173"
-      - "5173:5173"
+      - "80:80"
     depends_on:
       - backend
+      
 
 volumes:
   mongo_data:
   postgres_data:
-  sonarqube_data:
-  sonarqube_extensions:
-  sonarqube_logs:

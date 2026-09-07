@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContexts';
 export const PrivateRoute = () => {
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Mientras se verifica la sesión guardada en localStorage, no renderizamos nada
+  // Mientras se restaura y verifica la sesión mediante el refresh token
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-brand-bg">

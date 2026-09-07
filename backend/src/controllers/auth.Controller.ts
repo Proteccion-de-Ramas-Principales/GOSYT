@@ -7,7 +7,8 @@
 
 import { Request, Response, NextFunction } from "express";
 import authServices from "../services/postgreSQL/auth.service";
-
+import { leadService } from "../services/mongoDB/lead.service";
+import { Unauthorized } from "../utils/httpError";
 
 // Controlador de registro y login
 class AuthController {
@@ -15,7 +16,8 @@ class AuthController {
     async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
 
-            const result = await authServices.registerOwnerAndCompany(req.body);
+            const { token } = req.body;
+            const result = await authServices.registerOwnerAndCompany(req.body, token);
 
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(201).json(result);
@@ -33,9 +35,20 @@ class AuthController {
 
             const result = await authServices.login({ email, password });
 
+            const refreshToken = result?.data?.refreshToken;
+
+            if (!refreshToken) throw new Error("No se pudo generar el refresh token.");
+
+                res.cookie("refreshToken", refreshToken, {
+                    httpOnly: true,
+                    secure: process.env.NODE_ENV === "production", // Cambiar a true en producción con HTTPS
+                    sameSite: "strict", // O 'lax' dependiendo de tus necesidades
+                    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días
+                    path:"/gosyt/refresh",
+                });
+            delete result.data?.refreshToken;   
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(200).json(result);
-
         } catch (error: any) {
 
             next(error);
@@ -55,8 +68,24 @@ class AuthController {
     // Refrescar token
     async refresh(req: Request, res: Response, next: NextFunction) {
         try {
-            const { refreshToken } = req.body;
+            const refreshToken = req.cookies.refreshToken;
+
+            if (!refreshToken) {
+                    throw Unauthorized("Refresh token no proporcionado");
+            }
+
             const result = await authServices.refreshToken(refreshToken);
+            
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async validateInvitationToken(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { token } = req.query as { token: string };
+            const result = await leadService.validateInvitationToken(token);
             res.status(200).json(result);
         } catch (error) {
             next(error);

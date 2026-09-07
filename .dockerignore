@@ -1,6 +1,36 @@
 node_modules
 **/node_modules
-dist
-**/dist
 .git
 .github
+.vscode
+.idea
+*.log
+pnpm-debug.log*
+
+# Builds locales
+backend/dist
+frontend/dist
+
+# Variables de entorno sensibles
+**/.env
+**/.env.*
+!.env.example
+
+# Documentación del proyecto (no necesaria para ejecución)
+*.md
+DOCS_EVIDENCIA_SENA.md
+ESTRATEGIA_IMPLEMENTACION.md
+EVIDENCIA_SENA_RELACIONAL.md
+ROADMAP_IMPLEMENTACION.md
+SETUP_COMPLETED.md
+requeriments.md
+GUIA_LIDER_TECNICO.md
+estrutura.txt
+
+# Scripts y temporales locales
+temp_develop_auth.tsx
+scratch_list_issues.js
+sonar-project.properties
+sonar-scan.ps1
+backend/dockertextguia.txt
+backend/scratch_nodemailer_test.js

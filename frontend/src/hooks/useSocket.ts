@@ -16,8 +16,9 @@ import { useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 
 // URL del backend — usa la variable de entorno si existe, sino localhost
-const SOCKET_URL = import.meta.env.VITE_API_URL_DEV ? import.meta.env.VITE_API_URL_DEV : import.meta.env.VITE_API_URL
-
+const SOCKET_URL = (import.meta.env.DEV 
+    ? ( import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL) 
+    : import.meta.env.VITE_API_URL ) || window.location.origin; 
 interface UseSocketProps {
     companyId: number | string | null | undefined;
     onEmployeeUpdated: (updatedEmployee: any) => void;
