@@ -52,10 +52,10 @@ export const seedDemoData = async () => {
                 passwordHash: passwordHash,
                 role: "superadmin",
                 companyId: company.id,
-                isActive: true,
+                isActive: true, 
                 mustChangePassword: false,
                 cedula: "12345678"
-            }
+            }  
         });
 
         // Dueño (owner)
