@@ -54,8 +54,8 @@ const allowedOrigins = [
     "http://100.102.36.67",
     "http://100.102.36.67:4000",
     "http://100.102.36.67:5173",
+    
 ].filter(Boolean) as string[]; 
-
 
 app.use(cors({
     origin: ( origin, callback) => {

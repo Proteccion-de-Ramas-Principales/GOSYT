@@ -36,6 +36,7 @@ class AuthController {
             const result = await authServices.login({ email, password });
 
             const refreshToken = result?.data?.refreshToken;
+            console.log("obteniendo el refresh:", refreshToken);
 
             if (!refreshToken) throw new Error("No se pudo generar el refresh token.");
 
