@@ -16,6 +16,7 @@ import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
 import { useWorkOrders } from "../hooks/useWorkOrders";
+import { useWorkOrdersQuery } from '../hooks/useWorkOrders-Query';
 import WorkHeader from "../components/WorkOrderHeader";
 import WorkOrderCard from "../components/WorkOrderCard";
 import WorkOrderForm from "../components/WorkOrderForm";
@@ -26,7 +27,14 @@ import type { WorkOrder } from "../types/workOrder.types";
 export default function WorkOrdersPage() {
   const { user } = useAuth();
   const {
-    orders,
+    data: orders = [],
+    isLoading,
+    isError,
+    error,
+  } = useWorkOrdersQuery();
+  
+
+  const {
     total,
     loading,
     filterStatus,
