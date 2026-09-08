@@ -1,7 +1,7 @@
 
 export async function refreshToken(){
-    const API_URL = import.meta.env.VITE_API_URL_DEV
-        ? import.meta.env.VITE_API_URL_DEV
+    const API_URL = import.meta.env.DEV
+        ? ""
         : (import.meta.env.VITE_API_URL || "");
 
         const response = await fetch(`${API_URL}/gosyt/refresh`,{

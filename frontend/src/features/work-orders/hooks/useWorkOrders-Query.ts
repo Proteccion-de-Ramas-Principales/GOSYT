@@ -4,9 +4,12 @@ import { getCompanyWorkOrders } from "../api/workOrders.api";
 export function useWorkOrdersQuery() {
     return useQuery({
         queryKey: ['work-orders'],
-        queryFn: () => {
+        queryFn: async () => {
             // Peticion al bakend
-            getCompanyWorkOrders
+            const response = await getCompanyWorkOrders();
+            
+            // Retornamos la data o un array vacio si hay error
+            return response?.data?.workOrders ?? [];
         },
     });
 }
