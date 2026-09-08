@@ -7,5 +7,15 @@ export function getCompanyWorkOrders (companyId: number) {
         {
             method: 'GET'
         }
-    )
+    );
+}
+
+export function getMyOrders () {
+    return request(
+        'orders/my',
+        null,
+        {
+            method: 'GET',
+        }
+    );
 }
