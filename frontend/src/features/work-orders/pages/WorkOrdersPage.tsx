@@ -28,9 +28,11 @@ export default function WorkOrdersPage() {
   const { user } = useAuth();
   const {
     data: orders = [],
+    isFetching,
     isLoading,
     isError,
     error,
+    refetch,
   } = useWorkOrdersQuery();
   
 
@@ -68,8 +70,8 @@ export default function WorkOrdersPage() {
         <header>
           <WorkHeader
             total={total}
-            loading={loading}
-            reloadOrders={reloadOrders}
+            isFetching={isFetching}
+            reloadOrders={() => refetch()}
             isOwnerOrJefe={isOwnerOrJefe}
             setShowCreateModal={setShowCreateModal}
           />
@@ -94,7 +96,7 @@ export default function WorkOrdersPage() {
           {/* Grid de tarjetas de órdenes */}
           <main className="flex-1 min-w-0">
             {/* Estado de carga */}
-            {loading && (
+            {isLoading && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {/* Skeletons de carga — 6 placeholders */}
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -107,7 +109,7 @@ export default function WorkOrdersPage() {
             )}
 
             {/* Estado vacío — sin órdenes */}
-            {!loading && orders.length === 0 && (
+            {!isLoading && orders.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 gap-3">
                 <ClipboardList size={40} className="text-brand-border-card" />
                 <p className="text-brand-text font-medium">
@@ -131,9 +133,9 @@ export default function WorkOrdersPage() {
             )}
 
             {/* Grid de tarjetas */}
-            {!loading && orders.length > 0 && (
+            {!isLoading && orders.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {orders.map((order) => (
+                {orders.map((order: WorkOrder) => (
                   <WorkOrderCard
                     key={order.id}
                     order={order}

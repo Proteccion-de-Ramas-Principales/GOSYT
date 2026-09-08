@@ -2,7 +2,7 @@ import { ClipboardList, RefreshCw, Plus } from "lucide-react";
 
 interface IWorkHeaderProps {
   total: number;
-  loading: boolean;
+  isFetching: boolean;
   reloadOrders: () => void;
   isOwnerOrJefe: boolean;
   setShowCreateModal: (show: boolean) => void;
@@ -10,14 +10,14 @@ interface IWorkHeaderProps {
 
 export default function WorkHeader({
   total,
-  loading,
+  isFetching,
   reloadOrders,
   isOwnerOrJefe,
   setShowCreateModal,
 }: IWorkHeaderProps) {
   return (
     <>
-      {/* ── ENCABEZADO ──────────────────────────────────── */}
+      {/* ── ENCABEZADO */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ClipboardList className="text-brand" size={22} />
@@ -35,7 +35,7 @@ export default function WorkHeader({
           {/* Recargar manual */}
           <button
             onClick={reloadOrders}
-            disabled={loading}
+            disabled={isFetching}
             title="Recargar órdenes"
             className="
               p-2 rounded-xl border border-brand-border
@@ -44,7 +44,7 @@ export default function WorkHeader({
               disabled:opacity-40
             "
           >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
           </button>
 
           {/* Crear nueva orden — solo owner/jefe */}
