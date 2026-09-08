@@ -90,9 +90,9 @@ export function useWorkOrders() {
   }, [user?.role, company?.id]); 
 
   //Cargar órdenes al montar el hook
-  useEffect(() => {
-    loadOrders();
-  }, [loadOrders]);
+  // useEffect(() => {
+  //   loadOrders();
+  // }, [loadOrders]);
 
 
   //LISTENERS WEBSOCKET — actualización en tiempo real
