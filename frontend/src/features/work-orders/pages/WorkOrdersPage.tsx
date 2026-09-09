@@ -51,7 +51,6 @@ export default function WorkOrdersPage() {
     handleAssign,
     handleUpdateStatus,
     handleDelete,
-    reloadOrders,
   } = useWorkOrders();
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";

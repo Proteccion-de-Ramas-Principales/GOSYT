@@ -29,7 +29,7 @@ import { showConfirmDialog } from '@/services/swal';
 
 export function useWorkOrders() {
   //Hooks
-  const { user, company } = useAuth();
+  const { user } = useAuth();
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
 
@@ -49,50 +49,14 @@ export function useWorkOrders() {
 
   //referencias para evitar stale props en los efectos
   const userRef = useRef(user);
-  const companyRef = useRef(company);
+
 
   //uso de useRef para mantener actualizado el valor de user y company
   useEffect(()=>{
     userRef.current = user;
-    companyRef.current = company;
-  }, [user, company]);
+  }, [user]);
 
-  //CARGA INICIAL — diferente según el rol del usuario
-  const loadOrders = useCallback(
-    async () => {
-    const currentCompany = companyRef.current;
-    if (!currentCompany?.id) return;
-    setLoading(true);
-    try {
-      let result: WorkOrder[] = [];
-
-      if (user?.role === 'tecnico') {
-        //El técnico solo carga sus propias órdenes
-        const data = await api.getMyOrders();
-        //Array.isArray: defensa extra por si el backend devuelve algo inesperado
-        result = Array.isArray(data) ? data : [];
-      } else {
-        //Owner y jefe ven todas las órdenes de la empresa
-        const data = await api.getCompanyOrders(currentCompany?.id);
-        result = Array.isArray(data) ? data : [];
-      }
-
-      setOrders(result);
-    } catch (err) {
-      //Si la API falla (ej: sin internet, token expirado), orders se queda vacío
-      // para que el usuario vea el estado "sin órdenes" en lugar de un crash.
-      console.error('Error al cargar órdenes:', err);
-      setOrders([]);
-    } finally {
-      setLoading(false);
-    }
-
-  }, [user?.role, company?.id]); 
-
-  //Cargar órdenes al montar el hook
-  // useEffect(() => {
-  //   loadOrders();
-  // }, [loadOrders]);
+ 
 
 
   //LISTENERS WEBSOCKET — actualización en tiempo real
@@ -222,6 +186,5 @@ export function useWorkOrders() {
     handleAssign: handleAssignTechnicians,
     handleUpdateStatus,
     handleDelete,
-    reloadOrders: loadOrders,
   };
 }
