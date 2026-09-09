@@ -8,12 +8,16 @@ import './index.css'
 import App from './App.js'
 
 createRoot(document.getElementById('root') as HTMLElement || null).render(
-    <QueryClientProvider client={queryclient}>    
+    <QueryClientProvider client={queryclient}>  
+    
         <BrowserRouter>
             <AuthProvider>
                 <App />
             </AuthProvider>
         </BrowserRouter>
+
     </QueryClientProvider>    
 
 )
+
+

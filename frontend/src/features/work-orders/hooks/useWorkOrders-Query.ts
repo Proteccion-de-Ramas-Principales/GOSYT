@@ -6,11 +6,13 @@ import {
 } from "../api/workOrders.api";
 import { useAuth } from "@/contexts/AuthContexts";
 
+
+
 export function useWorkOrdersQuery() {
     const { user } = useAuth();
     console.log("User desde query: ", user?.companyId);
 
-    return useQuery({
+    const query = useQuery({
         queryKey: ['work-orders', user?.id, user?.companyId, user?.role],
         
         enabled: !!user?.id &&  
@@ -42,4 +44,19 @@ export function useWorkOrdersQuery() {
         },
         
     });
+
+    console.log("USER:", user);
+    console.log("CACHE:", queryclient.getQueryCache().getAll());
+    console.log("DATA:", queryclient.getQueryData([
+        'work-orders',
+        user?.id,
+        user?.companyId,
+        user?.role,
+    ]));
+
+    return query;
 }
+
+import { queryclient } from "@/lib/queryClient";
+
+
