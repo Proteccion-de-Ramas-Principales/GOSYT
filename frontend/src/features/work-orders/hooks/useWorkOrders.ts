@@ -20,6 +20,8 @@ import { useState, useEffect, useRef, useCallback} from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import { useSocketCtx } from '@/contexts/SocketContext'; // Socket singleton global
 import { useWorkOrdersApi } from '../api/useWorkOrdersApi';
+import { useCreateWorkOrderMutation } from './useMutationWorkOrders';
+
 import type {
   WorkOrder,
   CreateWorkOrderPayload,
@@ -27,9 +29,14 @@ import type {
 } from '../types/workOrder.types';
 import { showConfirmDialog } from '@/services/swal';
 
+
+
+
+
 export function useWorkOrders() {
   //Hooks
   const { user } = useAuth();
+  const mutation = useCreateWorkOrderMutation();
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
 
@@ -119,12 +126,12 @@ export function useWorkOrders() {
   //Crear una nueva orden
   const handleCreateOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
-      const newOrder = await api.createOrder(payload);
+      const newOrder = await mutation.mutateAsync(payload);
       //El WebSocket 'order:created' ya actualiza la lista automáticamente;
       //cerramos el modal de creación
       if (newOrder) setShowCreateModal(false);
     },
-    [api]
+    [mutation]
   );
 
   //Asignar técnicos a una orden (Múltiples)
