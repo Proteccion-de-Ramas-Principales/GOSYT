@@ -26,12 +26,10 @@ export const useApiExecutor = () => {
         try {
         const response = await request(endpoint, payload, {
             method,
-            onErrorMessage: (data: any) => data?.message ?? alertMessages?.error ?? "Error inesperado",
-            onSuccessMessage: (data: any) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
         });
         // Mostrar toast de éxito usando el mensaje del backend si existe,
         // o el mensaje hardcodeado como fallback
-        const successMsg = response?.message ?? alertMessages?.success;
+        const successMsg =  alertMessages?.success ?? response?.message;
         if (successMsg) {
             showSuccessToast(successMsg);
         }
