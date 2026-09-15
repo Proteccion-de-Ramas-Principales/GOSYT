@@ -19,7 +19,7 @@ export const useApiExecutor = () => {
         endpoint: string,
         method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
-        alertMessages?: IAlertMessages | undefined | null,
+        alertMessages?: IAlertMessages  | null,
         dataExtractor?: DataExtractor<T>,
     ): Promise<T> => {
         setLoading(true);
@@ -29,8 +29,9 @@ export const useApiExecutor = () => {
         });
         // Mostrar toast de éxito usando el mensaje del backend si existe,
         // o el mensaje hardcodeado como fallback
-        const successMsg =  alertMessages?.success ?? response?.message;
-        if (successMsg) {
+        const successMsg =  alertMessages?.success;
+        if (successMsg ) {
+            
             showSuccessToast(successMsg);
         }
         // Devolver extracción personalizada de datos o la respuesta completa

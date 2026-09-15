@@ -11,12 +11,15 @@ export function useWorkOrdersApi() {
   //Crear una nueva orden 
   const createOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
-      return executeApiCall<WorkOrder>(
+      return executeApiCall(
         'orders/create',
         'POST',
         payload,
         null,
-        (res) => res?.data?.workOrder
+        (res) => ({
+              workOrder: res?.data?.workOrder,
+              message: res?.message
+        })
       );
     },
     [executeApiCall]
@@ -30,7 +33,7 @@ export function useWorkOrdersApi() {
         'GET',
         null,
         { errorTitle: 'Error al cargar las órdenes' },
-        (res) => Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
+        (res) =>  Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
       );
     },
     [executeApiCall]
