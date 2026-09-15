@@ -37,6 +37,7 @@ export function useWorkOrders() {
   //Hooks
   const { user } = useAuth();
   const mutation = useCreateWorkOrderMutation();
+  const isCreating = mutation.isPending
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
 
@@ -124,8 +125,10 @@ export function useWorkOrders() {
   //ACCIONES
 
   //Crear una nueva orden
+ 
   const handleCreateOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
+      
       const newOrder = await mutation.mutateAsync(payload);
       //El WebSocket 'order:created' ya actualiza la lista automáticamente;
       //cerramos el modal de creación
@@ -133,6 +136,7 @@ export function useWorkOrders() {
     },
     [mutation]
   );
+
 
   //Asignar técnicos a una orden (Múltiples)
   const handleAssignTechnicians = useCallback(
@@ -177,6 +181,7 @@ export function useWorkOrders() {
     orders: filteredOrders,
     total: orders.length,
     loading: loading || api.loading,
+    isCreating,
     // Filtros
     filterStatus,
     filterPriority,

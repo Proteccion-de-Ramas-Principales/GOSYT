@@ -39,6 +39,7 @@ export default function WorkOrdersPage() {
   const {
     total,
     loading,
+    isCreating,
     filterStatus,
     filterPriority,
     setFilterStatus,
@@ -156,7 +157,7 @@ export default function WorkOrdersPage() {
           <WorkOrderForm
             onSubmit={handleCreateOrder}
             onCancel={() => setShowCreateModal(false)}
-            loading={loading}
+            isCreating={isCreating}
           />
         </Modal>
       )}

@@ -19,7 +19,7 @@ export const useApiExecutor = () => {
         endpoint: string,
         method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
-        alertMessages?: IAlertMessages | undefined,
+        alertMessages?: IAlertMessages | undefined | null,
         dataExtractor?: DataExtractor<T>,
     ): Promise<T> => {
         setLoading(true);

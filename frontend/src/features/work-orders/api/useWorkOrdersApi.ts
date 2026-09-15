@@ -15,7 +15,7 @@ export function useWorkOrdersApi() {
         'orders/create',
         'POST',
         payload,
-        { errorTitle: 'Error al crear la orden' },
+        null,
         (res) => res?.data?.workOrder
       );
     },
