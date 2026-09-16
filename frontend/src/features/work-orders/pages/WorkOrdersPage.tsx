@@ -161,6 +161,7 @@ export default function WorkOrdersPage() {
           />
         </Modal>
       )}
+
       {/*MODAL: Asignar técnico*/}
       {orderToAssign && (
         <Modal
@@ -178,6 +179,7 @@ export default function WorkOrdersPage() {
           />
         </Modal>
       )}
+      
       {/* MODAL: Detalle de orden / Chat*/}
       {selectedOrder && (
         <Modal

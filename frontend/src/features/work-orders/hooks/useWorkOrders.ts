@@ -20,7 +20,7 @@ import { useState, useEffect, useRef, useCallback} from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import { useSocketCtx } from '@/contexts/SocketContext'; // Socket singleton global
 import { useWorkOrdersApi } from '../api/useWorkOrdersApi';
-import { useCreateWorkOrderMutation } from './useMutationWorkOrders';
+import { useCreateWorkOrderMutation } from './useCreateWorkOrdersMutation';
 
 import type {
   WorkOrder,
@@ -28,6 +28,7 @@ import type {
   WorkOrderStatus,
 } from '../types/workOrder.types';
 import { showConfirmDialog } from '@/services/swal';
+import { useAssignTechniciansMutation } from './useAssignTechniciansMutation';
 
 
 
@@ -36,8 +37,13 @@ import { showConfirmDialog } from '@/services/swal';
 export function useWorkOrders() {
   //Hooks
   const { user } = useAuth();
+
   const mutation = useCreateWorkOrderMutation();
   const isCreating = mutation.isPending
+
+  const mutationAssign = useAssignTechniciansMutation();
+  const isAssigning = mutationAssign.isPending;
+
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
 
@@ -141,10 +147,10 @@ export function useWorkOrders() {
   //Asignar técnicos a una orden (Múltiples)
   const handleAssignTechnicians = useCallback(
     async (orderId: number, tecnicoIds: number[]) => {
-      await api.assignTechnicians(orderId, tecnicoIds);
+      await mutationAssign.mutateAsync({orderId, tecnicoIds});
       //El WebSocket 'order:assigned' actualizará la lista
     },
-    [api]
+    [mutationAssign]
   );
 
   //Cambiar estado de una orden

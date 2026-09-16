@@ -77,19 +77,19 @@ export function useGlobalSocketListeners() {
         // Listener: Orden asignada (cambio posterior)
         const handleOrderAssigned = (data: { order: WorkOrder, actorId?: number }) => {
             console.log("📦 Socket Event: order:assigned", data);
-            const { order: updated, actorId } = data;
+            const { order: updated/*, actorId */} = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
 
-            const isActor = String(actorId) === String(currentUser.id);
+            //const isActor = String(actorId) === String(currentUser.id);
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
+            //console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
 
-            if (isActor) {
-                showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
-                return;
-            }
+            // if (isActor) {
+            //     showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
+            //     return;
+            // }
 
             if (isAssignedToMe && currentUser.role === 'tecnico') {
                 console.log("✅ Añadiendo notificación a campana (Técnico)");

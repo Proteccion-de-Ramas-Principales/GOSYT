@@ -56,12 +56,15 @@ export function useWorkOrdersApi() {
   // Asignar técnicos (ahora soporta array)
   const assignTechnicians = useCallback(
     async (orderId: number, tecnicoIds: number[]) => {
-      return executeApiCall<WorkOrder>(
+      return executeApiCall(
         `orders/${orderId}/assign`,
         'PATCH',
         { tecnicoIds },
-        { errorTitle: 'Error al asignar técnicos' },
-        (res) => res?.data?.workOrder
+        null,
+        (res) => ({
+            workOrder: res?.data?.workOrder,
+            message: res?.message,
+        })
       );
     },
     [executeApiCall]
