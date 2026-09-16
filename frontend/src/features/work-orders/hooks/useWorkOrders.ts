@@ -30,6 +30,7 @@ import type {
 import { showConfirmDialog } from '@/services/swal';
 import { useAssignTechniciansMutation } from './useAssignTechniciansMutation';
 import { useUpdateStatusMutation } from './useUpdateStatusMutation';
+import { useDeleteWorkOrdersMutation } from './useDeleteWorkOrdersMutation';
 
 
 
@@ -47,6 +48,9 @@ export function useWorkOrders() {
 
   const mutationUpdateStatus = useUpdateStatusMutation();
   const isUpdateStatusPednding = mutationUpdateStatus.isPending;
+
+  const mutationDelete = useDeleteWorkOrdersMutation();
+  const isDeleting = mutationDelete.isPending;
 
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
@@ -170,11 +174,10 @@ export function useWorkOrders() {
     async (orderId: number) => {
       const confirm = await showConfirmDialog('Eliminar Orden', '¿Estas seguro de eliminar la orden?' );
       if(confirm.isConfirmed) {
-        await api.deleteOrder(orderId);
-        setOrders((prev) => prev.filter((o) => o.id !== orderId)); 
+        await mutationDelete.mutateAsync(orderId); 
       }
     },
-    [api]
+    [mutationDelete]
   );
 
   //ÓRDENES FILTRADAS — calculadas al momento de leer

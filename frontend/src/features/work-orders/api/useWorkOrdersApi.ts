@@ -90,11 +90,14 @@ export function useWorkOrdersApi() {
   //Eliminar orden 
   const deleteOrder = useCallback(
     async (orderId: number) => {
-      return executeApiCall<void>(
+      return executeApiCall(
         `orders/delete/${orderId}`,
         'DELETE',
         null,
-        { errorTitle: 'Error al eliminar la orden' }
+        null,
+        (res) => ({
+          message : res?.message
+        })
       );
     },
     [executeApiCall]
