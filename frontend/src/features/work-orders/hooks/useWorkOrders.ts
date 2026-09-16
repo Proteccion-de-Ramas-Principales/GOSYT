@@ -29,6 +29,7 @@ import type {
 } from '../types/workOrder.types';
 import { showConfirmDialog } from '@/services/swal';
 import { useAssignTechniciansMutation } from './useAssignTechniciansMutation';
+import { useUpdateStatusMutation } from './useUpdateStatusMutation';
 
 
 
@@ -43,6 +44,9 @@ export function useWorkOrders() {
 
   const mutationAssign = useAssignTechniciansMutation();
   const isAssigning = mutationAssign.isPending;
+
+  const mutationUpdateStatus = useUpdateStatusMutation();
+  const isUpdateStatusPednding = mutationUpdateStatus.isPending;
 
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
   const api = useWorkOrdersApi(); 
@@ -131,7 +135,6 @@ export function useWorkOrders() {
   //ACCIONES
 
   //Crear una nueva orden
- 
   const handleCreateOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
       
@@ -142,7 +145,6 @@ export function useWorkOrders() {
     },
     [mutation]
   );
-
 
   //Asignar técnicos a una orden (Múltiples)
   const handleAssignTechnicians = useCallback(
@@ -156,10 +158,10 @@ export function useWorkOrders() {
   //Cambiar estado de una orden
   const handleUpdateStatus = useCallback(
     async (orderId: number, estado: WorkOrderStatus) => {
-      await api.updateStatus(orderId, estado);
+      await mutationUpdateStatus.mutateAsync({orderId, estado});
       //El WebSocket 'order:status_changed' actualizará la lista
     },
-    [api]
+    [mutationUpdateStatus]
   );
 
   

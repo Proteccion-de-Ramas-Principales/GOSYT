@@ -73,12 +73,15 @@ export function useWorkOrdersApi() {
   //Actualizar estado 
   const updateStatus = useCallback(
     async (orderId: number, estado: string) => {
-      return executeApiCall<WorkOrder>(
+      return executeApiCall(
         `orders/${orderId}/status`,
         'PATCH',
         { estado },
         { errorTitle: 'Error al actualizar el estado' },
-        (res) => res?.data?.workOrder
+        (res) => ({
+          workOrder: res?.data?.workOrder,
+          message: res?.message
+        })
       );
     },
     [executeApiCall]

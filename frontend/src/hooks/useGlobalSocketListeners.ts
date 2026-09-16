@@ -106,25 +106,25 @@ export function useGlobalSocketListeners() {
         };
 
         // Listener: Cambio de estado
-        const handleStatusChanged = (data: { order: WorkOrder, actorId?: number }) => {
+        const handleStatusChanged = (data: { order: WorkOrder, actorId?: number}) => {
             console.log("📦 Socket Event: order:status_changed", data);
-            const { order: updated, actorId } = data;
+            const { order: updated, actorId} = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
-
-            const isActor = String(actorId) === String(currentUser.id);
+            
+            const isChangeByMe = String(actorId) === String(currentUser.id);
             const isOwnerOrJefe = currentUser.role === 'owner' || currentUser.role === 'jefe';
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            console.log("🔍 Status filtering:", { isActor, isOwnerOrJefe, isAssignedToMe });
-
-            if (isActor) {
-                showSuccessToast(`Estado actualizado: ${updated.estado}`);
-                return;
-            }
+            const shouldNotify = 
+                !isChangeByMe 
+                && (
+                    isOwnerOrJefe
+                    || (isAssignedToMe && currentUser.role === 'tecnico') 
+                );
 
             // Notificar a Jefe/Owner sobre cambios de cualquier tipo
-            if (isOwnerOrJefe || (isAssignedToMe && currentUser.role === 'tecnico')) {
+            if (shouldNotify) {
                 console.log("✅ Añadiendo notificación a campana");
                 addNotificationRef.current({
                     id: Date.now(),
