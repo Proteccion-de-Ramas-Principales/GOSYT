@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
-import { showSuccessToast } from "@/services/alert";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
 
 export function useGlobalSocketListeners() {
