@@ -30,16 +30,12 @@ export default function WorkOrdersPage() {
     data: orders = [],
     isFetching,
     isLoading,
-    isError,
-    error,
     refetch,
   } = useWorkOrdersQuery();
   
 
   const {
     total,
-    loading,
-    isCreating,
     filterStatus,
     filterPriority,
     setFilterStatus,
@@ -52,6 +48,11 @@ export default function WorkOrdersPage() {
     handleAssign,
     handleUpdateStatus,
     handleDelete,
+    
+    isCreating,
+    isAssigning,
+    isUpdateStatusPending,
+    isDeleting,
   } = useWorkOrders();
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
@@ -98,6 +99,7 @@ export default function WorkOrdersPage() {
             {/* Estado de carga */}
             {isLoading && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+
                 {/* Skeletons de carga — 6 placeholders */}
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
@@ -143,6 +145,8 @@ export default function WorkOrdersPage() {
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
+                    isUpdateStatusPending={isUpdateStatusPending}
+                    isDeleting={isDeleting}
                   />
                 ))}
               </div>
@@ -176,6 +180,7 @@ export default function WorkOrdersPage() {
               setOrderToAssign(null);
             }}
             onCancel={() => setOrderToAssign(null)}
+            isAssigning={isAssigning}
           />
         </Modal>
       )}

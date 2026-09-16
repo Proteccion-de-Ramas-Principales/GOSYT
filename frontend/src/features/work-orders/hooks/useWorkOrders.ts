@@ -47,7 +47,7 @@ export function useWorkOrders() {
   const isAssigning = mutationAssign.isPending;
 
   const mutationUpdateStatus = useUpdateStatusMutation();
-  const isUpdateStatusPednding = mutationUpdateStatus.isPending;
+  const isUpdateStatusPending = mutationUpdateStatus.isPending;
 
   const mutationDelete = useDeleteWorkOrdersMutation();
   const isDeleting = mutationDelete.isPending;
@@ -191,19 +191,28 @@ export function useWorkOrders() {
     // Data
     orders: filteredOrders,
     total: orders.length,
-    loading: loading || api.loading,
+  
+    
+    //isPending de Mutation
     isCreating,
+    isAssigning,
+    isUpdateStatusPending,
+    isDeleting,
+
     // Filtros
     filterStatus,
     filterPriority,
     setFilterStatus,
     setFilterPriority,
+
     // Modal crear
     showCreateModal,
     setShowCreateModal,
+
     // Selección de orden
     selectedOrder,
     setSelectedOrder,
+
     // Acciones
     handleCreateOrder,
     handleAssign: handleAssignTechnicians,

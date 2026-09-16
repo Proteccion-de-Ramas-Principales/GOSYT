@@ -8,6 +8,8 @@ interface WorkOrderActionsProps {
   onDelete: (orderId: number) => void;
   onAssign: (order: WorkOrder) => void;
   onSelect: (order: WorkOrder) => void;
+  isUpdateStatusPending: boolean;
+  isDeleting: boolean;
 }
 
 export default function WorkOrderActions({
@@ -16,11 +18,22 @@ export default function WorkOrderActions({
   onDelete,
   onAssign,
   onSelect,
+  isUpdateStatusPending,
+  isDeleting,
 }: WorkOrderActionsProps) {
   const { user } = useAuth();
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
   const isTecnico = user?.role === "tecnico";
+
+  console.log(
+    "ORDER: ", 
+    order.id,
+    "ESTATUS_PENDING",
+    isUpdateStatusPending,
+    "DELTE_PENDING",
+    isDeleting 
+  )
 
   return (
     <div className="flex flex-wrap gap-2 mt-1 w-full">
@@ -67,6 +80,7 @@ export default function WorkOrderActions({
                 order.tecnicos.length > 0)) && (
               <button
                 onClick={() => onStatusChange(order.id, "en_progreso")}
+                disabled={isUpdateStatusPending}
                 className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
@@ -82,6 +96,7 @@ export default function WorkOrderActions({
             {order.estado === "en_progreso" && (
               <button
                 onClick={() => onStatusChange(order.id, "completada")}
+                disabled={isUpdateStatusPending}
                 className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
@@ -97,6 +112,7 @@ export default function WorkOrderActions({
         )}
 
       {/* El Jefe NO cambia estados directamente de 'progreso', pero sí puede Cancelar / Reabrir */}
+
       {isOwnerOrJefe && (
         <div className="flex gap-2">
           {/* Botón Reabrir: si está completada o cancelada */}
@@ -104,6 +120,7 @@ export default function WorkOrderActions({
             order.estado === "cancelada") && (
             <button
               onClick={() => onStatusChange(order.id, "reabierta")}
+              disabled={isUpdateStatusPending}
               className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
@@ -121,6 +138,7 @@ export default function WorkOrderActions({
           {order.estado !== "completada" && order.estado !== "cancelada" && (
             <button
               onClick={() => onStatusChange(order.id, "cancelada")}
+              disabled={isUpdateStatusPending}
               className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
@@ -130,7 +148,7 @@ export default function WorkOrderActions({
               "
             >
               <XCircle size={13} />
-              Cancelar
+              {isUpdateStatusPending ? 'Cancelando...' : 'Cancelar'}
             </button>
           )}
         </div>
@@ -147,6 +165,7 @@ export default function WorkOrderActions({
         <button
           onClick={() => onDelete(order.id)}
           title="Eliminar orden"
+          disabled={isDeleting}
           className="
             ml-auto flex items-center gap-1 text-xs
             px-2.5 py-1.5 rounded-lg

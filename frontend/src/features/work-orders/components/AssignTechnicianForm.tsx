@@ -8,10 +8,12 @@ export default function AssignTechnicianForm({
   order,
   onAssign,
   onCancel,
+  isAssigning
 }: {
   order: WorkOrder;
   onAssign: (tecnicoIds: number[]) => Promise<void>;
   onCancel: () => void;
+  isAssigning: boolean;
 }) {
   const { employees } = useAuth();
 
@@ -21,7 +23,7 @@ export default function AssignTechnicianForm({
   const [selectedIds, setSelectedIds] = useState<number[]>(
     order?.tecnicos?.map((t) => t.id) || [],
   );
-  const [loading, setLoading] = useState(false);
+  //const [loading, setLoading] = useState(false);
 
   const toggleTecnico = (id: number) => {
     setSelectedIds((prev) =>
@@ -30,9 +32,9 @@ export default function AssignTechnicianForm({
   };
 
   const handleConfirm = async () => {
-    setLoading(true);
+    
     await onAssign(selectedIds);
-    setLoading(false);
+  
   };
 
   return (
@@ -95,10 +97,10 @@ export default function AssignTechnicianForm({
         </button>
         <button
           onClick={handleConfirm}
-          disabled={loading}
+          disabled={isAssigning}
           className="text-sm px-5 py-2 rounded-xl font-semibold bg-brand text-white hover:bg-brand-light cursor-pointer disabled:opacity-50"
         >
-          {loading ? "Asignando..." : "Guardar Cambios"}
+          {isAssigning ? "Asignando..." : "Guardar Cambios"}
         </button>
       </div>
     </div>
