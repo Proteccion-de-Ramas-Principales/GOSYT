@@ -8,7 +8,7 @@ interface WorkOrderActionsProps {
   onDelete: (orderId: number) => void;
   onAssign: (order: WorkOrder) => void;
   onSelect: (order: WorkOrder) => void;
-  isUpdateStatusPending: boolean;
+  isUpdatingStatus: boolean;
   isDeleting: boolean;
 }
 
@@ -18,7 +18,7 @@ export default function WorkOrderActions({
   onDelete,
   onAssign,
   onSelect,
-  isUpdateStatusPending,
+  isUpdatingStatus,
   isDeleting,
 }: WorkOrderActionsProps) {
   const { user } = useAuth();
@@ -26,14 +26,6 @@ export default function WorkOrderActions({
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
   const isTecnico = user?.role === "tecnico";
 
-  console.log(
-    "ORDER: ", 
-    order.id,
-    "ESTATUS_PENDING",
-    isUpdateStatusPending,
-    "DELTE_PENDING",
-    isDeleting 
-  )
 
   return (
     <div className="flex flex-wrap gap-2 mt-1 w-full">
@@ -80,7 +72,7 @@ export default function WorkOrderActions({
                 order.tecnicos.length > 0)) && (
               <button
                 onClick={() => onStatusChange(order.id, "en_progreso")}
-                disabled={isUpdateStatusPending}
+                disabled={isUpdatingStatus}
                 className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
@@ -96,7 +88,7 @@ export default function WorkOrderActions({
             {order.estado === "en_progreso" && (
               <button
                 onClick={() => onStatusChange(order.id, "completada")}
-                disabled={isUpdateStatusPending}
+                disabled={isUpdatingStatus}
                 className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
@@ -120,7 +112,7 @@ export default function WorkOrderActions({
             order.estado === "cancelada") && (
             <button
               onClick={() => onStatusChange(order.id, "reabierta")}
-              disabled={isUpdateStatusPending}
+              disabled={isUpdatingStatus}
               className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
@@ -138,7 +130,7 @@ export default function WorkOrderActions({
           {order.estado !== "completada" && order.estado !== "cancelada" && (
             <button
               onClick={() => onStatusChange(order.id, "cancelada")}
-              disabled={isUpdateStatusPending}
+              disabled={isUpdatingStatus}
               className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
@@ -148,7 +140,7 @@ export default function WorkOrderActions({
               "
             >
               <XCircle size={13} />
-              {isUpdateStatusPending ? 'Cancelando...' : 'Cancelar'}
+              {isUpdatingStatus ? 'Cancelando...' : 'Cancelar'}
             </button>
           )}
         </div>

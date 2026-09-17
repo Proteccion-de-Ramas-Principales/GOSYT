@@ -51,14 +51,19 @@ export default function WorkOrdersPage() {
     
     isCreating,
     isAssigning,
-    isUpdateStatusPending,
     isDeleting,
+    pendingUpdateOrderId,
   } = useWorkOrders();
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
   //Estado local: orden para asignación de técnico
   const [orderToAssign, setOrderToAssign] = useState<WorkOrder | null>(null);
+
+  //Esta orden esta en estado de actuzalizarse
+  const isThisOrderUpdating = (id: number) => pendingUpdateOrderId === id;
+
+
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
@@ -145,7 +150,7 @@ export default function WorkOrdersPage() {
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
-                    isUpdateStatusPending={isUpdateStatusPending}
+                    isUpdatingStatus={isThisOrderUpdating(order.id)}
                     isDeleting={isDeleting}
                   />
                 ))}

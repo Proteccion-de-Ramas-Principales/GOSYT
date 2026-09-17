@@ -19,7 +19,6 @@
 import { useState, useEffect, useRef, useCallback} from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import { useSocketCtx } from '@/contexts/SocketContext'; // Socket singleton global
-import { useWorkOrdersApi } from '../api/useWorkOrdersApi';
 import { useCreateWorkOrderMutation } from './useCreateWorkOrdersMutation';
 
 import type {
@@ -47,17 +46,21 @@ export function useWorkOrders() {
   const isAssigning = mutationAssign.isPending;
 
   const mutationUpdateStatus = useUpdateStatusMutation();
-  const isUpdateStatusPending = mutationUpdateStatus.isPending;
+  const pendingUpdateOrderId =
+      mutationUpdateStatus.isPending
+        ? mutationUpdateStatus.variables?.orderId 
+        : undefined;
+
+
+  
 
   const mutationDelete = useDeleteWorkOrdersMutation();
   const isDeleting = mutationDelete.isPending;
 
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
-  const api = useWorkOrdersApi(); 
 
   //Estado principal 
   const [orders, setOrders] = useState<WorkOrder[]>([]);
-  const [loading, setLoading] = useState(false);
 
   //Filtros activos (null = sin filtro)
   const [filterStatus, setFilterStatus] = useState<WorkOrderStatus | null>(null);
@@ -196,8 +199,9 @@ export function useWorkOrders() {
     //isPending de Mutation
     isCreating,
     isAssigning,
-    isUpdateStatusPending,
     isDeleting,
+
+    pendingUpdateOrderId,
 
     // Filtros
     filterStatus,

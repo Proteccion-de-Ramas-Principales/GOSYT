@@ -17,7 +17,7 @@ interface WorkOrderCardProps {
   onDelete: (orderId: number) => void;
   onAssign: (order: WorkOrder) => void; // abre modal de asignación
   onSelect: (order: WorkOrder) => void; // abre detalle / chat
-  isUpdateStatusPending: boolean;
+  isUpdatingStatus: boolean ;
   isDeleting: boolean;
 }
 
@@ -28,10 +28,14 @@ export default function WorkOrderCard({
   onDelete,
   onAssign,
   onSelect,
-  isUpdateStatusPending,
+  isUpdatingStatus,
   isDeleting
 
 }: WorkOrderCardProps) {
+
+ 
+
+
   return (
     <article
       className="
@@ -74,7 +78,7 @@ export default function WorkOrderCard({
         onDelete={onDelete}
         onAssign={onAssign}
         onSelect={onSelect}
-        isUpdateStatusPending={isUpdateStatusPending}
+        isUpdatingStatus={isUpdatingStatus}
         isDeleting={isDeleting}       
       />
     </article>
