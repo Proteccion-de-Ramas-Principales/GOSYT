@@ -23,7 +23,7 @@ export default function AssignTechnicianForm({
   const [selectedIds, setSelectedIds] = useState<number[]>(
     order?.tecnicos?.map((t) => t.id) || [],
   );
-  //const [loading, setLoading] = useState(false);
+
 
   const toggleTecnico = (id: number) => {
     setSelectedIds((prev) =>

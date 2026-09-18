@@ -43,7 +43,10 @@ export function useWorkOrders() {
   const isCreating = mutation.isPending
 
   const mutationAssign = useAssignTechniciansMutation();
-  const isAssigning = mutationAssign.isPending;
+  const pendingAssignOrderId =
+    mutationAssign.isPending
+      ? mutationAssign.variables?.orderId
+      : undefined
 
   const mutationUpdateStatus = useUpdateStatusMutation();
   const pendingUpdateOrderId =
@@ -198,7 +201,7 @@ export function useWorkOrders() {
 
     //isPending de Mutation
     isCreating,
-    isAssigning,
+    pendingAssignOrderId,
     pendingDeleteId,
     pendingUpdateOrderId,
 

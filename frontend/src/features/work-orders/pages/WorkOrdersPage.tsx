@@ -50,7 +50,7 @@ export default function WorkOrdersPage() {
     handleDelete,
 
     isCreating,
-    isAssigning,
+    pendingAssignOrderId,
     pendingDeleteId,
     pendingUpdateOrderId,
   } = useWorkOrders();
@@ -62,6 +62,8 @@ export default function WorkOrdersPage() {
 
   //Esta orden esta en estado de actuzalizarse
   const isThisOrderUpdating = (id: number) => pendingUpdateOrderId === id;
+  //Esta orden esta en estado de asignarse
+  const isThisOrderAssigning = (orderId: number) => pendingAssignOrderId === orderId;
   //Esta orden esta en estado de eliminarse
   const isThisOrderDeleting = (orderId: number) => pendingDeleteId === orderId;
 
@@ -187,7 +189,7 @@ export default function WorkOrdersPage() {
               setOrderToAssign(null);
             }}
             onCancel={() => setOrderToAssign(null)}
-            isAssigning={isAssigning}
+            isAssigning={isThisOrderAssigning(orderToAssign.id)}
           />
         </Modal>
       )}
