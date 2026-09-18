@@ -35,7 +35,6 @@ export default function WorkOrdersPage() {
 
 
   const {
-    total,
     filterStatus,
     filterPriority,
     setFilterStatus,
@@ -67,6 +66,8 @@ export default function WorkOrdersPage() {
   //Esta orden esta en estado de eliminarse
   const isThisOrderDeleting = (orderId: number) => pendingDeleteOrderId === orderId;
 
+  const totalOrders = orders.length;
+
 
 
   return (
@@ -79,7 +80,7 @@ export default function WorkOrdersPage() {
         {/* ENCABEZADO*/}
         <header>
           <WorkHeader
-            total={total}
+            total={totalOrders}
             isFetching={isFetching}
             reloadOrders={() => refetch()}
             isOwnerOrJefe={isOwnerOrJefe}
@@ -97,7 +98,7 @@ export default function WorkOrdersPage() {
                 filterPriority={filterPriority}
                 onStatusChange={setFilterStatus}
                 onPriorityChange={setFilterPriority}
-                total={total}
+                total={totalOrders}
                 showing={orders.length}
               />
             </div>
@@ -124,11 +125,11 @@ export default function WorkOrdersPage() {
               <div className="flex flex-col items-center justify-center py-20 gap-3">
                 <ClipboardList size={40} className="text-brand-border-card" />
                 <p className="text-brand-text font-medium">
-                  {total === 0
+                  {totalOrders === 0
                     ? "Aún no hay órdenes de trabajo."
                     : "Ninguna orden coincide con los filtros."}
                 </p>
-                {isOwnerOrJefe && total === 0 && (
+                {isOwnerOrJefe && totalOrders === 0 && (
                   <button
                     onClick={() => setShowCreateModal(true)}
                     className="
