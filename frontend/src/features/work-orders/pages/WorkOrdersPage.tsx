@@ -32,7 +32,7 @@ export default function WorkOrdersPage() {
     isLoading,
     refetch,
   } = useWorkOrdersQuery();
-  
+
 
   const {
     total,
@@ -48,10 +48,10 @@ export default function WorkOrdersPage() {
     handleAssign,
     handleUpdateStatus,
     handleDelete,
-    
+
     isCreating,
     isAssigning,
-    isDeleting,
+    pendingDeleteId,
     pendingUpdateOrderId,
   } = useWorkOrders();
 
@@ -62,6 +62,8 @@ export default function WorkOrdersPage() {
 
   //Esta orden esta en estado de actuzalizarse
   const isThisOrderUpdating = (id: number) => pendingUpdateOrderId === id;
+  //Esta orden esta en estado de eliminarse
+  const isThisOrderDeleting = (orderId: number) => pendingDeleteId === orderId;
 
 
 
@@ -151,7 +153,7 @@ export default function WorkOrdersPage() {
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
                     isUpdatingStatus={isThisOrderUpdating(order.id)}
-                    isDeleting={isDeleting}
+                    isDeleting={isThisOrderDeleting(order.id)}
                   />
                 ))}
               </div>
@@ -189,7 +191,7 @@ export default function WorkOrdersPage() {
           />
         </Modal>
       )}
-      
+
       {/* MODAL: Detalle de orden / Chat*/}
       {selectedOrder && (
         <Modal

@@ -70,20 +70,20 @@ export default function WorkOrderActions({
               order.estado === "reabierta" ||
               (order.estado === "pendiente" &&
                 order.tecnicos.length > 0)) && (
-              <button
-                onClick={() => onStatusChange(order.id, "en_progreso")}
-                disabled={isUpdatingStatus}
-                className="
+                <button
+                  onClick={() => onStatusChange(order.id, "en_progreso")}
+                  disabled={isUpdatingStatus}
+                  className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
                   bg-warning/15 text-warning
                   border border-warning/30
                   hover:bg-warning/25 transition-colors cursor-pointer
                 "
-              >
-                Iniciar
-              </button>
-            )}
+                >
+                  Iniciar
+                </button>
+              )}
 
             {order.estado === "en_progreso" && (
               <button
@@ -110,21 +110,21 @@ export default function WorkOrderActions({
           {/* Botón Reabrir: si está completada o cancelada */}
           {(order.estado === "completada" ||
             order.estado === "cancelada") && (
-            <button
-              onClick={() => onStatusChange(order.id, "reabierta")}
-              disabled={isUpdatingStatus}
-              className="
+              <button
+                onClick={() => onStatusChange(order.id, "reabierta")}
+                disabled={isUpdatingStatus}
+                className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
                 bg-brand-bg text-brand-text-muted
                 border border-brand-border
                 hover:bg-brand-light/10 transition-colors cursor-pointer
               "
-            >
-              <RotateCcw size={13} />
-              Reabrir
-            </button>
-          )}
+              >
+                <RotateCcw size={13} />
+                Reabrir
+              </button>
+            )}
 
           {/* Botón Cancelar: si NO está finalizada ni ya cancelada */}
           {order.estado !== "completada" && order.estado !== "cancelada" && (
@@ -155,9 +155,9 @@ export default function WorkOrderActions({
       {/* Eliminar — solo owner/jefe, alineado a la derecha */}
       {isOwnerOrJefe && (
         <button
+          disabled={isDeleting || isUpdatingStatus}
           onClick={() => onDelete(order.id)}
           title="Eliminar orden"
-          disabled={isDeleting}
           className="
             ml-auto flex items-center gap-1 text-xs
             px-2.5 py-1.5 rounded-lg
@@ -165,7 +165,7 @@ export default function WorkOrderActions({
             transition-colors cursor-pointer
           "
         >
-          <Trash2 size={13} />
+          {isDeleting ? <RotateCcw size={13} className="animate-spin" /> : <Trash2 size={13} />}
         </button>
       )}
     </div>

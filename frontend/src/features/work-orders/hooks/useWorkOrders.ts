@@ -16,7 +16,7 @@
 //    'order:status_changed'→ actualizar estado en tarjeta
 // 
 
-import { useState, useEffect, useRef, useCallback} from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import { useSocketCtx } from '@/contexts/SocketContext'; // Socket singleton global
 import { useCreateWorkOrderMutation } from './useCreateWorkOrdersMutation';
@@ -47,15 +47,15 @@ export function useWorkOrders() {
 
   const mutationUpdateStatus = useUpdateStatusMutation();
   const pendingUpdateOrderId =
-      mutationUpdateStatus.isPending
-        ? mutationUpdateStatus.variables?.orderId 
-        : undefined;
-
-
-  
+    mutationUpdateStatus.isPending
+      ? mutationUpdateStatus.variables?.orderId
+      : undefined;
 
   const mutationDelete = useDeleteWorkOrdersMutation();
-  const isDeleting = mutationDelete.isPending;
+  const pendingDeleteId =
+    mutationDelete.isPending
+      ? mutationDelete.variables?.orderId
+      : undefined
 
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
 
@@ -77,11 +77,11 @@ export function useWorkOrders() {
 
 
   //uso de useRef para mantener actualizado el valor de user y company
-  useEffect(()=>{
+  useEffect(() => {
     userRef.current = user;
   }, [user]);
 
- 
+
 
 
   //LISTENERS WEBSOCKET — actualización en tiempo real
@@ -90,23 +90,23 @@ export function useWorkOrders() {
 
     //Nueva orden creada → agregar al tope de la lista (solo si aplica al usuario)
     const handleCreateOrder = (newOrder: WorkOrder) => {
-      
+
       const currentUser = userRef.current;
       const isForMe = currentUser?.role !== 'tecnico' || newOrder.tecnicos.some(t => Number(t.id) === Number(currentUser?.id));
       if (isForMe) {
         setOrders((prev) => [newOrder, ...prev]);
-      } 
+      }
     };
 
     //Orden asignada a un técnico → reemplazar o AGREGAR a la lista
-    const handleAssignOrder =(data: { order: WorkOrder, actorId?: number }) => {
+    const handleAssignOrder = (data: { order: WorkOrder, actorId?: number }) => {
       const currentUser = userRef.current;
       const updated = data.order;
 
       setOrders((prev) => {
         const exists = prev.some(o => o.id === updated.id);
         const isForMe = currentUser?.role !== 'tecnico' || updated.tecnicos.some(t => Number(t.id) === Number(currentUser?.id));
-        
+
         if (exists) {
           return prev.map((o) => (o.id === updated.id ? updated : o));
         } else if (isForMe) {
@@ -144,7 +144,7 @@ export function useWorkOrders() {
   //Crear una nueva orden
   const handleCreateOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
-      
+
       const newOrder = await mutation.mutateAsync(payload);
       //El WebSocket 'order:created' ya actualiza la lista automáticamente;
       //cerramos el modal de creación
@@ -156,7 +156,7 @@ export function useWorkOrders() {
   //Asignar técnicos a una orden (Múltiples)
   const handleAssignTechnicians = useCallback(
     async (orderId: number, tecnicoIds: number[]) => {
-      await mutationAssign.mutateAsync({orderId, tecnicoIds});
+      await mutationAssign.mutateAsync({ orderId, tecnicoIds });
       //El WebSocket 'order:assigned' actualizará la lista
     },
     [mutationAssign]
@@ -165,19 +165,19 @@ export function useWorkOrders() {
   //Cambiar estado de una orden
   const handleUpdateStatus = useCallback(
     async (orderId: number, estado: WorkOrderStatus) => {
-      await mutationUpdateStatus.mutateAsync({orderId, estado});
+      await mutationUpdateStatus.mutateAsync({ orderId, estado });
       //El WebSocket 'order:status_changed' actualizará la lista
     },
     [mutationUpdateStatus]
   );
 
-  
+
   //Eliminar una orden
   const handleDelete = useCallback(
     async (orderId: number) => {
-      const confirm = await showConfirmDialog('Eliminar Orden', '¿Estas seguro de eliminar la orden?' );
-      if(confirm.isConfirmed) {
-        await mutationDelete.mutateAsync(orderId); 
+      const confirm = await showConfirmDialog('Eliminar Orden', '¿Estas seguro de eliminar la orden?');
+      if (confirm.isConfirmed) {
+        await mutationDelete.mutateAsync({ orderId });
       }
     },
     [mutationDelete]
@@ -194,13 +194,12 @@ export function useWorkOrders() {
     // Data
     orders: filteredOrders,
     total: orders.length,
-  
-    
+
+
     //isPending de Mutation
     isCreating,
     isAssigning,
-    isDeleting,
-
+    pendingDeleteId,
     pendingUpdateOrderId,
 
     // Filtros
