@@ -2,9 +2,7 @@
 //  useWorkOrders — Hook de estado y lógica de negocio
 //
 //  Combina:
-//    - useWorkOrdersApi (llamadas HTTP)
 //    - Socket.io (actualizaciones en tiempo real)
-//    - Estado local (lista, filtros, modales)
 //
 //  Pasa la lógica de rol al frontend:
 //    owner/jefe → verán todas las órdenes de la empresa
@@ -32,13 +30,11 @@ import { useUpdateStatusMutation } from './useUpdateStatusMutation';
 import { useDeleteWorkOrdersMutation } from './useDeleteWorkOrdersMutation';
 
 
-
-
-
 export function useWorkOrders() {
   //Hooks
   const { user } = useAuth();
 
+  //Hooks de Mutaciones
   const mutation = useCreateWorkOrderMutation();
   const isCreating = mutation.isPending
 
@@ -55,11 +51,12 @@ export function useWorkOrders() {
       : undefined;
 
   const mutationDelete = useDeleteWorkOrdersMutation();
-  const pendingDeleteId =
+  const pendingDeleteOrderId =
     mutationDelete.isPending
       ? mutationDelete.variables?.orderId
       : undefined
 
+  //Hook de Socket
   const { socket } = useSocketCtx(); // ← Socket singleton, mismo para toda la app
 
   //Estado principal 
@@ -78,14 +75,10 @@ export function useWorkOrders() {
   //referencias para evitar stale props en los efectos
   const userRef = useRef(user);
 
-
   //uso de useRef para mantener actualizado el valor de user y company
   useEffect(() => {
     userRef.current = user;
   }, [user]);
-
-
-
 
   //LISTENERS WEBSOCKET — actualización en tiempo real
   useEffect(() => {
@@ -202,7 +195,7 @@ export function useWorkOrders() {
     //isPending de Mutation
     isCreating,
     pendingAssignOrderId,
-    pendingDeleteId,
+    pendingDeleteOrderId,
     pendingUpdateOrderId,
 
     // Filtros

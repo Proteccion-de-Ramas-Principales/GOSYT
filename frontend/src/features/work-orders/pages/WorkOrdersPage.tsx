@@ -51,7 +51,7 @@ export default function WorkOrdersPage() {
 
     isCreating,
     pendingAssignOrderId,
-    pendingDeleteId,
+    pendingDeleteOrderId,
     pendingUpdateOrderId,
   } = useWorkOrders();
 
@@ -65,7 +65,7 @@ export default function WorkOrdersPage() {
   //Esta orden esta en estado de asignarse
   const isThisOrderAssigning = (orderId: number) => pendingAssignOrderId === orderId;
   //Esta orden esta en estado de eliminarse
-  const isThisOrderDeleting = (orderId: number) => pendingDeleteId === orderId;
+  const isThisOrderDeleting = (orderId: number) => pendingDeleteOrderId === orderId;
 
 
 
