@@ -1,9 +1,10 @@
+// Hook para crear una orden de trabajo y actualizar el cache de TanStack en tiempo real y sincronizado
 import {
     useMutation,
-    useQueryClient 
+    useQueryClient
 } from "@tanstack/react-query";
-import { useWorkOrdersApi } from "../api/useWorkOrdersApi";
-import { CreateWorkOrderPayload, WorkOrder } from "../types/workOrder.types";
+import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
+import { CreateWorkOrderPayload, WorkOrder } from "../../types/workOrder.types";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
 import { useAuth } from "@/contexts/AuthContexts";
 
@@ -13,9 +14,9 @@ export function useCreateWorkOrderMutation() {
     const queryClient = useQueryClient();
 
     const queryKey = [
-        'work-orders', 
-        user?.id, 
-        user?.companyId, 
+        'work-orders',
+        user?.id,
+        user?.companyId,
         user?.role
     ]
 
@@ -23,9 +24,9 @@ export function useCreateWorkOrderMutation() {
         mutationFn: (payload: CreateWorkOrderPayload) => api.createOrder(payload),
         onSuccess(data) {
 
-            if(!data?.workOrder) return; 
+            if (!data?.workOrder) return;
 
-            if(data?.workOrder ){
+            if (data?.workOrder) {
                 queryClient.setQueryData(queryKey, (oldData: WorkOrder[]) => {
 
                     return [
@@ -38,7 +39,7 @@ export function useCreateWorkOrderMutation() {
         },
         onError(error) {
 
-            showErrorToast('Error', error?.message || 'Error al crear orden' );
+            showErrorToast('Error', error?.message || 'Error al crear orden');
         }
     });
 };

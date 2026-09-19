@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useWorkOrdersApi } from "../api/useWorkOrdersApi";
+import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
 import { useAuth } from "@/contexts/AuthContexts";
-import { WorkOrder } from "../types/workOrder.types";
+import { WorkOrder } from "../../types/workOrder.types";
 
 interface UpdateStatusPayload {
     orderId: number;

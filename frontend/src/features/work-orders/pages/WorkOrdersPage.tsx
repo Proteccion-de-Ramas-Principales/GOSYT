@@ -1,7 +1,7 @@
 //  WorkOrdersPage — Página Principal de Órdenes de Trabajo
 //
 //  Arquitectura:
-//    - Usa useWorkOrders() para todo el estado y acciones
+//    - Usa useWorkOrders() para diferentes estados y acciones
 //    - Layout responsivo: filtros en sidebar (lg+) o colapsables
 //    - Grid de tarjetas: 1 col (sm), 2 col (md), 3 col (xl)
 //    - Modal de creación con WorkOrderForm
@@ -16,13 +16,13 @@ import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
 import { useWorkOrders } from "../hooks/useWorkOrders";
-import { useWorkOrdersQuery } from '../hooks/useWorkOrders-Query';
+import { useWorkOrdersQuery } from "../hooks/TanStack-Query/useWorkOrders-Query";
 import WorkHeader from "../components/WorkOrderHeader";
 import WorkOrderCard from "../components/WorkOrderCard";
 import WorkOrderForm from "../components/WorkOrderForm";
 import WorkOrderFilters from "../components/WorkOrderFilters";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
-import type { WorkOrder } from "../types/workOrder.types";
+import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
 
 export default function WorkOrdersPage() {
   const { user } = useAuth();
@@ -33,12 +33,7 @@ export default function WorkOrdersPage() {
     refetch,
   } = useWorkOrdersQuery();
 
-
   const {
-    filterStatus,
-    filterPriority,
-    setFilterStatus,
-    setFilterPriority,
     showCreateModal,
     setShowCreateModal,
     selectedOrder,
@@ -56,19 +51,36 @@ export default function WorkOrdersPage() {
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
+  //Filtros activos (null = sin filtro)
+  const [filterStatus, setFilterStatus] = useState<WorkOrderStatus | null>(
+    null,
+  );
+  const [filterPriority, setFilterPriority] = useState<
+    "baja" | "media" | "alta" | null
+  >(null);
+
   //Estado local: orden para asignación de técnico
   const [orderToAssign, setOrderToAssign] = useState<WorkOrder | null>(null);
 
   //Esta orden esta en estado de actuzalizarse
   const isThisOrderUpdating = (id: number) => pendingUpdateOrderId === id;
   //Esta orden esta en estado de asignarse
-  const isThisOrderAssigning = (orderId: number) => pendingAssignOrderId === orderId;
+  const isThisOrderAssigning = (orderId: number) =>
+    pendingAssignOrderId === orderId;
   //Esta orden esta en estado de eliminarse
-  const isThisOrderDeleting = (orderId: number) => pendingDeleteOrderId === orderId;
+  const isThisOrderDeleting = (orderId: number) =>
+    pendingDeleteOrderId === orderId;
 
   const totalOrders = orders.length;
 
-
+  //ÓRDENES FILTRADAS — calculadas al momento de leer
+  const ordersFiltered: WorkOrder[] = orders.filter((order: WorkOrder) => {
+    const matchStatus = filterStatus ? order.estado === filterStatus : true;
+    const matchPriority = filterPriority
+      ? order.prioridad === filterPriority
+      : true;
+    return matchStatus && matchPriority;
+  });
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
@@ -99,7 +111,7 @@ export default function WorkOrdersPage() {
                 onStatusChange={setFilterStatus}
                 onPriorityChange={setFilterPriority}
                 total={totalOrders}
-                showing={orders.length}
+                showing={ordersFiltered.length}
               />
             </div>
           </aside>
@@ -109,7 +121,6 @@ export default function WorkOrdersPage() {
             {/* Estado de carga */}
             {isLoading && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-
                 {/* Skeletons de carga — 6 placeholders */}
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
@@ -121,7 +132,7 @@ export default function WorkOrdersPage() {
             )}
 
             {/* Estado vacío — sin órdenes */}
-            {!isLoading && orders.length === 0 && (
+            {!isLoading && ordersFiltered.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 gap-3">
                 <ClipboardList size={40} className="text-brand-border-card" />
                 <p className="text-brand-text font-medium">
@@ -145,9 +156,9 @@ export default function WorkOrdersPage() {
             )}
 
             {/* Grid de tarjetas */}
-            {!isLoading && orders.length > 0 && (
+            {!isLoading && ordersFiltered.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {orders.map((order: WorkOrder) => (
+                {ordersFiltered.map((order: WorkOrder) => (
                   <WorkOrderCard
                     key={order.id}
                     order={order}

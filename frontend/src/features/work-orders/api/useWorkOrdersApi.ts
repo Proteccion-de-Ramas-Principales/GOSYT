@@ -26,13 +26,13 @@ export function useWorkOrdersApi() {
   );
 
   // Obtener todas las órdenes de la empresa
-  const getCompanyOrders = useCallback(
+  const getCompanyWorkOrders = useCallback(
     async (companyId: number) => {
       return executeApiCall<WorkOrder[]>(
         `orders/company/${companyId}`,
         'GET',
         null,
-        { errorTitle: 'Error al cargar las órdenes' },
+        null,
         (res) =>  Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
       );
     },
@@ -46,7 +46,7 @@ export function useWorkOrdersApi() {
         'orders/my',
         'GET',
         null,
-        { errorTitle: 'Error al cargar tus órdenes' },
+        null,
         (res) => Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
       );
     },
@@ -106,7 +106,7 @@ export function useWorkOrdersApi() {
   return {
     loading,
     createOrder,
-    getCompanyOrders,
+    getCompanyWorkOrders,
     getMyOrders,
     assignTechnicians,
     updateStatus,
