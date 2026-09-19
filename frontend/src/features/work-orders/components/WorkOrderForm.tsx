@@ -9,13 +9,13 @@ import type { CreateWorkOrderPayload, WorkOrderPriority } from '../types/workOrd
 interface WorkOrderFormProps {
   onSubmit: (payload: CreateWorkOrderPayload) => Promise<void>;
   onCancel: () => void;
-  loading?: boolean;
+  isCreating?: boolean;
 }
 
 export default function WorkOrderForm({
   onSubmit,
   onCancel,
-  loading = false,
+  isCreating = false,
 }: WorkOrderFormProps) {
   // Obtenemos la lista de employees del contexto global (ya cargada en AuthContext)
   const { employees } = useAuth();
@@ -199,7 +199,7 @@ export default function WorkOrderForm({
         </button>
         <button
           type="submit"
-          disabled={loading}
+          disabled={isCreating}
           className="
             text-sm px-5 py-2 rounded-xl font-semibold
             bg-brand text-white
@@ -207,7 +207,7 @@ export default function WorkOrderForm({
             disabled:opacity-50 disabled:cursor-not-allowed
           "
         >
-          {loading ? 'Creando...' : 'Crear Orden'}
+          {isCreating ? 'Creando...' : 'Crear Orden'}
         </button>
       </div>
     </form>

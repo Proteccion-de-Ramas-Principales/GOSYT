@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
-import { showSuccessToast } from "@/services/alert";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
 
 export function useGlobalSocketListeners() {
@@ -17,7 +16,8 @@ export function useGlobalSocketListeners() {
         userRef.current = user;
         addNotificationRef.current = addNotification;
     }, [user, addNotification]);
-    useEffect(() => {
+
+    useEffect(() => {
         if (!socket) return;
 
         console.log("🔔 Global Listeners: Activos", { 
@@ -38,25 +38,25 @@ export function useGlobalSocketListeners() {
 
             console.log("🔍 Created filtering:", { isCreatedByMe, isOwnerOrJefe, isAssignedToMe });
 
-            // Feedback para mí (Toast)
-            if (isCreatedByMe) {
-                showSuccessToast(`Orden ${newOrder.numeroOrden} creada`);
-                return; 
-            }
+            // // Feedback para mí (Toast)
+            // if (isCreatedByMe) {
+            //     showSuccessToast(`Orden ${newOrder.numeroOrden} creada`);
+            //     return; 
+            // }
 
             // Notificar a Jefe/Owner (Campana)
-            if (isOwnerOrJefe) {
-                console.log("✅ Añadiendo notificación a campana (Jefe/Owner)");
-                addNotificationRef.current({
-                    id: Date.now(),
-                    type: 'created',
-                    title: 'Nueva Orden',
-                    message: `Se ha creado la orden: ${newOrder.titulo}`,
-                    fromAvatar: newOrder.creadoPor?.avatar,
-                    date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
-                });
-            }
+            // if (isOwnerOrJefe) {
+            //     console.log("✅ Añadiendo notificación a campana (Jefe/Owner)");
+            //     addNotificationRef.current({
+            //         id: Date.now(),
+            //         type: 'created',
+            //         title: 'Nueva Orden',
+            //         message: `Se ha creado la orden: ${newOrder.titulo}`,
+            //         fromAvatar: newOrder.creadoPor?.avatar,
+            //         date: new Date().toISOString(),
+            //         link: '/dashboard/work-orders'
+            //     });
+            // }
 
             // Notificar al Técnico si fue asignado en la creación (Campana)
             if (isAssignedToMe && currentUser.role === 'tecnico') {
@@ -76,19 +76,19 @@ export function useGlobalSocketListeners() {
         // Listener: Orden asignada (cambio posterior)
         const handleOrderAssigned = (data: { order: WorkOrder, actorId?: number }) => {
             console.log("📦 Socket Event: order:assigned", data);
-            const { order: updated, actorId } = data;
+            const { order: updated/*, actorId */} = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
 
-            const isActor = String(actorId) === String(currentUser.id);
+            //const isActor = String(actorId) === String(currentUser.id);
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
+            //console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
 
-            if (isActor) {
-                showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
-                return;
-            }
+            // if (isActor) {
+            //     showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
+            //     return;
+            // }
 
             if (isAssignedToMe && currentUser.role === 'tecnico') {
                 console.log("✅ Añadiendo notificación a campana (Técnico)");
@@ -105,25 +105,25 @@ export function useGlobalSocketListeners() {
         };
 
         // Listener: Cambio de estado
-        const handleStatusChanged = (data: { order: WorkOrder, actorId?: number }) => {
+        const handleStatusChanged = (data: { order: WorkOrder, actorId?: number}) => {
             console.log("📦 Socket Event: order:status_changed", data);
-            const { order: updated, actorId } = data;
+            const { order: updated, actorId} = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
-
-            const isActor = String(actorId) === String(currentUser.id);
+            
+            const isChangeByMe = String(actorId) === String(currentUser.id);
             const isOwnerOrJefe = currentUser.role === 'owner' || currentUser.role === 'jefe';
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            console.log("🔍 Status filtering:", { isActor, isOwnerOrJefe, isAssignedToMe });
-
-            if (isActor) {
-                showSuccessToast(`Estado actualizado: ${updated.estado}`);
-                return;
-            }
+            const shouldNotify = 
+                !isChangeByMe 
+                && (
+                    isOwnerOrJefe
+                    || (isAssignedToMe && currentUser.role === 'tecnico') 
+                );
 
             // Notificar a Jefe/Owner sobre cambios de cualquier tipo
-            if (isOwnerOrJefe || (isAssignedToMe && currentUser.role === 'tecnico')) {
+            if (shouldNotify) {
                 console.log("✅ Añadiendo notificación a campana");
                 addNotificationRef.current({
                     id: Date.now(),
@@ -148,4 +148,4 @@ export function useGlobalSocketListeners() {
         };
     }, [socket]);
 }
-
+

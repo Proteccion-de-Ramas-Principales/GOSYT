@@ -8,6 +8,8 @@ interface WorkOrderActionsProps {
   onDelete: (orderId: number) => void;
   onAssign: (order: WorkOrder) => void;
   onSelect: (order: WorkOrder) => void;
+  isUpdatingStatus: boolean;
+  isDeleting: boolean;
 }
 
 export default function WorkOrderActions({
@@ -16,11 +18,14 @@ export default function WorkOrderActions({
   onDelete,
   onAssign,
   onSelect,
+  isUpdatingStatus,
+  isDeleting,
 }: WorkOrderActionsProps) {
   const { user } = useAuth();
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
   const isTecnico = user?.role === "tecnico";
+
 
   return (
     <div className="flex flex-wrap gap-2 mt-1 w-full">
@@ -65,23 +70,25 @@ export default function WorkOrderActions({
               order.estado === "reabierta" ||
               (order.estado === "pendiente" &&
                 order.tecnicos.length > 0)) && (
-              <button
-                onClick={() => onStatusChange(order.id, "en_progreso")}
-                className="
+                <button
+                  onClick={() => onStatusChange(order.id, "en_progreso")}
+                  disabled={isUpdatingStatus}
+                  className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
                   bg-warning/15 text-warning
                   border border-warning/30
                   hover:bg-warning/25 transition-colors cursor-pointer
                 "
-              >
-                Iniciar
-              </button>
-            )}
+                >
+                  Iniciar
+                </button>
+              )}
 
             {order.estado === "en_progreso" && (
               <button
                 onClick={() => onStatusChange(order.id, "completada")}
+                disabled={isUpdatingStatus}
                 className="
                   flex items-center gap-1.5 text-xs font-semibold
                   px-3 py-1.5 rounded-lg
@@ -97,30 +104,33 @@ export default function WorkOrderActions({
         )}
 
       {/* El Jefe NO cambia estados directamente de 'progreso', pero sí puede Cancelar / Reabrir */}
+
       {isOwnerOrJefe && (
         <div className="flex gap-2">
           {/* Botón Reabrir: si está completada o cancelada */}
           {(order.estado === "completada" ||
             order.estado === "cancelada") && (
-            <button
-              onClick={() => onStatusChange(order.id, "reabierta")}
-              className="
+              <button
+                onClick={() => onStatusChange(order.id, "reabierta")}
+                disabled={isUpdatingStatus}
+                className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
                 bg-brand-bg text-brand-text-muted
                 border border-brand-border
                 hover:bg-brand-light/10 transition-colors cursor-pointer
               "
-            >
-              <RotateCcw size={13} />
-              Reabrir
-            </button>
-          )}
+              >
+                <RotateCcw size={13} />
+                Reabrir
+              </button>
+            )}
 
           {/* Botón Cancelar: si NO está finalizada ni ya cancelada */}
           {order.estado !== "completada" && order.estado !== "cancelada" && (
             <button
               onClick={() => onStatusChange(order.id, "cancelada")}
+              disabled={isUpdatingStatus}
               className="
                 flex items-center gap-1.5 text-xs font-semibold
                 px-3 py-1.5 rounded-lg
@@ -130,7 +140,7 @@ export default function WorkOrderActions({
               "
             >
               <XCircle size={13} />
-              Cancelar
+              {isUpdatingStatus ? 'Cancelando...' : 'Cancelar'}
             </button>
           )}
         </div>
@@ -145,6 +155,7 @@ export default function WorkOrderActions({
       {/* Eliminar — solo owner/jefe, alineado a la derecha */}
       {isOwnerOrJefe && (
         <button
+          disabled={isDeleting || isUpdatingStatus}
           onClick={() => onDelete(order.id)}
           title="Eliminar orden"
           className="
@@ -154,7 +165,7 @@ export default function WorkOrderActions({
             transition-colors cursor-pointer
           "
         >
-          <Trash2 size={13} />
+          {isDeleting ? <RotateCcw size={13} className="animate-spin" /> : <Trash2 size={13} />}
         </button>
       )}
     </div>

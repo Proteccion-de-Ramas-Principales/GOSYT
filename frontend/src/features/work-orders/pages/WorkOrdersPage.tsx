@@ -1,7 +1,7 @@
 //  WorkOrdersPage — Página Principal de Órdenes de Trabajo
 //
 //  Arquitectura:
-//    - Usa useWorkOrders() para todo el estado y acciones
+//    - Usa useWorkOrders() para diferentes estados y acciones
 //    - Layout responsivo: filtros en sidebar (lg+) o colapsables
 //    - Grid de tarjetas: 1 col (sm), 2 col (md), 3 col (xl)
 //    - Modal de creación con WorkOrderForm
@@ -16,23 +16,24 @@ import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
 import { useWorkOrders } from "../hooks/useWorkOrders";
+import { useWorkOrdersQuery } from "../hooks/TanStack-Query/useWorkOrders-Query";
 import WorkHeader from "../components/WorkOrderHeader";
 import WorkOrderCard from "../components/WorkOrderCard";
 import WorkOrderForm from "../components/WorkOrderForm";
 import WorkOrderFilters from "../components/WorkOrderFilters";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
-import type { WorkOrder } from "../types/workOrder.types";
+import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
 
 export default function WorkOrdersPage() {
   const { user } = useAuth();
   const {
-    orders,
-    total,
-    loading,
-    filterStatus,
-    filterPriority,
-    setFilterStatus,
-    setFilterPriority,
+    data: orders = [],
+    isFetching,
+    isLoading,
+    refetch,
+  } = useWorkOrdersQuery();
+
+  const {
     showCreateModal,
     setShowCreateModal,
     selectedOrder,
@@ -41,13 +42,45 @@ export default function WorkOrdersPage() {
     handleAssign,
     handleUpdateStatus,
     handleDelete,
-    reloadOrders,
+
+    isCreating,
+    pendingAssignOrderId,
+    pendingDeleteOrderId,
+    pendingUpdateOrderId,
   } = useWorkOrders();
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
+  //Filtros activos (null = sin filtro)
+  const [filterStatus, setFilterStatus] = useState<WorkOrderStatus | null>(
+    null,
+  );
+  const [filterPriority, setFilterPriority] = useState<
+    "baja" | "media" | "alta" | null
+  >(null);
+
   //Estado local: orden para asignación de técnico
   const [orderToAssign, setOrderToAssign] = useState<WorkOrder | null>(null);
+
+  //Esta orden esta en estado de actuzalizarse
+  const isThisOrderUpdating = (id: number) => pendingUpdateOrderId === id;
+  //Esta orden esta en estado de asignarse
+  const isThisOrderAssigning = (orderId: number) =>
+    pendingAssignOrderId === orderId;
+  //Esta orden esta en estado de eliminarse
+  const isThisOrderDeleting = (orderId: number) =>
+    pendingDeleteOrderId === orderId;
+
+  const totalOrders = orders.length;
+
+  //ÓRDENES FILTRADAS — calculadas al momento de leer
+  const ordersFiltered: WorkOrder[] = orders.filter((order: WorkOrder) => {
+    const matchStatus = filterStatus ? order.estado === filterStatus : true;
+    const matchPriority = filterPriority
+      ? order.prioridad === filterPriority
+      : true;
+    return matchStatus && matchPriority;
+  });
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
@@ -59,9 +92,9 @@ export default function WorkOrdersPage() {
         {/* ENCABEZADO*/}
         <header>
           <WorkHeader
-            total={total}
-            loading={loading}
-            reloadOrders={reloadOrders}
+            total={totalOrders}
+            isFetching={isFetching}
+            reloadOrders={() => refetch()}
             isOwnerOrJefe={isOwnerOrJefe}
             setShowCreateModal={setShowCreateModal}
           />
@@ -77,8 +110,8 @@ export default function WorkOrdersPage() {
                 filterPriority={filterPriority}
                 onStatusChange={setFilterStatus}
                 onPriorityChange={setFilterPriority}
-                total={total}
-                showing={orders.length}
+                total={totalOrders}
+                showing={ordersFiltered.length}
               />
             </div>
           </aside>
@@ -86,7 +119,7 @@ export default function WorkOrdersPage() {
           {/* Grid de tarjetas de órdenes */}
           <main className="flex-1 min-w-0">
             {/* Estado de carga */}
-            {loading && (
+            {isLoading && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {/* Skeletons de carga — 6 placeholders */}
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -99,15 +132,15 @@ export default function WorkOrdersPage() {
             )}
 
             {/* Estado vacío — sin órdenes */}
-            {!loading && orders.length === 0 && (
+            {!isLoading && ordersFiltered.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 gap-3">
                 <ClipboardList size={40} className="text-brand-border-card" />
                 <p className="text-brand-text font-medium">
-                  {total === 0
+                  {totalOrders === 0
                     ? "Aún no hay órdenes de trabajo."
                     : "Ninguna orden coincide con los filtros."}
                 </p>
-                {isOwnerOrJefe && total === 0 && (
+                {isOwnerOrJefe && totalOrders === 0 && (
                   <button
                     onClick={() => setShowCreateModal(true)}
                     className="
@@ -123,9 +156,9 @@ export default function WorkOrdersPage() {
             )}
 
             {/* Grid de tarjetas */}
-            {!loading && orders.length > 0 && (
+            {!isLoading && ordersFiltered.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {orders.map((order) => (
+                {ordersFiltered.map((order: WorkOrder) => (
                   <WorkOrderCard
                     key={order.id}
                     order={order}
@@ -133,6 +166,8 @@ export default function WorkOrdersPage() {
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
+                    isUpdatingStatus={isThisOrderUpdating(order.id)}
+                    isDeleting={isThisOrderDeleting(order.id)}
                   />
                 ))}
               </div>
@@ -147,10 +182,11 @@ export default function WorkOrdersPage() {
           <WorkOrderForm
             onSubmit={handleCreateOrder}
             onCancel={() => setShowCreateModal(false)}
-            loading={loading}
+            isCreating={isCreating}
           />
         </Modal>
       )}
+
       {/*MODAL: Asignar técnico*/}
       {orderToAssign && (
         <Modal
@@ -165,9 +201,11 @@ export default function WorkOrdersPage() {
               setOrderToAssign(null);
             }}
             onCancel={() => setOrderToAssign(null)}
+            isAssigning={isThisOrderAssigning(orderToAssign.id)}
           />
         </Modal>
       )}
+
       {/* MODAL: Detalle de orden / Chat*/}
       {selectedOrder && (
         <Modal

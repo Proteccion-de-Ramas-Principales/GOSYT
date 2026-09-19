@@ -19,20 +19,19 @@ export const useApiExecutor = () => {
         endpoint: string,
         method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
-        alertMessages?: IAlertMessages | undefined,
+        alertMessages?: IAlertMessages  | null,
         dataExtractor?: DataExtractor<T>,
     ): Promise<T> => {
         setLoading(true);
         try {
         const response = await request(endpoint, payload, {
             method,
-            onErrorMessage: (data: any) => data?.message ?? alertMessages?.error ?? "Error inesperado",
-            onSuccessMessage: (data: any) => data?.message ?? alertMessages?.success ?? "Operacion exitosa",
         });
         // Mostrar toast de éxito usando el mensaje del backend si existe,
         // o el mensaje hardcodeado como fallback
-        const successMsg = response?.message ?? alertMessages?.success;
-        if (successMsg) {
+        const successMsg =  alertMessages?.success;
+        if (successMsg ) {
+            
             showSuccessToast(successMsg);
         }
         // Devolver extracción personalizada de datos o la respuesta completa

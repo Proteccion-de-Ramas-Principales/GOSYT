@@ -21,6 +21,20 @@ export default defineConfig({
   server: {
     host: "0.0.0.0", // 1. Esto es lo más IMPORTANTE (con comillas)
     port: 5173,
+    
+    proxy: {
+    "/gosyt": {
+      target: "http://192.168.40.150:4001",
+      changeOrigin: true,
+    },
+
+    "/socket.io": {
+      target: "http://192.168.40.150:4001",
+      changeOrigin: true,
+      ws: true,
+    },
+  },
+
     watch: {
       usePolling: true,
       ignored: ["**/node_modules/**", "**/.pnpm-store/**"],

@@ -10,8 +10,6 @@ import {
 export interface RequestOptions {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     headers?: Record<string, string>;
-    onErrorMessage?: (data: string ) => string | undefined;
-    onSuccessMessage?: (data: string ) => string | undefined;
 };
  
 interface FailedRequest {
@@ -52,11 +50,10 @@ export async function request<T = any>(
     const {
         method = 'GET',
         headers = {},
-        onErrorMessage,
     } = options;
 
-    const API_URL = import.meta.env.VITE_API_URL_DEV 
-        ? import.meta.env.VITE_API_URL_DEV 
+    const API_URL = import.meta.env.DEV
+        ? ""
         : (import.meta.env.VITE_API_URL || "");
     
     // Normalizar el enpoint
@@ -183,12 +180,6 @@ export async function request<T = any>(
             data = await res.json();
         } catch (err: any) {
             data = { message: res.statusText || 'Error', err };
-        }
-
-        if (!res.ok) {
-            const backendMessage = data?.message;
-            const errorText = backendMessage ?? onErrorMessage?.(data) ?? "Error desconocido";
-            throw new Error(errorText);
         }
 
         return data;

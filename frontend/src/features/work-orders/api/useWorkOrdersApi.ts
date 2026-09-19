@@ -11,26 +11,29 @@ export function useWorkOrdersApi() {
   //Crear una nueva orden 
   const createOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
-      return executeApiCall<WorkOrder>(
+      return executeApiCall(
         'orders/create',
         'POST',
         payload,
-        { errorTitle: 'Error al crear la orden' },
-        (res) => res?.data?.workOrder
+        null,
+        (res) => ({
+              workOrder: res?.data?.workOrder,
+              message: res?.message
+        })
       );
     },
     [executeApiCall]
   );
 
   // Obtener todas las órdenes de la empresa
-  const getCompanyOrders = useCallback(
+  const getCompanyWorkOrders = useCallback(
     async (companyId: number) => {
       return executeApiCall<WorkOrder[]>(
         `orders/company/${companyId}`,
         'GET',
         null,
-        { errorTitle: 'Error al cargar las órdenes' },
-        (res) => Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
+        null,
+        (res) =>  Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
       );
     },
     [executeApiCall]
@@ -43,7 +46,7 @@ export function useWorkOrdersApi() {
         'orders/my',
         'GET',
         null,
-        { errorTitle: 'Error al cargar tus órdenes' },
+        null,
         (res) => Array.isArray(res?.data?.workOrder) ? res.data.workOrder : []
       );
     },
@@ -53,12 +56,15 @@ export function useWorkOrdersApi() {
   // Asignar técnicos (ahora soporta array)
   const assignTechnicians = useCallback(
     async (orderId: number, tecnicoIds: number[]) => {
-      return executeApiCall<WorkOrder>(
+      return executeApiCall(
         `orders/${orderId}/assign`,
         'PATCH',
         { tecnicoIds },
-        { errorTitle: 'Error al asignar técnicos' },
-        (res) => res?.data?.workOrder
+        null,
+        (res) => ({
+            workOrder: res?.data?.workOrder,
+            message: res?.message,
+        })
       );
     },
     [executeApiCall]
@@ -67,12 +73,15 @@ export function useWorkOrdersApi() {
   //Actualizar estado 
   const updateStatus = useCallback(
     async (orderId: number, estado: string) => {
-      return executeApiCall<WorkOrder>(
+      return executeApiCall(
         `orders/${orderId}/status`,
         'PATCH',
         { estado },
         { errorTitle: 'Error al actualizar el estado' },
-        (res) => res?.data?.workOrder
+        (res) => ({
+          workOrder: res?.data?.workOrder,
+          message: res?.message
+        })
       );
     },
     [executeApiCall]
@@ -81,11 +90,14 @@ export function useWorkOrdersApi() {
   //Eliminar orden 
   const deleteOrder = useCallback(
     async (orderId: number) => {
-      return executeApiCall<void>(
+      return executeApiCall(
         `orders/delete/${orderId}`,
         'DELETE',
         null,
-        { errorTitle: 'Error al eliminar la orden' }
+        null,
+        (res) => ({
+          message : res?.message
+        })
       );
     },
     [executeApiCall]
@@ -94,7 +106,7 @@ export function useWorkOrdersApi() {
   return {
     loading,
     createOrder,
-    getCompanyOrders,
+    getCompanyWorkOrders,
     getMyOrders,
     assignTechnicians,
     updateStatus,
