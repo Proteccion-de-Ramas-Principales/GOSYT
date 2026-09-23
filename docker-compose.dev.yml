@@ -1,3 +1,5 @@
+name: gosyt-dev
+
 services:
   # ─── Base de datos No Relacional (chat, evidencias, logs) ───
   mongo:

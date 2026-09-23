@@ -1,3 +1,5 @@
+name: gosyt-prod
+
 services:
   # ─── Base de datos No Relacional (chat, evidencias, órdenes) ───
   mongo:
@@ -41,6 +43,9 @@ services:
       - ./backend/.env
     environment:
       - NODE_ENV=production
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - MONGO_URI=mongodb://mongo:27017/gosyt_prod
     depends_on:
       - mongo
       - postgres
