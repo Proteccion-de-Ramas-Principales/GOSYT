@@ -45,8 +45,8 @@ services:
     environment:
       - NODE_ENV=development
       - CI=true
-      - NODE_OPTIONS=--dns-result-order=ipv4first
-    command: pnpm run dev
+      - NODE_OPTIONS=--dns-result-order=ipv4first 
+    command: pnpm --filter backend run dev -- --legacy-watch
     depends_on:
       - mongo
       - postgres

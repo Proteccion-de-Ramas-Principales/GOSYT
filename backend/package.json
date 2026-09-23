@@ -4,7 +4,7 @@
   "main": "dist/server.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "nodemon",
+    "dev": "nodemon --watch src -e ts,json --legacy-watch --interval 1000 src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "jest --detectOpenHandles --forceExit",
