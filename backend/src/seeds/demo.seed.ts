@@ -12,7 +12,7 @@ export const seedDemoData = async () => {
             where: { companyName: demoCompanyName },
             defaults: {
                 companyName: demoCompanyName,
-                trialExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 días de prueba
+                trialExpiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000), // 30 días de prueba
                 isActive: true
             }
         });
@@ -35,7 +35,7 @@ export const seedDemoData = async () => {
                 companyId: company.id,
                 planId: demoPlan.id,
                 status: "trial",
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                expiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000)
             }
         });
 
