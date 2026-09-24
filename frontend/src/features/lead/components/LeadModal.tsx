@@ -58,6 +58,8 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                 setTimeout(() => {
                     setIsOpenLeadConfirm(true);
                 }, 1000); 
+            }else{
+                showErrorToast("Error", response.message || "Error al registrarse.");
             }
             
         } catch (error: unknown) {
