@@ -1,4 +1,3 @@
-
 //  useWorkOrders  Hook de Estado y Lógica de Negocio
 import { useState, useCallback } from 'react';
 import { useSocketOrders } from './TanStack-Query/useSocketOrders';
@@ -20,8 +19,9 @@ export function useWorkOrders() {
   useSocketOrders();
 
   //Hooks de Mutaciones
-  const mutation = useCreateWorkOrderMutation();
-  const isCreating = mutation.isPending
+
+  const mutationCreate = useCreateWorkOrderMutation();
+  const isCreating = mutationCreate.isPending
 
   const mutationAssign = useAssignTechniciansMutation();
   const pendingAssignOrderId =
@@ -54,12 +54,12 @@ export function useWorkOrders() {
   const handleCreateOrder = useCallback(
     async (payload: CreateWorkOrderPayload) => {
 
-      const newOrder = await mutation.mutateAsync(payload);
+      const newOrder = await mutationCreate.mutateAsync(payload);
       //El WebSocket 'order:created' ya actualiza la lista automáticamente;
       //cerramos el modal de creación
       if (newOrder) setShowCreateModal(false);
     },
-    [mutation]
+    [mutationCreate]
   );
 
   //Asignar técnicos a una orden (Múltiples)

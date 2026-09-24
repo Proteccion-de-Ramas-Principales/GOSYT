@@ -1,21 +1,21 @@
 import { useCallback } from "react";
 import { useApiExecutor } from "@/hooks/api/useApiExecutor";
-import { DemoRequestItem } from "../DemoRequest";
 
 export function useSuperAdminApi() {
     const { loading, executeApiCall } = useApiExecutor();
 
     const getAllLeads = useCallback(
         async () => {
-            return executeApiCall<DemoRequestItem[]>(
+            return executeApiCall(
                 'superadmin/leads',
                 'GET',
                 null,
-                {
-                    errorTitle: "Error al obtener leads",
-                    success: "Leads obtenidos muy bien"
-                },
-                (res) => Array.isArray(res?.data?.lead) ? res?.data?.lead : []
+                null,
+                (res) => ({
+                    success: res.success,
+                    lead: Array.isArray(res?.data?.lead) ? res?.data?.lead : [],
+                    message: res?.message
+                })
             );
         },
         [executeApiCall]

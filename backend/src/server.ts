@@ -8,7 +8,7 @@ if (dns && typeof dns.setDefaultResultOrder === 'function') {
     dns.setDefaultResultOrder('ipv4first');
 }
 
-import cookieParser from'cookie-parser';
+import cookieParser from 'cookie-parser';
 import http from 'http';
 import express, { Application } from 'express';
 import cors from 'cors';
@@ -48,6 +48,7 @@ const allowedOrigins = [
     // La Torre (192.168.40.150) — servidor de staging/desarrollo
     "http://192.168.40.150",
     "http://192.168.40.150:5173",   // Frontend dev en La Torre
+    "http://192.168.40.150:4000",
     "http://192.168.40.150:4000",   // Backend directo en La Torre // Backend staging en La Torre
     // Tailscale
     "http://100.102.36.67",
@@ -55,9 +56,11 @@ const allowedOrigins = [
     "http://100.102.36.67:5173",
 ].filter(Boolean) as string[];
 
+console.log("hola")
+
 
 app.use(cors({
-    origin: ( origin, callback) => {
+    origin: (origin, callback) => {
         console.log("CORS Check - Origin:", origin, "Allowed:", allowedOrigins);
         // Sin origin = requests del mismo servidor o herramientas como Postman
         if (!origin || allowedOrigins.includes(origin)) {

@@ -43,7 +43,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
     
 
-    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
 
@@ -58,6 +58,8 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                 setTimeout(() => {
                     setIsOpenLeadConfirm(true);
                 }, 1000); 
+            }else{
+                showErrorToast("Error", response.message || "Error al registrarse.");
             }
             
         } catch (error: unknown) {

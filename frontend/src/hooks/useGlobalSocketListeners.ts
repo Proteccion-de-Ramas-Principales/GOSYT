@@ -38,26 +38,6 @@ export function useGlobalSocketListeners() {
 
             console.log("🔍 Created filtering:", { isCreatedByMe, isOwnerOrJefe, isAssignedToMe });
 
-            // // Feedback para mí (Toast)
-            // if (isCreatedByMe) {
-            //     showSuccessToast(`Orden ${newOrder.numeroOrden} creada`);
-            //     return; 
-            // }
-
-            // Notificar a Jefe/Owner (Campana)
-            // if (isOwnerOrJefe) {
-            //     console.log("✅ Añadiendo notificación a campana (Jefe/Owner)");
-            //     addNotificationRef.current({
-            //         id: Date.now(),
-            //         type: 'created',
-            //         title: 'Nueva Orden',
-            //         message: `Se ha creado la orden: ${newOrder.titulo}`,
-            //         fromAvatar: newOrder.creadoPor?.avatar,
-            //         date: new Date().toISOString(),
-            //         link: '/dashboard/work-orders'
-            //     });
-            // }
-
             // Notificar al Técnico si fue asignado en la creación (Campana)
             if (isAssignedToMe && currentUser.role === 'tecnico') {
                 console.log("✅ Añadiendo notificación a campana (Técnico)");
@@ -80,15 +60,8 @@ export function useGlobalSocketListeners() {
             const currentUser = userRef.current;
             if (!currentUser) return;
 
-            //const isActor = String(actorId) === String(currentUser.id);
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            //console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
-
-            // if (isActor) {
-            //     showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
-            //     return;
-            // }
 
             if (isAssignedToMe && currentUser.role === 'tecnico') {
                 console.log("✅ Añadiendo notificación a campana (Técnico)");

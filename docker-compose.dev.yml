@@ -1,3 +1,5 @@
+name: gosyt-dev
+
 services:
   # ─── Base de datos No Relacional (chat, evidencias, logs) ───
   mongo:
@@ -18,9 +20,9 @@ services:
       - "15432:5432"
 
     environment:
-      POSTGRES_USER: gosyt_user
-      POSTGRES_PASSWORD: gosyt_pass
-      POSTGRES_DB: gosyt_db
+      - POSTGRES_USER=gosyt_user
+      - POSTGRES_PASSWORD=gosyt_pass
+      - POSTGRES_DB=gosyt_db
     volumes:
       - postgres_dev_data:/var/lib/postgresql/data
     healthcheck:
@@ -45,8 +47,11 @@ services:
     environment:
       - NODE_ENV=development
       - CI=true
-      - NODE_OPTIONS=--dns-result-order=ipv4first
-    command: pnpm run dev
+      - NODE_OPTIONS=--dns-result-order=ipv4first 
+      - POSTGRES_HOST=postgres_db_dev
+      - POSTGRES_PORT=5432 
+      - MONGO_URI=mongodb://mongo:27017/gosyt_db
+    command: pnpm --filter backend run dev -- --legacy-watch
     depends_on:
       - mongo
       - postgres
