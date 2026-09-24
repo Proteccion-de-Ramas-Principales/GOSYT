@@ -2,17 +2,23 @@ import MetricCard from "../MetricCard";
 import DemoRequest, { DemoRequestItem } from "../DemoRequest";
 import { useSuperAdminApi } from "../api/UseSuperAdminApi";
 import { useEffect, useState } from "react";
+import { showSuccessToast, showErrorToast } from "@/services/alert";
 
 export default function AdminMainPage() {
-  const { loading, getAllLeads } = useSuperAdminApi();
+  const { getAllLeads } = useSuperAdminApi();
   const [leads, setLeads] = useState<DemoRequestItem[]>([]);
 
   useEffect(() => {
     const fetchLeads = async () => {
       try {
         const response = await getAllLeads();
-        setLeads(response);
-        console.log("Leads Obtenidos: ", response);
+        if(response?.success){
+          showSuccessToast(`${response?.message || "Leads Cargados Correctamente"}`);
+          setLeads(response?.lead);
+
+        }else{
+          showErrorToast("Error", `${response?.message || "Error al Cargar Clientes"}`);
+        }
       } catch (error) {
         console.error("Error fetching leads: ", error);
       }

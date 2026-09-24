@@ -20,6 +20,7 @@ import { setMemoryAccessToken } from "@/utils/access-token";
 import { Iuser } from "@/types/auth";
 import { Isubscription } from "@/types/subcription";
 import { Icompany } from "@/types/company";
+import { showErrorToast, showSuccessToast } from "@/services/alert";
 
 // Pagina de Login
 export default function LoginPage() {
@@ -42,40 +43,46 @@ export default function LoginPage() {
   //Hook para navegar entre paginas
   const navigateTo = useNavigate();
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
       // hook useAuthApi
       const response = await login(
         { email, password },
-        {
-          success: "Bienvenido",
-          errorTitle: "No se pudo Iniciar sesion",
-        },
       );
-      // enviando token, user y company al localstorage para que este disponible para el AuthContext
 
-      if (
-        response?.data?.user &&
-        response?.data?.company &&
-        response?.data?.subscription &&
-        response?.data?.accessToken
-      ) {
+      if(!response?.success){
+        showErrorToast("Error", ` ${response?.message || "Error al iniciar Sesión"}`);
+
+      }
+
+      // enviando token, user y company al localstorage para que este disponible para el AuthContext
+      if(response?.success){
+        showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
+        
+        if (
+          response?.data?.user &&
+          response?.data?.company &&
+          response?.data?.subscription &&
+          response?.data?.accessToken
+        ) {
         saveAuthData(
           response?.data?.user,
           response?.data?.company,
           response?.data?.subscription,
         );
 
-        setMemoryAccessToken(response.data.accessToken);
+          setMemoryAccessToken(response.data.accessToken);
+  
+          setAccessToken(response.data.accessToken);
+  
+          setUser(response.data.user as Iuser);
+          setCompany(response.data.company as Icompany);
+          setSubscription(response.data.subscription as Isubscription);
+        }
 
-        setAccessToken(response.data.accessToken);
-
-        setUser(response.data.user as Iuser);
-        setCompany(response.data.company as Icompany);
-        setSubscription(response.data.subscription as Isubscription);
-      }
+      } 
 
       setJustLoggedIn(true);
 

@@ -43,7 +43,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
     
 
-    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
 
