@@ -20,7 +20,7 @@ services:
     container_name: postgres_db
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - ./backend/.env  
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -43,9 +43,9 @@ services:
       - ./backend/.env
     environment:
       - NODE_ENV=production
-      - POSTGRES_HOST=postgres
+      - POSTGRES_HOST=postgres_db
       - POSTGRES_PORT=5432
-      - MONGO_URI=mongodb://mongo:27017/gosyt_prod
+      - MONGO_URI=mongodb://mongo_db:27017/gosyt_db
     depends_on:
       - mongo
       - postgres

@@ -273,20 +273,23 @@ class LeadService {
     async getVerifiedLeads() {
         try {
             const leads = await leadRepository.findAllVerified();
-            return responseBuilder(true, 'Leads obtenidos correctamente', {
-                lead: leads.map(l => ({
-                    company:      l.company,
-                    email:        l.email,
-                    name:         l.name,
-                    phoneNumber:  l.phoneNumber,
-                    codeCountry:  l.codeCountry,
-                    status:       l.status,
-                    isRegistered: l.isRegistered,
-                    createdAt:    l.createdAt,
-                }))
-            });
+            return  responseBuilder(
+                        true, 
+                        'Clientes Cargados', 
+                        {
+                        lead: leads.map(l => ({
+                            company:      l.company,
+                            email:        l.email,
+                            name:         l.name,
+                            phoneNumber:  l.phoneNumber,
+                            codeCountry:  l.codeCountry,
+                            status:       l.status,
+                            isRegistered: l.isRegistered,
+                            createdAt:    l.createdAt,
+                        }))}
+                    );
         } catch (error) {
-            console.error('Error al obtener leads: ', error);
+            console.error('Error al cargar Clientes: ', error);    
             throw error;
         }
     }
