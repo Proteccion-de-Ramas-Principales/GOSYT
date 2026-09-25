@@ -29,6 +29,11 @@ export function useCreateWorkOrderMutation() {
             if (data?.workOrder) {
                 queryClient.setQueryData(queryKey, (oldData: WorkOrder[]) => {
 
+                    const exists = oldData.some(o => String(o.id) === String(data.workOrder.id));
+
+                    if(exists) return oldData;
+                    
+
                     return [
                         data?.workOrder,
                         ...oldData

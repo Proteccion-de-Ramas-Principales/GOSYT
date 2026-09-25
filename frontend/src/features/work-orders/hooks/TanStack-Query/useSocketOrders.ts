@@ -44,7 +44,7 @@ export function useSocketOrders() {
 
                     if (!prev) return [newOrder];
 
-                    const exists = prev.some(o => o.id === newOrder.id);
+                    const exists = prev.some(o => String(o.id) === String(newOrder.id));
                     if (exists) return prev;
 
                     return [newOrder, ...prev]
@@ -111,5 +111,5 @@ export function useSocketOrders() {
             socket.off('order:assigned', handleAssignOrder);
             socket.off('order:status_changed', handleChangeStatus);
         };
-    }, [socket, queryClient, user]);
+    }, [socket, queryClient]);
 }
