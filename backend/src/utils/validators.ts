@@ -56,12 +56,13 @@ export const validatePasswordDemo = (password: string): boolean => {
 }
 
 
-// Generar Access Token JWT (1 hora de duración)
+// Generar Access Token JWT (15 mn de duración)
 export const generateAccessToken = (id: string, role: string, companyId: string): string => {
 
-    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "2m"}); 
+    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "15m"}); 
 
 }
+
 
 // Generar Refresh Token JWT (7 días de duración)
 export const generateRefreshToken = (id: string): string => {
