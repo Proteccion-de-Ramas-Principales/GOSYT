@@ -44,7 +44,7 @@ export function useSocketOrders() {
 
                     if (!prev) return [newOrder];
 
-                    const exists = prev.some(o => o.id === newOrder.id);
+                    const exists = prev.some(o => String(o.id) === String(newOrder.id));
                     if (exists) return prev;
 
                     return [newOrder, ...prev]
