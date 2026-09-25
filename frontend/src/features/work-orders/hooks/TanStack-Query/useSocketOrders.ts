@@ -111,5 +111,5 @@ export function useSocketOrders() {
             socket.off('order:assigned', handleAssignOrder);
             socket.off('order:status_changed', handleChangeStatus);
         };
-    }, [socket, queryClient, user]);
+    }, [socket, queryClient]);
 }
