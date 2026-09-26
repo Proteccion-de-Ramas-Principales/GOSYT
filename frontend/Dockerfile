@@ -1,6 +1,6 @@
 # Etapa 1 construir la app
 FROM node:24-alpine AS build
-# Intalar pnpm como herramienta global
+# Instalar pnpm como herramienta global
 RUN npm install -g pnpm
 
 WORKDIR /app
@@ -9,11 +9,9 @@ WORKDIR /app
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 
-RUN corepack enable
-
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY frontend/package*.json ./frontend/
-
+COPY backend/package*.json ./backend/
 
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY . .
