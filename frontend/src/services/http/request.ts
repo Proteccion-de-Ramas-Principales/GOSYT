@@ -52,8 +52,8 @@ export async function request<T = any>(
         headers = {},
     } = options;
 
-    const API_URL = import.meta.env.DEV
-        ? ""
+    const API_URL = import.meta.env.VITE_API_URL_DEV 
+        ? import.meta.env.VITE_API_URL_DEV 
         : (import.meta.env.VITE_API_URL || "");
     
     // Normalizar el enpoint
