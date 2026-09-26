@@ -1,6 +1,6 @@
 
 export async function refreshToken(){
-    const API_URL = import.meta.env.DEV
+    const API_URL = import.meta.env.VITE_API_URL_DEV
         ? ""
         : (import.meta.env.VITE_API_URL || "");
 

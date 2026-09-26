@@ -11,7 +11,9 @@ export default function Footer() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-8">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2">
-              <div className="bg-gradient-brand size-8 rounded-lg grid place-items-center text-primary-foreground font-display font-bold">G</div>
+              <div className="size-20 rounded-lg grid place-items-center text-primary-foreground font-display font-bold">
+                <img src="/public/gosyt.png" alt="GOSYT" />
+              </div>
               <span className="font-display text-lg font-semibold tracking-tight">GOSYT</span>
             </div>
             <p className="mt-3 text-sm text-muted-foreground max-w-xs">
