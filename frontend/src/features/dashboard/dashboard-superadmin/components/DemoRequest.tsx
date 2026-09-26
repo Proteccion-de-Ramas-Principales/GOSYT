@@ -6,7 +6,6 @@ export interface DemoRequestItem {
   name: string;
   company?: string;
   email: string;
-  phone?: string;
   phoneNumber?: string;
   codeCountry?: string;
   status: 'Pendiente' | 'Aprobado' | 'Rechazado';

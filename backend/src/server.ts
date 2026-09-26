@@ -48,6 +48,7 @@ const allowedOrigins = [
     // La Torre (192.168.40.150) — servidor de staging/desarrollo
     "http://192.168.40.150",
     "http://192.168.40.150:5173",   // Frontend dev en La Torre
+    "http://192.168.40.150:4000",
     "http://192.168.40.150:4000",   // Backend directo en La Torre // Backend staging en La Torre
     // Tailscale
     "http://100.102.36.67",
