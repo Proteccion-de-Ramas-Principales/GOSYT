@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { ChevronRight, Inbox } from "lucide-react";
 import Button from "./ButtonStatus";
 
 export interface DemoRequestItem {
@@ -10,56 +12,130 @@ export interface DemoRequestItem {
     codeCountry?: string;
     status: "Pendiente" | "Aprobado" | "Rechazado";
     isRegistered?: boolean;
+    createdAt?: string;
 }
 
 interface PropsDemoRequest {
     dataDemo: DemoRequestItem[];
+    onViewDetail: (lead: DemoRequestItem) => void;
 }
 
-export default function DemoRequest({ dataDemo = [] }: PropsDemoRequest) {
-    const [filtro, setFiltro] = useState<"Pendiente" | "Aprobado" | "Rechazado">(
-        "Pendiente",
-    );
+type Filter = DemoRequestItem["status"];
+
+const statusBadgeClass: Record<Filter, string> = {
+    Pendiente: "bg-brand-pending text-white",
+    Aprobado: "bg-success text-white",
+    Rechazado: "bg-brand-error text-white",
+};
+
+function formatShortDate(raw?: string): string {
+    if (!raw) return "Sin fecha";
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return "Sin fecha";
+    return date.toLocaleDateString("es-CO", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+}
+
+export default function DemoRequest({ dataDemo = [], onViewDetail }: PropsDemoRequest) {
+    const [filtro, setFiltro] = useState<Filter>("Pendiente");
+
+    const counts: Record<Filter, number> = {
+        Pendiente: dataDemo.filter((d) => d.status === "Pendiente").length,
+        Aprobado: dataDemo.filter((d) => d.status === "Aprobado").length,
+        Rechazado: dataDemo.filter((d) => d.status === "Rechazado").length,
+    };
+
+    const filtered = dataDemo.filter((data) => data.status === filtro);
 
     return (
-        <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
-            <div className="bg-brand-card font-bold border border-gray-100 shadow-sm p-2 rounded-2xl flex flex-col justify-center items-center  max-w-sm">
-                <div className="flex flex-col justify-center items-center mb-5">
-                    <h2 className="text-accent mb-3">Solicitudes Demo </h2>
-                    <div className="flex gap-4">
-                        <Button
-                            text="Aprobadas"
-                            color={filtro === "Aprobado" ? "bg-brand" : "bg-gray-400"}
-                            onClick={() => setFiltro("Aprobado")}
-                        />
-                        <Button
-                            text="Pendientes"
-                            color={filtro === "Pendiente" ? "bg-brand" : "bg-gray-400"}
-                            onClick={() => setFiltro("Pendiente")}
-                        />
-                        <Button
-                            text="Rechazadas"
-                            color={filtro === "Rechazado" ? "bg-brand" : "bg-gray-400"}
-                            onClick={() => setFiltro("Rechazado")}
-                        />
-                    </div>
+        <section className="bg-brand-card border border-gray-100 rounded-2xl shadow-sm">
+            <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-lg font-bold text-brand-text">Solicitudes Demo</h2>
+                    <p className="text-sm text-brand-text-muted">
+                        {dataDemo.length} solicitudes en total
+                    </p>
                 </div>
-                <div className="w-full flex flex-col gap-1">
-                    {dataDemo
-                        ?.filter((data) => data.status === filtro)
-                        .map((data) => (
-                            <div
-                                className="bg-brand-card border flex justify-between border-gray-200 w-full h-full py-2 px-4 rounded-2xl shadow-sm hover:shadow-elegant hover:translate-y-0.3 transition-all duration-300"
-                                key={data.id || data.email}
-                            >
-                                <p className="">{data.company}</p>
-                                <button className="rounded-lg bg-brand py-1 px-2 text-white text-xs font-semibold hover:bg-brand-light transition-all duration-300 cursor-pointer">
-                                    Ver detalle
-                                </button>
-                            </div>
-                        ))}
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        label="Pendientes"
+                        count={counts.Pendiente}
+                        active={filtro === "Pendiente"}
+                        onClick={() => setFiltro("Pendiente")}
+                    />
+                    <Button
+                        label="Aprobadas"
+                        count={counts.Aprobado}
+                        active={filtro === "Aprobado"}
+                        onClick={() => setFiltro("Aprobado")}
+                    />
+                    <Button
+                        label="Rechazadas"
+                        count={counts.Rechazado}
+                        active={filtro === "Rechazado"}
+                        onClick={() => setFiltro("Rechazado")}
+                    />
                 </div>
             </div>
-        </div>
+
+            <div className="flex flex-col gap-2 p-4">
+                {filtered.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-200 py-10 text-center">
+                        <div className="flex size-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                            <Inbox className="size-5" />
+                        </div>
+                        <p className="font-semibold text-brand-text">No hay solicitudes en {filtro}</p>
+                        <p className="text-sm text-brand-text-muted">
+                            Cuando lleguen nuevas solicitudes aparecerán aquí.
+                        </p>
+                    </div>
+                ) : (
+                    filtered.map((data, index) => {
+                        const initial = (data.name?.trim()?.charAt(0) ?? "?").toUpperCase();
+                        return (
+                            <motion.div
+                                key={data.id ?? data.email}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.2, delay: Math.min(index * 0.03, 0.3) }}
+                                className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm hover:shadow-elegant transition-all duration-300"
+                            >
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-sm font-bold text-brand">
+                                    {initial}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-bold text-brand-text">
+                                        {data.company || "Sin empresa"}
+                                    </p>
+                                    <p className="truncate text-xs text-brand-text-muted">
+                                        {data.name} - {data.email}
+                                    </p>
+                                </div>
+                                <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+                                    <span
+                                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadgeClass[data.status]}`}
+                                    >
+                                        {data.status}
+                                    </span>
+                                    <span className="text-xs text-brand-text-muted">
+                                        {formatShortDate(data.createdAt)}
+                                    </span>
+                                </div>
+                                <button
+                                    onClick={() => onViewDetail(data)}
+                                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-brand-text transition-all duration-300 hover:border-brand hover:text-brand"
+                                >
+                                    Ver detalle
+                                    <ChevronRight className="size-4" />
+                                </button>
+                            </motion.div>
+                        );
+                    })
+                )}
+            </div>
+        </section>
     );
 }
