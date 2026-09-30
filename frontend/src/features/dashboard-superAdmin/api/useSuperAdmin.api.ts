@@ -24,5 +24,7 @@ export function useSuperAdminApi() {
     return {
         getAllLeads,
         loading
+        // TODO: approveLead(id) -> PATCH superadmin/leads/:id/approve via useApiExecutor/request
+        // TODO: rejectLead(id) -> PATCH superadmin/leads/:id/reject via useApiExecutor/request
     };
 }
