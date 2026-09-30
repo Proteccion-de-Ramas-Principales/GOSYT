@@ -35,7 +35,7 @@ describe('useAuthApi Hook', () => {
     const { result } = renderHook(() => useAuthApi());
 
     // 2. Act (Actuar)
-    let loginData;
+    let loginData:any;
     await act(async () => {
       loginData = await result.current.login({ email: 'test@test.com', password: '123' });
     });
