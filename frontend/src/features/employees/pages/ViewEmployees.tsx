@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 // Componentes
 import { MainForm } from "@/features/profile/components/MainForm";
 import Button from "@/components/common/Button";
@@ -11,7 +11,6 @@ import { useAuth } from "@/contexts/AuthContexts";
 
 // Hooks
 import { useEmployees } from "../../../hooks/useEmployees";
-import SearchBar from "../components/SearchBar";
 
 export default function ViewEmployees() {
   const { employees } = useAuth();
