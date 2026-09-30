@@ -47,8 +47,10 @@ describe('useAuthApi Hook', () => {
         { email: 'test@test.com', password: '123' }, 
         expect.any(Object)
     );
-    // Verificamos que el Hook devolvió los datos correctamente extraídos
-    expect(loginData).toEqual(mockResponse.data);
+    // Verificamos que el Hook devolvió la respuesta completa,
+    // tal como la consume LoginPage (success/message/data)
+    expect(loginData).toEqual(mockResponse);
+    expect(loginData.data).toEqual({ token: 'fake-jwt', user: { id: 1, email: 'test@test.com' } });
   });
 
   it('debe enviar la petición de borrar usuario al endpoint correcto', async () => {
