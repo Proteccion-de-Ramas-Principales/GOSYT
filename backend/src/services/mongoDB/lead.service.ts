@@ -122,7 +122,7 @@ class LeadService {
             );
 
         }catch(error: any){
-            console.error('Error al registrar Lead: ', error);
+            console.error('Error al registrar Cliente: ', error);
             // E11000: MongoDB duplicate key → el email ya existe pero findByEmail no lo encontró
             // (puede pasar si el dato en BD tiene formato levemente distinto al normalizado)
             if(error?.code === 11000 || error?.name === 'MongoServerError'){
@@ -183,7 +183,7 @@ class LeadService {
             );
             
         } catch (error) {
-            console.error('Erro al verificar Lead: ', error);
+            console.error('Erro al verificar Cliente: ', error);
             throw error;
         }
     }
@@ -301,9 +301,9 @@ class LeadService {
             const lead = await leadRepository.findByEmail(normalizedEmail);
 
             if (!lead) throw BadRequest('Lead no encontrado.');
-            if (!lead.isVerified) throw BadRequest('El lead aún no ha verificado su correo.');
+            if (!lead.isVerified) throw BadRequest('Cliente aún no ha verificado su correo.');
             if (lead.status === 'Aprobado') throw BadRequest('Este lead ya fue aprobado anteriormente.');
-            if (lead.isRegistered) throw BadRequest('Este lead ya completó su registro.');
+            if (lead.isRegistered) throw BadRequest('Cliente ya completó su registro.');
 
             // Generar Magic Link Token y su fecha de expiración
             const invitationToken = generateInvitationToken();
@@ -319,7 +319,7 @@ class LeadService {
                 urlInvitation: `${urlFront}/plan-demo?token=${invitationToken}`
             });
 
-            return responseBuilder(true, `Lead aprobado. Enlace de registro enviado a ${normalizedEmail}.`);
+            return responseBuilder(true, `Cliente aprobado. Enlace de registro enviado a ${normalizedEmail}.`);
 
         } catch (error) {
             console.error('Error al aprobar lead: ', error);
@@ -334,14 +334,36 @@ class LeadService {
             const lead = await leadRepository.findByEmail(normalizedEmail);
 
             if (!lead) throw BadRequest('Lead no encontrado.');
-            if (lead.isRegistered) throw BadRequest('Este lead ya completó su registro, no se puede rechazar.');
+            if (lead.isRegistered) throw BadRequest('Este Cliente ya completó su registro, no se puede rechazar.');
 
             await leadRepository.rejectLead(normalizedEmail, reason);
 
             return responseBuilder(true, `Lead ${normalizedEmail} rechazado correctamente.`);
 
         } catch (error) {
-            console.error('Error al rechazar lead: ', error);
+            console.error('Error al rechazar Cliente: ', error);
+            throw error;
+        }
+    }
+
+    async deletedLead(id: string) {
+        try {
+            
+            const existingLead = await leadRepository.findById(id);
+            console.log("id lead recibido: ", id);
+
+            if (!existingLead) throw BadRequest('Lead no encontrado.');
+            console.log("exite el lead:", existingLead);
+
+            await leadRepository.deletedLead(id);
+
+            return responseBuilder(
+                true,
+                'Cliente Eliminado Correctamente'
+            )
+
+        } catch (error) {
+            console.error('Error al eliminar lead: ', error);
             throw error;
         }
     }
