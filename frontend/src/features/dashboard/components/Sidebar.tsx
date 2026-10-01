@@ -59,7 +59,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
         <div className="flex justify-center items-center">
           <div className="bg-white w-auto rounded-full mr-2">
             <img 
-              src="/public/gosyt.png"
+              src="/gosyt.png"
               alt="logo de Gosyt" 
               className="w-15" 
             />
