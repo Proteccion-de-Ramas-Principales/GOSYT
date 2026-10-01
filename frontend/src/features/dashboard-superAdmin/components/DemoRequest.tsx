@@ -153,6 +153,5 @@ export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete }: P
                 )}
             </div>
         </section>
-        </section>
     );
 }
