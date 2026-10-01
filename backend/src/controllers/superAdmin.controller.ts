@@ -44,11 +44,17 @@ class SuperAdminController {
         }
     }
 
-    //DELETE /gosyt/superadmin/leads/delete/:id
+    //DELETE /gosyt/superadmin/leads/deleted/:id
     async deletedLead(req: Request, res:Response, next:NextFunction){
-            const id = String(req.params.id);
             try {
-                const result = await leadService.deletedLead(id);
+                const id = req.params.id;
+
+                if (!id) {
+                    res.status(400).json({ success: false, message: 'ID requerido.' });
+                    return;
+                }
+
+                const result = await leadService.deletedLead(String(id));
                 res.status(200).json(result);
                 
             } catch (error) {

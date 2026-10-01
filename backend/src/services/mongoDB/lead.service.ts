@@ -11,6 +11,7 @@ import { ISendVerificationCode } from "../email.service";
 import { Ilead } from "../../models/mongoDB/lead.model";
 import { responseBuilder } from "../../utils/responseBuilder";
 import { BadRequest } from "../../utils/httpError";
+import { isValidObjectId } from "mongoose";
 
 
 
@@ -348,14 +349,19 @@ class LeadService {
 
     async deletedLead(id: string) {
         try {
-            
+            if (!id || !isValidObjectId(id)) throw BadRequest('ID inválido.');
+
             const existingLead = await leadRepository.findById(id);
             console.log("id lead recibido: ", id);
 
             if (!existingLead) throw BadRequest('Lead no encontrado.');
             console.log("exite el lead:", existingLead);
 
-            await leadRepository.deletedLead(id);
+            if (existingLead.isRegistered) throw BadRequest('Cliente ya registrado, no se puede eliminar.');
+
+            const result = await leadRepository.deletedLead(id);
+
+            if (!result || result.deletedCount === 0) throw BadRequest('No se pudo eliminar el lead.');
 
             return responseBuilder(
                 true,

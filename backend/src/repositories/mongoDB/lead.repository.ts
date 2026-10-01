@@ -95,9 +95,7 @@ class LeadRepository {
 
     // Buscar lead por ID de Mongo (para acciones del SuperAdmin)
     async findById(id: string): Promise<Ilead | null>{
-        return await LeadModel.findById(
-            {_id: id}
-        );
+        return await LeadModel.findById(id);
     }
 
     // Aprobar lead: cambia status a APPROVED y guarda el Magic Link Token
