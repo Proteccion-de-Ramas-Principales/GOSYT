@@ -1,44 +1,39 @@
 import MetricCard from "../components/MetricCard";
 import DemoRequest, { DemoRequestItem } from "../components/DemoRequest";
 import LeadDetailModal, { LeadDetail } from "../components/LeadDetailModal";
-import { useSuperAdminApi } from "../api/useSuperAdmin.api";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, CheckCircle2, Clock, RefreshCw, Users } from "lucide-react";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
 import Swal from "sweetalert2";
 
+import { useGetLeadsQuery } from "../hooks/useGetLeads-Query";
+import { useRejectLeadMutation } from "../hooks/useRejectLeadMutation";
+import { useDeleteLeadMutation } from "../hooks/useDeleteLeadMutation";
+
 export default function AdminMainPage() {
-    const { getAllLeads, rejectLead, deleteLead, loading } = useSuperAdminApi();
-    const [leads, setLeads] = useState<DemoRequestItem[]>([]);
     const [selectedLead, setSelectedLead] = useState<LeadDetail | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
-    const [isActionLoading, setIsActionLoading] = useState<boolean>(false);
 
-    const fetchLeads = async () => {
-        try {
-            const response = await getAllLeads();
-            if (response?.success) {
-                showSuccessToast(`${response?.message || "Leads Cargados Correctamente"}`);
-                const normalized: DemoRequestItem[] = (response?.lead ?? []).map(
-                    (item: DemoRequestItem & { created_at?: string; _id?: string }) => ({
-                        ...item,
-                        id: item.id ?? item._id,
-                        createdAt: item.createdAt ?? item.created_at,
-                    }),
-                );
-                setLeads(normalized);
-            } else {
-                showErrorToast("Error", `${response?.message || "Error al Cargar Clientes"}`);
-            }
-        } catch (error) {
-            console.error("Error de Servidor");
-        }
-    };
+    // Fuente única de datos: la query. Nada de useState/useEffect para el fetch.
+    const {
+        data: leads = [],
+        isPending,
+        isFetching,
+        isError,
+        error,
+        refetch,
+    } = useGetLeadsQuery();
 
+    const rejectMutation = useRejectLeadMutation();
+    const deleteMutation = useDeleteLeadMutation();
+    const isActionLoading = rejectMutation.isPending || deleteMutation.isPending;
+
+    // El error de la query se muestra una vez como toast (la query reintenta sola 1 vez).
     useEffect(() => {
-        fetchLeads();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [getAllLeads]);
+        if (isError) {
+            showErrorToast("Error", error instanceof Error ? error.message : "Error al cargar clientes");
+        }
+    }, [isError, error]);
 
     const metrics = useMemo(() => {
         const pending = leads.filter((l) => l.status === "Pendiente").length;
@@ -55,12 +50,10 @@ export default function AdminMainPage() {
     const handleCloseDetail = () => {
         setIsDetailOpen(false);
         setSelectedLead(null);
-        setIsActionLoading(false);
     };
 
     const handleApprove = (lead: LeadDetail) => {
-        // TODO: conectar a useSuperAdminApi.approveLead -> PATCH superadmin/leads/:id/approve
-        setIsActionLoading(true);
+        // TODO: conectar a approveLeadApi -> POST superadmin/leads/approve
         showSuccessToast(`Lead ${lead.company || lead.email} aprobado (stub)`);
         handleCloseDetail();
     };
@@ -82,26 +75,9 @@ export default function AdminMainPage() {
 
         if (isDismissed || !reason?.trim()) return;
 
-        try {
-            setIsActionLoading(true);
-            const response = await rejectLead(lead.email, reason.trim());
-            if (response?.success !== false) {
-                showSuccessToast(response?.message || `Lead ${lead.company || lead.email} rechazado`);
-                setLeads((prev) =>
-                    prev.map((l) =>
-                        l.email === lead.email ? { ...l, status: "Rechazado" as const } : l,
-                    ),
-                );
-                handleCloseDetail();
-                await fetchLeads();
-            } else {
-                showErrorToast("Error", `${response?.message || "Error al rechazar"}`);
-                setIsActionLoading(false);
-            }
-        } catch (error) {
-            showErrorToast("Error", error instanceof Error ? error.message : "Error al rechazar");
-            setIsActionLoading(false);
-        }
+        // El toast de éxito/error y la invalidación del caché viven en la mutation.
+        await rejectMutation.mutateAsync({ email: lead.email, reason: reason.trim() });
+        handleCloseDetail();
     };
 
     const handleDelete = async (lead: DemoRequestItem | LeadDetail) => {
@@ -122,25 +98,11 @@ export default function AdminMainPage() {
 
         if (!confirm.isConfirmed) return;
 
-        try {
-            setIsActionLoading(true);
-            const response = await deleteLead(leadId);
-            if (response?.success !== false) {
-                showSuccessToast(response?.message || "Cliente eliminado correctamente");
-                setLeads((prev) => prev.filter((l) => (l.id ?? l._id) !== leadId));
-                handleCloseDetail();
-                await fetchLeads();
-            } else {
-                showErrorToast("Error", `${response?.message || "Error al eliminar"}`);
-                setIsActionLoading(false);
-            }
-        } catch (error) {
-            showErrorToast("Error", error instanceof Error ? error.message : "Error al eliminar");
-            setIsActionLoading(false);
-        }
+        await deleteMutation.mutateAsync(leadId);
+        handleCloseDetail();
     };
 
-    const showSkeletons = loading && leads.length === 0;
+    const showSkeletons = isPending && leads.length === 0;
 
     return (
         <div className="min-h-screen bg-background">
@@ -153,14 +115,20 @@ export default function AdminMainPage() {
                         </p>
                     </div>
                     <button
-                        onClick={fetchLeads}
-                        disabled={loading}
+                        onClick={() => refetch()}
+                        disabled={isFetching}
                         className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-brand-text transition-all duration-300 hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-                        {loading ? "Actualizando..." : "Actualizar"}
+                        <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+                        {isFetching ? "Actualizando..." : "Actualizar"}
                     </button>
                 </div>
+
+                {isError && !isPending && (
+                    <div className="rounded-2xl border border-brand-error/30 bg-brand-error/5 p-4 text-sm font-semibold text-brand-error">
+                        No se pudieron cargar los leads: {error instanceof Error ? error.message : "error desconocido"}
+                    </div>
+                )}
 
                 {showSkeletons ? (
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

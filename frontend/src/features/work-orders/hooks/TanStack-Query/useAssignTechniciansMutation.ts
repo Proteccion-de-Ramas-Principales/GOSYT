@@ -11,6 +11,7 @@ import {
     showSuccessToast,
     showErrorToast
 } from "@/services/alert";
+import { workOrdersKeys } from "@/lib/queryKeys";
 
 interface AssignTechniciansInput {
     orderId: number;
@@ -23,12 +24,11 @@ export function useAssignTechniciansMutation() {
     const api = useWorkOrdersApi();
     const queryClient = useQueryClient();
 
-    const queryKey = [
-        'work-orders',
-        user?.id,
-        user?.companyId,
-        user?.role
-    ]
+    const queryKey = workOrdersKeys.list({
+        userId: user?.id,
+        companyId: user?.companyId,
+        role: user?.role,
+    })
 
     return useMutation({
         mutationFn: ({ orderId, tecnicoIds }: AssignTechniciansInput) => api.assignTechnicians(orderId, tecnicoIds),

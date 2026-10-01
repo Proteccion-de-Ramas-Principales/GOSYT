@@ -3,6 +3,7 @@ import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
 import { useAuth } from "@/contexts/AuthContexts";
 import { WorkOrder } from "../../types/workOrder.types";
+import { workOrdersKeys } from "@/lib/queryKeys";
 
 interface UpdateStatusPayload {
     orderId: number;
@@ -13,7 +14,7 @@ export function useUpdateStatusMutation() {
     const { user } = useAuth();
     const api = useWorkOrdersApi();
     const queryClient = useQueryClient();
-    const queryKey = ["work-orders", user?.id, user?.companyId, user?.role];
+    const queryKey = workOrdersKeys.list({ userId: user?.id, companyId: user?.companyId, role: user?.role });
 
     return useMutation({
         mutationFn: ({ orderId, estado }: UpdateStatusPayload) =>
