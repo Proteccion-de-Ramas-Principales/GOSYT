@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Inbox } from "lucide-react";
+import { ChevronRight, Inbox, Trash2 } from "lucide-react";
 import Button from "./ButtonStatus";
 
 export interface DemoRequestItem {
     id?: string | number;
+    _id?: string;
     name: string;
     company?: string;
     email: string;
@@ -13,11 +14,13 @@ export interface DemoRequestItem {
     status: "Pendiente" | "Aprobado" | "Rechazado";
     isRegistered?: boolean;
     createdAt?: string;
+    createdAt?: string;
 }
 
 interface PropsDemoRequest {
     dataDemo: DemoRequestItem[];
     onViewDetail: (lead: DemoRequestItem) => void;
+    onDelete: (lead: DemoRequestItem) => void;
 }
 
 type Filter = DemoRequestItem["status"];
@@ -39,7 +42,7 @@ function formatShortDate(raw?: string): string {
     });
 }
 
-export default function DemoRequest({ dataDemo = [], onViewDetail }: PropsDemoRequest) {
+export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete }: PropsDemoRequest) {
     const [filtro, setFiltro] = useState<Filter>("Pendiente");
 
     const counts: Record<Filter, number> = {
@@ -124,18 +127,32 @@ export default function DemoRequest({ dataDemo = [], onViewDetail }: PropsDemoRe
                                         {formatShortDate(data.createdAt)}
                                     </span>
                                 </div>
-                                <button
-                                    onClick={() => onViewDetail(data)}
-                                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-brand-text transition-all duration-300 hover:border-brand hover:text-brand"
-                                >
-                                    Ver detalle
-                                    <ChevronRight className="size-4" />
-                                </button>
+                                <div className="flex shrink-0 items-center gap-2">
+                                    {data.status === "Rechazado" && (
+                                        <button
+                                            onClick={() => onDelete(data)}
+                                            aria-label="Eliminar lead rechazado"
+                                            title="Eliminar"
+                                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-brand-error/40 px-3 py-1.5 text-xs font-semibold text-brand-error transition-all duration-300 hover:bg-brand-error hover:text-white"
+                                        >
+                                            <Trash2 className="size-4" />
+                                            Eliminar
+                                        </button>
+                                    )}
+                                    <button
+                                        onClick={() => onViewDetail(data)}
+                                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-brand-text transition-all duration-300 hover:border-brand hover:text-brand"
+                                    >
+                                        Ver detalle
+                                        <ChevronRight className="size-4" />
+                                    </button>
+                                </div>
                             </motion.div>
                         );
                     })
                 )}
             </div>
+        </section>
         </section>
     );
 }

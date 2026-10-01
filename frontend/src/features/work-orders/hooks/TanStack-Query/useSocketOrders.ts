@@ -5,6 +5,7 @@ import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
 import type { WorkOrder } from "../../types/workOrder.types";
 import { useQueryClient } from "@tanstack/react-query";
+import { workOrdersKeys } from "@/lib/queryKeys";
 
 
 
@@ -14,12 +15,11 @@ export function useSocketOrders() {
     const { socket } = useSocketCtx();
     const queryClient = useQueryClient();
 
-    const queryKey = [
-        "work-orders",
-        user?.id,
-        user?.companyId,
-        user?.role
-    ];
+    const queryKey = workOrdersKeys.list({
+        userId: user?.id,
+        companyId: user?.companyId,
+        role: user?.role,
+    });
     //referencias para evitar stale props en los efectos
     const userRef = useRef(user);
 
