@@ -45,7 +45,7 @@ services:
       - NODE_ENV=production
       - POSTGRES_HOST=postgres_db
       - POSTGRES_PORT=5432
-      - MONGO_URI=mongodb://mongo_db:27017/gosyt_db
+      #- MONGO_URI=mongodb://mongo_db:27017/gosyt_db
     depends_on:
       - mongo
       - postgres
