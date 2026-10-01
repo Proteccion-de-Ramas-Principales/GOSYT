@@ -2,7 +2,7 @@
 FROM node:24-alpine AS build
 
 # Instalar pnpm como herramienra global
-RUN npm install -g pnpm
+RUN npm install -g pnpm@12.5.1
 
 #Directorio de trabajo dentro del contenedor
 WORKDIR /app
