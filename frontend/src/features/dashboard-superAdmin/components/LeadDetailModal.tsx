@@ -16,6 +16,7 @@ interface LeadDetailModalProps {
     onClose: () => void;
     onApprove: (lead: LeadDetail) => void;
     onReject: (lead: LeadDetail) => void;
+    onDelete: (lead: LeadDetail) => void;
     isLoading?: boolean;
 }
 
@@ -44,6 +45,7 @@ export default function LeadDetailModal({
     onClose,
     onApprove,
     onReject,
+    onDelete,
     isLoading = false,
 }: LeadDetailModalProps) {
     if (!isOpen || !lead) return null;
@@ -121,20 +123,33 @@ export default function LeadDetailModal({
 
                 {/* Footer */}
                 <div className="flex gap-3 mt-5">
-                    <button
-                        onClick={() => onApprove(lead)}
-                        disabled={isLoading}
-                        className="flex-1 rounded-full bg-brand py-2 px-4 text-white text-sm font-semibold hover:bg-brand-light hover:shadow-elegant transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {isLoading ? "Aprobando..." : "Aceptar"}
-                    </button>
-                    <button
-                        onClick={() => onReject(lead)}
-                        disabled={isLoading}
-                        className="flex-1 rounded-full border border-brand-error text-brand-error py-2 px-4 text-sm font-semibold hover:bg-brand-error hover:text-white transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {isLoading ? "Rechazando..." : "Rechazar"}
-                    </button>
+                    {lead.status !== "Rechazado" && lead.status !== "Aprobado" && (
+                        <>
+                            <button
+                                onClick={() => onApprove(lead)}
+                                disabled={isLoading}
+                                className="flex-1 rounded-full bg-brand py-2 px-4 text-white text-sm font-semibold hover:bg-brand-light hover:shadow-elegant transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {isLoading ? "Aprobando..." : "Aceptar"}
+                            </button>
+                            <button
+                                onClick={() => onReject(lead)}
+                                disabled={isLoading}
+                                className="flex-1 rounded-full border border-brand-error text-brand-error py-2 px-4 text-sm font-semibold hover:bg-brand-error hover:text-white transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {isLoading ? "Rechazando..." : "Rechazar"}
+                            </button>
+                        </>
+                    )}
+                    {lead.status === "Rechazado" && (
+                        <button
+                            onClick={() => onDelete(lead)}
+                            disabled={isLoading}
+                            className="flex-1 rounded-full bg-brand-error py-2 px-4 text-white text-sm font-semibold hover:opacity-90 transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {isLoading ? "Eliminando..." : "Eliminar"}
+                        </button>
+                    )}
                 </div>
             </motion.div>
         </div>

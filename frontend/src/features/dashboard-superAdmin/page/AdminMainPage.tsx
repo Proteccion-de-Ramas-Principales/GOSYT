@@ -5,9 +5,10 @@ import { useSuperAdminApi } from "../api/useSuperAdmin.api";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, CheckCircle2, Clock, RefreshCw, Users } from "lucide-react";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
+import Swal from "sweetalert2";
 
 export default function AdminMainPage() {
-    const { getAllLeads, loading } = useSuperAdminApi();
+    const { getAllLeads, rejectLead, deleteLead, loading } = useSuperAdminApi();
     const [leads, setLeads] = useState<DemoRequestItem[]>([]);
     const [selectedLead, setSelectedLead] = useState<LeadDetail | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
@@ -19,8 +20,9 @@ export default function AdminMainPage() {
             if (response?.success) {
                 showSuccessToast(`${response?.message || "Leads Cargados Correctamente"}`);
                 const normalized: DemoRequestItem[] = (response?.lead ?? []).map(
-                    (item: DemoRequestItem & { created_at?: string }) => ({
+                    (item: DemoRequestItem & { created_at?: string; _id?: string }) => ({
                         ...item,
+                        id: item.id ?? item._id,
                         createdAt: item.createdAt ?? item.created_at,
                     }),
                 );
@@ -63,11 +65,79 @@ export default function AdminMainPage() {
         handleCloseDetail();
     };
 
-    const handleReject = (lead: LeadDetail) => {
-        // TODO: conectar a useSuperAdminApi.rejectLead -> PATCH superadmin/leads/:id/reject
-        setIsActionLoading(true);
-        showSuccessToast(`Lead ${lead.company || lead.email} rechazado (stub)`);
-        handleCloseDetail();
+    const handleReject = async (lead: LeadDetail) => {
+        const { value: reason, isDismissed } = await Swal.fire({
+            title: "Rechazar solicitud",
+            text: `Motivo del rechazo para ${lead.company || lead.email}`,
+            input: "textarea",
+            inputPlaceholder: "Escribe el motivo del rechazo...",
+            inputValidator: (value) => {
+                if (!value?.trim()) return "El motivo es obligatorio";
+                return undefined;
+            },
+            showCancelButton: true,
+            confirmButtonText: "Rechazar",
+            cancelButtonText: "Cancelar",
+        });
+
+        if (isDismissed || !reason?.trim()) return;
+
+        try {
+            setIsActionLoading(true);
+            const response = await rejectLead(lead.email, reason.trim());
+            if (response?.success !== false) {
+                showSuccessToast(response?.message || `Lead ${lead.company || lead.email} rechazado`);
+                setLeads((prev) =>
+                    prev.map((l) =>
+                        l.email === lead.email ? { ...l, status: "Rechazado" as const } : l,
+                    ),
+                );
+                handleCloseDetail();
+                await fetchLeads();
+            } else {
+                showErrorToast("Error", `${response?.message || "Error al rechazar"}`);
+                setIsActionLoading(false);
+            }
+        } catch (error) {
+            showErrorToast("Error", error instanceof Error ? error.message : "Error al rechazar");
+            setIsActionLoading(false);
+        }
+    };
+
+    const handleDelete = async (lead: DemoRequestItem | LeadDetail) => {
+        const leadId = lead.id ?? (lead as DemoRequestItem)._id;
+        if (!leadId) {
+            showErrorToast("Error", "No se encontró el ID del lead.");
+            return;
+        }
+
+        const confirm = await Swal.fire({
+            title: "Eliminar definitivo",
+            text: `¿Eliminar a ${lead.company || lead.email}? Esta acción no se puede deshacer.`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar",
+        });
+
+        if (!confirm.isConfirmed) return;
+
+        try {
+            setIsActionLoading(true);
+            const response = await deleteLead(leadId);
+            if (response?.success !== false) {
+                showSuccessToast(response?.message || "Cliente eliminado correctamente");
+                setLeads((prev) => prev.filter((l) => (l.id ?? l._id) !== leadId));
+                handleCloseDetail();
+                await fetchLeads();
+            } else {
+                showErrorToast("Error", `${response?.message || "Error al eliminar"}`);
+                setIsActionLoading(false);
+            }
+        } catch (error) {
+            showErrorToast("Error", error instanceof Error ? error.message : "Error al eliminar");
+            setIsActionLoading(false);
+        }
     };
 
     const showSkeletons = loading && leads.length === 0;
@@ -138,7 +208,7 @@ export default function AdminMainPage() {
                     </div>
                 )}
 
-                <DemoRequest dataDemo={leads} onViewDetail={handleViewDetail} />
+                <DemoRequest dataDemo={leads} onViewDetail={handleViewDetail} onDelete={handleDelete} />
 
                 <LeadDetailModal
                     lead={selectedLead}
@@ -146,6 +216,7 @@ export default function AdminMainPage() {
                     onClose={handleCloseDetail}
                     onApprove={handleApprove}
                     onReject={handleReject}
+                    onDelete={handleDelete}
                     isLoading={isActionLoading}
                 />
             </div>

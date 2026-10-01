@@ -21,10 +21,33 @@ export function useSuperAdminApi() {
         [executeApiCall]
     );
 
+    const rejectLead = useCallback(
+        async (email: string, reason: string) => {
+            return executeApiCall(
+                'superadmin/leads/reject',
+                'POST',
+                { email, reason },
+            );
+        },
+        [executeApiCall]
+    );
+
+    const deleteLead = useCallback(
+        async (id: string | number) => {
+            return executeApiCall(
+                `superadmin/leads/deleted/${id}`,
+                'DELETE',
+                null,
+            );
+        },
+        [executeApiCall]
+    );
+
     return {
         getAllLeads,
+        rejectLead,
+        deleteLead,
         loading
-        // TODO: approveLead(id) -> PATCH superadmin/leads/:id/approve via useApiExecutor/request
-        // TODO: rejectLead(id) -> PATCH superadmin/leads/:id/reject via useApiExecutor/request
+        // TODO: approveLead(email) -> POST superadmin/leads/approve via useApiExecutor/request
     };
 }

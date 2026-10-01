@@ -279,6 +279,7 @@ class LeadService {
                         'Clientes Cargados', 
                         {
                         lead: leads.map(l => ({
+                            id:           l._id.toString(),
                             company:      l.company,
                             email:        l.email,
                             name:         l.name,
