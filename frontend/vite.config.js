@@ -23,7 +23,7 @@ export default defineConfig({
     port: 5173,
     
     proxy: {
-    "/gosyt": {
+    "/gosyt/": {
       target: "http://192.168.40.150:4001",
       changeOrigin: true,
     },

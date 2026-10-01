@@ -12,7 +12,7 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2">
               <div className="size-20 rounded-lg grid place-items-center text-primary-foreground font-display font-bold">
-                <img src="/public/gosyt.png" alt="GOSYT" />
+                <img src="/gosyt.png" alt="GOSYT" />
               </div>
               <span className="font-display text-lg font-semibold tracking-tight">GOSYT</span>
             </div>
