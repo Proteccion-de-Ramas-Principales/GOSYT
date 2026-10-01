@@ -14,6 +14,7 @@ export interface DemoRequestItem {
     status: "Pendiente" | "Aprobado" | "Rechazado";
     isRegistered?: boolean;
     createdAt?: string;
+    createdAt?: string;
 }
 
 interface PropsDemoRequest {
@@ -151,6 +152,7 @@ export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete }: P
                     })
                 )}
             </div>
+        </section>
         </section>
     );
 }
