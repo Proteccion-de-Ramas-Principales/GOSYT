@@ -1,7 +1,7 @@
 # Etapa 1 construir la app
 FROM node:24-alpine AS build
-# Instalar pnpm como herramienta global
-RUN npm install -g pnpm
+# Instalar pnpm como herramienta global (fijado a la versión del repo: packageManager pnpm@12.5.1)
+RUN npm install -g pnpm@12.5.1
 
 WORKDIR /app
 
