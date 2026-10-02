@@ -68,8 +68,7 @@ export async function request<T = any>(
     if (!isFormData) headersObj['Content-Type'] = 'application/json';
 
     const accessToken = getMemoryAccessToken();
-    console.log("token obtenido desde request: ", accessToken);
-    
+
     if (accessToken && !headersObj["Authorization"]){
 
         headersObj["Authorization"] = `Bearer ${accessToken}`;
