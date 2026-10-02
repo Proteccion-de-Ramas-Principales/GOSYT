@@ -14,7 +14,6 @@ export interface DemoRequestItem {
     status: "Pendiente" | "Aprobado" | "Rechazado";
     isRegistered?: boolean;
     createdAt?: string;
-    createdAt?: string;
 }
 
 interface PropsDemoRequest {
