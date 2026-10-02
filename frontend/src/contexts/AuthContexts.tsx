@@ -12,7 +12,8 @@ import { Icompany } from "@/types/company";
 import { Isubscription } from "@/types/subcription";
 import { getAuthData, clearAuthData, saveAuthData } from "@/utils/auth-storage";
 import { SocketProvider } from "@/contexts/SocketContext"; // Contexto global de WebSocket
-import { refreshToken } from "@/features/auth/api/refreshToken";
+import { refreshToken, isTransientRefreshError } from "@/features/auth/api/refreshToken";
+import { showErrorToast } from "@/services/alert";
 import { 
   setMemoryAccessToken ,
   clearMemoryAccessToken,
@@ -87,9 +88,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           } catch (error) {
             console.error("Error al restaurar sesion", error);
 
-            clearMemoryAccessToken();
-            setAccessToken(null);
-            clearAuthData();
+            if (isTransientRefreshError(error)) {
+                // Fallo de red/servidor: NO se borra la sesión local.
+                // Se conserva localStorage para reintentar al recargar.
+                showErrorToast("Sin conexión", "No se pudo contactar al servidor. Tus datos se conservan.");
+            } else {
+                // Fallo de auth real (401/sin sesión): sí se limpia todo.
+                clearMemoryAccessToken();
+                setAccessToken(null);
+                clearAuthData();
+            }
 
           } finally {
 
