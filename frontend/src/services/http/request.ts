@@ -1,9 +1,10 @@
 import type { IApiResponse } from "@/types/apiResponse";
-import { 
+import {
     setMemoryAccessToken,
     clearMemoryAccessToken,
     getMemoryAccessToken
 } from "@/utils/access-token";
+import { RefreshAuthError, RefreshNetworkError } from "@/features/auth/api/refreshToken";
 
 
 
@@ -67,6 +68,7 @@ export async function request<T = any>(
     if (!isFormData) headersObj['Content-Type'] = 'application/json';
 
     const accessToken = getMemoryAccessToken();
+    console.log("token obtenido desde request: ", accessToken);
     
     if (accessToken && !headersObj["Authorization"]){
 
@@ -103,6 +105,7 @@ export async function request<T = any>(
                     failedQueue.push({ resolve, reject });
                 }).then(newToken => {
                     // Reintentar con el nuevo token
+                    console.log("token si ya esta refrescando: ", newToken);
                     const newHeaders = { 
                         ...headersObj, 
                         Authorization: `Bearer ${newToken}` 
@@ -122,15 +125,26 @@ export async function request<T = any>(
 
             try {
                 // Intentar refrescar el token
-                const refreshRes = await fetch(`${API_URL}/gosyt/refresh`, {
-                    method: 'POST',
-                    credentials: "include",
-                }); 
+                let refreshRes: Response;
+                try {
+                    refreshRes = await fetch(`${API_URL}/gosyt/refresh`, {
+                        method: 'POST',
+                        credentials: "include",
+                    });
+                } catch {
+                    throw new RefreshNetworkError("Sin conexión con el servidor");
+                }
 
-                if (!refreshRes.ok) throw new Error("No se pudo refrescar el token");
+                if (!refreshRes.ok) {
+                    if (refreshRes.status === 401) {
+                        throw new RefreshAuthError("No se pudo refrescar el token");
+                    }
+                    throw new RefreshNetworkError(`Servidor no disponible (${refreshRes.status})`);
+                }
 
                 const refreshData = await refreshRes.json();
                 const newAccessToken = refreshData?.data?.accessToken;
+                console.log("nuevo token", newAccessToken);
 
                 if (!newAccessToken) {
                     throw new Error("El token retornado por el servidor no es válido");
@@ -138,12 +152,15 @@ export async function request<T = any>(
 
                 // Guardar el nuevo token en memoria
                 setMemoryAccessToken(newAccessToken);
+                console.log("nuevo token en memoria: ", newAccessToken);
 
                 // Disparar evento para notificar el cambio de token
                 window.dispatchEvent(new CustomEvent(
                     'auth:token-refreshed', 
                     {detail:{newAccessToken}}
                 ));
+
+                console.log("token disparado: " , window.dispatchEvent);
                 
                 // Procesar la cola con el nuevo token
                 processQueue(null, newAccessToken);
@@ -168,9 +185,15 @@ export async function request<T = any>(
             } catch (refreshError) {
                 processQueue(refreshError, null);
                 isRefreshing = false;
-                clearMemoryAccessToken();
-                window.dispatchEvent(new CustomEvent('auth-logout'));
-                throw new Error("Sesión expirada");
+                if (refreshError instanceof RefreshAuthError) {
+                    // Fallo de auth real: sí se limpia y se fuerza logout.
+                    clearMemoryAccessToken();
+                    window.dispatchEvent(new CustomEvent('auth-logout'));
+                    throw new Error("Sesión expirada");
+                }
+                // Fallo transitorio (red/5xx): NO se borra la sesión ni se
+                // dispara logout. Se propaga el error para toast/reintento.
+                throw refreshError;
             }
         }
 
