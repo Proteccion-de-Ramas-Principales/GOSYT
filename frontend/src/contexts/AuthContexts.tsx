@@ -13,6 +13,7 @@ import { Isubscription } from "@/types/subcription";
 import { getAuthData, clearAuthData, saveAuthData } from "@/utils/auth-storage";
 import { SocketProvider } from "@/contexts/SocketContext"; // Contexto global de WebSocket
 import { refreshToken, isTransientRefreshError } from "@/features/auth/api/refreshToken";
+import { showErrorToast } from "@/services/alert";
 import { 
   setMemoryAccessToken ,
   clearMemoryAccessToken,
@@ -79,7 +80,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
           try {
             const res = await refreshToken()
-                console.log("refresh token", res.accessToken);
                 setMemoryAccessToken(res.accessToken);
                 setAccessToken(res.accessToken);
 

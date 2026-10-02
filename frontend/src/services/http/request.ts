@@ -105,7 +105,6 @@ export async function request<T = any>(
                     failedQueue.push({ resolve, reject });
                 }).then(newToken => {
                     // Reintentar con el nuevo token
-                    console.log("token si ya esta refrescando: ", newToken);
                     const newHeaders = { 
                         ...headersObj, 
                         Authorization: `Bearer ${newToken}` 
@@ -144,7 +143,6 @@ export async function request<T = any>(
 
                 const refreshData = await refreshRes.json();
                 const newAccessToken = refreshData?.data?.accessToken;
-                console.log("nuevo token", newAccessToken);
 
                 if (!newAccessToken) {
                     throw new Error("El token retornado por el servidor no es válido");
@@ -152,16 +150,13 @@ export async function request<T = any>(
 
                 // Guardar el nuevo token en memoria
                 setMemoryAccessToken(newAccessToken);
-                console.log("nuevo token en memoria: ", newAccessToken);
 
                 // Disparar evento para notificar el cambio de token
                 window.dispatchEvent(new CustomEvent(
-                    'auth:token-refreshed', 
+                    'auth:token-refreshed',
                     {detail:{newAccessToken}}
                 ));
 
-                console.log("token disparado: " , window.dispatchEvent);
-                
                 // Procesar la cola con el nuevo token
                 processQueue(null, newAccessToken);
 
