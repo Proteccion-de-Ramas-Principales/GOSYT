@@ -176,7 +176,7 @@ export default function AdminMainPage() {
                     </div>
                 )}
 
-                <DemoRequest dataDemo={leads} onViewDetail={handleViewDetail} onDelete={handleDelete} />
+                <DemoRequest dataDemo={leads} onViewDetail={handleViewDetail} onDelete={handleDelete} onApprove={handleApprove} />
 
                 <LeadDetailModal
                     lead={selectedLead}
