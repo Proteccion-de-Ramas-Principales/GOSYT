@@ -39,6 +39,16 @@ export async function getAllLeads(): Promise<DemoRequestItem[]> {
     return raw.map(normalizeLead);
 }
 
+export async function approveLeadApi(email: string): Promise<string> {
+    const res = await request('superadmin/leads/approve', { email }, { method: 'POST' });
+
+    if (!res?.success) {
+        throw new Error(res?.message || 'Error al aprobar');
+    }
+
+    return res?.message as string;
+}
+
 export async function rejectLeadApi(email: string, reason: string): Promise<string> {
     const res = await request('superadmin/leads/reject', { email, reason }, { method: 'POST' });
 

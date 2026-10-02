@@ -3,10 +3,11 @@ import DemoRequest, { DemoRequestItem } from "../components/DemoRequest";
 import LeadDetailModal, { LeadDetail } from "../components/LeadDetailModal";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, CheckCircle2, Clock, RefreshCw, Users } from "lucide-react";
-import { showSuccessToast, showErrorToast } from "@/services/alert";
+import { showErrorToast } from "@/services/alert";
 import Swal from "sweetalert2";
 
 import { useGetLeadsQuery } from "../hooks/useGetLeads-Query";
+import { useApproveLeadMutation } from "../hooks/useApproveLeadMutation";
 import { useRejectLeadMutation } from "../hooks/useRejectLeadMutation";
 import { useDeleteLeadMutation } from "../hooks/useDeleteLeadMutation";
 
@@ -26,7 +27,8 @@ export default function AdminMainPage() {
 
     const rejectMutation = useRejectLeadMutation();
     const deleteMutation = useDeleteLeadMutation();
-    const isActionLoading = rejectMutation.isPending || deleteMutation.isPending;
+    const approveMutation = useApproveLeadMutation();
+    const isActionLoading = rejectMutation.isPending || deleteMutation.isPending || approveMutation.isPending;
 
     // El error de la query se muestra una vez como toast (la query reintenta sola 1 vez).
     useEffect(() => {
@@ -52,9 +54,9 @@ export default function AdminMainPage() {
         setSelectedLead(null);
     };
 
-    const handleApprove = (lead: LeadDetail) => {
-        // TODO: conectar a approveLeadApi -> POST superadmin/leads/approve
-        showSuccessToast(`Lead ${lead.company || lead.email} aprobado (stub)`);
+    const handleApprove = async (lead: LeadDetail) => {
+        // La mutation muestra el toast e invalida el caché; aquí solo cerramos.
+        await approveMutation.mutateAsync({ email: lead.email });
         handleCloseDetail();
     };
 
