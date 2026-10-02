@@ -3,7 +3,8 @@ import { useApiExecutor } from "@/hooks/api/useApiExecutor";
 import type { 
     ICreateLeadPayLoad, 
     IConfirmLeadPayload,
-    IResendCodePayload
+    IResendCodePayload,
+    IValidatedLead
 } from "../types/lead.types";
 
 
@@ -40,6 +41,19 @@ export function useLeadApi(){
                 'POST',
                 payload
             );
+        }, 
+        [executeApiCall]
+    )
+
+    const validateInvitationToken = useCallback(
+        async(token: string): Promise<IValidatedLead> => {
+            return await executeApiCall(
+                `validate-token?token=${encodeURIComponent(token)}`,
+                'GET',
+                null,
+                null,
+                (response: any) => response?.data?.lead
+            );
         },
         [executeApiCall]
     )
@@ -49,6 +63,7 @@ export function useLeadApi(){
         createLead,
         verifyLead,
         resendVerificationCode,
+        validateInvitationToken,
     }
 }
 

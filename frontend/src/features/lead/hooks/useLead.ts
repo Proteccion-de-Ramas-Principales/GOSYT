@@ -12,7 +12,7 @@ import type {
 
 
 export function useLead() {    
-    const { createLead, verifyLead, resendVerificationCode, loading } = useLeadApi();
+    const { createLead, verifyLead, resendVerificationCode, validateInvitationToken, loading } = useLeadApi();
 
     const handleCreateLead = async(payload: ICreateLeadPayLoad) => {
     
@@ -37,10 +37,15 @@ export function useLead() {
         return await resendVerificationCode(payload);
     }
 
+    const handleValidateInvitationToken = async(token: string) => {
+        return await validateInvitationToken(token);
+    }
+
     return {
         handleCreateLead,
         handleVerify,
         handleResendVerifiCode,
+        handleValidateInvitationToken,
         loading
     }
 }
