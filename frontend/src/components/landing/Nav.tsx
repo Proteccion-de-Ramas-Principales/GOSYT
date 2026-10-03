@@ -41,7 +41,7 @@ export function Navbar() {
         <div className="glass flex items-center justify-between rounded-2xl px-5 py-3">
 
           <a href="/" className="flex items-center gap-2">
-            <img src="gosytLogo.png" alt="GOSYT" className="w-20" />
+            <img src="/gosytLogo.png" alt="GOSYT" className="w-20" />
             <span className="font-display text-lg font-semibold tracking-tight">
               GOSYT
             </span>
