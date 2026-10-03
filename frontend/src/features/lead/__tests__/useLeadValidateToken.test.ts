@@ -40,4 +40,27 @@ describe('useLeadApi.validateInvitationToken', () => {
     );
     expect(lead).toEqual({ email: 'owner@demo.com', company: 'Demo SAS' });
   });
+
+  it('lanza el mensaje del backend cuando el token es inválido (success:false)', async () => {
+    (request as any).mockResolvedValueOnce({
+      success: false,
+      message: 'Token de invitacion invalido. Puede que ya haya expirado.',
+    });
+
+    const { result } = renderHook(() => useLeadApi());
+
+    let caught: unknown;
+    await act(async () => {
+      try {
+        await result.current.validateInvitationToken('token-malo');
+      } catch (error) {
+        caught = error;
+      }
+    });
+
+    expect(caught).toBeInstanceOf(Error);
+    expect((caught as Error).message).toBe(
+      'Token de invitacion invalido. Puede que ya haya expirado.',
+    );
+  });
 });

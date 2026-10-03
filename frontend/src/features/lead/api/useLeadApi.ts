@@ -52,7 +52,19 @@ export function useLeadApi(){
                 'GET',
                 null,
                 null,
-                (response: any) => response?.data?.lead
+                (response: any) => {
+                    // request() resuelve aunque el HTTP sea 4xx: el error
+                    // viene en success:false y hay que convertirlo en throw
+                    // para que la página muestre el estado "inválido".
+                    if (!response?.success) {
+                        throw new Error(response?.message || 'Token de invitación inválido.');
+                    }
+                    const lead = response?.data?.lead as IValidatedLead | undefined;
+                    if (!lead?.email) {
+                        throw new Error('La invitación no trae datos del lead.');
+                    }
+                    return lead;
+                }
             );
         },
         [executeApiCall]
