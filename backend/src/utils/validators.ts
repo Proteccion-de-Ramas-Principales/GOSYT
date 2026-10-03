@@ -77,6 +77,7 @@ export const generateInvitationToken = () => crypto.randomBytes(32).toString('he
 //Generar fecha de expiracion token de invitacion 2 minutos parar pruebas de error
 export const generateInvitationExpirationDate = () => new Date(Date.now() + 60 * 60 * 1000);
 
+
 // validar rol para jefe y tecnico 
 export const isRoleJefeOrTecnico = (role: string): boolean => {
     const validRoles = ["jefe", "tecnico"];
