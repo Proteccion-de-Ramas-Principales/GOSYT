@@ -69,6 +69,7 @@ class AuthController {
     async refresh(req: Request, res: Response, next: NextFunction) {
         try {
             const refreshToken = req.cookies.refreshToken;
+            console.log("refresh token obtenido por el controlador: ", refreshToken);
 
             if (!refreshToken) {
                     throw Unauthorized("Refresh token no proporcionado");
