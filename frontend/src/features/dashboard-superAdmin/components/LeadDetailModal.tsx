@@ -141,7 +141,7 @@ export default function LeadDetailModal({
                             </button>
                         </>
                     )}
-                    {lead.status === "Rechazado" && (
+                    {lead.status === "Rechazado" || lead.status === "Aprobado" && (
                         <button
                             onClick={() => onDelete(lead)}
                             disabled={isLoading}
