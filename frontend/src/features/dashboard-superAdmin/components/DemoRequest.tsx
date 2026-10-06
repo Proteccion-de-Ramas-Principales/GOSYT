@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Inbox, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Inbox, Trash2 } from "lucide-react";
 import Button from "./ButtonStatus";
 
 export interface DemoRequestItem {
@@ -14,15 +14,15 @@ export interface DemoRequestItem {
     status: "Pendiente" | "Aprobado" | "Rechazado";
     isRegistered?: boolean;
     createdAt?: string;
-    createdAt?: string;
 }
 
 interface PropsDemoRequest {
     dataDemo: DemoRequestItem[];
     onViewDetail: (lead: DemoRequestItem) => void;
     onDelete: (lead: DemoRequestItem) => void;
-}
+    onApprove: (lead: DemoRequestItem) => void;
 
+}
 type Filter = DemoRequestItem["status"];
 
 const statusBadgeClass: Record<Filter, string> = {
@@ -40,9 +40,9 @@ function formatShortDate(raw?: string): string {
         month: "short",
         year: "numeric",
     });
-}
 
-export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete }: PropsDemoRequest) {
+
+export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete, onApprove }: PropsDemoRequest) {
     const [filtro, setFiltro] = useState<Filter>("Pendiente");
 
     const counts: Record<Filter, number> = {
@@ -128,6 +128,17 @@ export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete }: P
                                     </span>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-2">
+                                    {data.status === "Pendiente" && (
+                                        <button
+                                            onClick={() => onApprove(data)}
+                                            aria-label="Aprobar lead pendiente"
+                                            title="Aprobar"
+                                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-success/40 px-3 py-1.5 text-xs font-semibold text-success transition-all duration-300 hover:bg-success hover:text-white"
+                                        >
+                                            <Check className="size-4" />
+                                            Aprobar
+                                        </button>
+                                    )}
                                     {data.status === "Rechazado" && (
                                         <button
                                             onClick={() => onDelete(data)}
@@ -153,6 +164,5 @@ export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete }: P
                 )}
             </div>
         </section>
-        </section>
     );
-}
+}    
