@@ -21,8 +21,8 @@ interface PropsDemoRequest {
     onViewDetail: (lead: DemoRequestItem) => void;
     onDelete: (lead: DemoRequestItem) => void;
     onApprove: (lead: DemoRequestItem) => void;
-}
 
+}
 type Filter = DemoRequestItem["status"];
 
 const statusBadgeClass: Record<Filter, string> = {
@@ -40,7 +40,7 @@ function formatShortDate(raw?: string): string {
         month: "short",
         year: "numeric",
     });
-}
+
 
 export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete, onApprove }: PropsDemoRequest) {
     const [filtro, setFiltro] = useState<Filter>("Pendiente");
@@ -165,4 +165,4 @@ export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete, onA
             </div>
         </section>
     );
-}
+}    
