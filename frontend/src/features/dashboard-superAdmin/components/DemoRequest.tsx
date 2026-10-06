@@ -40,7 +40,7 @@ function formatShortDate(raw?: string): string {
         month: "short",
         year: "numeric",
     });
-
+}
 
 export default function DemoRequest({ dataDemo = [], onViewDetail, onDelete, onApprove }: PropsDemoRequest) {
     const [filtro, setFiltro] = useState<Filter>("Pendiente");
