@@ -1,17 +1,21 @@
 import MetricCard from "../components/MetricCard";
-import DemoRequest, { DemoRequestItem } from "../components/DemoRequest";
+import DemoRequest from "../components/DemoRequest";
 import LeadDetailModal, { LeadDetail } from "../components/LeadDetailModal";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, CheckCircle2, Clock, RefreshCw, Users } from "lucide-react";
 import { showErrorToast } from "@/services/alert";
 import Swal from "sweetalert2";
-
-import { useGetLeadsQuery } from "../hooks/useGetLeads-Query";
+import type { LeadItems } from "../types/lead.types";
+import { useGetLeadsQuery } from "../hooks/TanStack-Query/useGetLeads-Query";
 import { useApproveLeadMutation } from "../hooks/TanStack-Query/useApproveLeadMutation";
 import { useRejectLeadMutation } from "../hooks/TanStack-Query/useRejectLeadMutation";
-import { useDeleteLeadMutation } from "../hooks/useDeleteLeadMutation";
+import { useDeleteLeadMutation } from "../hooks/TanStack-Query/useDeleteLeadMutation";
+import { useSocketLeads } from "../hooks/TanStack-Query/useSocketLead";
 
 export default function AdminMainPage() {
+    // Escucha eventos del socket para actualizar la lista en tiempo real
+    useSocketLeads();
+
     const [selectedLead, setSelectedLead] = useState<LeadDetail | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
 
@@ -44,7 +48,7 @@ export default function AdminMainPage() {
         return { total: leads.length, pending, approved, rejected };
     }, [leads]);
 
-    const handleViewDetail = (lead: DemoRequestItem) => {
+    const handleViewDetail = (lead: LeadItems) => {
         setSelectedLead(lead);
         setIsDetailOpen(true);
     };
@@ -82,8 +86,8 @@ export default function AdminMainPage() {
         handleCloseDetail();
     };
 
-    const handleDelete = async (lead: DemoRequestItem | LeadDetail) => {
-        const leadId = lead.id ?? (lead as DemoRequestItem)._id;
+    const handleDelete = async (lead: LeadItems | LeadDetail) => {
+        const leadId = lead.id ?? (lead as LeadItems)._id;
         if (!leadId) {
             showErrorToast("Error", "No se encontró el ID del lead.");
             return;

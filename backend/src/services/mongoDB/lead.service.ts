@@ -172,14 +172,11 @@ class LeadService {
             // NOTA: NO generamos ni enviamos el Magic Link aqui.
             // El flujo es: Lead verifica -> queda PENDING -> SuperAdmin aprueba -> Lead recibe Magic Link
 
-            try{
-
-                getIO().to(`company_${1}`).emit(`client-veryfied`, leadVeryfied);
-                console.log("envento enviado: ");
-
-            }catch(error){
-                console.warn('Cliente no encontrado');
-
+            try {
+                getIO().emit('client:verified', leadVeryfied);
+                console.log("Evento client:verified emitido para lead:", leadVeryfied.email);
+            } catch (error) {
+                console.warn('Error al emitir evento socket client:verified:', error);
             }
 
             //Notificar al Admin GOSYT que hay un lead nuevo verificado pendiente de revision

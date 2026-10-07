@@ -4,7 +4,7 @@
 // estado isError en vez de devolver [] silencioso.
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContexts";
-import { getAllLeads } from "../api/superAdmin.api";
+import { getAllLeads } from "../../api/superAdmin.api";
 import { leadsKeys } from "@/lib/queryKeys";
 
 export function useGetLeadsQuery() {
