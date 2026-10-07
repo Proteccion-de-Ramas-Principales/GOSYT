@@ -56,6 +56,7 @@ class LeadController {
             next(error);
         }
     }
+
 }
 
 export  const leadController = new LeadController();

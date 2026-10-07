@@ -42,7 +42,6 @@ export const useApiExecutor = () => {
         const errorTitle = alertMessages?.errorTitle ?? "Error en el servidor";
         const errorMessage = error instanceof Error ? error.message : "Error inesperado";
         showErrorToast(errorTitle, errorMessage);
-        console.log('debug error: desde useApiexecutor:', `${error}, ${errorTitle}, ${errorMessage}`);
         throw error; 
         } finally {
         setLoading(false);

@@ -236,7 +236,7 @@ export default function RegisterPage() {
 
         <div className=" w-auto  mb-6 block text-center ">
           <img
-            src="./logoGosyt.png"
+            src="/gosyt.png"
             alt="Imagen de registro"
             className="rounded-lg w-auto  lg:h-[650px] object-cover max-[1000px]:hidden"
           />

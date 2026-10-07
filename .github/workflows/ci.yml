@@ -76,10 +76,9 @@ jobs:
         working-directory: ./
         run: pnpm install --frozen-lockfile
 
-      # Cuando agregues tests (Vitest/Jest) en el frontend, descomenta:
+      # Los tests del frontend bloquean el deploy si fallan
       - name: Correr tests del frontend
-        run: pnpm test
-        continue-on-error: true
+        run: pnpm test -- --run
 
   #  JOB 3: Seguridad (solo en PRs)
   #  Verifica que no haya vulnerabilidades conocidas

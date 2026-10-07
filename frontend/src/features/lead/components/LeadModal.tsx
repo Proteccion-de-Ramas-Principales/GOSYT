@@ -103,7 +103,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                 {/* Logo de Gosyt y titulo del modal*/}
                 <div className='flex flex-col justify-center items-center'>
                     <img
-                        src="/gosytLogo.png"
+                        src="/gosyt.png"
                         alt="logo-gosyt"
                         className='w-20 mb-2'
                     />

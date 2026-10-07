@@ -127,6 +127,12 @@ class LeadRepository {
         );
     }
 
+    async deletedLead(id:string){
+        return await LeadModel.deleteOne(
+            {_id: id}
+        );
+    }
+
 };
 
 export default new LeadRepository();

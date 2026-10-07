@@ -1,7 +1,7 @@
 import { Iplan } from "./plan";
 import { Isubscription } from "./subcription";
 
-export type UserRole = "owner" | "jefe" | "tecnico";
+export type UserRole = "owner" | "jefe" | "tecnico" | "superadmin";
 export interface Iuser {
     id: number;
     firstName: string;

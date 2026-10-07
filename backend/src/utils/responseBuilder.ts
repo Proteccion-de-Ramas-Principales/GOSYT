@@ -26,6 +26,7 @@ export interface IMarkedNotificationResponse {
 }
 
 interface IresponseLead {
+    id?: string;
     company?: string ;
     email?: string;
     name?: string;

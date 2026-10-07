@@ -4,6 +4,7 @@ import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import type { WorkOrder } from "../../types/workOrder.types";
 import { showSuccessToast } from "@/services/alert";
 import { useAuth } from "@/contexts/AuthContexts";
+import { workOrdersKeys } from "@/lib/queryKeys";
 
 interface DeletePayload {
     orderId: number;
@@ -14,7 +15,7 @@ export function useDeleteWorkOrdersMutation() {
     const api = useWorkOrdersApi();
     const queryClient = useQueryClient();
 
-    const queryKey = ["work-orders", user?.id, user?.companyId, user?.role];
+    const queryKey = workOrdersKeys.list({ userId: user?.id, companyId: user?.companyId, role: user?.role });
 
     return useMutation({
         mutationFn: ({ orderId }: DeletePayload) => api.deleteOrder(orderId),

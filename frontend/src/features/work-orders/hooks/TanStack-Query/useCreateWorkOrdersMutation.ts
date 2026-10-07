@@ -7,18 +7,18 @@ import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import { CreateWorkOrderPayload, WorkOrder } from "../../types/workOrder.types";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
 import { useAuth } from "@/contexts/AuthContexts";
+import { workOrdersKeys } from "@/lib/queryKeys";
 
 export function useCreateWorkOrderMutation() {
     const { user } = useAuth();
     const api = useWorkOrdersApi();
     const queryClient = useQueryClient();
 
-    const queryKey = [
-        'work-orders',
-        user?.id,
-        user?.companyId,
-        user?.role
-    ]
+    const queryKey = workOrdersKeys.list({
+        userId: user?.id,
+        companyId: user?.companyId,
+        role: user?.role,
+    })
 
     return useMutation({
         mutationFn: (payload: CreateWorkOrderPayload) => api.createOrder(payload),

@@ -36,4 +36,14 @@ routerSuperAdmin.post(
         superAdminController.rejectLead(req, res, next)
 );
 
+//DELETE /gosyt/superadmin/leads/delete/:id
+routerSuperAdmin.delete(
+    "/leads/deleted/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.deletedLead(req, res, next)
+
+)
+
 export default routerSuperAdmin;

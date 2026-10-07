@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import { useAuth } from "@/contexts/AuthContexts";
+import { workOrdersKeys } from "@/lib/queryKeys";
 
 
 
@@ -10,7 +11,7 @@ export function useWorkOrdersQuery() {
     const api = useWorkOrdersApi();
 
     const query = useQuery({
-        queryKey: ['work-orders', user?.id, user?.companyId, user?.role],
+        queryKey: workOrdersKeys.list({ userId: user?.id, companyId: user?.companyId, role: user?.role }),
 
         enabled: !!user?.id &&
             (
