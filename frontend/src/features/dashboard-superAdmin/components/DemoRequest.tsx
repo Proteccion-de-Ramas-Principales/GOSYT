@@ -2,28 +2,16 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, ChevronRight, Inbox, Trash2 } from "lucide-react";
 import Button from "./ButtonStatus";
-
-export interface DemoRequestItem {
-    id?: string | number;
-    _id?: string;
-    name: string;
-    company?: string;
-    email: string;
-    phoneNumber?: string;
-    codeCountry?: string;
-    status: "Pendiente" | "Aprobado" | "Rechazado";
-    isRegistered?: boolean;
-    createdAt?: string;
-}
+import type { LeadItems } from "../types/lead.types";
 
 interface PropsDemoRequest {
-    dataDemo: DemoRequestItem[];
-    onViewDetail: (lead: DemoRequestItem) => void;
-    onDelete: (lead: DemoRequestItem) => void;
-    onApprove: (lead: DemoRequestItem) => void;
+    dataDemo: LeadItems[];
+    onViewDetail: (lead: LeadItems) => void;
+    onDelete: (lead: LeadItems) => void;
+    onApprove: (lead: LeadItems) => void;
 
 }
-type Filter = DemoRequestItem["status"];
+type Filter = LeadItems["status"];
 
 const statusBadgeClass: Record<Filter, string> = {
     Pendiente: "bg-brand-pending text-white",

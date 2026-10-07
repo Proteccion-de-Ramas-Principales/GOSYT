@@ -25,3 +25,4 @@ export const workOrdersKeys = {
     list: (params: WorkOrdersKeyParams) =>
         [...workOrdersKeys.all, params.userId, params.companyId, params.role] as const,
 };
+

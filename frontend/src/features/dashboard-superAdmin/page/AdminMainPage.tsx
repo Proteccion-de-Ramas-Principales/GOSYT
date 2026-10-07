@@ -7,8 +7,8 @@ import { showErrorToast } from "@/services/alert";
 import Swal from "sweetalert2";
 
 import { useGetLeadsQuery } from "../hooks/useGetLeads-Query";
-import { useApproveLeadMutation } from "../hooks/useApproveLeadMutation";
-import { useRejectLeadMutation } from "../hooks/useRejectLeadMutation";
+import { useApproveLeadMutation } from "../hooks/TanStack-Query/useApproveLeadMutation";
+import { useRejectLeadMutation } from "../hooks/TanStack-Query/useRejectLeadMutation";
 import { useDeleteLeadMutation } from "../hooks/useDeleteLeadMutation";
 
 export default function AdminMainPage() {

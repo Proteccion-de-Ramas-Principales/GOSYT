@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import type { DemoRequestItem } from "./DemoRequest";
+import type { LeadItems } from "../types/lead.types"; 
 
-export interface LeadDetail extends DemoRequestItem {
+export interface LeadDetail extends LeadItems {
     createdAt?: string;
     updatedAt?: string;
     verificationCode?: string;
@@ -20,7 +20,7 @@ interface LeadDetailModalProps {
     isLoading?: boolean;
 }
 
-const statusBadgeClass: Record<DemoRequestItem["status"], string> = {
+const statusBadgeClass: Record<LeadItems["status"], string> = {
     Pendiente: "bg-brand-pending text-white",
     Aprobado: "bg-success text-white",
     Rechazado: "bg-brand-error text-white",

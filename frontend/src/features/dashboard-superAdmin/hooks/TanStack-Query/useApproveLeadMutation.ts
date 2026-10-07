@@ -2,7 +2,7 @@
 // Al confirmar, invalida ['leads'] para que la lista se recargue
 // desde el servidor. Nada de refetch() manual desde la página.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { approveLeadApi } from "../api/superAdmin.api";
+import { approveLeadApi } from "../../api/superAdmin.api";
 import { leadsKeys } from "@/lib/queryKeys";
 import { showSuccessToast, showErrorToast } from "@/services/alert";
 

@@ -12,6 +12,7 @@ import { Ilead } from "../../models/mongoDB/lead.model";
 import { responseBuilder } from "../../utils/responseBuilder";
 import { BadRequest } from "../../utils/httpError";
 import { isValidObjectId } from "mongoose";
+import { getIO } from "../../sockets/socketServer";
 
 
 
@@ -164,8 +165,22 @@ class LeadService {
             //Limpiar codigo de verificacion
             await leadRepository.clearVerificationCode(normalizedEmail);
 
+            const leadVeryfied = await leadRepository.findByEmail(normalizedEmail);
+
+            if(!leadVeryfied) throw BadRequest('cliente no encontrado.');
+
             // NOTA: NO generamos ni enviamos el Magic Link aqui.
             // El flujo es: Lead verifica -> queda PENDING -> SuperAdmin aprueba -> Lead recibe Magic Link
+
+            try{
+
+                getIO().to(`company_${1}`).emit(`client-veryfied`, leadVeryfied);
+                console.log("envento enviado: ");
+
+            }catch(error){
+                console.warn('Cliente no encontrado');
+
+            }
 
             //Notificar al Admin GOSYT que hay un lead nuevo verificado pendiente de revision
             await emailService.notifyNewLeadVerified(
