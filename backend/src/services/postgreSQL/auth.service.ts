@@ -134,6 +134,7 @@ class AuthService {
                 },
                 transaction
             );
+
             // 4. Crear suscripcion
             const subscription = await subscriptionRepositoryPg.create(
                 {

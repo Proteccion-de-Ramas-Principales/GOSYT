@@ -8,13 +8,14 @@ class PlanRepositoryPg {
         plan: Partial<PlanPg>, 
         transaction?:Transaction
     ):Promise<[PlanPg, boolean]>{
+        const planName = plan.name || "demo";
         return await PlanPg.findOrCreate(
             {
                 where: {
-                    name: plan.name == "demo"
+                    name: planName
                 },
                 defaults:{
-                    name: "demo",
+                    name: planName,
                     priceMonthly: 0,
                     maxUsers: 8,
                     description: "Plan demo free por 20 dias"
