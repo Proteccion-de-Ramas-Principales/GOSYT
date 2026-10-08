@@ -10,15 +10,14 @@ class SubscriptionRepositoryPg {
         transaction?: Transaction
     ):Promise<SubscriptionPg>{
         return await SubscriptionPg.create(
-            { 
-                subscription
-            }, 
+
+                subscription,
             { 
                 transaction
             }
         );
     }
- 
+
     //Obtener suscripcion por id de empresa
     async getSubscriptionByCompanyId(companyId: number){
         return await SubscriptionPg.findOne({
