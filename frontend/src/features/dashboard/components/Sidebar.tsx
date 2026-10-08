@@ -86,7 +86,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
               </li>
 
               {/** Permisos para Dueño de Empresa registrada */}
-              {user?.role == "owner" ? (
+              {user?.role === "owner" || user?.role === "jefe" ? (
                 <>
                   <li>
                     <Link

@@ -1,23 +1,27 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Eye, EyeOff, KeyRound, Loader2, MailCheck } from "lucide-react";
 import { useLead } from "../hooks/useLead";
-import { showSuccessToast } from "@/services/alert";
+import { useAuthApi } from "@/features/auth/api/useAuthApi";
+import { showErrorAlert, showSuccessToast } from "@/services/alert";
+import { IRegisterPayload } from "@/types/payload";
 
 type TokenStatus = "missing" | "validating" | "invalid" | "valid";
 
-interface PlanDemoForm {
-    companyName: string;
-    email: string;
-    firstName: string;
-    secondName: string;
-    firstLastName: string;
-    secondLastName: string;
-    password: string;
-    confirmPassword: string;
-}
+// interface PlanDemoForm extends IRegisterPayload {
+//     id?: number | undefined;
+//     companyName: string;
+//     email: string;
+//     firstName: string;
+//     secondName: string;
+//     firstLastName: string;
+//     secondLastName: string;
+//     role?: UserRole;
+//     password: string;
+//     confirmPassword: string;
+// }
 
-const EMPTY_FORM: PlanDemoForm = {
+const EMPTY_FORM: IRegisterPayload = {
     companyName: "",
     email: "",
     firstName: "",
@@ -35,16 +39,21 @@ const inputClass =
 // El backend ya validó y pre-registró empresa/email: aquí solo se
 // confirman datos y se crea la contraseña (el POST va en la pieza 3).
 export default function PlanDemoPage() {
+    
+    const { registerOwnerAndCompany } = useAuthApi();
+
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token") ?? "";
     const { handleValidateInvitationToken, loading } = useLead();
 
     const [status, setStatus] = useState<TokenStatus>(token ? "validating" : "missing");
     const [tokenError, setTokenError] = useState<string>("");
-    const [form, setForm] = useState<PlanDemoForm>(EMPTY_FORM);
-    const [formErrors, setFormErrors] = useState<Partial<Record<keyof PlanDemoForm, string>>>({});
+    const [form, setForm] = useState<IRegisterPayload>(EMPTY_FORM);
+    const [formErrors, setFormErrors] = useState<Partial<Record<keyof IRegisterPayload, string>>>({});
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
+
+    const navigateTo = useNavigate();
 
     useEffect(() => {
         if (!token) {
@@ -61,6 +70,7 @@ export default function PlanDemoPage() {
                     ...prev,
                     companyName: lead?.company ?? "",
                     email: lead?.email ?? "",
+                    role: "owner"
                 }));
                 setStatus("valid");
             } catch (error) {
@@ -81,12 +91,12 @@ export default function PlanDemoPage() {
         setForm((prev) => ({ ...prev, [name]: value }));
     };
 
-    const validateForm = (values: PlanDemoForm): Partial<Record<keyof PlanDemoForm, string>> => {
-        const errors: Partial<Record<keyof PlanDemoForm, string>> = {};
-        if (!values.companyName.trim()) errors.companyName = "La empresa es obligatoria";
+    const validateForm = (values: IRegisterPayload): Partial<Record<keyof IRegisterPayload, string>> => {
+        const errors: Partial<Record<keyof IRegisterPayload, string>> = {};
+        if (!values.companyName?.trim()) errors.companyName = "La empresa es obligatoria";
         if (!values.firstName.trim()) errors.firstName = "El nombre es obligatorio";
         if (!values.firstLastName.trim()) errors.firstLastName = "El apellido es obligatorio";
-        if (values.password.length < 6) errors.password = "Mínimo 6 caracteres";
+        if (values.password?.length && values.password.length < 6) errors.password = "Mínimo 6 caracteres";
         if (values.confirmPassword !== values.password) errors.confirmPassword = "No coincide con la contraseña";
         return errors;
     };
@@ -97,7 +107,25 @@ export default function PlanDemoPage() {
         setFormErrors(errors);
         if (Object.keys(errors).length > 0) return;
         // TODO pieza 3: POST auth/register-owner con el token + payload
-        showSuccessToast("Validación OK. El registro se conecta en la pieza 3.");
+        try {
+            const payload = {
+                ...form,
+                token,
+            }
+
+            const response = await registerOwnerAndCompany(payload);
+
+            if(response?.success){
+                showSuccessToast(response?.message || "Registro exitoso");
+                navigateTo('/login', {replace: true});
+            }
+            
+        } catch (error: unknown) {
+            if(error instanceof Error && error?.message){
+                showErrorAlert("Error", error?.message);
+            }
+            
+        }
     };
 
     return (

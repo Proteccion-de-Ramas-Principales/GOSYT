@@ -56,7 +56,7 @@ export default function RegisterPage() {
         });
 
     
-      if (response?.accessToken || response?.message) { 
+      if (response?.success) { 
         clean();
         navigateTo("/login", {replace: true});
       }
