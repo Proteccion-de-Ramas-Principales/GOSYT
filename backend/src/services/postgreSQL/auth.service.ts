@@ -135,7 +135,6 @@ class AuthService {
                 transaction
             );
 
-            console.log("comapanyId para crear suscription: ", company.id)
             // 4. Crear suscripcion
             const subscription = await subscriptionRepositoryPg.create(
                 {
