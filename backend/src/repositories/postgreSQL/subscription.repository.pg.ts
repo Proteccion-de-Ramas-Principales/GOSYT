@@ -6,12 +6,11 @@ import { Transaction } from "sequelize";
 class SubscriptionRepositoryPg {
     //Crear suscripcion
     async create(
-        subscription: Partial<SubscriptionPg>,  
+        subscription: Partial<SubscriptionPg>,
         transaction?: Transaction
-    ):Promise<SubscriptionPg>{
+    ): Promise<SubscriptionPg> {
         return await SubscriptionPg.create(
-
-                subscription,
+            subscription,
             { 
                 transaction
             }
@@ -19,21 +18,20 @@ class SubscriptionRepositoryPg {
     }
 
     //Obtener suscripcion por id de empresa
-    async getSubscriptionByCompanyId(companyId: number){
+    async getSubscriptionByCompanyId(companyId: number) {
         return await SubscriptionPg.findOne({
-            where: {companyId},
-            include:{
+            where: { companyId },
+            include: {
                 model: PlanPg,
-                attributes: ["id", "name", "priceMonthly", "maxUsers", "description"] 
+                attributes: ["id", "name", "priceMonthly", "maxUsers", "description"]
             }
         });
     }
     //Actualizar suscripcion (upsert: actualiza si existe, crea si no existe)
-    async updateSubscription(companyId: number, data: Partial<SubscriptionPg>){
-        return  SubscriptionPg.update(data, {
+    async updateSubscription(companyId: number, data: Partial<SubscriptionPg>) {
+        return SubscriptionPg.update(data, {
             where: { companyId }
         });
     }
 }
 export const subscriptionRepositoryPg = new SubscriptionRepositoryPg();
-
