@@ -19,7 +19,7 @@ COPY backend/package*.json ./backend/
 # Instalar dependencias globales
 RUN npm install -g nodemon ts-node typescript
 # Instalar dependencias del proyecto (si no existen)
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 # Copiamos el código fuente en su respectiva subcarpeta
 COPY backend/ ./backend/
