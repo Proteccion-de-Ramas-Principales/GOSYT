@@ -5,16 +5,16 @@ import { PlanPg } from "../../models/postgreSQL/Plan.pg";
 class PlanRepositoryPg {
     //Crear plan
     async findOrCreatePlan(
-        plan: Partial<PlanPg>, 
-        transaction?:Transaction
-    ):Promise<[PlanPg, boolean]>{
+        plan: Partial<PlanPg>,
+        transaction?: Transaction
+    ): Promise<[PlanPg, boolean]> {
         const planName = plan.name || "demo";
         return await PlanPg.findOrCreate(
             {
                 where: {
                     name: planName
                 },
-                defaults:{
+                defaults: {
                     name: planName,
                     priceMonthly: 0,
                     maxUsers: 8,
@@ -22,7 +22,7 @@ class PlanRepositoryPg {
                 },
                 transaction
             }
-    );
+        );
     }
     // Obtener todos los planes
     async getAllPlans() {
@@ -35,4 +35,3 @@ class PlanRepositoryPg {
     }
 }
 export const planRepositoryPg = new PlanRepositoryPg();
-
