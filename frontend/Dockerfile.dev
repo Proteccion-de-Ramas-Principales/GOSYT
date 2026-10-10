@@ -8,7 +8,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 # Copiamos los archivos del frontend en su subcarpeta
 COPY frontend/package*.json ./frontend/
 
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 #Copiamos el código fuente en su respectiva subcarpeta
 COPY frontend/ ./frontend/

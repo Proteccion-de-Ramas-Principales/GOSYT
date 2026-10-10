@@ -14,7 +14,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY backend/package*.json ./backend/
 
 #Instalar todas dependencias
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 #copiar todo el codigo del monorepo
 COPY . .
@@ -37,7 +37,7 @@ COPY backend/package*.json ./backend/
 
 
 #Inatalar solo dpendencias necesarias para produccion
-RUN pnpm install --prod --frozen-lockfile
+RUN pnpm install --prod --no-frozen-lockfile
 
 # Nos movemos a la subcarpeta para arrancar la app
 WORKDIR /app/backend
