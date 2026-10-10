@@ -11,7 +11,7 @@ class SubscriptionRepositoryPg {
     ): Promise<SubscriptionPg> {
         return await SubscriptionPg.create(
             subscription,
-            { 
+            {
                 transaction
             }
         );
