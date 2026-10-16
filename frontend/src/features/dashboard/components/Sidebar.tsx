@@ -1,31 +1,26 @@
-import { Link } from "react-router-dom";
-// Icons libreria
-import { RiCustomerService2Line, RiLogoutCircleRLine } from "react-icons/ri";
-import { TbHeartRateMonitor } from "react-icons/tb";
+import { Link, useLocation } from "react-router-dom";
 import {
-  AiOutlineTool,
-  AiOutlineUsergroupAdd,
-  AiOutlineCreditCard,
-  AiOutlineThunderbolt,
-} from "react-icons/ai";
-//context
+  LayoutDashboard,
+  ClipboardList,
+  UserPlus,
+  Users,
+  CreditCard,
+  Zap,
+  Headphones,
+  X,
+} from "lucide-react";
+import { RiLogoutCircleRLine, RiArrowDownSLine } from "react-icons/ri";
 import { useAuth } from "@/contexts/AuthContexts";
-//hook capitalizing
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
 
-  const className = {
-    subtitle:
-      "text-brand-card flex items-center text-[14px] gap-4 py-2 px-4 rounded-lg hover:bg-white/10 transition-colors",
-    icon: "text-brand-card w-5 h-5",
-  };
-  
-  interface SidebarProps {
+interface SidebarProps {
   onNavigate?: () => void;
 }
 
 const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   const { user, company, subscription, logout } = useAuth();
+  const location = useLocation();
 
   const getPlanName = (planId: number | any) => {
     if (planId === 1) return "Demo";
@@ -55,138 +50,164 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
     logout();
   };
 
+  const dashboardPath = routerDashboard(user?.role || "");
+
+  const isActive = (path: string) => {
+    if (path === dashboardPath || path === "/dashboard") {
+      return location.pathname === path;
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  const getLinkClass = (path: string) => {
+    const active = isActive(path);
+    return `flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
+      active
+        ? "bg-brand-accent/20 border border-brand-accent/60 text-white font-semibold shadow-xs"
+        : "text-slate-300 hover:text-white hover:bg-white/10 border border-transparent"
+    }`;
+  };
+
+  const getIconClass = (path: string) => {
+    const active = isActive(path);
+    return `w-5 h-5 shrink-0 ${active ? "text-brand-accent" : "text-slate-400 group-hover:text-white"}`;
+  };
+
+  const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
+
   return (
-    <>
-      <div
-        className="bg-brand-dark w-full h-full p-4 flex flex-col justify-between overflow-y-auto select-none"
-      >
-        <div className="flex justify-center items-center">
-          <div className="bg-white w-auto rounded-full mr-2">
-            <img 
-              src="/gosyt.png"
-              alt="logo de Gosyt" 
-              className="w-15" 
-            />
-          </div>
-          <h1 className="text-center text-2xl text-white mt-2">GOSYT</h1>
-        </div>
-        <hr className="my-2 border-brand-accent" />
-
-        <div className="flex justify-center items-center">
-          <h2 className="text-center text-1xl font-extrabold text-white">
-            {capFirst(company?.companyName || undefined)}
-          </h2>
-        </div>
-
-        <hr className="my-1 border-brand-accent" />
-
-        <div className="flex flex-col items-center mb-0.5">
-          <div>
-            <ul>
-              <li>
-                <Link to={routerDashboard(user?.role || "")} onClick={onNavigate} className={className.subtitle}>
-                  <TbHeartRateMonitor className={className.icon} /> Dashboard
-                </Link>
-              </li>
-
-              {/** Permisos para Dueño de Empresa registrada */}
-              {user?.role === "owner" || user?.role === "jefe" ? (
-                <>
-                  <li>
-                    <Link
-                      to="/dashboard/work-orders"
-                      onClick={onNavigate}
-                      className={className.subtitle}
-                    >
-                      <AiOutlineTool className={className.icon} /> Ordenes
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/dashboard/created-empleado"
-                      onClick={onNavigate}
-                      className={className.subtitle}
-                    >
-                      <AiOutlineUsergroupAdd className={className.icon} />{" "}
-                      Cargar personal
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/dashboard/view-employees"
-                      onClick={onNavigate}
-                      className={className.subtitle}
-                    >
-                      <AiOutlineUsergroupAdd className={className.icon} />
-                      Ver personal
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/dashboard/billing"
-                      onClick={onNavigate}
-                      className={className.subtitle}
-                    >
-                      <AiOutlineCreditCard className={className.icon} />
-                      Facturación
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/dashboard/upgrade"
-                      onClick={onNavigate}
-                      className={className.subtitle}
-                    >
-                      <AiOutlineThunderbolt className={className.icon} />
-                      Mejorar Plan
-                    </Link>
-                  </li>
-                </>
-              ) : (
-                ""
-              )}
-              <li>
-                <Link to="/tickets" onClick={onNavigate} className={className.subtitle}>
-                  <RiCustomerService2Line className={className.icon} /> Soporte
-                  técnico
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mb-0.5">
-          {subscription ? (
-            <div className="mt-auto mb-4">
-              <SubscriptionStatus
-                status={subscription.status || "expired"}
-                expiresAt={subscription.expiresAt || ""}
-                planName={getPlanName(subscription.planId || 0)} // Simplificado para este MVP
-              />
+    <div className="bg-brand-dark w-full h-full p-4 flex flex-col justify-between overflow-y-auto select-none">
+      {/* Parte superior: Logo, Selector de Empresa y Menú */}
+      <div className="flex flex-col">
+        {/* Logo y Botón de cierre móvil */}
+        <div className="flex items-center justify-between pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="bg-white p-1 rounded-full shadow-xs">
+              <img src="/gosyt.png" alt="Logo de GOSYT" className="w-8 h-8 object-contain" />
             </div>
-          ) : (
-            <div className="mt-auto mb-4">
-              <SubscriptionStatus
-                status={"expired"}
-                expiresAt={""}
-                planName={getPlanName(0)} // Simplificado para este MVP
-              />
-            </div>
+            <span className="text-xl font-bold tracking-tight text-white">GOSYT</span>
+          </div>
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={onNavigate}
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Cerrar menú lateral"
+            >
+              <X className="w-5 h-5" />
+            </button>
           )}
         </div>
 
-        <div>
-          <nav>
-            <button
-              onClick={handleLogout}
-              className="text-brand-dark font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors bg-brand-accent cursor-pointer hover:bg-brand-accent/80"
-            >
-              <RiLogoutCircleRLine className="text-brand-dark" /> Cerrar sesión
-            </button>
-          </nav>
+        {/* Selector / Card de Empresa */}
+        <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer transition-colors mb-4">
+          <span className="text-xs font-semibold text-white truncate max-w-42.5">
+            {capFirst(company?.companyName || "Empresa GOSYT Demo")}
+          </span>
+          <RiArrowDownSLine className="text-white/60 text-lg shrink-0" />
         </div>
+
+        {/* Lista de navegación */}
+        <nav aria-label="Navegación principal">
+          <ul className="flex flex-col gap-1">
+            <li>
+              <Link
+                to={dashboardPath}
+                onClick={onNavigate}
+                className={getLinkClass(dashboardPath)}
+              >
+                <LayoutDashboard className={getIconClass(dashboardPath)} />
+                <span>Dashboard</span>
+              </Link>
+            </li>
+
+            {isOwnerOrJefe && (
+              <>
+                <li>
+                  <Link
+                    to="/dashboard/work-orders"
+                    onClick={onNavigate}
+                    className={getLinkClass("/dashboard/work-orders")}
+                  >
+                    <ClipboardList className={getIconClass("/dashboard/work-orders")} />
+                    <span>Órdenes</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/dashboard/created-empleado"
+                    onClick={onNavigate}
+                    className={getLinkClass("/dashboard/created-empleado")}
+                  >
+                    <UserPlus className={getIconClass("/dashboard/created-empleado")} />
+                    <span>Cargar personal</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/dashboard/view-employees"
+                    onClick={onNavigate}
+                    className={getLinkClass("/dashboard/view-employees")}
+                  >
+                    <Users className={getIconClass("/dashboard/view-employees")} />
+                    <span>Ver personal</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/dashboard/billing"
+                    onClick={onNavigate}
+                    className={getLinkClass("/dashboard/billing")}
+                  >
+                    <CreditCard className={getIconClass("/dashboard/billing")} />
+                    <span>Facturación</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/dashboard/upgrade"
+                    onClick={onNavigate}
+                    className={getLinkClass("/dashboard/upgrade")}
+                  >
+                    <Zap className={getIconClass("/dashboard/upgrade")} />
+                    <span>Mejorar Plan</span>
+                  </Link>
+                </li>
+              </>
+            )}
+
+            <li>
+              <Link
+                to="/tickets"
+                onClick={onNavigate}
+                className={getLinkClass("/tickets")}
+              >
+                <Headphones className={getIconClass("/tickets")} />
+                <span>Soporte técnico</span>
+              </Link>
+            </li>
+          </ul>
+        </nav>
       </div>
-    </>
+
+      {/* Parte inferior: Suscripción y Cerrar sesión */}
+      <div className="flex flex-col gap-3 pt-4 border-t border-white/10 mt-4">
+        <SubscriptionStatus
+          status={subscription?.status || "expired"}
+          expiresAt={subscription?.expiresAt || ""}
+          planName={getPlanName(subscription?.planId || 0)}
+        />
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full bg-brand-accent text-brand-dark font-bold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2.5 hover:bg-brand-accent/90 transition-all duration-150 shadow-sm cursor-pointer"
+        >
+          <RiLogoutCircleRLine className="w-5 h-5 text-brand-dark shrink-0" />
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </div>
   );
 };
 
