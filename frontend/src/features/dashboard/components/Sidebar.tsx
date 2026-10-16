@@ -20,41 +20,45 @@ import SubscriptionStatus from "./SubscriptionStatus";
     icon: "text-brand-card w-5 h-5",
   };
   
-  const SidebarDashboard = () => {
-    const { user, company, subscription, logout } = useAuth();
-  
-    const getPlanName = (planId: number | any) => {
-      if (planId === 1) return "Demo";
-      if (planId === 2) return "Basic";
-      if (planId === 3) return "Pro";
-      if (planId === 4) return "Enterprise";
-      return "Sin plan";
-    };
+  interface SidebarProps {
+  onNavigate?: () => void;
+}
+
+const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
+  const { user, company, subscription, logout } = useAuth();
+
+  const getPlanName = (planId: number | any) => {
+    if (planId === 1) return "Demo";
+    if (planId === 2) return "Basic";
+    if (planId === 3) return "Pro";
+    if (planId === 4) return "Enterprise";
+    return "Sin plan";
+  };
 
   const routerDashboard = (role: string) => {
     switch (role) {
       case "owner":
-        return "/dashboard-owner"
+        return "/dashboard-owner";
       case "jefe":
-        return "/dashboard-jefe"
+        return "/dashboard-jefe";
       case "tecnico":
-        return "/dashboard-tecnico"
+        return "/dashboard-tecnico";
       case "superadmin":
-        return "/dashboard/superadmin"
+        return "/dashboard/superadmin";
       default:
-        return "/dashboard"
+        return "/dashboard";
     }
+  };
 
-  }
-
-
-
-  const handleSubmit = logout;
+  const handleLogout = () => {
+    onNavigate?.();
+    logout();
+  };
 
   return (
     <>
       <div
-        className={` bg-brand-dark xl:h-screen overflow-y-scroll fixed  w-56.25 h-full top-0 p-4 flex flex-col justify-between z-50 `}
+        className="bg-brand-dark w-full h-full p-4 flex flex-col justify-between overflow-y-auto select-none"
       >
         <div className="flex justify-center items-center">
           <div className="bg-white w-auto rounded-full mr-2">
@@ -80,7 +84,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
           <div>
             <ul>
               <li>
-                <Link to={routerDashboard(user?.role || "")} className={className.subtitle}>
+                <Link to={routerDashboard(user?.role || "")} onClick={onNavigate} className={className.subtitle}>
                   <TbHeartRateMonitor className={className.icon} /> Dashboard
                 </Link>
               </li>
@@ -91,6 +95,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
                   <li>
                     <Link
                       to="/dashboard/work-orders"
+                      onClick={onNavigate}
                       className={className.subtitle}
                     >
                       <AiOutlineTool className={className.icon} /> Ordenes
@@ -99,6 +104,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
                   <li>
                     <Link
                       to="/dashboard/created-empleado"
+                      onClick={onNavigate}
                       className={className.subtitle}
                     >
                       <AiOutlineUsergroupAdd className={className.icon} />{" "}
@@ -108,6 +114,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
                   <li>
                     <Link
                       to="/dashboard/view-employees"
+                      onClick={onNavigate}
                       className={className.subtitle}
                     >
                       <AiOutlineUsergroupAdd className={className.icon} />
@@ -117,6 +124,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
                   <li>
                     <Link
                       to="/dashboard/billing"
+                      onClick={onNavigate}
                       className={className.subtitle}
                     >
                       <AiOutlineCreditCard className={className.icon} />
@@ -126,6 +134,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
                   <li>
                     <Link
                       to="/dashboard/upgrade"
+                      onClick={onNavigate}
                       className={className.subtitle}
                     >
                       <AiOutlineThunderbolt className={className.icon} />
@@ -137,7 +146,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
                 ""
               )}
               <li>
-                <Link to="/tickets" className={className.subtitle}>
+                <Link to="/tickets" onClick={onNavigate} className={className.subtitle}>
                   <RiCustomerService2Line className={className.icon} /> Soporte
                   técnico
                 </Link>
@@ -169,7 +178,7 @@ import SubscriptionStatus from "./SubscriptionStatus";
         <div>
           <nav>
             <button
-              onClick={handleSubmit}
+              onClick={handleLogout}
               className="text-brand-dark font-bold flex items-center gap-4 py-2 px-4 rounded-lg transition-colors bg-brand-accent cursor-pointer hover:bg-brand-accent/80"
             >
               <RiLogoutCircleRLine className="text-brand-dark" /> Cerrar sesión

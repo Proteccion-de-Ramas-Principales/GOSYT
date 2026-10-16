@@ -1,82 +1,92 @@
-import { useState } from "react";
-import { BsChevronDoubleRight, BsChevronDoubleLeft } from "react-icons/bs";
+import { useState, useEffect } from "react";
+import { useLocation, Outlet } from "react-router-dom";
 import Sidebar from "@/features/dashboard/components/Sidebar";
 import HeaderDashboard from "@/features/dashboard/components/HeaderDashboard";
-import { Outlet } from "react-router-dom";
 import { useGlobalSocketListeners } from "@/hooks/useGlobalSocketListeners";
-
 
 export default function DashboardLayout() {
   // Activar los listeners globales de WebSocket para notificaciones
   useGlobalSocketListeners();
 
-  // estado para abrir/cerrar el sidebar en móviles
+  // Estado para abrir/cerrar el sidebar en móviles
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
 
-  // helpers para abrir/cerrar
-  const openSidebar = () => setSidebarOpen(!isSidebarOpen);
   const closeSidebar = () => setSidebarOpen(false);
+  const toggleSidebar = () => setSidebarOpen((prev) => !prev);
+
+  // Cerrar el drawer en móvil cuando cambie la ruta
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  // Cerrar el drawer con la tecla Escape
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isSidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSidebarOpen]);
+
+  // Bloquear scroll de fondo cuando el drawer móvil está abierto
+  useEffect(() => {
+    if (isSidebarOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isSidebarOpen]);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Sidebar: visible en pantallas grandes, en móviles con botón para abrir */}
-      <aside
-        className={` shadow-md
-                      min-w h-full hidden lg:block
-                    ${isSidebarOpen ? "block" : "hidden"}`
-        }
-      >
+    <div className="min-h-screen flex bg-brand-bg text-brand-text antialiased">
+      {/* Sidebar de escritorio: sticky a la izquierda (lg+) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:h-screen lg:sticky lg:top-0 lg:z-30 shrink-0 shadow-md">
         <Sidebar />
       </aside>
 
-      {/* Drawer móvil: panel sidebar que aparecera desde la izquierda en móviles */}
+      {/* Drawer móvil accesible (< lg) */}
       <div
-        className={`fixed inset-y-0  z-50 w-55 max-w-full transform ${isSidebarOpen ? "translate-x-1 " : "-translate-x-full"
-          } transition-transform duration-500 ease-in-out  lg:hidden`}
+        className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ${
+          isSidebarOpen ? "visible opacity-100" : "invisible opacity-0 pointer-events-none"
+        }`}
+        aria-hidden={!isSidebarOpen}
       >
-        <Sidebar />
-      </div>
-
-      {/* Overlay cuando está abierto en móvil */}
-      {isSidebarOpen && (
-        <button
-          className="fixed inset-0 bg-black opacity-50 z-5 lg:hidden"
+        {/* Backdrop oscuro con blur suave */}
+        <div
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300"
           onClick={closeSidebar}
           aria-label="Cerrar menú de navegación"
-          title="Cerrar menú"
         />
-      )}
 
-      {/* Botón flotante para abrir el Sidebar en móvil */}
-      {/* Botón flotante manejo de cambio del boton */}
-      {
-        isSidebarOpen ? 
-        <button
-          className="fixed z-50 w-7.5 font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
-          onClick={openSidebar}
-          aria-label="Abrir menú de navegación"
-          title="Abrir menú"
+        {/* Panel lateral deslizante */}
+        <div
+          className={`fixed inset-y-0 left-0 w-64 max-w-[85vw] h-full shadow-2xl transform transition-transform duration-300 ease-in-out ${
+            isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú principal de navegación"
         >
-          <BsChevronDoubleLeft className="text-1xl font-extrabold " />
-        </button>
-          : <button
-            className="fixed z-50 w-7.5 font-extrabold top-1 left-2 lg:hidden p-2 rounded-full bg-brand-dark text-white shadow-lg cursor-pointer"
-            onClick={openSidebar}
-            aria-label="Abrir menú de navegación"
-            title="Abrir menú"
-          >
-            <BsChevronDoubleRight className="text-1xl " />
-          </button>
-      }
+          <Sidebar onNavigate={closeSidebar} />
+        </div>
+      </div>
 
-
-      {/* Área principal: header + contenido outlet */}
-      <main className="flex-1">
-        <HeaderDashboard />
-        <section className="bg-brand-bg h-[90vh] overflow-y-scroll">
+      {/* Área principal: header superior + contenido fluido (sin scroll interno rígido) */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        <HeaderDashboard
+          onToggleSidebar={toggleSidebar}
+          isSidebarOpen={isSidebarOpen}
+        />
+        <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
           <Outlet />
-        </section>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
