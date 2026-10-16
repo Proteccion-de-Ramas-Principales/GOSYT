@@ -41,13 +41,9 @@ export function Navbar() {
         <div className="glass flex items-center justify-between rounded-2xl px-5 py-3">
 
           <a href="/" className="flex items-center gap-2">
-<<<<<<< HEAD
-            <img src="/gosytLogo.png" alt="GOSYT" className="w-20" />
-=======
             <img src="/gosyt.png" alt="GOSYT" className="w-20" />
->>>>>>> 459654aa99b4bce5a638f119c8b7ed8ce649f3f9
             <span className="font-display text-lg font-semibold tracking-tight">
-              GOSYT
+              GOSYT   
             </span>
           </a>
           <nav className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
