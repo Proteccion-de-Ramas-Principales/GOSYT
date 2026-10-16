@@ -117,6 +117,7 @@ export default function PlanDemoPage() {
             console.log("response de login:", response);
 
             if(response?.success){
+                console.log("inicio exitoso")
                 showSuccessToast(response?.message || "Registro exitoso");
                 setTimeout(() => {
                         navigateTo('/login', {replace: true});

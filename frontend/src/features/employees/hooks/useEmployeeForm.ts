@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useEmployees } from "@/hooks/useEmployees";
-import { showConfirmDialog } from "@/services/swal";
+import { showConfirmDialog, showErrorDialog } from "@/services/swal";
 import { getAuthData, saveAuthData } from "@/utils/auth-storage";
 
 // interface para el formulario
@@ -31,6 +31,18 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
     // Onchange para files
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        // Validar tamaño del archivo antes de seleccionar (máx 5MB)
+        const maxSize = 5 * 1024 * 1024; // 5MB en bytes
+
+        if (file && file.size > maxSize) {
+            showErrorDialog(
+                "Archivo demasiado grande",
+                "El archivo excede el tamaño máximo permitido (5MB)."
+            );
+            e.target.value = ""; // Limpiar el input
+            return;
+        }
+
         if (file) {
             setAvatarFile(file);
             setForm((prev) => ({ ...prev, avatar: file }));
@@ -89,8 +101,8 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
     };
 
     // Funcion para manejar el envio del formulario
-    const handleFormSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-
+    const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+ 
         e.preventDefault();
 
         // Mensaje para confirmar la accion
