@@ -114,10 +114,14 @@ export default function PlanDemoPage() {
             }
 
             const response = await registerOwnerAndCompany(payload);
+            console.log("response de login:", response);
 
             if(response?.success){
+                console.log("inicio exitoso")
                 showSuccessToast(response?.message || "Registro exitoso");
-                navigateTo('/login', {replace: true});
+                setTimeout(() => {
+                        navigateTo('/login', {replace: true});
+                }, 3000)
             }
             
         } catch (error: unknown) {
