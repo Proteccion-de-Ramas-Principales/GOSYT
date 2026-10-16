@@ -16,8 +16,9 @@ class AuthController {
     async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
 
-            const { token } = req.body;
-            const result = await authServices.registerOwnerAndCompany(req.body, token);
+        
+            console.log("Datos recibidos:", req.body);
+            const result = await authServices.registerOwnerAndCompany(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(201).json(result);

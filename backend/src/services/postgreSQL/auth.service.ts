@@ -36,6 +36,7 @@ interface IRegisterOwnerAndCompany extends UserPg {
     secondLastName?: string;
     email: string;
     password: string;
+    token?: string;
 }
 
 // Interfaz para el login de usuarios
@@ -46,7 +47,7 @@ interface ILogin {
 // AuthService registro de administrador, login de usuarios
 class AuthService {
     //Registro de administrador
-    async registerOwnerAndCompany(payload: IRegisterOwnerAndCompany, token?: string) {
+    async registerOwnerAndCompany(payload: IRegisterOwnerAndCompany) {
         // Desestructuracion de datos
         const {
             companyName,
@@ -56,6 +57,7 @@ class AuthService {
             secondLastName,
             email,
             password,
+            token,
         } = payload;
 
         //validacion de campos
