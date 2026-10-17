@@ -4,49 +4,138 @@ import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';
 import { RiArrowDownSLine, RiLogoutCircleRLine, RiNotification3Line, RiSettings3Line } from 'react-icons/ri';
+import { Home, ChevronRight, Menu as MenuIcon } from 'lucide-react';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
+interface HeaderDashboardProps {
+  onToggleSidebar?: () => void;
+  isSidebarOpen?: boolean;
+}
 
-
-
-export default function HeaderDashboard() {
+export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: HeaderDashboardProps) {
   const { user, logout, notificationCount, notifications, clearNotifications } = useAuth();
+  const location = useLocation();
 
-  const handleSubmit = logout;
+  const getRouteMeta = (pathname: string) => {
+    if (pathname.includes('/work-orders')) {
+      return {
+        title: 'Órdenes de trabajo',
+        subtitle: 'Gestiona, asigna y supervisa el trabajo de tu equipo',
+      };
+    }
+    if (pathname.includes('/perfil')) {
+      return {
+        title: 'Mi Perfil',
+        subtitle: 'Administra tu información personal y preferencias',
+      };
+    }
+    if (pathname.includes('/created-empleado')) {
+      return {
+        title: 'Cargar Personal',
+        subtitle: 'Registra nuevos empleados en la plataforma',
+      };
+    }
+    if (pathname.includes('/view-employees')) {
+      return {
+        title: 'Personal',
+        subtitle: 'Visualiza y administra el equipo de trabajo',
+      };
+    }
+    if (pathname.includes('/billing')) {
+      return {
+        title: 'Facturación',
+        subtitle: 'Historial de pagos y estado de suscripción',
+      };
+    }
+    if (pathname.includes('/upgrade')) {
+      return {
+        title: 'Mejorar Plan',
+        subtitle: 'Elige el plan ideal para tu empresa',
+      };
+    }
+    if (pathname.includes('/superadmin')) {
+      return {
+        title: 'SuperAdmin',
+        subtitle: 'Panel general de administración',
+      };
+    }
+    return {
+      title: 'Dashboard',
+      subtitle: 'Resumen general de operaciones',
+    };
+  };
+
+  const meta = getRouteMeta(location.pathname);
 
   return (
-    <header className='bg-brand-card h-[10vh] md:h-[10vh] border-b border-brand-border p-4 flex items-center justify-end shadow-sm'>
-      <nav className=' flex items-center gap-2'>
-        {/*Navegacion Notificaciones */}
-        <Menu menuButton={
-          <MenuButton className="relative cursor-pointer p-2 rounded-lg hover:bg-brand-bg transition-colors text-brand-text font-extrabold">
-            <RiNotification3Line />
-            {notificationCount > 0 && (
-              <span className='absolute -top-0.5 right-0 bg-brand-error text-white py-0.5 px-[5px] box-content rounded-full text-[10px] font-bold animate-pulse'>
-                {notificationCount}
-              </span>
-            )}
-          </MenuButton>
-        } transition
+    <header className="bg-brand-card h-16 border-b border-brand-border px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+      {/* Móvil: Botón Hamburguesa + Logo GOSYT */}
+      <div className="flex items-center gap-3 lg:hidden">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          className="p-2 rounded-xl text-brand-text hover:bg-brand-bg transition-colors cursor-pointer border border-brand-border/80 focus:outline-hidden focus:ring-2 focus:ring-brand-accent/50"
+          aria-label={isSidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
+        >
+          <MenuIcon className="w-5 h-5 text-brand-text" />
+        </button>
+        <div className="flex items-center gap-2">
+          <div className="bg-brand-dark p-1 rounded-lg">
+            <img src="/gosyt.png" alt="GOSYT logo" className="w-6 h-6 object-contain" />
+          </div>
+          <span className="font-bold text-base tracking-tight text-brand-text">GOSYT</span>
+        </div>
+      </div>
+
+      {/* Escritorio: Breadcrumb y subtítulo */}
+      <div className="hidden lg:flex flex-col justify-center">
+        <div className="flex items-center gap-1.5 text-xs text-brand-text-muted mb-0.5">
+          <Home className="w-4 h-4 text-brand-accent shrink-0" />
+          <ChevronRight className="w-3.5 h-3.5 text-brand-text-muted/60 shrink-0" />
+          <span className="font-semibold text-brand-text">{meta.title}</span>
+        </div>
+        <p className="text-xs text-brand-text-muted leading-tight">
+          {meta.subtitle}
+        </p>
+      </div>
+
+      {/* Navegación Derecha: Notificaciones + Perfil */}
+      <nav className="flex items-center gap-2 sm:gap-3">
+        {/* Navegacion Notificaciones */}
+        <Menu
+          menuButton={
+            <MenuButton
+              className="relative cursor-pointer p-2 rounded-xl hover:bg-brand-bg transition-colors text-brand-text border border-transparent hover:border-brand-border"
+              aria-label="Ver notificaciones"
+            >
+              <RiNotification3Line className="w-5 h-5" />
+              {notificationCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-brand-error text-white py-0.5 px-1.5 box-content rounded-full text-[10px] font-bold animate-pulse shadow-xs">
+                  {notificationCount}
+                </span>
+              )}
+            </MenuButton>
+          }
+          transition
           arrow
-          align='end'
+          align="end"
         >
           <div className="flex items-center justify-between px-4 py-2">
             <h1 className="text-brand-text-muted font-bold text-sm">
               Notificaciones ({notifications.length})
             </h1>
             {notifications.length > 0 && (
-              <button 
+              <button
                 onClick={clearNotifications}
-                className="text-[10px] text-brand-text-muted hover:underline"
+                className="text-[10px] text-brand-text-muted hover:underline cursor-pointer"
               >
                 Limpiar todo
               </button>
             )}
           </div>
           <hr className="mb-2 border-gray-500 opacity-20" />
-          
+
           {notifications.length === 0 ? (
             <div className="p-4 text-center text-xs text-brand-text-muted italic">
               Sin notificaciones nuevas
@@ -55,17 +144,17 @@ export default function HeaderDashboard() {
             notifications.map((n) => (
               <MenuItem key={n.id} className="p-0 hover:bg-transparent">
                 <Link
-                  to={n.link || "/dashboard/orders"}
-                  className="text-brand-text-muted flex flex-1 items-center gap-4 py-3 px-4 hover:bg-secondary-900 transition-colors border-b border-gray-500/10"
+                  to={n.link || '/dashboard/work-orders'}
+                  className="text-brand-text-muted flex flex-1 items-center gap-4 py-3 px-4 hover:bg-brand-bg transition-colors border-b border-gray-500/10"
                 >
                   <img
-                    src={n.fromAvatar || "/avatarsinperfil.jpg"}
-                    alt={n.title || ""}
+                    src={n.fromAvatar || '/avatarsinperfil.jpg'}
+                    alt={n.title || ''}
                     className="w-10 h-10 object-cover rounded-full border border-brand-secondary/30"
                   />
                   <div className="text-xs flex flex-col flex-1">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className='font-bold text-brand-text'>{n.title}</span>{" "}
+                      <span className="font-bold text-brand-text">{n.title}</span>{' '}
                       <span className="text-[9px] opacity-60">
                         {new Date(n.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
@@ -80,60 +169,69 @@ export default function HeaderDashboard() {
           )}
         </Menu>
 
-        {/*Navegacion Perfil */}
-        <Menu menuButton={
-          <MenuButton className="text-brand-text font-bold flex items-center gap-x-3 cursor-pointer hover:bg-brand-bg p-2 rounded-lg transition-colors">
-            <ImageWithFallback
-              src={user?.avatar}
-              alt={user?.firstName}
-              fallbackSrc={'/avatarsinperfil.jpg'}
-              className='w-8 h6 object-cover rounded-full'
-               />
-            <span>{fullName(user?.firstName, user?.firstLastName)}</span>
-            <RiArrowDownSLine />
-          </MenuButton>
-        } transition
-          arrow
-          gap={5}
-          align='end'
-
-        >
-          <MenuItem>
-            <Link to="/dashboard/perfil" className=' rounded-lg transition-colors text-brand-text-muted  flex items-center gap-x-4 py-2 px-6 flex-1'>
+        {/* Navegacion Perfil */}
+        <Menu
+          menuButton={
+            <MenuButton className="text-brand-text font-bold flex items-center gap-x-2.5 cursor-pointer hover:bg-brand-bg p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl transition-colors border border-transparent hover:border-brand-border">
               <ImageWithFallback
                 src={user?.avatar}
                 alt={user?.firstName}
                 fallbackSrc={'/avatarsinperfil.jpg'}
-                className='w-8 h6 object-cover rounded-full'
+                className="w-8 h-8 object-cover rounded-full border border-brand-border"
               />
-              <div className=' flex flex-col text-sm '>
-                <span className='text-brand-text-muted text-sm font-bold'>
+              <span className="hidden sm:inline text-sm font-semibold text-brand-text">
+                {fullName(user?.firstName, user?.firstLastName) || 'Usuario'}
+              </span>
+              <RiArrowDownSLine className="hidden sm:inline text-brand-text-muted text-base" />
+            </MenuButton>
+          }
+          transition
+          arrow
+          gap={5}
+          align="end"
+        >
+          <MenuItem>
+            <Link
+              to="/dashboard/perfil"
+              className="rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1"
+            >
+              <ImageWithFallback
+                src={user?.avatar}
+                alt={user?.firstName}
+                fallbackSrc={'/avatarsinperfil.jpg'}
+                className="w-8 h-8 object-cover rounded-full"
+              />
+              <div className="flex flex-col text-sm">
+                <span className="text-brand-text-muted text-sm font-bold">
                   {capFirst(user?.role)}
                 </span>
-                <span className='text-brand-text-muted text-xs'>
+                <span className="text-brand-text-muted text-xs">
                   {user?.email}
                 </span>
               </div>
             </Link>
           </MenuItem>
-          <hr className='border-[#6495ED] my-2 mx-2 ' />
+          <hr className="border-[#6495ED] my-2 mx-2 opacity-30" />
           <MenuItem>
-            <Link to="/configuracion" className=' rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1'>
-              <RiSettings3Line />
-              <span>Configuracion</span>
+            <Link
+              to="/configuracion"
+              className="rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1"
+            >
+              <RiSettings3Line className="w-4 h-4" />
+              <span>Configuración</span>
             </Link>
           </MenuItem>
           <MenuItem>
             <button
-              className='  rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1 cursor-pointer'
-              onClick={handleSubmit}
+              className="rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1 cursor-pointer hover:text-brand-error"
+              onClick={logout}
             >
-              <RiLogoutCircleRLine />
-              <span>Cerrar sesion</span>
+              <RiLogoutCircleRLine className="w-4 h-4" />
+              <span>Cerrar sesión</span>
             </button>
           </MenuItem>
         </Menu>
       </nav>
     </header>
-  )
+  );
 }
