@@ -51,6 +51,7 @@ export default function WorkOrdersPage() {
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
+  const [searchQuery, setSearchQuery] = useState("");
   //Filtros activos (null = sin filtro)
   const [filterStatus, setFilterStatus] = useState<WorkOrderStatus | null>(
     null,
@@ -82,13 +83,29 @@ export default function WorkOrdersPage() {
     (o: WorkOrder) => o.estado === "completada"
   ).length;
 
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setFilterStatus(null);
+    setFilterPriority(null);
+  };
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || filterStatus !== null || filterPriority !== null
+  );
+
   //ÓRDENES FILTRADAS — calculadas al momento de leer
   const ordersFiltered: WorkOrder[] = orders.filter((order: WorkOrder) => {
     const matchStatus = filterStatus ? order.estado === filterStatus : true;
     const matchPriority = filterPriority
       ? order.prioridad === filterPriority
       : true;
-    return matchStatus && matchPriority;
+    const q = searchQuery.toLowerCase().trim();
+    const matchSearch = q
+      ? (order.numeroOrden && order.numeroOrden.toLowerCase().includes(q)) ||
+        (order.titulo && order.titulo.toLowerCase().includes(q)) ||
+        (order.descripcion && order.descripcion.toLowerCase().includes(q))
+      : true;
+    return matchStatus && matchPriority && matchSearch;
   });
 
   return (
@@ -109,24 +126,24 @@ export default function WorkOrdersPage() {
           />
         </header>
 
-        {/*LAYOUT: sidebar de filtros + grid de tarjetas*/}
-        <div className="flex flex-col lg:flex-row gap-5">
-          {/* Sidebar de filtros — columna en lg+, arriba en móvil */}
-          <aside className="lg:w-56 xl:w-64 shrink-0 relative z-10">
-            <div className="glass border border-white/50 rounded-2xl p-4 shadow-sm">
-              <WorkOrderFilters
-                filterStatus={filterStatus}
-                filterPriority={filterPriority}
-                onStatusChange={setFilterStatus}
-                onPriorityChange={setFilterPriority}
-                total={totalOrders}
-                showing={ordersFiltered.length}
-              />
-            </div>
-          </aside>
+        {/* FILTROS Y BUSCADOR HORIZONTAL */}
+        <section aria-label="Buscador y filtros">
+          <WorkOrderFilters
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            filterStatus={filterStatus}
+            filterPriority={filterPriority}
+            onStatusChange={setFilterStatus}
+            onPriorityChange={setFilterPriority}
+            onResetFilters={handleResetFilters}
+            hasActiveFilters={hasActiveFilters}
+            total={totalOrders}
+            showing={ordersFiltered.length}
+          />
+        </section>
 
-          {/* Grid de tarjetas de órdenes */}
-          <main className="flex-1 min-w-0">
+        {/* CONTENEDOR PRINCIPAL DE ÓRDENES */}
+        <main className="w-full">
             {/* Estado de carga */}
             {isLoading && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -182,7 +199,6 @@ export default function WorkOrdersPage() {
               </div>
             )}
           </main>
-        </div>
       </div>
 
       {/*MODAL: Crear nueva orden*/}
