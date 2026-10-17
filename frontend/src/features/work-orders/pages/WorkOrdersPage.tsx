@@ -72,6 +72,15 @@ export default function WorkOrdersPage() {
     pendingDeleteOrderId === orderId;
 
   const totalOrders = orders.length;
+  const pendingCount = orders.filter(
+    (o: WorkOrder) => o.estado === "pendiente" || o.estado === "reabierta"
+  ).length;
+  const inProgressCount = orders.filter(
+    (o: WorkOrder) => o.estado === "en_progreso" || o.estado === "asignada"
+  ).length;
+  const completedCount = orders.filter(
+    (o: WorkOrder) => o.estado === "completada"
+  ).length;
 
   //ÓRDENES FILTRADAS — calculadas al momento de leer
   const ordersFiltered: WorkOrder[] = orders.filter((order: WorkOrder) => {
@@ -83,16 +92,16 @@ export default function WorkOrdersPage() {
   });
 
   return (
-    <div className="flex flex-col gap-5 p-4 sm:p-6 min-h-screen bg-linear-to-br from-background to-muted relative overflow-hidden">
-      {/* Elemento de luz de fondo */}
-      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-brand/5 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Container principal centrado */}
-      <div className="w-full max-w-350 mx-auto flex flex-col gap-5 relative z-10">
+    <div className="flex flex-col gap-5 p-2 sm:p-4 min-h-screen bg-transparent relative">
+      {/* Container principal */}
+      <div className="w-full mx-auto flex flex-col gap-5 relative z-10">
         {/* ENCABEZADO*/}
         <header>
           <WorkHeader
             total={totalOrders}
+            pendingCount={pendingCount}
+            inProgressCount={inProgressCount}
+            completedCount={completedCount}
             isFetching={isFetching}
             reloadOrders={() => refetch()}
             isOwnerOrJefe={isOwnerOrJefe}
