@@ -19,6 +19,7 @@ import { useWorkOrders } from "../hooks/useWorkOrders";
 import { useWorkOrdersQuery } from "../hooks/TanStack-Query/useWorkOrders-Query";
 import WorkHeader from "../components/WorkOrderHeader";
 import WorkOrderCard from "../components/WorkOrderCard";
+import WorkOrderTable from "../components/WorkOrderTable";
 import WorkOrderForm from "../components/WorkOrderForm";
 import WorkOrderFilters from "../components/WorkOrderFilters";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
@@ -146,34 +147,54 @@ export default function WorkOrdersPage() {
         <main className="w-full">
             {/* Estado de carga */}
             {isLoading && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {/* Skeletons de carga — 6 placeholders */}
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="glass border border-white/50 rounded-2xl h-52 animate-pulse"
-                  />
-                ))}
-              </div>
+              <>
+                {/* Skeletons de escritorio */}
+                <div className="hidden lg:block bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                  <div className="h-9 bg-slate-100/80 rounded-xl animate-pulse w-full" />
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-14 bg-slate-50 rounded-xl animate-pulse w-full"
+                    />
+                  ))}
+                </div>
+
+                {/* Skeletons de móvil */}
+                <div className="lg:hidden flex flex-col gap-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="bg-white border border-slate-100 rounded-2xl h-44 animate-pulse"
+                    />
+                  ))}
+                </div>
+              </>
             )}
 
             {/* Estado vacío — sin órdenes */}
             {!isLoading && ordersFiltered.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 gap-3">
-                <ClipboardList size={40} className="text-brand-border-card" />
-                <p className="text-brand-text font-medium">
+              <div className="bg-white border border-slate-100 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-center shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
+                  <ClipboardList size={28} />
+                </div>
+                <p className="text-slate-700 font-semibold text-sm">
                   {totalOrders === 0
                     ? "Aún no hay órdenes de trabajo."
-                    : "Ninguna orden coincide con los filtros."}
+                    : "Ninguna orden coincide con los filtros aplicados."}
+                </p>
+                <p className="text-xs text-slate-400 max-w-sm">
+                  {totalOrders === 0
+                    ? "Comienza creando tu primera orden de trabajo para asignar tareas a tu equipo."
+                    : "Intenta cambiar el término de búsqueda o limpia los filtros activos."}
                 </p>
                 {isOwnerOrJefe && totalOrders === 0 && (
                   <button
                     onClick={() => setShowCreateModal(true)}
                     className="
-                    text-sm px-4 py-2 rounded-xl
-                    bg-brand text-white
-                    hover:bg-brand-light transition-colors cursor-pointer
-                  "
+                      mt-2 text-xs font-semibold px-4 py-2.5 rounded-xl
+                      bg-brand text-white shadow-sm
+                      hover:bg-brand-light transition-all cursor-pointer
+                    "
                   >
                     Crear primera orden
                   </button>
@@ -181,22 +202,38 @@ export default function WorkOrdersPage() {
               </div>
             )}
 
-            {/* Grid de tarjetas */}
+            {/* Listado de órdenes: Tabla en escritorio y Tarjetas en móvil */}
             {!isLoading && ordersFiltered.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {ordersFiltered.map((order: WorkOrder) => (
-                  <WorkOrderCard
-                    key={order.id}
-                    order={order}
+              <>
+                {/* 1. Vista de escritorio (lg+) — Tabla profesional */}
+                <div className="hidden lg:block">
+                  <WorkOrderTable
+                    orders={ordersFiltered}
                     onStatusChange={handleUpdateStatus}
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
-                    isUpdatingStatus={isThisOrderUpdating(order.id)}
-                    isDeleting={isThisOrderDeleting(order.id)}
+                    isUpdatingStatus={isThisOrderUpdating}
+                    isDeleting={isThisOrderDeleting}
                   />
-                ))}
-              </div>
+                </div>
+
+                {/* 2. Vista móvil (<lg) — Lista de tarjetas independientes */}
+                <div className="lg:hidden flex flex-col gap-3">
+                  {ordersFiltered.map((order: WorkOrder) => (
+                    <WorkOrderCard
+                      key={order.id}
+                      order={order}
+                      onStatusChange={handleUpdateStatus}
+                      onDelete={handleDelete}
+                      onAssign={(o) => setOrderToAssign(o)}
+                      onSelect={(o) => setSelectedOrder(o)}
+                      isUpdatingStatus={isThisOrderUpdating(order.id)}
+                      isDeleting={isThisOrderDeleting(order.id)}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </main>
       </div>
