@@ -4,34 +4,35 @@ import { Reveal, SectionHeader } from "./SectionHeader";
 
 const plans = [
   {
-    name: "Starter",
-    price: "$25",
+    name: "Emprendedor",
+    price: "$20",
     period: "/mes",
     desc: "Para equipos pequeños que empiezan a profesionalizar su operación.",
-    features: ["Hasta 5 usuarios", "Órdenes ilimitadas", "App móvil(en desarollo)", "Reportes básicos", "Soporte email"],
-    cta: "Empezar gratis",
+    cta: "Comenzar",
+    features: ["Hasta 8 usuarios", "Órdenes ilimitadas", "App móvil(muy pronto)", "Soporte"],
   },
   {
-    name: "Pro",
-    price: "$100",
+    name: "Profesional",
+    price: "$60",
     period: "/mes",
-    desc: "Para operaciones en crecimiento que necesitan IA y control total.",
-    features: ["Hasta 25 usuarios", "IA integrada", "Mapa en tiempo real", "Chat y evidencias", "API y webhooks", "Soporte prioritario"],
-    cta: "Probar 20 días",
+    desc: "Para operaciones en crecimiento y un Equipo en crecimiento.",
+    features: ["Hasta 20 usuarios","Órdenes ilimitadas", "App móvil(muy pronto)", "Mapa en tiempo real(muy pronto)", "Chat y evidencias", "Gestion de inventario(muy pronto)","Reportes en excel y pdf (muy pronto)", "Soporte"],
+    cta: "Comenzar",
     featured: true,
+    
   },
   {
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    desc: "Para corporaciones multiempresa con necesidades específicas.",
-    features: ["Usuarios ilimitados", "Multiempresa", "SSO y auditoría", "SLA dedicado", "Integraciones a medida", "Customer Success"],
-    cta: "Hablar con ventas",
+    name: "Empresas",
+    price: "$110",
+    period: "/mes",
+    desc: "Para equipos multiempresa en crecimiento.",
+    features: ["10-50 usuarios y más", "Órdenes ilimitadas", "App móvil(muy pronto)", "Mapa en tiempo real(muy pronto)", "Chat y evidencias", "Gestion de inventario(muy pronto)", "Reportes en excel y pdf", "IA Integrada(muy pronto)","Integración con tus sistemas (ERP)", "Soporte"],
+    cta: "Comenzar",
   },
 ];
 
 
-export function Pricing() {
+export function Pricing() { 
   return (
     <section id="precios" className="py-24 px-4">
       <div className="mx-auto max-w-6xl">
@@ -41,11 +42,11 @@ export function Pricing() {
           description="Sin sorpresas. Sin letras chicas. Cancela cuando quieras."
         />
 
-        <div className="mt-14 grid md:grid-cols-3 gap-5">
+        <div className="mt-14 flex justify-center lg:grid-cols-3 gap-5">
           {plans.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.08}>
               <div
-                className={`relative h-full rounded-2xl border p-7 flex flex-col ${
+                className={`relative h-full w-[20rem] rounded-2xl border p-7 flex flex-col ${
                   p.featured
                     ? "border-transparent bg-gradient-dark text-white shadow-elegant lg:-translate-y-4"
                     : "border-border bg-card"

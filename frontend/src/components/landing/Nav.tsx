@@ -8,7 +8,6 @@ import type { NavLink } from "./NavMobile";
 
 const links: NavLink[] = [
   { label: "Producto", href: "#solucion" },
-  { label: "IA", href: "#ia" },
   { label: "Dashboard", href: "#dashboard" },
   { label: "Precios", href: "#precios" },
 ];
@@ -68,7 +67,7 @@ export function Navbar() {
             <Button
               size="sm"
               onClick={openModal}
-              className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95"
+              className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95 cursor-pointer"
             >
               Solicitar Demo
             </Button>
