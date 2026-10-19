@@ -40,7 +40,7 @@ export default function WorkHeader({
             onClick={reloadOrders}
             disabled={isFetching}
             title="Recargar órdenes"
-            className="p-2 rounded-xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors disabled:opacity-40 cursor-pointer shadow-xs"
+            className="p-2 rounded-xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors disabled:opacity-40 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             aria-label="Recargar órdenes"
           >
             <RefreshCw size={16} className={isFetching ? "animate-spin text-brand-accent" : ""} />
@@ -50,7 +50,7 @@ export default function WorkHeader({
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="w-10 h-10 rounded-full bg-brand-accent text-white flex items-center justify-center shadow-sm hover:bg-brand-accent/90 transition-transform active:scale-95 cursor-pointer"
+              className="w-10 h-10 rounded-full bg-brand-accent text-white flex items-center justify-center shadow-sm hover:bg-brand-accent/90 transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               aria-label="Nueva orden"
               title="Crear nueva orden"
             >
@@ -155,7 +155,7 @@ export default function WorkHeader({
             onClick={reloadOrders}
             disabled={isFetching}
             title="Recargar órdenes"
-            className="p-3 rounded-2xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors disabled:opacity-40 cursor-pointer shadow-xs"
+            className="p-3 rounded-2xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors disabled:opacity-40 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             aria-label="Recargar órdenes"
           >
             <RefreshCw size={18} className={isFetching ? "animate-spin text-brand-accent" : ""} />
@@ -165,7 +165,7 @@ export default function WorkHeader({
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-brand-accent text-white font-semibold text-sm hover:bg-brand-accent/90 transition-all shadow-xs hover:shadow-md active:scale-98 cursor-pointer"
+              className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-brand-accent text-white font-semibold text-sm hover:bg-brand-accent/90 transition-all shadow-xs hover:shadow-md active:scale-98 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <Plus size={18} />
               <span>Nueva orden</span>

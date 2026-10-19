@@ -1,82 +1,121 @@
-// ─────────────────────────────────────────────────────────
-//  WorkOrderStatusBadge — Badge de estado de la orden
-//
-//  Componente reutilizable que muestra el estado actual
-//  de la orden con el color y etiqueta correspondiente.
-//
-//  Usa los colores del tailwind.config.cjs de GOSYT:
-//    statusPending    → amarillo  (pendiente, reabierta)
-//    statusInProgress → azul      (asignada, en_progreso)
-//    statusDone       → verde     (completada)
-//    brand-error      → rojo      (cancelada)
-// ─────────────────────────────────────────────────────────
 
-import type { WorkOrderStatus } from '../types/workOrder.types';
+//  WorkOrderStatusBadge & WorkOrderPriorityBadge
+//
+//  Badges redondeados tipo píldora con punto indicador (●)
+//  Fieles a la identidad visual y al diseño de referencia GOSYT.
+
+import type { WorkOrderStatus, WorkOrderPriority } from '../types/workOrder.types';
 
 interface WorkOrderStatusBadgeProps {
   status: WorkOrderStatus;
-  // size: 'sm' para usar dentro de la tarjeta, 'md' para títulos
   size?: 'sm' | 'md';
 }
 
-// Mapa de estado → estilos Tailwind (clases de GOSYT)
-const STATUS_MAP: Record<
+interface WorkOrderPriorityBadgeProps {
+  priority: WorkOrderPriority;
+  size?: 'sm' | 'md';
+}
+
+// Mapa de estado → estilos visuales con punto de color
+export const STATUS_MAP: Record<
   WorkOrderStatus,
-  { label: string; classes: string }
+  { label: string; badgeClass: string; dotClass: string }
 > = {
   pendiente: {
     label: 'Pendiente',
-    classes: 'bg-warning/20 text-warning border border-warning/40',
+    badgeClass: 'bg-rose-50 text-rose-600 border border-rose-200/70',
+    dotClass: 'bg-rose-500',
   },
   asignada: {
     label: 'Asignada',
-    classes: 'bg-info/20 text-info border border-info/40',
+    badgeClass: 'bg-sky-50 text-sky-600 border border-sky-200/70',
+    dotClass: 'bg-sky-500',
   },
   en_progreso: {
     label: 'En progreso',
-    classes: 'bg-info/20 text-info border border-info/40',
+    badgeClass: 'bg-sky-50 text-sky-600 border border-sky-200/70',
+    dotClass: 'bg-sky-500',
   },
   reabierta: {
     label: 'Reabierta',
-    classes: 'bg-warning/20 text-warning border border-warning/40',
+    badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200/70',
+    dotClass: 'bg-amber-500',
   },
   completada: {
     label: 'Completada',
-    classes: 'bg-success/20 text-success border border-success/40',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+    dotClass: 'bg-emerald-500',
   },
   cancelada: {
     label: 'Cancelada',
-    classes: 'bg-error/20 text-error border border-error/40',
+    badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200/70',
+    dotClass: 'bg-slate-400',
   },
 };
 
-// Mapa de prioridad para los badges
-export const PRIORITY_MAP = {
-  baja:  { label: 'Baja',  classes: 'bg-success/20 text-success border border-success/40' },
-  media: { label: 'Media', classes: 'bg-warning/20 text-warning border border-warning/40' },
-  alta:  { label: 'Alta',  classes: 'bg-error/20 text-error border border-error/40' },
-} as const;
+// Mapa de prioridad → estilos visuales con punto de color
+export const PRIORITY_MAP: Record<
+  WorkOrderPriority,
+  { label: string; classes: string; badgeClass: string; dotClass: string }
+> = {
+  alta: {
+    label: 'Alta',
+    classes: 'bg-rose-50 text-rose-600 border border-rose-200/70',
+    badgeClass: 'bg-rose-50 text-rose-600 border border-rose-200/70',
+    dotClass: 'bg-rose-500',
+  },
+  media: {
+    label: 'Media',
+    classes: 'bg-amber-50 text-amber-700 border border-amber-200/70',
+    badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200/70',
+    dotClass: 'bg-amber-500',
+  },
+  baja: {
+    label: 'Baja',
+    classes: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+    dotClass: 'bg-emerald-500',
+  },
+};
 
 export default function WorkOrderStatusBadge({
   status,
   size = 'sm',
 }: WorkOrderStatusBadgeProps) {
-  // Fallback: si el backend envía un estado no mapeado, mostramos 'pendiente'
-  // para no crashear. Útil con datos viejos o migraciones parciales.
   const config = STATUS_MAP[status] ?? STATUS_MAP['pendiente'];
-  const textSize = size === 'sm' ? 'text-xs' : 'text-sm';
+  const textSize = size === 'sm' ? 'text-xs px-2.5 py-0.5' : 'text-sm px-3 py-1';
 
   return (
     <span
       className={`
-        inline-flex items-center gap-1
-        px-2 py-0.5 rounded-full font-semibold
-        ${textSize} ${config.classes}
+        inline-flex items-center gap-1.5
+        rounded-full font-medium shrink-0
+        ${textSize} ${config.badgeClass}
       `}
     >
-      {/* Punto indicador de estado */}
-      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-      {config.label}
+      <span className={`w-1.5 h-1.5 rounded-full ${config.dotClass}`} />
+      <span>{config.label}</span>
+    </span>
+  );
+}
+
+export function WorkOrderPriorityBadge({
+  priority,
+  size = 'sm',
+}: WorkOrderPriorityBadgeProps) {
+  const config = PRIORITY_MAP[priority] ?? PRIORITY_MAP['media'];
+  const textSize = size === 'sm' ? 'text-xs px-2.5 py-0.5' : 'text-sm px-3 py-1';
+
+  return (
+    <span
+      className={`
+        inline-flex items-center gap-1.5
+        rounded-full font-medium shrink-0
+        ${textSize} ${config.badgeClass}
+      `}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full ${config.dotClass}`} />
+      <span>{config.label}</span>
     </span>
   );
 }

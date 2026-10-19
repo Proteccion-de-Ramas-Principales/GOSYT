@@ -3,7 +3,7 @@ import { Isubscription } from "./subcription";
 
 export type UserRole = "owner" | "jefe" | "tecnico" | "superadmin";
 export interface Iuser {
-    id?: number;
+    id: number;
     firstName: string;
     secondName?: string ;
     firstLastName: string;

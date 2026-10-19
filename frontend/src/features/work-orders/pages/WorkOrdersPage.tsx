@@ -12,16 +12,19 @@
 //    - Técnico: ve solo las suyas + botones de estado
 
 import { useState } from "react";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Calendar, Clock, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { useWorkOrders } from "../hooks/useWorkOrders";
 import { useWorkOrdersQuery } from "../hooks/TanStack-Query/useWorkOrders-Query";
 import WorkHeader from "../components/WorkOrderHeader";
 import WorkOrderCard from "../components/WorkOrderCard";
+import WorkOrderTable from "../components/WorkOrderTable";
 import WorkOrderForm from "../components/WorkOrderForm";
 import WorkOrderFilters from "../components/WorkOrderFilters";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
+import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "../components/WorkOrderStatusBadge";
 import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
 
 export default function WorkOrdersPage() {
@@ -146,34 +149,54 @@ export default function WorkOrdersPage() {
         <main className="w-full">
             {/* Estado de carga */}
             {isLoading && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {/* Skeletons de carga — 6 placeholders */}
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="glass border border-white/50 rounded-2xl h-52 animate-pulse"
-                  />
-                ))}
-              </div>
+              <>
+                {/* Skeletons de escritorio */}
+                <div className="hidden lg:block bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                  <div className="h-9 bg-slate-100/80 rounded-xl animate-pulse w-full" />
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-14 bg-slate-50 rounded-xl animate-pulse w-full"
+                    />
+                  ))}
+                </div>
+
+                {/* Skeletons de móvil */}
+                <div className="lg:hidden flex flex-col gap-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="bg-white border border-slate-100 rounded-2xl h-44 animate-pulse"
+                    />
+                  ))}
+                </div>
+              </>
             )}
 
             {/* Estado vacío — sin órdenes */}
             {!isLoading && ordersFiltered.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 gap-3">
-                <ClipboardList size={40} className="text-brand-border-card" />
-                <p className="text-brand-text font-medium">
+              <div className="bg-white border border-slate-100 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-center shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
+                  <ClipboardList size={28} />
+                </div>
+                <p className="text-slate-700 font-semibold text-sm">
                   {totalOrders === 0
                     ? "Aún no hay órdenes de trabajo."
-                    : "Ninguna orden coincide con los filtros."}
+                    : "Ninguna orden coincide con los filtros aplicados."}
+                </p>
+                <p className="text-xs text-slate-400 max-w-sm">
+                  {totalOrders === 0
+                    ? "Comienza creando tu primera orden de trabajo para asignar tareas a tu equipo."
+                    : "Intenta cambiar el término de búsqueda o limpia los filtros activos."}
                 </p>
                 {isOwnerOrJefe && totalOrders === 0 && (
                   <button
                     onClick={() => setShowCreateModal(true)}
                     className="
-                    text-sm px-4 py-2 rounded-xl
-                    bg-brand text-white
-                    hover:bg-brand-light transition-colors cursor-pointer
-                  "
+                      mt-2 text-xs font-semibold px-4 py-2.5 rounded-xl
+                      bg-brand text-white shadow-sm
+                      hover:bg-brand-light transition-all cursor-pointer
+                    "
                   >
                     Crear primera orden
                   </button>
@@ -181,22 +204,38 @@ export default function WorkOrdersPage() {
               </div>
             )}
 
-            {/* Grid de tarjetas */}
+            {/* Listado de órdenes: Tabla en escritorio y Tarjetas en móvil */}
             {!isLoading && ordersFiltered.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {ordersFiltered.map((order: WorkOrder) => (
-                  <WorkOrderCard
-                    key={order.id}
-                    order={order}
+              <>
+                {/* 1. Vista de escritorio (lg+) — Tabla profesional */}
+                <div className="hidden lg:block">
+                  <WorkOrderTable
+                    orders={ordersFiltered}
                     onStatusChange={handleUpdateStatus}
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
-                    isUpdatingStatus={isThisOrderUpdating(order.id)}
-                    isDeleting={isThisOrderDeleting(order.id)}
+                    isUpdatingStatus={isThisOrderUpdating}
+                    isDeleting={isThisOrderDeleting}
                   />
-                ))}
-              </div>
+                </div>
+
+                {/* 2. Vista móvil (<lg) — Lista de tarjetas independientes */}
+                <div className="lg:hidden flex flex-col gap-3">
+                  {ordersFiltered.map((order: WorkOrder) => (
+                    <WorkOrderCard
+                      key={order.id}
+                      order={order}
+                      onStatusChange={handleUpdateStatus}
+                      onDelete={handleDelete}
+                      onAssign={(o) => setOrderToAssign(o)}
+                      onSelect={(o) => setSelectedOrder(o)}
+                      isUpdatingStatus={isThisOrderUpdating(order.id)}
+                      isDeleting={isThisOrderDeleting(order.id)}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </main>
       </div>
@@ -231,23 +270,121 @@ export default function WorkOrdersPage() {
         </Modal>
       )}
 
-      {/* MODAL: Detalle de orden / Chat*/}
+      {/* MODAL: Detalle de orden */}
       {selectedOrder && (
         <Modal
           onClose={() => setSelectedOrder(null)}
           title={`${selectedOrder.numeroOrden} — ${selectedOrder.titulo}`}
         >
-          {/* Componente de detalle con chat de MongoDB */}
-          <div className="glass rounded-xl p-5 text-brand-text-muted border border-white/50 shadow-inner">
-            <p className="text-sm font-semibold mb-2">Estado actual:</p>
-            <p className="text-sm">{selectedOrder.estado}</p>
-            <p className="text-sm font-semibold mt-3 mb-1">Descripción:</p>
-            <p className="text-sm text-brand-text">
-              {selectedOrder.descripcion}
-            </p>
-            <p className="mt-4 text-xs text-brand-text">
-              El chat en tiempo real se implementará en la Parte 4.
-            </p>
+          <div className="flex flex-col gap-4 text-xs sm:text-sm">
+            {/* Badges de estado y prioridad */}
+            <div className="flex flex-wrap items-center gap-2">
+              <WorkOrderStatusBadge status={selectedOrder.estado} size="md" />
+              <WorkOrderPriorityBadge priority={selectedOrder.prioridad} size="md" />
+            </div>
+
+            {/* Tarjeta de descripción */}
+            <div className="bg-slate-50 border border-slate-100 rounded-xl p-3.5 sm:p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Descripción
+              </p>
+              <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
+                {selectedOrder.descripcion || "Sin descripción proporcionada."}
+              </p>
+            </div>
+
+            {/* Grid de personas y asignaciones */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Creador */}
+              <div className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-100 bg-white shadow-xs">
+                <ImageWithFallback
+                  src={selectedOrder.creadoPor?.avatar ?? undefined}
+                  alt={selectedOrder.creadoPor?.firstName}
+                  fallbackSrc="/avatarsinperfil.jpg"
+                  className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-slate-400 font-medium">Creado por</p>
+                  <p className="text-xs sm:text-sm font-semibold text-slate-800 truncate">
+                    {selectedOrder.creadoPor?.firstName} {selectedOrder.creadoPor?.firstLastName}
+                  </p>
+                  <p className="text-[10px] text-slate-400 capitalize">{selectedOrder.creadoPor?.role}</p>
+                </div>
+              </div>
+
+              {/* Técnicos asignados */}
+              <div className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-100 bg-white shadow-xs">
+                {selectedOrder.tecnicos && selectedOrder.tecnicos.length > 0 ? (
+                  <>
+                    <ImageWithFallback
+                      src={selectedOrder.tecnicos[0]?.avatar ?? undefined}
+                      alt={selectedOrder.tecnicos[0]?.firstName}
+                      fallbackSrc="/avatarsinperfil.jpg"
+                      className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400 font-medium">
+                        Técnico asignado {selectedOrder.tecnicos.length > 1 ? `(+${selectedOrder.tecnicos.length - 1})` : ""}
+                      </p>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-800 truncate">
+                        {selectedOrder.tecnicos[0]?.firstName} {selectedOrder.tecnicos[0]?.firstLastName}
+                      </p>
+                      <p className="text-[10px] text-slate-400 capitalize">{selectedOrder.tecnicos[0]?.role}</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                      <User size={16} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400 font-medium">Técnico asignado</p>
+                      <p className="text-xs sm:text-sm font-medium text-slate-500 italic">
+                        Sin asignar
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Fechas de registro y vencimiento */}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50/70 border border-slate-100 text-xs text-slate-500">
+              <div className="flex items-center gap-1.5">
+                <Clock size={14} className="text-slate-400" />
+                <span>Registrada: {new Date(selectedOrder.createdAt).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+              {selectedOrder.fechaLimite && (
+                <div className="flex items-center gap-1.5 font-medium text-amber-700">
+                  <Calendar size={14} />
+                  <span>Límite: {new Date(selectedOrder.fechaLimite).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" })}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Acciones del pie de modal */}
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              {isOwnerOrJefe && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const order = selectedOrder;
+                    setSelectedOrder(null);
+                    setOrderToAssign(order);
+                  }}
+                  className="text-xs sm:text-sm px-4 py-2 rounded-xl font-semibold bg-brand/10 text-brand-dark hover:bg-brand/20 transition-colors cursor-pointer"
+                >
+                  Gestionar técnicos
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                className="text-xs sm:text-sm px-4 py-2 rounded-xl font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+              >
+                Cerrar
+              </button>
+            </div>
           </div>
         </Modal>
       )}

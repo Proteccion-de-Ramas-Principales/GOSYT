@@ -1,27 +1,36 @@
-//  WorkOrderCard — Tarjeta de Orden de Trabajo
-//  Muestra la información de cada orden incluyendo:
-//    - Número, título y descripción
-//    - Fecha límite con detección de vencimiento
-//    - Notificaciones de la orden (badge con contador)
 
-import UserProfile from "./UserProfile";
+//  WorkOrderCard — Tarjeta de Orden de Trabajo para Móvil
+//
+//  Diseñada siguiendo fielmente la columna móvil de la referencia:
+//    - Identificador y título prominentes al inicio
+//    - Badges de estado y prioridad visibles y compactos
+//    - Bloque de técnico asignado a la izquierda y fecha a la derecha
+//    - Fila de botones táctiles inferiores: "Ver detalle", "Asignar"
+//      y menú contextual de tres puntos ⋮
+
+import { Calendar, User, AlertTriangle } from "lucide-react";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
+import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
+import WorkOrderRowActions from "./WorkOrderRowActions";
+import { formatOrderDate, isOrderOverdue } from "../utils/orderFormatters";
 import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
-import AssignedTechnicians from "./AssignedTechnicians";
-import WorkOrderActions from "./WorkOrderActions";
-import HeaderCard, { DateLimit } from "./HeaderCard";
 
-// Props del componente
 interface WorkOrderCardProps {
   order: WorkOrder;
   onStatusChange: (orderId: number, status: WorkOrderStatus) => void;
   onDelete: (orderId: number) => void;
-  onAssign: (order: WorkOrder) => void; // abre modal de asignación
-  onSelect: (order: WorkOrder) => void; // abre detalle / chat
-  isUpdatingStatus: boolean ;
+  onAssign: (order: WorkOrder) => void;
+  onSelect: (order: WorkOrder) => void;
+  isUpdatingStatus: boolean;
   isDeleting: boolean;
 }
 
-//  WorkOrderCard — Componente principal
+const roleTranslations: Record<string, string> = {
+  owner: "Propietario",
+  jefe: "Jefe",
+  tecnico: "Técnico",
+};
+
 export default function WorkOrderCard({
   order,
   onStatusChange,
@@ -29,57 +38,108 @@ export default function WorkOrderCard({
   onAssign,
   onSelect,
   isUpdatingStatus,
-  isDeleting
-
+  isDeleting,
 }: WorkOrderCardProps) {
-
- 
-
+  const { date, time } = formatOrderDate(order.createdAt);
+  const overdue = isOrderOverdue(order);
+  const firstTech = order.tecnicos?.[0];
+  const remainingTechs = (order.tecnicos?.length || 0) - 1;
 
   return (
     <article
       className="
-        bg-brand-card shadow-sm border border-gray-100 rounded-2xl
-        p-4 flex flex-col gap-3
-        hover:shadow-elegant hover:-translate-y-1
-        transition-all duration-300
+        bg-white rounded-2xl p-4
+        border border-slate-100 shadow-sm
+        flex flex-col gap-3
+        hover:shadow-md transition-shadow
       "
     >
-      {/* HEADER: numero, badges y campana */}
-      <HeaderCard order={order} />
-
-      {/* DESCRIPCIÓN (máx 2 líneas) */}
-      <p className="text-xs text-brand-text line-clamp-2 leading-relaxed">
-        {order.descripcion}
-      </p>
-
-      {/*  PERFILES: creador y técnicos */}
-      <div className="flex flex-wrap gap-4 py-2.5 border-y border-brand-border/50">
-        {/* Quien creó la orden (jefe/owner) */}
-        <UserProfile
-          avatar={order.creadoPor?.avatar}
-          name={`${order.creadoPor?.firstName ?? ""} ${order.creadoPor?.firstLastName ?? ""}`}
-          role={order.creadoPor?.role}
-          label="Creado por"
-        />
-        {/* Técnicos asignados (ahora soporta múltiples) */}
-        <AssignedTechnicians order={order} />
+      {/* 1. Encabezado: # Número de orden y Título */}
+      <div className="flex flex-col gap-0.5">
+        <span className="text-[11px] font-mono font-bold text-slate-800 tracking-wide">
+          {order.numeroOrden}
+        </span>
+        <button
+          onClick={() => onSelect(order)}
+          className="text-left font-bold text-slate-900 text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs transition-colors line-clamp-1 cursor-pointer"
+        >
+          {order.titulo}
+        </button>
+        {order.descripcion && (
+          <p className="text-xs text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
+            {order.descripcion}
+          </p>
+        )}
       </div>
 
-      {/* FECHA LÍMITE (si existe)  */}
-      {order.fechaLimite && (
-        <DateLimit order={order} />
-      )}
+      {/* 2. Badges de Estado y Prioridad */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <WorkOrderStatusBadge status={order.estado} size="sm" />
+        <WorkOrderPriorityBadge priority={order.prioridad} size="sm" />
+      </div>
 
-      {/* BOTONES DE ACCION (BASADOS EN ROL) */}
-      <WorkOrderActions
+      {/* 3. Bloque de Técnico y Fecha */}
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100/90 text-xs">
+        {/* Técnico asignado */}
+        {firstTech ? (
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="relative shrink-0">
+              <ImageWithFallback
+                src={firstTech.avatar ?? undefined}
+                alt={`${firstTech.firstName} ${firstTech.firstLastName}`}
+                fallbackSrc="/avatarsinperfil.jpg"
+                className="w-7 h-7 rounded-full object-cover border border-slate-200"
+              />
+              {remainingTechs > 0 && (
+                <span className="absolute -top-1 -right-1.5 bg-brand text-white text-[9px] font-bold px-1 rounded-full leading-tight">
+                  +{remainingTechs}
+                </span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-800 truncate leading-tight">
+                {firstTech.firstName} {firstTech.firstLastName}
+              </p>
+              <p className="text-[10px] text-slate-400 capitalize leading-none mt-0.5">
+                {roleTranslations[firstTech.role ?? "tecnico"] ?? "Técnico"}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 text-slate-400">
+            <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
+              <User size={13} className="text-slate-400" />
+            </div>
+            <span className="text-xs italic text-slate-400">Sin asignar</span>
+          </div>
+        )}
+
+        {/* Fecha */}
+        <div className="flex items-center gap-1.5 text-slate-500 shrink-0 text-right">
+          {overdue ? (
+            <AlertTriangle size={13} className="text-rose-500 shrink-0" />
+          ) : (
+            <Calendar size={13} className="text-slate-400 shrink-0" />
+          )}
+          <div className="text-[11px] leading-tight">
+            <span className={overdue ? "text-rose-600 font-semibold" : "text-slate-700"}>
+              {date}
+            </span>
+            {time && <span className="text-slate-400 ml-1.5">{time}</span>}
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Botones de acción inferiores */}
+      <WorkOrderRowActions
         order={order}
+        onSelect={onSelect}
+        onAssign={onAssign}
         onStatusChange={onStatusChange}
         onDelete={onDelete}
-        onAssign={onAssign}
-        onSelect={onSelect}
         isUpdatingStatus={isUpdatingStatus}
-        isDeleting={isDeleting}       
+        isDeleting={isDeleting}
+        variant="mobile"
       />
     </article>
   );
