@@ -57,8 +57,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-5 text-lg text-muted-foreground max-w-xl"
           >
-            Gestiona órdenes, técnicos, activos, clientes e inteligencia
-            artificial desde una sola plataforma.
+            Gestiona órdenes, técnicos, clientes, activos, inventario y mucho más desde una sola plataforma.
           </motion.p>
 
           <motion.div
@@ -69,17 +68,10 @@ export function Hero() {
           >
             <Button
               size="lg"
-              className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95 h-12 px-6"
+              className="flex bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95 h-12 px-2"
               onClick={openModal}
             >
-              Solicitar Demo <ArrowRight className="ml-1 size-4" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 px-6 border-foreground/15 hover:bg-card"
-            >
-              Iniciar Sesión
+              Solicitar Demo <ArrowRight className=" ml-2 size-4" />
             </Button>
           </motion.div>
 

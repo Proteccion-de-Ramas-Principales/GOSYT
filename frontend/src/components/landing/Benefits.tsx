@@ -1,12 +1,11 @@
-import { MessageSquare, Camera, Smartphone, WifiOff, Brain } from "lucide-react";
+import { MessageSquare, Camera, Smartphone, WifiOff} from "lucide-react";
 import { Reveal, SectionHeader } from "./SectionHeader";
 
 const items = [
-  { icon: MessageSquare, title: "Chat en tiempo real", desc: "Comunicación directa entre oficina, técnicos y clientes." },
-  { icon: Camera, title: "Evidencias multimedia", desc: "Fotos, videos y firmas digitales adjuntas a cada orden." },
-  { icon: Smartphone, title: "App móvil", desc: "Android. Optimizada para campo, rápida y ligera." },
+  { icon: MessageSquare, title: "Chat en tiempo real", desc: "Comunicación directa entre oficina y técnicos." },
+  { icon: Camera, title: "Evidencias multimedia", desc: "Fotos adjuntas a cada orden." },
+  { icon: Smartphone, title: "App móvil(muy pronto)", desc: "Android. Optimizada para campo, rápida y ligera." },
   { icon: WifiOff, title: "Modo Offline", desc: "Tus técnicos siguen operando sin conexión, sin perder datos." },
-  { icon: Brain, title: "IA integrada", desc: "Predicción, automatización y análisis incluidos de fábrica." },
 ];
 
 export function Benefits() {

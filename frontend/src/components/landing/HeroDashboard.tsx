@@ -1,6 +1,5 @@
 import { motion, useMotionValue, useTransform, animate } from "framer-motion";
 import { useEffect } from "react";
-import { Sparkles, AlertTriangle } from "lucide-react";
 import { MapStreetsBackground } from "./MapStreetsBackground";
 
 const NETWORKS = [
@@ -276,7 +275,7 @@ export function HeroDashboard() {
         </div>
 
         {/* Bottom row */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        {/* <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-card/70 border border-border/60 p-3">
             <div className="text-[10px] text-muted-foreground mb-2">
               SLA cumplimiento
@@ -316,11 +315,11 @@ export function HeroDashboard() {
               ))}
             </div>
           </div>
-        </div>
+        </div> */}
       </motion.div>
 
       {/* Floating alert card */}
-      <motion.div
+      {/* <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ delay: 1, duration: 0.6 }}
@@ -337,10 +336,10 @@ export function HeroDashboard() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </motion.div> */}
 
       {/* Floating tech card */}
-      <motion.div
+      {/* <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ delay: 1.2, duration: 0.6 }}
@@ -361,7 +360,7 @@ export function HeroDashboard() {
           </div>
           <div className="text-[10px] text-muted-foreground">8 min</div>
         </div>
-      </motion.div>
+      </motion.div> */}
     </div>
   );
 }

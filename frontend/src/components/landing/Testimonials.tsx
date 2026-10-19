@@ -16,7 +16,7 @@ const items = [
     initials: "CG",
   },
   {
-    quote: "La IA nos avisa de retrasos antes que el cliente. Eso, para nuestro negocio de instalaciones electricas, no tiene precio.",
+    quote: "Revisamos rapidamente los retrasos y la informacion de avance. Eso, para nuestro negocio de instalaciones electricas, no tiene precio.",
     name: "Andrea Vargas",
     role: "CEO",
     company: "ElectroGlobal · Instalaciones eléctricas",

@@ -1,8 +1,8 @@
 export default function Footer() {
   const cols = [
-    { title: "Producto", links: ["Plataforma", "IA", "App móvil", "Integraciones", "Precios"] },
+    { title: "Producto", links: ["Plataforma",  "App móvil", "Integraciones", "Precios"] },
     { title: "Empresa", links: ["Sobre nosotros", "Clientes", "Blog", "Carreras"] },
-    { title: "Recursos", links: ["Documentación", "Guías", "API", "Soporte"] },
+    { title: "Recursos", links: ["Documentación", "Guías", "Soporte"] },
     { title: "Legal", links: ["Términos", "Privacidad", "Seguridad"] },
   ];
   return (
