@@ -45,14 +45,14 @@ export default function WorkOrderTable({
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[950px]">
+        <table className="w-full text-left border-collapse min-w-237.5">
           {/* Encabezado de columnas */}
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/50 text-slate-500 text-[11px] font-bold tracking-wider">
               <th scope="col" className="py-3.5 pl-5 pr-3 w-36">
                 # Orden
               </th>
-              <th scope="col" className="py-3.5 px-3 min-w-[200px]">
+              <th scope="col" className="py-3.5 px-3 min-w-50">
                 Título / Descripción
               </th>
               <th scope="col" className="py-3.5 px-3 w-32">
@@ -61,10 +61,10 @@ export default function WorkOrderTable({
               <th scope="col" className="py-3.5 px-3 w-28">
                 Prioridad
               </th>
-              <th scope="col" className="py-3.5 px-3 min-w-[150px]">
+              <th scope="col" className="py-3.5 px-3 min-w-36">
                 Creado por
               </th>
-              <th scope="col" className="py-3.5 px-3 min-w-[150px]">
+              <th scope="col" className="py-3.5 px-3 min-w-36">
                 Técnico
               </th>
               <th scope="col" className="py-3.5 px-3 w-36">
@@ -121,7 +121,7 @@ export default function WorkOrderTable({
                   <td className="py-3.5 px-3 align-middle whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <ImageWithFallback
-                        src={order.creadoPor?.avatar}
+                        src={order.creadoPor?.avatar ?? undefined}
                         alt={`${order.creadoPor?.firstName} ${order.creadoPor?.firstLastName}`}
                         fallbackSrc="/avatarsinperfil.jpg"
                         className="w-7 h-7 rounded-full object-cover shrink-0 border border-slate-200"
@@ -147,7 +147,7 @@ export default function WorkOrderTable({
                       <div className="flex items-center gap-2">
                         <div className="relative shrink-0">
                           <ImageWithFallback
-                            src={firstTech.avatar}
+                            src={firstTech.avatar ?? undefined}
                             alt={`${firstTech.firstName} ${firstTech.firstLastName}`}
                             fallbackSrc="/avatarsinperfil.jpg"
                             className="w-7 h-7 rounded-full object-cover border border-slate-200"

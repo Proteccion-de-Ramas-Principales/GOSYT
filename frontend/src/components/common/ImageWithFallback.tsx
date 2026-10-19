@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
-interface ImageWithFallbackProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+interface ImageWithFallbackProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
+    src?: string | null;
     fallbackSrc?: string;
 }
 
@@ -12,10 +13,10 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
     ...props 
 }) => {
     // Sincronizar el estado interno cuando el src de las props cambie
-    const [imgSrc, setImgSrc] = useState<string | undefined>(src as string || fallbackSrc);
+    const [imgSrc, setImgSrc] = useState<string | undefined>(src || fallbackSrc);
 
     useEffect(() => {
-        setImgSrc(src as string || fallbackSrc);
+        setImgSrc(src || fallbackSrc);
     }, [src, fallbackSrc]);
 
     const handleError = () => {
@@ -30,6 +31,7 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
             src={imgSrc}
             alt={alt}
             className={className}
+            onError={handleError}
         />
     );
 };

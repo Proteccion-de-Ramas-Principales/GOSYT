@@ -85,7 +85,7 @@ export default function WorkOrderCard({
           <div className="flex items-center gap-2 min-w-0">
             <div className="relative shrink-0">
               <ImageWithFallback
-                src={firstTech.avatar}
+                src={firstTech.avatar ?? undefined}
                 alt={`${firstTech.firstName} ${firstTech.firstLastName}`}
                 fallbackSrc="/avatarsinperfil.jpg"
                 className="w-7 h-7 rounded-full object-cover border border-slate-200"

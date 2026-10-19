@@ -63,7 +63,7 @@ export default function WorkOrderRowActions({
           className="
             flex-1 py-2 px-3 rounded-xl
             bg-brand text-white font-semibold text-xs
-            hover:bg-brand-light active:scale-[0.98]
+            hover:bg-brand-light active:scale-95
             transition-all cursor-pointer text-center shadow-sm
           "
         >
@@ -78,7 +78,7 @@ export default function WorkOrderRowActions({
               py-2 px-3 rounded-xl
               bg-brand/10 text-brand-dark/90 dark:text-brand
               border border-brand/25 font-semibold text-xs
-              hover:bg-brand/20 active:scale-[0.98]
+              hover:bg-brand/20 active:scale-95
               transition-all cursor-pointer text-center
             "
           >
@@ -94,7 +94,7 @@ export default function WorkOrderRowActions({
               py-2 px-3 rounded-xl
               bg-amber-50 text-amber-700
               border border-amber-200 font-semibold text-xs
-              hover:bg-amber-100 active:scale-[0.98]
+              hover:bg-amber-100 active:scale-95
               transition-all cursor-pointer text-center
             "
           >
@@ -110,7 +110,7 @@ export default function WorkOrderRowActions({
               py-2 px-3 rounded-xl
               bg-emerald-50 text-emerald-700
               border border-emerald-200 font-semibold text-xs
-              hover:bg-emerald-100 active:scale-[0.98]
+              hover:bg-emerald-100 active:scale-95
               transition-all cursor-pointer text-center
             "
           >
@@ -133,11 +133,11 @@ export default function WorkOrderRowActions({
           }
           transition
           align="end"
-          menuClassName="!rounded-xl !p-1.5 !shadow-xl !border !border-slate-100 !bg-white text-xs z-50 min-w-[170px]"
+          menuClassName="rounded-xl! p-1.5! shadow-xl! border! border-slate-100! bg-white! text-xs z-50 min-w-44"
         >
           <MenuItem
             onClick={() => onSelect(order)}
-            className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-slate-700 hover:!bg-slate-50 cursor-pointer"
+            className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-slate-700! hover:bg-slate-50! cursor-pointer"
           >
             <Eye size={14} className="text-slate-400" />
             <span>Detalle completo</span>
@@ -146,7 +146,7 @@ export default function WorkOrderRowActions({
           {isOwnerOrJefe && (
             <MenuItem
               onClick={() => onAssign(order)}
-              className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-slate-700 hover:!bg-slate-50 cursor-pointer"
+              className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-slate-700! hover:bg-slate-50! cursor-pointer"
             >
               <UserCheck size={14} className="text-slate-400" />
               <span>Gestionar técnicos</span>
@@ -157,7 +157,7 @@ export default function WorkOrderRowActions({
             <MenuItem
               onClick={() => onStatusChange(order.id, "reabierta")}
               disabled={isUpdatingStatus}
-              className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-amber-700 hover:!bg-amber-50 cursor-pointer"
+              className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-amber-700! hover:bg-amber-50! cursor-pointer"
             >
               <RotateCcw size={14} />
               <span>Reabrir orden</span>
@@ -168,7 +168,7 @@ export default function WorkOrderRowActions({
             <MenuItem
               onClick={() => onStatusChange(order.id, "cancelada")}
               disabled={isUpdatingStatus}
-              className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-rose-600 hover:!bg-rose-50 cursor-pointer"
+              className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-rose-600! hover:bg-rose-50! cursor-pointer"
             >
               <XCircle size={14} />
               <span>Cancelar orden</span>
@@ -181,7 +181,7 @@ export default function WorkOrderRowActions({
               <MenuItem
                 onClick={() => onDelete(order.id)}
                 disabled={isDeleting || isUpdatingStatus}
-                className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-rose-600 hover:!bg-rose-50 cursor-pointer"
+                className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-rose-600! hover:bg-rose-50! cursor-pointer"
               >
                 {isDeleting ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -207,7 +207,7 @@ export default function WorkOrderRowActions({
           inline-flex items-center justify-center
           px-3 py-1.5 rounded-lg
           bg-brand text-white font-semibold text-xs
-          hover:bg-brand-light active:scale-[0.98]
+          hover:bg-brand-light active:scale-95
           transition-all cursor-pointer shadow-sm
         "
       >
@@ -223,7 +223,7 @@ export default function WorkOrderRowActions({
             px-3 py-1.5 rounded-lg
             bg-brand/10 text-brand-dark/90 dark:text-brand
             border border-brand/25 font-semibold text-xs
-            hover:bg-brand/20 active:scale-[0.98]
+            hover:bg-brand/20 active:scale-95
             transition-all cursor-pointer
           "
         >
@@ -293,11 +293,11 @@ export default function WorkOrderRowActions({
         }
         transition
         align="end"
-        menuClassName="!rounded-xl !p-1.5 !shadow-xl !border !border-slate-100 !bg-white text-xs z-50 min-w-[170px]"
+        menuClassName="rounded-xl! p-1.5! shadow-xl! border! border-slate-100! bg-white! text-xs z-50 min-w-44"
       >
         <MenuItem
           onClick={() => onSelect(order)}
-          className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-slate-700 hover:!bg-slate-50 cursor-pointer"
+          className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-slate-700! hover:bg-slate-50! cursor-pointer"
         >
           <Eye size={14} className="text-slate-400" />
           <span>Detalle completo</span>
@@ -306,7 +306,7 @@ export default function WorkOrderRowActions({
         {isOwnerOrJefe && (
           <MenuItem
             onClick={() => onAssign(order)}
-            className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-slate-700 hover:!bg-slate-50 cursor-pointer"
+            className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-slate-700! hover:bg-slate-50! cursor-pointer"
           >
             <UserCheck size={14} className="text-slate-400" />
             <span>Gestionar técnicos</span>
@@ -317,7 +317,7 @@ export default function WorkOrderRowActions({
           <MenuItem
             onClick={() => onStatusChange(order.id, "reabierta")}
             disabled={isUpdatingStatus}
-            className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-amber-700 hover:!bg-amber-50 cursor-pointer"
+            className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-amber-700! hover:bg-amber-50! cursor-pointer"
           >
             <RotateCcw size={14} />
             <span>Reabrir orden</span>
@@ -328,7 +328,7 @@ export default function WorkOrderRowActions({
           <MenuItem
             onClick={() => onStatusChange(order.id, "cancelada")}
             disabled={isUpdatingStatus}
-            className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-rose-600 hover:!bg-rose-50 cursor-pointer"
+            className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-rose-600! hover:bg-rose-50! cursor-pointer"
           >
             <XCircle size={14} />
             <span>Cancelar orden</span>
@@ -341,7 +341,7 @@ export default function WorkOrderRowActions({
             <MenuItem
               onClick={() => onDelete(order.id)}
               disabled={isDeleting || isUpdatingStatus}
-              className="!flex !items-center !gap-2 !py-2 !px-3 !rounded-lg !text-rose-600 hover:!bg-rose-50 cursor-pointer"
+              className="flex! items-center! gap-2! py-2! px-3! rounded-lg! text-rose-600! hover:bg-rose-50! cursor-pointer"
             >
               {isDeleting ? (
                 <Loader2 size={14} className="animate-spin" />
