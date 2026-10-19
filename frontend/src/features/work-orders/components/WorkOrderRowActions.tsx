@@ -64,6 +64,7 @@ export default function WorkOrderRowActions({
             flex-1 py-2 px-3 rounded-xl
             bg-brand text-white font-semibold text-xs
             hover:bg-brand-light active:scale-95
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
             transition-all cursor-pointer text-center shadow-sm
           "
         >
@@ -79,10 +80,11 @@ export default function WorkOrderRowActions({
               bg-brand/10 text-brand-dark/90 dark:text-brand
               border border-brand/25 font-semibold text-xs
               hover:bg-brand/20 active:scale-95
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
               transition-all cursor-pointer text-center
             "
           >
-            {order.tecnicos?.length > 0 ? "Asignar" : "Asignar"}
+            Asignar
           </button>
         )}
 
@@ -95,6 +97,7 @@ export default function WorkOrderRowActions({
               bg-amber-50 text-amber-700
               border border-amber-200 font-semibold text-xs
               hover:bg-amber-100 active:scale-95
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
               transition-all cursor-pointer text-center
             "
           >
@@ -111,6 +114,7 @@ export default function WorkOrderRowActions({
               bg-emerald-50 text-emerald-700
               border border-emerald-200 font-semibold text-xs
               hover:bg-emerald-100 active:scale-95
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
               transition-all cursor-pointer text-center
             "
           >
@@ -125,6 +129,7 @@ export default function WorkOrderRowActions({
               aria-label="Más opciones"
               className="
                 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
                 transition-colors cursor-pointer border border-transparent hover:border-slate-200
               "
             >
@@ -208,6 +213,7 @@ export default function WorkOrderRowActions({
           px-3 py-1.5 rounded-lg
           bg-brand text-white font-semibold text-xs
           hover:bg-brand-light active:scale-95
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
           transition-all cursor-pointer shadow-sm
         "
       >
@@ -224,6 +230,7 @@ export default function WorkOrderRowActions({
             bg-brand/10 text-brand-dark/90 dark:text-brand
             border border-brand/25 font-semibold text-xs
             hover:bg-brand/20 active:scale-95
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
             transition-all cursor-pointer
           "
         >
@@ -242,6 +249,7 @@ export default function WorkOrderRowActions({
             bg-amber-50 text-amber-700
             border border-amber-200 font-semibold text-xs
             hover:bg-amber-100 transition-colors cursor-pointer
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
           "
         >
           {isUpdatingStatus ? (
@@ -265,6 +273,7 @@ export default function WorkOrderRowActions({
             bg-emerald-50 text-emerald-700
             border border-emerald-200 font-semibold text-xs
             hover:bg-emerald-100 transition-colors cursor-pointer
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
           "
         >
           {isUpdatingStatus ? (
@@ -285,6 +294,7 @@ export default function WorkOrderRowActions({
             aria-label="Opciones de orden"
             className="
               p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
               transition-colors cursor-pointer border border-transparent hover:border-slate-200
             "
           >

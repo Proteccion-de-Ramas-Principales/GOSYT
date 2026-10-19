@@ -61,7 +61,7 @@ export default function WorkOrderCard({
         </span>
         <button
           onClick={() => onSelect(order)}
-          className="text-left font-bold text-slate-900 text-sm hover:text-brand transition-colors line-clamp-1 cursor-pointer"
+          className="text-left font-bold text-slate-900 text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs transition-colors line-clamp-1 cursor-pointer"
         >
           {order.titulo}
         </button>

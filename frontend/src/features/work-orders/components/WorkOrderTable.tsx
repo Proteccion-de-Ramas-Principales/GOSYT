@@ -98,7 +98,7 @@ export default function WorkOrderTable({
                   <td className="py-3.5 px-3 align-middle max-w-xs xl:max-w-md">
                     <button
                       onClick={() => onSelect(order)}
-                      className="text-left font-bold text-slate-900 text-xs sm:text-sm hover:text-brand transition-colors line-clamp-1 cursor-pointer"
+                      className="text-left font-bold text-slate-900 text-xs sm:text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs transition-colors line-clamp-1 cursor-pointer"
                     >
                       {order.titulo}
                     </button>

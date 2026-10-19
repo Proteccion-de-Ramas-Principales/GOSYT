@@ -81,12 +81,13 @@ export default function WorkOrderFilters({
         {/* Filtro por Prioridad (Chips con puntos de color) */}
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-slate-500">Prioridad</span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" role="group" aria-label="Filtrar por nivel de prioridad">
             {/* Chip Alta */}
             <button
               type="button"
               onClick={() => onPriorityChange(filterPriority === "alta" ? null : "alta")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+              aria-pressed={filterPriority === "alta"}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 filterPriority === "alta"
                   ? "bg-rose-50 border-rose-300 text-rose-700 shadow-xs ring-2 ring-rose-200 font-semibold"
                   : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
@@ -100,7 +101,8 @@ export default function WorkOrderFilters({
             <button
               type="button"
               onClick={() => onPriorityChange(filterPriority === "media" ? null : "media")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+              aria-pressed={filterPriority === "media"}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 filterPriority === "media"
                   ? "bg-amber-50 border-amber-300 text-amber-700 shadow-xs ring-2 ring-amber-200 font-semibold"
                   : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
@@ -114,7 +116,8 @@ export default function WorkOrderFilters({
             <button
               type="button"
               onClick={() => onPriorityChange(filterPriority === "baja" ? null : "baja")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+              aria-pressed={filterPriority === "baja"}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 filterPriority === "baja"
                   ? "bg-emerald-50 border-emerald-300 text-emerald-700 shadow-xs ring-2 ring-emerald-200 font-semibold"
                   : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
@@ -131,12 +134,13 @@ export default function WorkOrderFilters({
           type="button"
           onClick={onResetFilters}
           disabled={!hasActiveFilters}
-          className={`flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ml-auto ${
+          className={`flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ml-auto rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             hasActiveFilters
               ? "text-brand-accent hover:text-brand-accent/80 hover:underline"
               : "text-slate-400 opacity-50 cursor-not-allowed"
           }`}
           title="Restablecer filtros"
+          aria-label="Restablecer todos los filtros aplicados"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Limpiar filtros</span>
@@ -167,7 +171,7 @@ export default function WorkOrderFilters({
         </div>
 
         {/* Fila de chips deslizables */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" role="group" aria-label="Filtros rápidos de prioridad">
           {/* Chip Todos */}
           <button
             type="button"
@@ -175,7 +179,8 @@ export default function WorkOrderFilters({
               onPriorityChange(null);
               onStatusChange(null);
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
+            aria-pressed={!filterPriority && !filterStatus}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               !filterPriority && !filterStatus
                 ? "bg-brand-accent text-white shadow-xs"
                 : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -188,7 +193,8 @@ export default function WorkOrderFilters({
           <button
             type="button"
             onClick={() => onPriorityChange(filterPriority === "alta" ? null : "alta")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+            aria-pressed={filterPriority === "alta"}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               filterPriority === "alta"
                 ? "bg-rose-50 border-rose-300 text-rose-700 ring-2 ring-rose-200 font-semibold"
                 : "bg-white border border-slate-200 text-slate-600"
@@ -202,7 +208,8 @@ export default function WorkOrderFilters({
           <button
             type="button"
             onClick={() => onPriorityChange(filterPriority === "media" ? null : "media")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+            aria-pressed={filterPriority === "media"}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               filterPriority === "media"
                 ? "bg-amber-50 border-amber-300 text-amber-700 ring-2 ring-amber-200 font-semibold"
                 : "bg-white border border-slate-200 text-slate-600"
@@ -216,7 +223,8 @@ export default function WorkOrderFilters({
           <button
             type="button"
             onClick={() => onPriorityChange(filterPriority === "baja" ? null : "baja")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+            aria-pressed={filterPriority === "baja"}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               filterPriority === "baja"
                 ? "bg-emerald-50 border-emerald-300 text-emerald-700 ring-2 ring-emerald-200 font-semibold"
                 : "bg-white border border-slate-200 text-slate-600"
@@ -230,13 +238,14 @@ export default function WorkOrderFilters({
           <button
             type="button"
             onClick={() => setIsMobileSecondaryOpen(!isMobileSecondaryOpen)}
-            className={`p-2 rounded-xl border shrink-0 transition-colors ml-auto cursor-pointer ${
+            className={`p-2 rounded-xl border shrink-0 transition-colors ml-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               isMobileSecondaryOpen || filterStatus
                 ? "bg-brand-accent/15 border-brand-accent text-brand-accent"
                 : "bg-white border-slate-200 text-slate-600"
             }`}
             title="Filtro por estado"
             aria-label="Filtro por estado"
+            aria-expanded={isMobileSecondaryOpen}
           >
             <SlidersHorizontal className="w-4 h-4" />
           </button>
