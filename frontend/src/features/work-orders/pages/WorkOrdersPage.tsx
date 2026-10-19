@@ -16,6 +16,7 @@ import { useSearchParams } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
+import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { useWorkOrders } from "../hooks/useWorkOrders";
 import { useWorkOrdersQuery } from "../hooks/TanStack-Query/useWorkOrders-Query";
 import WorkHeader from "../components/WorkOrderHeader";
