@@ -177,44 +177,89 @@ Una vez que las bases de datos estén activas:
 
 ---
 
-## 5. Convenciones de Git y Ciclo CI/CD
+## 5. Convenciones de Git, Protocolo por Fase y Ciclo CI/CD
 
-Seguimos una metodología ágil y ordenada para evitar conflictos de código en la rama de integración.
+Seguimos una metodología ágil, trazable y ordenada para garantizar la estabilidad del producto y facilitar el aprendizaje colaborativo.
 
-### 5.1. Flujo de Trabajo en Git
-* **Rama Principal (`main`):** Solo código certificado de producción.
-* **Rama de Integración (`develop`):** Es la rama activa de desarrollo.
-* **Ramas de Tarea (`feature/*`):** Todo el trabajo debe hacerse en ramas específicas basadas en `develop`.
+### 5.1. Protocolo Obligatorio por Fase (Regla de Oro)
 
-```bash
-# Flujo diario para crear un feature:
-git checkout develop
-git pull origin develop
-git checkout -b feature/nombre-de-tu-tarea
+Para cualquier desarrollo de módulo o fase en GOSYT (tanto para desarrolladores como para asistentes de IA), se debe cumplir el siguiente ciclo estricto:
+
+```mermaid
+flowchart TD
+    A[1. Presentar Plan y Arquitectura] --> B{2. ¿Aprobado por el Usuario / Líder?}
+    B -- No --> A
+    B -- Sí --> C[3. Implementación Estrictamente Acotada]
+    C --> D[4. Validación: Lint, Build y Tests]
+    D --> E[5. Commit Atómico en Español]
+    E --> F[6. Informe Obligatorio de Cierre]
+    F --> G[7. DETENERSE: Esperar siguiente aprobación]
 ```
 
-> [!WARNING]
-> **Políticas de Pull Request:** Queda estrictamente prohibido realizar fusiones directas (*merge*) a `develop` sin revisión. El paso de cambios a `develop` se realizará a través de un Pull Request en GitHub que será revisado de forma colaborativa durante las reuniones técnicas de equipo para evitar la introducción de regresiones.
+1. **Antes de codificar:** Presentar objetivo, archivos involucrados, cambios de datos, riesgos de seguridad y pruebas previstas.
+2. **Aprobación explícita:** No iniciar implementación sin el "adelante" del usuario/líder.
+3. **Durante la implementación:** No tocar módulos ajenos a la fase ni crear carpetas vacías en el código.
+4. **Validación:** Ejecutar linter, compilación de TypeScript (`pnpm build`) y tests automáticos (`pnpm test`).
+5. **Commit:** Atómico, en español, verificando que el hash exista con `git log -1`.
+6. **Informe de cierre:** Redactar el informe según la plantilla de `_plantilla-fase/04-informe-cierre.md`.
+7. **Detenerse:** Una fase aprobada no autoriza automáticamente a iniciar la siguiente.
 
-### 5.2. Pipeline de CI/CD
+---
+
+### 5.2. Estrategia de Ramas
+
+* **`main`:** Solo código certificado de producción. Rama protegida contra push directos.
+* **`develop`:** Rama activa de integración. Todo PR aprobado se integra aquí.
+* **Ramas de funcionalidad (MVP):** `feat/mvp-fNN-<nombre>` (ej. `feat/mvp-f01-arquitectura`, `feat/mvp-f06-chat`).
+* **Ramas de corrección de bugs:** `fix/<nombre>` (ej. `fix/auth-token-refresh`).
+* **Ramas de documentación:** `docs/<nombre>` (ej. `docs/plan-mvp`).
+
+```bash
+# Flujo diario para crear una rama de fase:
+git checkout develop
+git pull origin develop
+git checkout -b feat/mvp-fNN-nombre-de-tarea
+```
+
+---
+
+### 5.3. Convención de Commits (Conventional Commits en Español)
+
+Todos los mensajes de commit deben redactarse en español, en minúsculas y sin punto final:
+
+`tipo(ámbito): descripción en minúscula y sin tilde final`
+
+* `feat(chat): incorpora conversaciones por orden de trabajo`
+* `fix(types): hace requerido el id en la interfaz Iuser`
+* `refactor(ordenes): extrae modal de detalle hacia componente modular`
+* `test(ui): valida el comportamiento responsive en moviles`
+* `docs(arquitectura): actualiza el modelo de datos relacional`
+
+> 📚 Para redactar títulos y descripciones profesionales de Pull Requests, consulta la guía maestra en [`.agents/skills/pull-request-guide/SKILL.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/.agents/skills/pull-request-guide/SKILL.md).
+
+---
+
+### 5.4. Pipeline de CI/CD
+
 El flujo de despliegue automatizado funciona de la siguiente manera:
 
 ```
-[Desarrollador push feature] ──> [PR a develop (Revisión de Equipo)]
-                                           │
-                                           ▼ (Aprobación y Merge)
-                                [CI/CD GitHub Actions]
-                                           │
-                                           ▼ (Build de Docker e Inyección)
-                              [Despliegue Automático en "La Torre"]
-                                           │
-                                           ▼ (QA y Pruebas con Clientes)
-                                [PR aprobado a main] ──> [Railway / Vercel]
+[Desarrollador push rama] ──> [Pull Request a develop]
+                                       │
+                                       ▼ (Revisión de Código)
+                            [CI: GitHub Actions Tests & Lint]
+                                       │
+                                       ▼ (Aprobación y Merge)
+                          [Despliegue Automático en Staging ("La Torre")]
+                                       │
+                                       ▼ (Validación con Usuarios / Demo)
+                            [PR aprobado a main] ──> [Producción Vercel & Railway]
 ```
 
-1. **Integración en Staging (La Torre):** Cuando un Pull Request es aprobado y fusionado en `develop`, un flujo de **GitHub Actions** compila el proyecto y despliega los nuevos contenedores Docker de forma automática en la máquina de Staging ("La Torre"), actualizando el servidor demo en tiempo real.
-2. **Paso a Producción (La Nube):** Tras comprobar el correcto funcionamiento y realizar pruebas de control de calidad sobre la demo en "La Torre", se aprueba un Pull Request desde `develop` hacia `main`. Esto dispara el deploy automático final en **Vercel** (Frontend) y **Railway** (Backend).
+1. **Integración en Staging (La Torre):** Cuando un Pull Request es aprobado y fusionado en `develop`, un flujo de **GitHub Actions** compila el proyecto y actualiza el servidor demo en tiempo real.
+2. **Paso a Producción (La Nube):** Tras comprobar el correcto funcionamiento sobre la demo, se aprueba un PR desde `develop` hacia `main`. Esto dispara el deploy automático final en **Vercel** (Frontend) y **Railway** (Backend).
 
 ---
 
 *Documento de arquitectura técnica. Mantenido por el Equipo de Liderazgo Técnico de GOSYT.*
+
