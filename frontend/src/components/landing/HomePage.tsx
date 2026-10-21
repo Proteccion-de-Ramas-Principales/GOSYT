@@ -13,7 +13,6 @@ export default function HomePrincipal() {
           <Hero />
           <Problem/>
           <Solution/>
-           
           <Dashboard/>
           <Benefits/>
           <Testimonials/>

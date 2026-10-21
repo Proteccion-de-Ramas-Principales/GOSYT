@@ -27,7 +27,7 @@ export function Hero() {
           maskImage: "radial-gradient(ellipse at top, black, transparent 70%)",
         }}
       />
-      <div className="mx-auto max-w-6xl px-4 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="mx-auto max-w-6xl px-2 grid lg:grid-cols-2 gap-12 items-center">
         <div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

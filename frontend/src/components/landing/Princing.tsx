@@ -42,7 +42,7 @@ export function Pricing() {
           description="Sin sorpresas. Sin letras chicas. Cancela cuando quieras."
         />
 
-        <div className="mt-14 flex justify-center lg:grid-cols-3 gap-5">
+        <div className="mt-14 flex justify-center items-center lg:flex-row flex-col gap-5">
           {plans.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.08}>
               <div
