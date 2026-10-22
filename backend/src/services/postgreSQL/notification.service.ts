@@ -95,6 +95,17 @@ class NotificationService {
             throw error;
         }
     }
+    //Mark all notifications of a user as read.
+    async markAllAsRead(userId: number): Promise<{ affectedCount: number }> {
+        try {
+            if (!userId) throw new Error('Usuario no identificado.');
+            const affectedCount = await notificationRepositoryPg.markAllAsRead(userId);
+            return { affectedCount };
+        } catch (error) {
+            console.error("❌ Error en markAllAsRead:", error);
+            throw error;
+        }
+    }
     //Elimina notificaciones antiguas para mantener la base de datos limpia.
     async cleanupOldNotifications(days: number = 7): Promise<number> {
         try {

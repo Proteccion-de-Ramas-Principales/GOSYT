@@ -2,6 +2,7 @@ import { useState } from "react";
 import Modal from "@/components/common/Modal";
 import { useAuth } from "@/contexts/AuthContexts";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "../WorkOrderStatusBadge";
+import WorkOrderSlaBadge from "../WorkOrderSlaBadge";
 import OrderDetailTabs, { type DetailTabId } from "./OrderDetailTabs";
 import OverviewTab from "./tabs/OverviewTab";
 import ChatTab from "./tabs/ChatTab";
@@ -34,10 +35,11 @@ export default function WorkOrderDetailModal({
       title={`${order.numeroOrden} — ${order.titulo}`}
     >
       <div className="flex flex-col gap-4 text-xs sm:text-sm">
-        {/* Badges de estado y prioridad */}
+        {/* Badges de estado, prioridad y SLA */}
         <div className="flex flex-wrap items-center gap-2">
           <WorkOrderStatusBadge status={order.estado} size="md" />
           <WorkOrderPriorityBadge priority={order.prioridad} size="md" />
+          <WorkOrderSlaBadge fechaLimite={order.fechaLimite} estado={order.estado} size="md" showOnTime={true} />
         </div>
 
         {/* Barra modular de pestañas (activas según feature flags) */}

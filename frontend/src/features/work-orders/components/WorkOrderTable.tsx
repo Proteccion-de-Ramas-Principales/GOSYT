@@ -10,9 +10,10 @@
 //    - Acciones compactas y alineadas con botón Ver detalle,
 //      Asignar y menú contextual ⋮
 
-import { Calendar, User, Clock, AlertTriangle } from "lucide-react";
+import { Calendar, User, AlertTriangle } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
+import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
 import WorkOrderRowActions from "./WorkOrderRowActions";
 import { formatOrderDate, isOrderOverdue } from "../utils/orderFormatters";
 import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
@@ -109,7 +110,10 @@ export default function WorkOrderTable({
 
                   {/* Estado */}
                   <td className="py-3.5 px-3 align-middle whitespace-nowrap">
-                    <WorkOrderStatusBadge status={order.estado} size="sm" />
+                    <div className="flex flex-col gap-1 items-start">
+                      <WorkOrderStatusBadge status={order.estado} size="sm" />
+                      <WorkOrderSlaBadge fechaLimite={order.fechaLimite} estado={order.estado} size="sm" />
+                    </div>
                   </td>
 
                   {/* Prioridad */}

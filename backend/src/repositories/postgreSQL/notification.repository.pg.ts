@@ -40,6 +40,19 @@ class NotificationRepositoryPg  {
             }
         );
     }
+    //Marcar todas las notificaciones de un usuario como leidas.
+    async markAllAsRead(userId: number): Promise<number> {
+        const [affectedCount] = await NotificationPg.update(
+            { isRead: true },
+            {
+                where: {
+                    userId,
+                    isRead: false,
+                }
+            }
+        );
+        return affectedCount;
+    }
     //Limpiar notificaciones viejas y no leidas.
     async cleanupOldNotifications(dateLimit: Date): Promise<number> {
         return await NotificationPg.destroy({
