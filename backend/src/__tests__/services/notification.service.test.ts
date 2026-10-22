@@ -154,5 +154,17 @@ describe('🧪 MVP-F4 Backend: NotificationService & SLA Calculator', () => {
       expect(sla.isDueSoon).toBe(false);
       expect(sla.label).toBe('3d restantes');
     });
+
+    it('TEST-BE-F4-09: Orden con plazo para el mismo día indica "Vence en Xh" y NO "Vencida"', () => {
+      // Orden creada hoy con input type="date" ("2026-10-22") a las 12:00
+      const sameDayDate = '2026-10-22';
+      const sla = calculateOrderSla(sameDayDate, 'pendiente', fixedNow);
+
+      expect(sla.status).toBe('por_vencer');
+      expect(sla.isOverdue).toBe(false);
+      expect(sla.isDueSoon).toBe(true);
+      // Desde las 12:00 hasta las 23:59 restan ~12 horas
+      expect(sla.label).toMatch(/^Vence en \d+h$/);
+    });
   });
 });

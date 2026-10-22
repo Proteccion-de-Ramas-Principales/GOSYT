@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi} from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { getOrderSla } from "@/features/work-orders/utils/sla";
 import WorkOrderSlaBadge from "@/features/work-orders/components/WorkOrderSlaBadge";
@@ -74,6 +74,13 @@ describe("🧪 MVP-F4 Frontend: Alertas de Vencimiento y Notificaciones", () => 
       // 4. Completada (sin SLA activo)
       const completed = getOrderSla("2026-10-20T12:00:00.000Z", "completada", fixedNow);
       expect(completed.status).toBe("completada");
+
+      // 5. Plazo para el mismo día ("2026-10-22") -> debe indicar "Vence en Xh", NUNCA "Vencida"
+      const sameDay = getOrderSla("2026-10-22", "pendiente", fixedNow);
+      expect(sameDay.status).toBe("por_vencer");
+      expect(sameDay.isOverdue).toBe(false);
+      expect(sameDay.isDueSoon).toBe(true);
+      expect(sameDay.label).toMatch(/^Vence en \d+h$/);
     });
   });
 
