@@ -65,5 +65,29 @@ class NotificationController {
             next(error);
         }
     }
+    //Mark all notifications as read for current user
+    async markAllAsRead(req: Request, res: Response, next: NextFunction) {
+        try {
+            const userId: number = Number((req as any).user.id);
+            if (!userId) throw new Error('Error al obtener usuario');
+            const result = await notificationService.markAllAsRead(userId);
+            res.status(200).json(
+                responseBuilder(
+                    true,
+                    "Todas las notificaciones fueron marcadas como leidas",
+                    {
+                        notification:{
+                            number: result.affectedCount,
+                            type: "info",
+                            message: `Se marcaron como leidas ${result.affectedCount} notificaciones`
+                        }
+                    }
+                    
+                )
+            );
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 export const notificationController = new NotificationController();

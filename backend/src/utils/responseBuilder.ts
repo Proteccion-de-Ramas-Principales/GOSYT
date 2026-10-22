@@ -18,6 +18,7 @@ export interface INotificationResponse{
     message?: string,
     type?: string,
     link?: string,
+    number?: number | null,
 }
 
 

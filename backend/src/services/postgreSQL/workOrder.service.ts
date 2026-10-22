@@ -4,6 +4,7 @@ import { workOrderRepository } from '../../repositories/postgreSQL/workOrder.rep
 import { validateRequiredFields } from '../../utils/validators';
 import { getIO } from '../../sockets/socketServer';
 import { companyRepositoryPg } from '../../repositories/postgreSQL/company.repository.pg';
+import { normalizeLimitDate } from '../../utils/slaCalculator';
 
 
 //  WorkOrderService
@@ -36,14 +37,16 @@ class WorkOrderService {
         const random = Math.floor(Math.random() * 9000) + 1000;
         const numeroOrden = 'ORD-' + year + '-' + random;
 
-        //3: Construir objeto de orden
+        //3: Construir objeto de orden con fechaLimite normalizada al fin de jornada local
+        const normalizedFechaLimite = fechaLimite ? normalizeLimitDate(fechaLimite) : null;
+
         const orderData = {
             titulo,
             numeroOrden,
             descripcion,
             prioridad,
             estado: (tecnicoIds && tecnicoIds.length > 0) ? 'asignada' : (estado || 'pendiente'),
-            fechaLimite,
+            fechaLimite: normalizedFechaLimite,
             companyId,
             creadoPorId,
             tecnicoIds: tecnicoIds || [], // Array de IDs

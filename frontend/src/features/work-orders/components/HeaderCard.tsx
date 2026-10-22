@@ -2,6 +2,8 @@ import { useState } from "react";
 import { WorkOrder } from "../types/workOrder.types";
 import WorkOrderStatusBadge, { PRIORITY_MAP } from "./WorkOrderStatusBadge";
 import { Bell, Calendar, ChevronUp, Clock } from "lucide-react";
+import { getOrderSla } from "../utils/sla";
+import { formatLimitDate } from "../utils/orderFormatters";
 
 // Definicion de las props del componente
 interface HeaderCardProps {
@@ -10,12 +12,8 @@ interface HeaderCardProps {
 
 // DETECTAR SI LA ORDEN ESTA VENCIDA
 const isOverdue = (order: WorkOrder) => {
-  return (
-    order.fechaLimite &&
-    new Date(order.fechaLimite).getTime() < new Date().getTime() &&
-    order.estado !== "completada" &&
-    order.estado !== "cancelada"
-  );
+  if (!order.fechaLimite) return false;
+  return getOrderSla(order.fechaLimite, order.estado).isOverdue;
 };
 
 export default function HeaderCard({ order }: HeaderCardProps) {
@@ -107,17 +105,7 @@ export default function HeaderCard({ order }: HeaderCardProps) {
 
 // COMPONENTE PARA MOSTRAR LA FECHA LIMITE
 export function DateLimit({ order }: HeaderCardProps) {
-
   const overdue = isOverdue(order);
-
-  const formatDate = (date: string | null) => {
-    if(!date) return null;
-    return new Date(date).toLocaleDateString("es-CO", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    })
-  }
 
   return (
     <div
@@ -126,7 +114,7 @@ export function DateLimit({ order }: HeaderCardProps) {
       {overdue ? <Clock size={13} /> : <Calendar size={13} />}
       <span>
         {overdue ? "⚠️ Vencida: " : "Vence: "}
-        {formatDate(order.fechaLimite)}
+        {formatLimitDate(order.fechaLimite)}
       </span>
     </div>
   );

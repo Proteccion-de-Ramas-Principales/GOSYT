@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
+import { useNotificationsApi } from '@/features/notifications/api/useNotificationsApi';
 import { capitalizeFirst as capFirst, fullName } from '@/utils/formatters/names';
 import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
@@ -14,8 +16,52 @@ interface HeaderDashboardProps {
 }
 
 export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: HeaderDashboardProps) {
-  const { user, logout, notificationCount, notifications, clearNotifications } = useAuth();
+  const {
+    user,
+    logout,
+    notificationCount,
+    notifications,
+    clearNotifications,
+    setInitialNotifications,
+    markNotificationAsRead,
+  } = useAuth();
+  const { getMyNotifications, markAsRead, markAllAsRead } = useNotificationsApi();
   const location = useLocation();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let isMounted = true;
+    getMyNotifications()
+      .then((data) => {
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          setInitialNotifications(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('No se pudieron cargar las notificaciones persistentes:', err);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id, getMyNotifications, setInitialNotifications]);
+
+  const handleClearAll = async () => {
+    clearNotifications();
+    try {
+      await markAllAsRead();
+    } catch (err) {
+      console.warn('Error al limpiar notificaciones:', err);
+    }
+  };
+
+  const handleNotificationClick = async (notifId: number) => {
+    markNotificationAsRead(notifId);
+    try {
+      await markAsRead(notifId);
+    } catch (err) {
+      console.warn('Error al marcar notificación:', err);
+    }
+  };
 
   const getRouteMeta = (pathname: string) => {
     if (pathname.includes('/work-orders')) {
@@ -127,7 +173,8 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
             </h1>
             {notifications.length > 0 && (
               <button
-                onClick={clearNotifications}
+                type="button"
+                onClick={handleClearAll}
                 className="text-[10px] text-brand-text-muted hover:underline cursor-pointer"
               >
                 Limpiar todo
@@ -145,21 +192,32 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
               <MenuItem key={n.id} className="p-0 hover:bg-transparent">
                 <Link
                   to={n.link || '/dashboard/work-orders'}
-                  className="text-brand-text-muted flex flex-1 items-center gap-4 py-3 px-4 hover:bg-brand-bg transition-colors border-b border-gray-500/10"
+                  onClick={() => handleNotificationClick(n.id)}
+                  className={`text-brand-text-muted flex flex-1 items-center gap-4 py-3 px-4 hover:bg-brand-bg transition-colors border-b border-gray-500/10 ${
+                    !n.isRead ? 'bg-brand/5 font-medium' : 'opacity-85'
+                  }`}
                 >
                   <img
                     src={n.fromAvatar || '/avatarsinperfil.jpg'}
                     alt={n.title || ''}
                     className="w-10 h-10 object-cover rounded-full border border-brand-secondary/30"
                   />
-                  <div className="text-xs flex flex-col flex-1">
+                  <div className="text-xs flex flex-col flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-bold text-brand-text">{n.title}</span>{' '}
-                      <span className="text-[9px] opacity-60">
-                        {new Date(n.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {!n.isRead && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
+                        )}
+                        <span className="font-bold text-brand-text truncate">{n.title}</span>
+                      </div>
+                      <span className="text-[9px] opacity-60 shrink-0">
+                        {new Date(n.date || n.createdAt || Date.now()).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </span>
                     </div>
-                    <p className="text-brand-text-muted leading-tight opacity-80">
+                    <p className="text-brand-text-muted leading-tight opacity-80 line-clamp-2">
                       {n.message}
                     </p>
                   </div>

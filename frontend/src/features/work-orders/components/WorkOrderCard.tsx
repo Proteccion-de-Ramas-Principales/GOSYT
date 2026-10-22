@@ -11,6 +11,7 @@
 import { Calendar, User, AlertTriangle } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
+import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
 import WorkOrderRowActions from "./WorkOrderRowActions";
 import { formatOrderDate, isOrderOverdue } from "../utils/orderFormatters";
 import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
@@ -72,10 +73,11 @@ export default function WorkOrderCard({
         )}
       </div>
 
-      {/* 2. Badges de Estado y Prioridad */}
+      {/* 2. Badges de Estado, Prioridad y SLA */}
       <div className="flex items-center gap-2 flex-wrap">
         <WorkOrderStatusBadge status={order.estado} size="sm" />
         <WorkOrderPriorityBadge priority={order.prioridad} size="sm" />
+        <WorkOrderSlaBadge fechaLimite={order.fechaLimite} estado={order.estado} size="sm" />
       </div>
 
       {/* 3. Bloque de Técnico y Fecha */}

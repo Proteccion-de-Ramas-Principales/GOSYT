@@ -1,162 +1,102 @@
-# GOSYT - Sistema de Gestión de Órdenes de Trabajo
+# GOSYT — Plataforma de Gestión de Órdenes de Trabajo
 
-GOSYT es una plataforma web integral diseñada para la **gestión de órdenes de trabajo en operaciones de campo, mantenimiento y construcción**. Facilita la coordinación entre equipos al permitir el seguimiento de tareas, captura de evidencias en tiempo real, pedidos de materiales y fomento del desempeño a través de mecánicas de gamificación. 
-
-Desarrollada bajo una arquitectura robusta, cuenta con un sólido control de acceso basado en roles (RBAC) y un diseño *mobile-first* optimizado para el uso técnico en el terreno.
-
----
-
-## 🚀 Características Principales
-
-- ✅ **Gestión de Órdenes de Trabajo:** Creación, asignación y seguimiento en tiempo real.
-- ✅ **Evidencias en Terreno:** Carga de fotografías y actualizaciones de estado desde dispositivos móviles.
-- ✅ **Control de Acceso Basado en Roles (RBAC):** Perfiles definidos para Admin, Jefe y Técnico.
-- ✅ **Autenticación Segura:** Implementación de JWT con *refresh tokens*.
-- ✅ **Dashboard Administrativo:** Gestión completa de empleados y métricas de desempeño.
-- ✅ **Pagos y Suscripciones:** Integración con Stripe para gestionar los planes de la empresa.
-- ✅ **Despliegue y Desarrollo Containerizado:** Configuración completa con Docker.
+> Plataforma SaaS multiempresa para la **gestión profesional de órdenes de trabajo**: asignación de técnicos, líderes de cuadrilla, alertas de vencimiento, evidencias fotográficas, chat en tiempo real, materiales, costos y asistencia.  
+> **Público Objetivo del MVP:** Ingenieros, jefes de mantenimiento y empresas privadas de servicios técnicos e instalaciones.
 
 ---
 
-## 🛠️ Arquitectura y Stack Tecnológico
+## 📌 Documentación Rápida
 
-GOSYT está desarrollado utilizando el stack MERN ampliado con TypeScript para mayor seguridad y escalabilidad.
-
-### Backend
-- **Core:** Node.js + Express + TypeScript
-- **Bases de Datos:** 
-  - MongoDB + Mongoose (Chat, evidencias, lead)
-  - PostgreSQL + Sequelize (Suscripciones, Datos principales)
-- **Seguridad:** JWT (JSON Web Tokens)
-- **Almacenamiento de Archivos:** Cloudinary
-- **Pagos:** Stripe API & SDK
-
-### Frontend
-- **Core:** React 18 + TypeScript + Vite
-- **Estilos e Interfaz:** Tailwind CSS (Arquitectura Mobile-First)
-- **Estado Global:** Context API
-- **Notificaciones:** SweetAlert2
-
-### DevOps
-- **Containerización:** Docker & Docker Compose
+| Para qué | Consulta |
+|---|---|
+| 🤖 **Reglas para IA y desarrolladores** | [`AGENTS.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/AGENTS.md) |
+| 📚 **Mapa completo de documentación** | [`docs/INDICE_DOCUMENTACION.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/docs/INDICE_DOCUMENTACION.md) |
+| 🚀 **Cómo probar la Demo del MVP** | [`docs/MVP_DEMO.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/docs/MVP_DEMO.md) |
+| 🗺️ **Hoja de Ruta y Fases (MVP-F0 a MVP-F11)** | [`ROADMAP_IMPLEMENTACION.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/ROADMAP_IMPLEMENTACION.md) |
+| ✅ **Estado real del código implementado** | [`SETUP_COMPLETED.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/SETUP_COMPLETED.md) |
+| 🤝 **Flujo de trabajo Git y Conventional Commits** | [`CONTRIBUTING.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/CONTRIBUTING.md) |
 
 ---
 
-## 🚦 Guía Paso a Paso: Clonar e Instalar Localmente
+## 🚀 Características Principales del MVP
 
-Sigue estos pasos para levantar el proyecto en tu máquina local. Se recomienda usar Docker para asegurar la compatibilidad del entorno entre todos los miembros del equipo.
+- ✅ **Gestión de Órdenes de Trabajo:** Creación, asignación múltiple de técnicos y seguimiento de estados (`pendiente`, `asignada`, `en_progreso`, `completada`, `cancelada`).
+- ✅ **Dashboard Responsive Adaptable:** Vista en tabla completa para monitores de escritorio y tarjetas compactas optimizadas para móviles y tablets.
+- ✅ **Filtros Táctiles y Buscador Debounced:** Filtrado instantáneo por texto, estado o prioridad sin recargas de página.
+- ✅ **Control de Acceso Basado en Roles (RBAC):** Perfiles definidos para `owner`, `supervisor`/`jefe`, `tecnico` y `superadmin`.
+- ✅ **Autenticación Robusta:** JWT con Refresh Token y aislamiento de datos a nivel de fila por empresa (`companyId`).
+- ✅ **Gestión de Empleados:** Carga individual con fotos en Cloudinary y carga masiva desde Excel con validación de cupos de suscripción.
+- ✅ **Planes y Suscripciones:** Demo automática de 20 días y pagos en línea con Stripe Checkout & Webhooks.
+- 🟡 **Comunicación y Evidencias (En integración):** Chat en tiempo real con MongoDB/Socket.io y galería de fotografías por orden.
 
-### Prerrequisitos
-- [Git](https://git-scm.com/)
-- [Docker](https://www.docker.com/) y Docker Compose
-- (Opcional) Node.js 18+ si deseas ejecutar sin Docker.
+---
 
-### Paso 1: Clonar el repositorio
+## 🛠️ Stack Tecnológico
+
+| Capa | Tecnologías |
+|---|---|
+| **Frontend** | React 18, Vite 7, TypeScript, Tailwind CSS v4, DaisyUI 5, TanStack Query v5, Lucide Icons, Vitest |
+| **Backend** | Node.js, Express, TypeScript, Sequelize-TS (PostgreSQL 16), Mongoose (MongoDB 4.4), Socket.io, JWT, Jest |
+| **Almacenamiento** | Multer en memoria → Cloudinary (imágenes y evidencias) |
+| **Infraestructura** | Docker Compose (`postgres:16`, `mongo:4.4`, `nginx`, `backend`), GitHub Actions CI/CD |
+
+---
+
+## 🚦 Guía Rápida para Levantar el Proyecto
+
+### Opción 1: Con Docker Compose (Recomendada)
+
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+# 1. Clonar el repositorio
+git clone https://github.com/Proteccion-de-Ramas-Principales/GOSYT.git
 cd GOSYT
+
+# 2. Configurar variables de entorno (backend/.env y frontend/.env)
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+
+# 3. Levantar los contenedores en segundo plano
+docker compose -f docker-compose.dev.yml up -d
+```
+- **Frontend:** [http://localhost:5173](http://localhost:5173)
+- **Backend API:** [http://localhost:4000](http://localhost:4000)
+
+### Opción 2: Ejecución Local
+
+```bash
+# Backend
+cd backend && pnpm install && pnpm run dev
+
+# Frontend (en otra terminal)
+cd frontend && pnpm install && pnpm run dev
 ```
 
-### Paso 2: Configurar las Variables de Entorno
-Crea los archivos `.env` en las carpetas correspondientes usando los ejemplos proporcionados. **Pide las credenciales reales de desarrollo al Líder Técnico.**
+Para una guía detallada de pruebas de la demo, consulta [`docs/MVP_DEMO.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/docs/MVP_DEMO.md).
 
-**En `backend/`:**
+---
+
+## 🧪 Comandos de Validación de Calidad
+
 ```bash
+# Frontend (TypeScript, Linter y Pruebas Unitarias)
+cd frontend
+pnpm lint
+pnpm build
+pnpm test -- --run
+
+# Backend (Compilación TypeScript y Pruebas)
 cd backend
-cp .env.example .env
-```
-Abre `.env` y completa los valores.
-
-**En `frontend/`:**
-```bash
-cd ../frontend
-cp .env.example .env
-```
-Asegúrate de que `VITE_API_URL=http://localhost:4000`
-
-### Paso 3: Levantar el Proyecto (Con Docker - Recomendado)
-Regresa a la raíz del proyecto. Asegúrate de tener Docker Desktop abierto y ejecuta:
-```bash
-docker-compose -f docker-compose.dev.yml up --build
-```
-- **Backend:** Disponible en `http://localhost:4000`
-- **Frontend:** Disponible en `http://localhost:5173`
-
----
-
-## 📁 Estructura de Carpetas de la App
-
-El proyecto se divide en dos grandes bloques: Backend (API) y Frontend (Cliente).
-
-```text
-GOSYT/
-├── backend/
-│   ├── src/
-│   │   ├── config/         # Configuración de base de datos, Stripe, Cloudinary
-│   │   ├── controllers/    # Lógica de manejo de peticiones HTTP
-│   │   ├── middlewares/    # Interceptores (Auth, manejo de errores)
-│   │   ├── models/         # Modelos de bases de datos (MongoDB/Mongoose)
-│   │   ├── repositories/   # Capa de acceso a datos (Patrón Repository)
-│   │   ├── routes/         # Definición de endpoints de la API
-│   │   ├── services/       # Lógica de negocio core
-│   │   └── sockets/        # Lógica de WebSockets (tiempo real)
-│   └── Dockerfile.dev      # Configuración de Docker para backend
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/     # Componentes visuales reutilizables
-│   │   ├── contexts/       # Estados globales (AuthContext, SocketContext)
-│   │   ├── features/       # Módulos organizados por dominio (auth, dashboard)
-│   │   ├── hooks/          # Custom hooks de React (useSocket, useAuth)
-│   │   ├── layouts/        # Envoltorios de páginas
-│   │   ├── pages/          # Vistas principales de la aplicación
-│   │   ├── routes/         # Enrutamiento protegido y público
-│   │   ├── services/       # Conexiones con la API del backend
-│   │   └── utils/          # Funciones de apoyo para el cliente
-│   └── Dockerfile.dev      # Configuración de Docker para frontend
-│
-└── docker-compose.dev.yml  # Orquestación de servicios en desarrollo
+pnpm build
+pnpm test
 ```
 
 ---
 
-## 🤝 Reglas de Contribución para el Equipo
+## 🤝 Reglas de Contribución y Ramas
 
-Para mantener el orden y asegurar la calidad del código para la presentación del SENA, el equipo seguirá un flujo de trabajo estructurado basado en **Git Flow**:
+1. `main`: **SOLO CÓDIGO ESTABLE.** Protegida. Solo recibe merges aprobados para producción.
+2. `develop`: **RAMA DE INTEGRACIÓN ACTIVA.** Todo el desarrollo se integra aquí.
+3. **Ramas por fase:** Crear siempre a partir de `develop` con el formato `feat/mvp-fNN-<nombre>` (ejemplo: `feat/mvp-f01-arquitectura`).
+4. **Commits en español:** Seguir la convención `tipo(ámbito): descripción en minúscula y sin tilde final`.
 
-1. **Ramas Principales:**
-   - `main`: **SOLO CÓDIGO ESTABLE.** Esta rama está protegida. Refleja lo que se presentará en la sustentación.
-   - `develop`: **RAMA DE INTEGRACIÓN.** Todo el desarrollo activo se une aquí. Todos deben basar sus nuevas tareas en esta rama.
-
-2. **Crear una Rama de Trabajo:**
-   Nunca trabajes directamente en `develop` o `main`. Crea tu propia rama a partir de `develop`:
-   ```bash
-   git checkout develop
-   git pull origin develop
-   git checkout -b feature/nombre-de-tu-tarea
-   # Ejemplo: git checkout -b feature/login-ui
-   ```
-
-3. **Commits Claros:**
-   Haz commits descriptivos:
-   ```bash
-   git commit -m "feat: agrega formulario de login"
-   git commit -m "fix: corrige error de validación"
-   ```
-
-4. **Subir Cambios y Crear Pull Request (PR):**
-   ```bash
-   git push origin feature/nombre-de-tu-tarea
-   ```
-   Ve a GitHub y crea un **Pull Request** hacia `develop`. 
-   **Importante:** Un PR requiere revisión de código (Code Review) en equipo antes de ser fusionado.
-
-5. **Mantenerse Actualizado:**
-   Si hay cambios nuevos en `develop`, actualiza tu rama:
-   ```bash
-   git pull origin develop
-   ```
-
----
-
-*Desarrollado con dedicación para el proyecto de sustentación del SENA.*
+Consulta todos los detalles en [`CONTRIBUTING.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/CONTRIBUTING.md).

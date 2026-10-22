@@ -1,4 +1,5 @@
 import { WorkOrder } from "../types/workOrder.types";
+import { getOrderSla, normalizeLimitDate } from "./sla";
 
 /**
  * Formatea una fecha ISO a fecha legible DD/MM/YYYY y hora HH:mm
@@ -28,13 +29,30 @@ export function formatOrderDate(dateStr?: string | null): { date: string; time: 
 }
 
 /**
+ * Formatea la fecha límite de una orden a formato legible (DD/MM/YYYY)
+ * Garantiza que la fecha mostrada corresponda al día programado sin desfases de zona horaria UTC.
+ */
+export function formatLimitDate(dateStr?: string | Date | null): string {
+  if (!dateStr) return "—";
+  try {
+    const d = normalizeLimitDate(dateStr);
+    if (isNaN(d.getTime())) return "—";
+
+    return d.toLocaleDateString("es-CO", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  } catch {
+    return "—";
+  }
+}
+
+/**
  * Determina si una orden está vencida respecto a su fecha límite
+ * Utiliza el cálculo unificado de SLA para respetar fechas sin hora y zona horaria local.
  */
 export function isOrderOverdue(order: WorkOrder): boolean {
-  return Boolean(
-    order.fechaLimite &&
-    new Date(order.fechaLimite).getTime() < Date.now() &&
-    order.estado !== "completada" &&
-    order.estado !== "cancelada"
-  );
+  if (!order.fechaLimite) return false;
+  return getOrderSla(order.fechaLimite, order.estado).isOverdue;
 }
