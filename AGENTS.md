@@ -64,8 +64,8 @@ Público objetivo del MVP: ingenieros, jefes de mantenimiento y empresas privada
 | MVP-F1 | Arquitectura objetivo, modelo de datos, feature flags | ✅ |
 | MVP-F2 | Layout responsive | 🟡 Mayormente hecha (PR #53, #54) |
 | MVP-F3 | Componentes de órdenes y detalle | ✅ |
-| MVP-F4 | Alertas de vencimiento y notificaciones | ⏳ Siguiente |
-| MVP-F5 | Liderazgo, permisos y actividad | ⏳ |
+| MVP-F4 | Alertas de vencimiento y notificaciones | ✅ |
+| MVP-F5 | Liderazgo, permisos y actividad | ⏳ Siguiente |
 | MVP-F6 | Chat en tiempo real | 🟡 Base (modelo Mongo) |
 | MVP-F7 | Fotografías y documentos | 🟡 Base (`EvidencePg` + Cloudinary) |
 | MVP-F8 | Materiales | ⏳ |
