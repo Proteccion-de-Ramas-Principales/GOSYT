@@ -1,6 +1,7 @@
 import { Clock, Calendar, User } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
+import { formatLimitDate } from "@/features/work-orders/utils/orderFormatters";
 
 interface OverviewTabProps {
   order: WorkOrder;
@@ -100,14 +101,7 @@ export default function OverviewTab({
         {order.fechaLimite && (
           <div className="flex items-center gap-1.5 font-medium text-amber-700">
             <Calendar size={14} />
-            <span>
-              Límite:{" "}
-              {new Date(order.fechaLimite).toLocaleDateString("es-ES", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              })}
-            </span>
+            <span>Límite: {formatLimitDate(order.fechaLimite)}</span>
           </div>
         )}
       </div>
