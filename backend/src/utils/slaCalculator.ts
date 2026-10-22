@@ -26,27 +26,32 @@ export interface SlaInfo {
  */
 export function normalizeLimitDate(fechaLimite: string | Date): Date {
     if (fechaLimite instanceof Date) {
+        const iso = fechaLimite.toISOString();
+        const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (match && (iso.includes('T00:00:00') || (fechaLimite.getUTCHours() === 0 && fechaLimite.getUTCMinutes() === 0))) {
+            const [, y, m, d] = match.map(Number);
+            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        }
         return new Date(fechaLimite.getTime());
     }
 
     const str = String(fechaLimite).trim();
+    const match = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
+    if (match) {
+        const y = Number(match[1]);
+        const m = Number(match[2]);
+        const d = Number(match[3]);
+        const h = match[4] !== undefined ? Number(match[4]) : undefined;
+        const min = match[5] !== undefined ? Number(match[5]) : undefined;
 
-    // Formato fecha simple "YYYY-MM-DD"
-    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-        const [year, month, day] = str.split('-').map(Number);
-        return new Date(year, month - 1, day, 23, 59, 59, 999);
+        // Si no se especificó hora o es medianoche (00:00), cubre todo el día programado local
+        if (h === undefined || (h === 0 && min === 0)) {
+            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        }
+        return new Date(str);
     }
 
-    const parsed = new Date(str);
-    // Si viene en formato ISO con hora en cero (00:00:00), representa el día completo
-    if (!isNaN(parsed.getTime()) && (str.includes('T00:00:00') || (parsed.getUTCHours() === 0 && parsed.getUTCMinutes() === 0 && parsed.getUTCSeconds() === 0))) {
-        const year = parsed.getFullYear();
-        const month = parsed.getMonth();
-        const day = parsed.getDate();
-        return new Date(year, month, day, 23, 59, 59, 999);
-    }
-
-    return parsed;
+    return new Date(str);
 }
 
 export function calculateOrderSla(
@@ -90,6 +95,11 @@ export function calculateOrderSla(
     const diffMs = limit.getTime() - currentDate.getTime();
     const hoursRemaining = Math.round(diffMs / (1000 * 60 * 60));
 
+    const isSameDay =
+        limit.getFullYear() === currentDate.getFullYear() &&
+        limit.getMonth() === currentDate.getMonth() &&
+        limit.getDate() === currentDate.getDate();
+
     // 3. Vencida: El plazo programado finalizó por completo en el pasado
     if (diffMs < 0) {
         const absHours = Math.abs(hoursRemaining);
@@ -104,14 +114,18 @@ export function calculateOrderSla(
     }
 
     // 4. Por vencer: Plazo para el mismo día o dentro de las próximas 24 horas
-    if (hoursRemaining <= 24) {
+    if (hoursRemaining <= 24 || isSameDay) {
         const displayHours = Math.max(1, hoursRemaining);
+        const label = isSameDay
+            ? (displayHours <= 1 ? 'Vence en < 1h' : `Vence hoy (${displayHours}h)`)
+            : (displayHours <= 1 ? 'Vence en < 1h' : `Vence en ${displayHours}h`);
+
         return {
             status: 'por_vencer',
             hoursRemaining: displayHours,
             isOverdue: false,
             isDueSoon: true,
-            label: displayHours <= 1 ? 'Vence en < 1h' : `Vence en ${displayHours}h`,
+            label,
         };
     }
 

@@ -64,7 +64,7 @@ describe("🧪 MVP-F4 Frontend: Alertas de Vencimiento y Notificaciones", () => 
       const dueSoon = getOrderSla("2026-10-22T18:00:00.000Z", "pendiente", fixedNow);
       expect(dueSoon.status).toBe("por_vencer");
       expect(dueSoon.isDueSoon).toBe(true);
-      expect(dueSoon.label).toBe("Vence en 6h");
+      expect(dueSoon.label).toBe("Vence hoy (6h)");
 
       // 3. En tiempo (> 24h)
       const onTime = getOrderSla("2026-10-26T12:00:00.000Z", "asignada", fixedNow);
@@ -75,12 +75,17 @@ describe("🧪 MVP-F4 Frontend: Alertas de Vencimiento y Notificaciones", () => 
       const completed = getOrderSla("2026-10-20T12:00:00.000Z", "completada", fixedNow);
       expect(completed.status).toBe("completada");
 
-      // 5. Plazo para el mismo día ("2026-10-22") -> debe indicar "Vence en Xh", NUNCA "Vencida"
+      // 5. Plazo para el mismo día ("2026-10-22" o "2026-10-22T00:00:00.000Z") -> "Vence hoy (Xh)", NUNCA "Vencida"
       const sameDay = getOrderSla("2026-10-22", "pendiente", fixedNow);
       expect(sameDay.status).toBe("por_vencer");
       expect(sameDay.isOverdue).toBe(false);
       expect(sameDay.isDueSoon).toBe(true);
-      expect(sameDay.label).toMatch(/^Vence en \d+h$/);
+      expect(sameDay.label).toMatch(/^Vence hoy \(\d+h\)$/);
+
+      const sameDayIso = getOrderSla("2026-10-22T00:00:00.000Z", "pendiente", fixedNow);
+      expect(sameDayIso.status).toBe("por_vencer");
+      expect(sameDayIso.isOverdue).toBe(false);
+      expect(sameDayIso.label).toMatch(/^Vence hoy \(\d+h\)$/);
     });
   });
 
@@ -102,7 +107,7 @@ describe("🧪 MVP-F4 Frontend: Alertas de Vencimiento y Notificaciones", () => 
 
       const badge = screen.getByRole("status");
       expect(badge).toBeInTheDocument();
-      expect(badge).toHaveTextContent(/vence en/i);
+      expect(badge).toHaveTextContent(/vence (en|hoy)/i);
     });
 
     it("TEST-FE-F4-04: No renderiza badge cuando la orden está completada", () => {

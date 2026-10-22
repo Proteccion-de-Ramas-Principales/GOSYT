@@ -141,7 +141,7 @@ describe('🧪 MVP-F4 Backend: NotificationService & SLA Calculator', () => {
       expect(sla.status).toBe('por_vencer');
       expect(sla.isOverdue).toBe(false);
       expect(sla.isDueSoon).toBe(true);
-      expect(sla.label).toBe('Vence en 5h');
+      expect(sla.label).toBe('Vence hoy (5h)');
     });
 
     it('TEST-BE-F4-08: Clasifica órdenes en tiempo cuando restan más de 24 horas', () => {
@@ -155,16 +155,21 @@ describe('🧪 MVP-F4 Backend: NotificationService & SLA Calculator', () => {
       expect(sla.label).toBe('3d restantes');
     });
 
-    it('TEST-BE-F4-09: Orden con plazo para el mismo día indica "Vence en Xh" y NO "Vencida"', () => {
-      // Orden creada hoy con input type="date" ("2026-10-22") a las 12:00
+    it('TEST-BE-F4-09: Orden con plazo para el mismo día indica "Vence hoy (Xh)" y NO "Vencida"', () => {
+      // Orden con input type="date" ("2026-10-22")
       const sameDayDate = '2026-10-22';
-      const sla = calculateOrderSla(sameDayDate, 'pendiente', fixedNow);
+      const slaSimple = calculateOrderSla(sameDayDate, 'pendiente', fixedNow);
 
-      expect(sla.status).toBe('por_vencer');
-      expect(sla.isOverdue).toBe(false);
-      expect(sla.isDueSoon).toBe(true);
-      // Desde las 12:00 hasta las 23:59 restan ~12 horas
-      expect(sla.label).toMatch(/^Vence en \d+h$/);
+      expect(slaSimple.status).toBe('por_vencer');
+      expect(slaSimple.isOverdue).toBe(false);
+      expect(slaSimple.isDueSoon).toBe(true);
+      expect(slaSimple.label).toMatch(/^Vence hoy \(\d+h\)$/);
+
+      // Orden guardada en Postgres como ISO ("2026-10-22T00:00:00.000Z")
+      const slaIso = calculateOrderSla('2026-10-22T00:00:00.000Z', 'pendiente', fixedNow);
+      expect(slaIso.status).toBe('por_vencer');
+      expect(slaIso.isOverdue).toBe(false);
+      expect(slaIso.label).toMatch(/^Vence hoy \(\d+h\)$/);
     });
   });
 });

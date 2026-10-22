@@ -2,6 +2,7 @@ import { useState } from "react";
 import { WorkOrder } from "../types/workOrder.types";
 import WorkOrderStatusBadge, { PRIORITY_MAP } from "./WorkOrderStatusBadge";
 import { Bell, Calendar, ChevronUp, Clock } from "lucide-react";
+import { getOrderSla } from "../utils/sla";
 
 // Definicion de las props del componente
 interface HeaderCardProps {
@@ -10,12 +11,8 @@ interface HeaderCardProps {
 
 // DETECTAR SI LA ORDEN ESTA VENCIDA
 const isOverdue = (order: WorkOrder) => {
-  return (
-    order.fechaLimite &&
-    new Date(order.fechaLimite).getTime() < new Date().getTime() &&
-    order.estado !== "completada" &&
-    order.estado !== "cancelada"
-  );
+  if (!order.fechaLimite) return false;
+  return getOrderSla(order.fechaLimite, order.estado).isOverdue;
 };
 
 export default function HeaderCard({ order }: HeaderCardProps) {
