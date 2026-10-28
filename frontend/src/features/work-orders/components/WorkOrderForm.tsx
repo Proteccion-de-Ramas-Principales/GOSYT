@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Crown } from 'lucide-react';
 import type { CreateWorkOrderPayload, WorkOrderPriority } from '../types/workOrder.types';
 
 interface WorkOrderFormProps {
@@ -28,13 +28,39 @@ export default function WorkOrderForm({
   const [fechaLimite, setFechaLimite] = useState('');
   const [tecnicoIds, setTecnicoIds] = useState<number[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  
+  //Lider id, para identifcar y enviar lider
+  const [liderId, setLiderId] = useState<number | null>(null);
 
   // Toggle de selección de técnicos
   const toggleTecnico = (id: number) => {
-    setTecnicoIds((prev) =>
-      prev.includes(id) ? prev.filter((tid) => tid !== id) : [...prev, id]
-    );
+    setTecnicoIds((prev) => {
+      const isAlreadySelected = prev.includes(id);
+      if(isAlreadySelected){
+        if(liderId === id){
+          setLiderId(null);
+        }
+        return prev.filter((tid) => tid !== id);
+      }
+      return [...prev, id];
+
+    });
   };
+
+  const handleSetLider = (id: number, e:React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    //Si ya era lider, lo quitamos; si no, loasignamos y aeguramos que este en tecnicoIds
+    if(liderId === id){
+      setLiderId(null);
+    }else{
+      setLiderId(id);
+      //Aseguramos que este en la lista de tecnicos
+      if(!tecnicoIds.includes(id)){
+        setTecnicoIds((prev) => [...prev, id]);
+      }
+    }
+  }
 
   // Validaciones básicas
   const validate = () => {
@@ -57,6 +83,7 @@ export default function WorkOrderForm({
       prioridad,
       fechaLimite: fechaLimite || null,
       tecnicoIds,
+      liderId,
     });
   };
 
@@ -153,6 +180,7 @@ export default function WorkOrderForm({
           {tecnicos.length > 0 ? (
             tecnicos.map((t) => {
               const isSelected = tecnicoIds.includes(t.id);
+              const isLider = liderId === t.id;
               return (
                 <label
                   htmlFor={`check-${t.id}`}
@@ -184,9 +212,28 @@ export default function WorkOrderForm({
                       {t.firstName} {t.firstLastName}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 capitalize shrink-0 ml-2">
-                    {t.role}
-                  </span>
+
+                  <div className='flex items-center gap-2 shrink-0'>
+                    <span className="text-[11px] text-slate-400 capitalize shrink-0 ml-2">
+                      {t.role}
+                    </span>
+                    {isLider && (
+                      <span className='inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-md'>
+                        <Crown size={11} className="fill-amber-500 text-amber-600" /> Líder
+                      </span>
+                    )}
+                    {isSelected && (
+                      <button
+                        type='button'
+                        onClick={(e) => handleSetLider(t.id, e)}
+                        className={`shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer ${isLider ? "bg-amber-500 text-white shadow-xs hover:bg-amber-600" : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50"}`}                    >
+                        <Crown size={12} className={isLider ? "fill-white" : "text-amber-500"} />
+                        <span className="hidden sm:inline">
+                          {isLider ? "Líder asignado" : "Hacer líder"}
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </label>
               );
             })

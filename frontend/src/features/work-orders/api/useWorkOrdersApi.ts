@@ -53,13 +53,13 @@ export function useWorkOrdersApi() {
     [executeApiCall]
   );
 
-  // Asignar técnicos (ahora soporta array)
+  // Asignar técnicos y líder de la orden (MVP-F5)
   const assignTechnicians = useCallback(
-    async (orderId: number, tecnicoIds: number[]) => {
+    async (orderId: number, tecnicoIds: number[], liderId?: number | null) => {
       return executeApiCall(
         `orders/${orderId}/assign`,
         'PATCH',
-        { tecnicoIds },
+        { tecnicoIds, liderId },
         null,
         (res) => ({
             workOrder: res?.data?.workOrder,

@@ -19,7 +19,7 @@ import { UserPg } from './User.pg';
 import { EvidencePg } from './Evidence.pg';
 import { WorkOrderTechnicianPg } from './WorkOrderTechnician.pg';
 
-// ─────────────────────────────────────────────────────────
+
 //  Modelo: WorkOrder (Orden de Trabajo en PostgreSQL)
 //
 //  Relaciones:
@@ -32,7 +32,11 @@ import { WorkOrderTechnicianPg } from './WorkOrderTechnician.pg';
 //
 //  Escalabilidad: para agregar nuevos campos (ej: areaServicio, rating),
 //  solo añadir columna aquí y hacer sync. No toca servicio ni controller.
-// ─────────────────────────────────────────────────────────
+
+
+// Tipos del dominio para el ciclo de vida y prioridades
+export type WorkOrderStatus = 'pendiente' | 'asignada' | 'en_progreso' | 'reabierta' | 'completada' | 'cancelada';
+export type WorkOrderPriority = 'baja' | 'media' | 'alta';
 
 // underscored: true → Sequelize convierte automáticamente camelCase → snake_case
 // en la BD (creadoPorId → creado_por_id) sin duplicar ambos en la respuesta JSON
@@ -61,13 +65,13 @@ export class WorkOrderPg extends Model {
     @AllowNull(false)
     @Default('pendiente')
     @Column(DataType.ENUM('pendiente', 'asignada', 'en_progreso', 'reabierta',  'completada', 'cancelada'))
-    estado!: 'pendiente' | 'asignada'| 'en_progreso' | 'reabierta' | 'completada' | 'cancelada';
+    estado!: WorkOrderStatus;
 
     // Prioridad de atención
     @AllowNull(false)
     @Default('media')
     @Column(DataType.ENUM('baja', 'media', 'alta'))
-    prioridad!: 'baja' | 'media' | 'alta';
+    prioridad!: WorkOrderPriority;
 
     // ── Relación con la empresa (multitenancy) ────────────
     @ForeignKey(() => CompanyPg)
@@ -92,6 +96,18 @@ export class WorkOrderPg extends Model {
     @BelongsToMany(() => UserPg, () => WorkOrderTechnicianPg)
     tecnicos!: UserPg[];
 
+    // Método generado por Sequelize para la relación BelongsToMany
+    declare setTecnicos: (tecnicoIds: number[]) => Promise<unknown>;
+
+    // ── Líder de la orden (Técnico responsable asignado) ──
+    @ForeignKey(() => UserPg)
+    @AllowNull(true)
+    @Column(DataType.INTEGER)
+    liderId!: number | null;
+
+    @BelongsTo(() => UserPg, { foreignKey: 'liderId', as: 'lider' })
+    lider!: UserPg | null;
+
     // Fecha límite opcional (para SLAs)
     @AllowNull(true)
     @Column(DataType.DATE)
@@ -108,12 +124,12 @@ export class WorkOrderPg extends Model {
     @UpdatedAt
     updatedAt!: Date;
 
-    // ─────────────────────────────────────────────────────
+
     // CAMPOS FUTUROS (Fase escalado — agregar aquí cuando llegue el momento):
     //   areaServicio: string
     //   tiempoEstimadoHoras: number
     //   rating: number (1-5, calificación del cliente)
     //   ubicacion: string
     //   costoEstimado: number
-    // ─────────────────────────────────────────────────────
+
 }

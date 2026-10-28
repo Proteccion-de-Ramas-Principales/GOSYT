@@ -11,7 +11,7 @@
 //    - Owner/jefe: ve todas las órdenes + botón crear + asignar
 //    - Técnico: ve solo las suyas + botones de estado
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
@@ -50,6 +50,11 @@ export default function WorkOrdersPage() {
     pendingDeleteOrderId,
     pendingUpdateOrderId,
   } = useWorkOrders();
+
+  const activeSelectedOrder = useMemo(() => {
+    if(!selectedOrder) return null;
+    return orders.find((o) => o.id === selectedOrder.id) ?? selectedOrder;
+  },[orders, selectedOrder]);
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
@@ -259,8 +264,8 @@ export default function WorkOrdersPage() {
           {/*Componente de asignación de técnico con lista de empleados*/}
           <AssignTechnicianForm
             order={orderToAssign}
-            onAssign={async (tecnicoIds) => {
-              await handleAssign(orderToAssign.id, tecnicoIds);
+            onAssign={async (tecnicoIds, liderId) => {
+              await handleAssign(orderToAssign.id, tecnicoIds, liderId);
               setOrderToAssign(null);
             }}
             onCancel={() => setOrderToAssign(null)}
@@ -271,11 +276,11 @@ export default function WorkOrdersPage() {
 
       {/* MODAL: Detalle de orden (Modular) */}
       <WorkOrderDetailModal
-        order={selectedOrder}
+        order={activeSelectedOrder}
         onClose={() => setSelectedOrder(null)}
         onManageTechnicians={(order) => {
           setSelectedOrder(null);
-          setOrderToAssign(order);
+          setOrderToAssign(order); 
         }}
       />
     </div>
