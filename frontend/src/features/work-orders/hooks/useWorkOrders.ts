@@ -62,11 +62,11 @@ export function useWorkOrders() {
     [mutationCreate]
   );
 
-  //Asignar técnicos a una orden (Múltiples)
+  // Asignar técnicos y líder a una orden (MVP-F5)
   const handleAssignTechnicians = useCallback(
-    async (orderId: number, tecnicoIds: number[]) => {
-      await mutationAssign.mutateAsync({ orderId, tecnicoIds });
-      //El WebSocket 'order:assigned' actualizará la lista
+    async (orderId: number, tecnicoIds: number[], liderId?: number | null) => {
+      await mutationAssign.mutateAsync({ orderId, tecnicoIds, liderId });
+      // El WebSocket 'order:assigned' actualizará la lista
     },
     [mutationAssign]
   );

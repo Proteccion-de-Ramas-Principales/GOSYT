@@ -259,8 +259,8 @@ export default function WorkOrdersPage() {
           {/*Componente de asignación de técnico con lista de empleados*/}
           <AssignTechnicianForm
             order={orderToAssign}
-            onAssign={async (tecnicoIds) => {
-              await handleAssign(orderToAssign.id, tecnicoIds);
+            onAssign={async (tecnicoIds, liderId) => {
+              await handleAssign(orderToAssign.id, tecnicoIds, liderId);
               setOrderToAssign(null);
             }}
             onCancel={() => setOrderToAssign(null)}

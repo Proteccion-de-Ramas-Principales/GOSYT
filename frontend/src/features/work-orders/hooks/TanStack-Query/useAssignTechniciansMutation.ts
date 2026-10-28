@@ -16,6 +16,7 @@ import { workOrdersKeys } from "@/lib/queryKeys";
 interface AssignTechniciansInput {
     orderId: number;
     tecnicoIds: number[];
+    liderId?: number | null;
 }
 
 
@@ -31,7 +32,8 @@ export function useAssignTechniciansMutation() {
     })
 
     return useMutation({
-        mutationFn: ({ orderId, tecnicoIds }: AssignTechniciansInput) => api.assignTechnicians(orderId, tecnicoIds),
+        mutationFn: ({ orderId, tecnicoIds, liderId }: AssignTechniciansInput) => 
+            api.assignTechnicians(orderId, tecnicoIds, liderId),
         onSuccess(data) {
             if (data?.workOrder) {
                 // Actualizamos el array en cache

@@ -10,7 +10,7 @@
 //    - Acciones compactas y alineadas con botón Ver detalle,
 //      Asignar y menú contextual ⋮
 
-import { Calendar, User, AlertTriangle } from "lucide-react";
+import { Calendar, User, AlertTriangle, Crown } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
 import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
@@ -82,7 +82,9 @@ export default function WorkOrderTable({
             {orders.map((order) => {
               const { date, time } = formatOrderDate(order.createdAt);
               const overdue = isOrderOverdue(order);
-              const firstTech = order.tecnicos?.[0];
+              const liderTech = order.lider || (order.liderId ? order.tecnicos?.find((t) => t.id === order.liderId) : null);
+              const displayTech = liderTech || order.tecnicos?.[0];
+              const isLider = !!liderTech && displayTech?.id === liderTech.id;
               const remainingTechs = (order.tecnicos?.length || 0) - 1;
 
               return (
@@ -147,14 +149,16 @@ export default function WorkOrderTable({
 
                   {/* Técnico asignado */}
                   <td className="py-3.5 px-3 align-middle whitespace-nowrap">
-                    {firstTech ? (
+                    {displayTech ? (
                       <div className="flex items-center gap-2">
                         <div className="relative shrink-0">
                           <ImageWithFallback
-                            src={firstTech.avatar ?? undefined}
-                            alt={`${firstTech.firstName} ${firstTech.firstLastName}`}
+                            src={displayTech.avatar ?? undefined}
+                            alt={`${displayTech.firstName} ${displayTech.firstLastName}`}
                             fallbackSrc="/avatarsinperfil.jpg"
-                            className="w-7 h-7 rounded-full object-cover border border-slate-200"
+                            className={`w-7 h-7 rounded-full object-cover border ${
+                              isLider ? "border-amber-400 ring-1 ring-amber-400" : "border-slate-200"
+                            }`}
                           />
                           {remainingTechs > 0 && (
                             <span
@@ -166,11 +170,16 @@ export default function WorkOrderTable({
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-800 truncate leading-tight">
-                            {firstTech.firstName} {firstTech.firstLastName}
-                          </p>
+                          <div className="flex items-center gap-1">
+                            <p className="text-xs font-semibold text-slate-800 truncate leading-tight">
+                              {displayTech.firstName} {displayTech.firstLastName}
+                            </p>
+                            {isLider && (
+                              <Crown size={12} className="fill-amber-500 text-amber-600 shrink-0"/>
+                            )}
+                          </div>
                           <p className="text-[10px] text-slate-400 capitalize leading-none mt-0.5">
-                            {roleTranslations[firstTech.role ?? "tecnico"] ?? "Técnico"}
+                            {isLider ? "Líder de Orden" : (roleTranslations[displayTech.role ?? "tecnico"] ?? "Técnico")}
                           </p>
                         </div>
                       </div>
