@@ -1,180 +1,244 @@
-import { BadRequest, NotFound } from '../../utils/httpError';
+import { BadRequest, NotFound, Forbidden } from '../../utils/httpError';
 import { responseBuilder } from '../../utils/responseBuilder';
 import { workOrderRepository } from '../../repositories/postgreSQL/workOrder.repository.pg';
 import { validateRequiredFields } from '../../utils/validators';
 import { getIO } from '../../sockets/socketServer';
 import { companyRepositoryPg } from '../../repositories/postgreSQL/company.repository.pg';
 import { normalizeLimitDate } from '../../utils/slaCalculator';
+import { UserPg } from '../../models/postgreSQL/User.pg';
 
 
-//  WorkOrderService
-//
-//  Lógica de negocio para órdenes de trabajo.
-//  Valida, transforma y delega al repositorio.
-//  También emite eventos WebSocket tras operaciones críticas.
-//
-//  Arquitectura:
-//    Controller → [ESTE ARCHIVO] → Repository → BD
-//                              └──→ getIO().emit() → Sockets
+// Data Transfer Object (DTO) para la creación de órdenes
+// Tipado estricto sin uso de 'any' para garantizar seguridad en tiempo de compilación.
+
+export type WorkOrderStatus = 'pendiente' | 'asignada' | 'en_progreso' | 'reabierta' | 'completada' | 'cancelada';
+export type WorkOrderPriority = 'baja' | 'media' | 'alta';
+
+export interface CreateWorkOrderDTO {
+    titulo: string;
+    descripcion: string;
+    prioridad?: WorkOrderPriority;
+    estado?: WorkOrderStatus;
+    fechaLimite?: string | Date | null;
+    tecnicoIds?: number[];
+    liderId?: number | null;
+}
+
+// Estados válidos del ciclo de vida de una orden de trabajo
+const ESTADOS_VALIDOS: WorkOrderStatus[] = [
+    'pendiente', 
+    'asignada', 
+    'en_progreso', 
+    'reabierta', 
+    'completada', 
+    'cancelada'
+];
 
 
-// Estados válidos para el ciclo de vida de una orden
-const ESTADOS_VALIDOS = ['pendiente', 'en_progreso', 'asignada', 'reabierta', 'completada', 'cancelada'];
+// Service: WorkOrderService
+// Responsabilidad: Capa de Lógica de Negocio y Orquestación.
 
-
-//Clase para manejar la logica de negocio de las ordenes
 class WorkOrderService {
 
-    // Crear orden
-    async createOrder(data: any, companyId: number, creadoPorId: number) {
-        //1: Desestructuracion de data y validacion de campos requeridos
-        const { titulo, descripcion, prioridad, estado, fechaLimite, tecnicoIds } = data;
-
+    // Crear orden de trabajo con lógica de asignación y fecha normalizada
+    async createOrder(data: CreateWorkOrderDTO, companyId: number, creadoPorId: number) {
+        // 1. Validación de campos requeridos
+        const { titulo, descripcion, prioridad, estado, fechaLimite, tecnicoIds, liderId } = data;
         validateRequiredFields({ titulo, descripcion }, ['titulo', 'descripcion']);
 
-        //2: Generar numero de orden por defecto 
+        // 2. Generar número de orden (ORD-YYYY-XXXX)
         const year = new Date().getFullYear();
         const random = Math.floor(Math.random() * 9000) + 1000;
-        const numeroOrden = 'ORD-' + year + '-' + random;
+        const numeroOrden = `ORD-${year}-${random}`;
 
-        //3: Construir objeto de orden con fechaLimite normalizada al fin de jornada local
+        // 3. Normalizar fecha límite si se proporciona
         const normalizedFechaLimite = fechaLimite ? normalizeLimitDate(fechaLimite) : null;
 
+        // 4. Regla de negocio de liderazgo: si hay líder, debe pertenecer al equipo de técnicos
+        const finalTecnicoIds: number[] = Array.isArray(tecnicoIds) ? [...tecnicoIds] : [];
+        const parsedLiderId = liderId ? Number(liderId) : null;
+        if (parsedLiderId && !finalTecnicoIds.includes(parsedLiderId)) {
+            finalTecnicoIds.push(parsedLiderId);
+        }
+
+        // 5. Regla de estado inicial: si nace con técnicos asignados, su estado es 'asignada'
+        const initialEstado: WorkOrderStatus = finalTecnicoIds.length > 0 
+            ? 'asignada' 
+            : (estado || 'pendiente');
+
+        // 6. Guardar orden en BD llamando al repositorio
         const orderData = {
             titulo,
             numeroOrden,
             descripcion,
-            prioridad,
-            estado: (tecnicoIds && tecnicoIds.length > 0) ? 'asignada' : (estado || 'pendiente'),
+            prioridad: prioridad || 'media',
+            estado: initialEstado,
             fechaLimite: normalizedFechaLimite,
             companyId,
             creadoPorId,
-            tecnicoIds: tecnicoIds || [], // Array de IDs
-        }
+            liderId: parsedLiderId,
+            tecnicoIds: finalTecnicoIds,
+        };
 
-        //4: Crear orden en la base de datos
-        const order = await workOrderRepository.create(orderData)
+        const order = await workOrderRepository.create(orderData);
 
-        //5: Emitir evento Websocket a la sala de la empresa
+        // 7. Emitir evento WebSocket a la sala de la empresa
         try {
             getIO().to(`company_${companyId}`).emit('order:created', order);
-        } catch (error) {
-            console.warn(' webSocket no disponible')
+        } catch {
+            console.warn('⚠️ WebSocket no disponible al crear orden');
         }
 
-        //6: Retornar orden creada
+        // 8. Retornar respuesta formateada
         return responseBuilder(
             true,
             "Orden creada Exitosamente", 
-            {
-                workOrder: order
-            }
-        )
-    }
-
-    // Listar órdenes de la empresa
-    async getCompanyOrders(companyId: number) {
-
-        //1: Validar que la empresa existe
-        const existCompany = await companyRepositoryPg.findById(companyId);
-        if (!existCompany) throw NotFound("No se encontro la empresa");
-
-        //2: Obtener ordenes de la empresa
-        const orders = await workOrderRepository.findAllByCompany(companyId);
-
-        //3: Retornar ordenes
-        return orders.length > 0
-            ? responseBuilder( true,"Ordenes encontradas",{workOrder: orders})
-            : responseBuilder( true, "No se encontraron ordenes", {workOrder: []});
-    }
-
-    // Ver solo las órdenes del técnico autenticado
-    async getMyOrders(tecnicoId: number, companyId: number) {
-
-        // 1: Validar si existe tecnico y empresa
-        if (!tecnicoId) throw NotFound("No se encontro el tecnico");
-        if (!companyId) throw NotFound("No se encontro la empresa");
-
-        // 2: Obtener ordenes del técnico seleccionado (ahora busca en N:M)
-        const orders = await workOrderRepository.findByTecnico(tecnicoId, companyId);
-
-        //3: Retornar ordenes
-        return orders.length > 0
-            ? responseBuilder( true, "Ordenes encontradas", {workOrder: orders})
-            : responseBuilder( true, "No se encontraron ordenes", {workOrder:[]});
-    }
-
-    // Asignar técnicos (Múltiples)
-    async assignTechnicians(orderId: number, tecnicoIds: number[], companyId: number, actorId?: number) {
-
-        // 1: verificar que la orden y empresa existen
-        const existOrder = await workOrderRepository.findById(orderId, companyId)
-        const existCompany = await companyRepositoryPg.findById(companyId);
-
-        if (!existOrder) throw NotFound("No se encontro la orden");
-        if (!existCompany) throw NotFound("No se encontro la empresa");
-
-        // 2: Asignar técnicos en BD (ahora recibe un array)
-        const updated = await workOrderRepository.assignTechnicians(orderId, tecnicoIds, companyId);
-
-        // 2.1: Si la orden estaba "pendiente", cambiar automáticamente a "asignada"
-        if (updated && updated.estado === 'pendiente' && tecnicoIds.length > 0) {
-            await workOrderRepository.updateStatus(orderId, companyId, 'asignada');
-            updated.estado = 'asignada';
-        }
-
-        // 3: Emitir evento WebSocket a la sala de la empresa
-        try {
-            getIO().to(`company_${companyId}`).emit('order:assigned', { order: updated, actorId });
-        } catch {
-            console.warn('⚠️ WebSocket no disponible');
-        }
-
-        // 4: Retornar con responseBuilder
-        return responseBuilder(
-            true,
-            "Orden actualizada exitosamente",
-            {workOrder: updated }
+            { workOrder: order }
         );
     }
 
-    //Cambiar estado xe orden
-    async updateStatus(orderId: number, estado: string, companyId: number, actorId?: number) {
-        // 1: Validar que orden y empresa existen
+    // Listar todas las órdenes de la empresa
+    async getCompanyOrders(companyId: number) {
+        const existCompany = await companyRepositoryPg.findById(companyId);
+        if (!existCompany) throw NotFound("No se encontro la empresa");
+
+        const orders = await workOrderRepository.findAllByCompany(companyId);
+
+        return orders.length > 0
+            ? responseBuilder(true, "Ordenes encontradas", { workOrder: orders })
+            : responseBuilder(true, "No se encontraron ordenes", { workOrder: [] });
+    }
+
+    // Listar órdenes asignadas al técnico autenticado
+    async getMyOrders(tecnicoId: number, companyId: number) {
+        if (!tecnicoId) throw NotFound("No se encontro el tecnico");
+        if (!companyId) throw NotFound("No se encontro la empresa");
+
+        const orders = await workOrderRepository.findByTecnico(tecnicoId, companyId);
+
+        return orders.length > 0
+            ? responseBuilder(true, "Ordenes encontradas", { workOrder: orders })
+            : responseBuilder(true, "No se encontraron ordenes", { workOrder: [] });
+    }
+
+    // Asignar equipo de técnicos y líder de orden (MVP-F5)
+    async assignTechnicians(
+        orderId: number, 
+        tecnicoIds: number[], 
+        companyId: number, 
+        actorId?: number, 
+        liderId?: number | null
+    ) {
+        // 1. Verificar existencia de la orden y la empresa
         const existOrder = await workOrderRepository.findById(orderId, companyId);
         const existCompany = await companyRepositoryPg.findById(companyId);
 
         if (!existOrder) throw NotFound("No se encontro la orden");
         if (!existCompany) throw NotFound("No se encontro la empresa");
 
-        // 2: Validar que el estado es valido
-        if (!ESTADOS_VALIDOS.includes(estado)) throw BadRequest("Estado invalido. valores permitidos:" + ESTADOS_VALIDOS.join(", "));
+        // 2. Regla de negocio: Asegurar que si hay líder designado, esté incluido en los técnicos
+        const finalTecnicoIds: number[] = Array.isArray(tecnicoIds) ? [...tecnicoIds] : [];
+        const parsedLiderId = liderId !== undefined 
+            ? (liderId ? Number(liderId) : null) 
+            : existOrder.liderId;
 
-        // 3: Actualizar en BD
-        const updated = await workOrderRepository.updateStatus(orderId, companyId, estado);
-
-        // 4: Emitir evento 'order:status_changed' a la sala de la empresa
-        try {
-            getIO().to(`company_${companyId}`).emit('order:status_changed', { order: updated, actorId });
-        } catch {
-            console.warn('⚠️ WebSocket no disponible');
+        if (parsedLiderId && !finalTecnicoIds.includes(parsedLiderId)) {
+            finalTecnicoIds.push(parsedLiderId);
         }
 
-        // 5: Retornar con responseBuilder
+        // 3. Actualizar vínculos de técnicos en la tabla de asociación N:M
+        await workOrderRepository.assignTechnicians(orderId, companyId, finalTecnicoIds);
+
+        // 4. Determinar actualizaciones sobre la orden (liderId y estado)
+        const updateData: { liderId?: number | null; estado?: WorkOrderStatus } = {};
+
+        if (liderId !== undefined) {
+            updateData.liderId = parsedLiderId;
+        }
+
+        // Regla de transición: de 'pendiente' a 'asignada' al recibir técnicos
+        if (existOrder.estado === 'pendiente' && finalTecnicoIds.length > 0) {
+            updateData.estado = 'asignada';
+        }
+
+        // 5. Si hay cambios en campos de la orden, persistir vía repositorio
+        if (Object.keys(updateData).length > 0) {
+            await workOrderRepository.update(orderId, companyId, updateData);
+        }
+
+        // 6. Cargar la orden actualizada con todas sus asociaciones
+        const updatedOrder = await workOrderRepository.findById(orderId, companyId);
+
+        // 7. Emitir evento WebSocket
+        try {
+            getIO().to(`company_${companyId}`).emit('order:assigned', { order: updatedOrder, actorId });
+        } catch {
+            console.warn('⚠️ WebSocket no disponible al asignar técnicos');
+        }
+
+        return responseBuilder(
+            true,
+            "Orden actualizada exitosamente",
+            { workOrder: updatedOrder }
+        );
+    }
+
+    // Cambiar estado de orden con validación granular de permisos de rol (MVP-F5)
+    async updateStatus(
+        orderId: number, 
+        estado: string, 
+        companyId: number, 
+        actorId?: number, 
+        actorRole?: string
+    ) {
+        // 1. Validar que la orden y la empresa existen
+        const existOrder = await workOrderRepository.findById(orderId, companyId);
+        const existCompany = await companyRepositoryPg.findById(companyId);
+
+        if (!existOrder) throw NotFound("No se encontro la orden");
+        if (!existCompany) throw NotFound("No se encontro la empresa");
+
+        // 2. Validar que el nuevo estado es parte del ciclo de vida admitido
+        const nuevoEstado = estado as WorkOrderStatus;
+        if (!ESTADOS_VALIDOS.includes(nuevoEstado)) {
+            throw BadRequest(`Estado invalido. valores permitidos: ${ESTADOS_VALIDOS.join(', ')}`);
+        }
+
+        // 3. Matriz de permisos para rol 'tecnico' (MVP-F5)
+        if (actorRole === 'tecnico' && actorId) {
+            const isAssigned = existOrder.tecnicos?.some((t: UserPg) => t.id === actorId) || existOrder.liderId === actorId;
+            if (!isAssigned) {
+                throw Forbidden("No estás asignado a esta orden de trabajo");
+            }
+
+            // Si la orden cuenta con un líder asignado, solo el líder puede darla por completada
+            if (nuevoEstado === 'completada' && existOrder.liderId && existOrder.liderId !== actorId) {
+                throw Forbidden("Solo el líder de la orden o un supervisor puede marcar la orden como completada");
+            }
+        }
+
+        // 4. Actualizar estado mediante consulta de actualización en repositorio
+        const updatedOrder = await workOrderRepository.updateStatus(orderId, companyId, nuevoEstado);
+
+        // 5. Emitir evento WebSocket a la sala de la empresa
+        try {
+            getIO().to(`company_${companyId}`).emit('order:status_changed', { order: updatedOrder, actorId });
+        } catch {
+            console.warn('⚠️ WebSocket no disponible al actualizar estado');
+        }
+
         return responseBuilder(
             true,
             "Orden actualizada exitosamente", 
-            {workOrder: updated } 
+            { workOrder: updatedOrder } 
         );
     }
 
     // Eliminar orden
     async deleteOrder(orderId: number, companyId: number) {
-        // 1: Verificar que existe la orden
         const existOrder = await workOrderRepository.findById(orderId, companyId);
         if (!existOrder) throw NotFound("No se encontro la orden");
 
-        // 2: Eliminar con repositorio.delete(orderId)
         const orderDeleted = await workOrderRepository.delete(orderId, companyId);
         if (!orderDeleted) throw NotFound("No se encontro la orden");
 
