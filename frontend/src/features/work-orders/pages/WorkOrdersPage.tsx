@@ -279,6 +279,7 @@ export default function WorkOrdersPage() {
         order={activeSelectedOrder}
         onClose={() => setSelectedOrder(null)}
         onManageTechnicians={(order) => {
+          setSelectedOrder(null);
           setOrderToAssign(order); 
         }}
       />
