@@ -40,9 +40,26 @@ export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
             console.log(`✅ Socket ${socket.id} unido a la sala: ${room}`);
         });
 
+        // Unirse a la sala del chat de una orden especifica
+        socket.on('join:order', (orderId: number) => {
+            const room = `order_${orderId}`;
+            socket.join(room);
+            console.log(`💬 Socket ${socket.id} unido a la sala de chat: ${room}`);
+        });
+
+
+        // Manejo de desconexion
         socket.on('disconnect', () => {
             console.log(`❌ Cliente WebSocket desconectado: ${socket.id}`);
         });
+
+        //Salir de la sala al cerrar el modal o cambiar de pestaña
+        socket.on('leave:order', (orderId: number) => {
+            const room = `order_${orderId}`;
+            socket.leave(room);
+            console.log(`👋 Socket ${socket.id} salió de la sala de chat: ${room}`);
+        });
+
     });
 
     return io;

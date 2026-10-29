@@ -2,6 +2,7 @@ import { UserPg } from "../models/postgreSQL/User.pg"
 import { CompanyPg } from "../models/postgreSQL/Company.pg"
 import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg"
 import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
+import { IChatMessage } from "../models/mongoDB/message";
 
 
 interface IResponseWebhooks{
@@ -53,6 +54,7 @@ export const responseBuilder = (
         lead?: IresponseLead | IresponseLead[] | null ,
         notification?: INotificationResponse | INotificationResponse[] | null,
         notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
+        chatMessage?: IChatMessage | IChatMessage[] | null,
     } | null,
     // user?: UserPg | UserPg[] | null,
     // accessToken?: string | null,

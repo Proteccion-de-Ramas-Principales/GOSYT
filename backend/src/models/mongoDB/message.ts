@@ -2,13 +2,16 @@
 import  { Schema, model, Document} from 'mongoose';
 
 
-interface IChatMessage extends Document {
+export interface IChatMessage extends Document {
     orderId: number;
+    companyId: number;
     userId: number;
     userName: string;
     userRole: string;
-    text: string;
+    userAvatar?: string | null;
+    text: File | string;
     createdAt: Date;
+    updatedAt: Date;
 }
 
 const ChatMessageSchema: Schema<IChatMessage> = new Schema({
@@ -16,6 +19,11 @@ const ChatMessageSchema: Schema<IChatMessage> = new Schema({
     orderId: {
         type: Number,
         required: true
+    },
+    companyId:{
+        type: Number,
+        required:true,
+        index: true,
     },
     userId: {
         type: Number,
@@ -29,17 +37,22 @@ const ChatMessageSchema: Schema<IChatMessage> = new Schema({
         type: String,
         required: true
     },
-    text: {
+    userAvatar:{
         type: String,
-        required: true
+        default: null,
     },
-    createdAt:{
-        type: Date,
-        default: Date.now()
+    text: {
+        type: String ,
+        required: true,
+        trim: true,
+        maxlength:1500,
     },
+
 },{timestamps: true});
+
+ChatMessageSchema.index({ orderId: 1, createdAt: 1 });
 
 export const ChatMessage = model<IChatMessage>(
     "ChatMessage",
     ChatMessageSchema
-)
+);
