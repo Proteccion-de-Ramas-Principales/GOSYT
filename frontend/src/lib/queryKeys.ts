@@ -26,3 +26,8 @@ export const workOrdersKeys = {
         [...workOrdersKeys.all, params.userId, params.companyId, params.role] as const,
 };
 
+export const chatKeys = {
+    all: ['chat'] as const,
+    order: (orderId: number) => [...chatKeys.all, 'order', orderId] as const,
+}
+
