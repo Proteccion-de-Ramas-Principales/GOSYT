@@ -20,6 +20,8 @@ export default function ChatTab({ order }: ChatTabProps) {
   // Hook orquestador de chat
   const { messages, isLoading, isSending, sendMessage } = useOrderChat(order.id);
 
+  const isInitialLoadRef = useRef(true);
+
   // Auto-scroll al final cuando llegan mensajes nuevos
   const scrollToBottom = (smooth = true) => {
     if (typeof messagesEndRef.current?.scrollIntoView === "function") {
@@ -32,13 +34,21 @@ export default function ChatTab({ order }: ChatTabProps) {
   useEffect(() => {
     scrollToBottom(false);
 
-    // Si entra un mensaje nuevo y no soy yo quien lo escribió, reproducir "pop" sutil
-    const lastMessage = messages[messages.length -1];
-    if(lastMessage && Number(lastMessage.userId) !== Number(user?.id)) {
+    // Si es la carga inicial del historial, no reproducimos sonido
+    if (isInitialLoadRef.current) {
+      if (messages.length > 0 || !isLoading) {
+        isInitialLoadRef.current = false;
+      }
+      return;
+    }
+
+    // Solo suena para mensajes que entran en vivo por WebSocket mientras el chat está abierto
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg && Number(lastMsg.userId) !== Number(user?.id)) {
       chatSound.playMessagePop();
     }
 
-  }, [messages.length, user?.id]);
+  }, [messages.length, user?.id, isLoading]);
 
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
