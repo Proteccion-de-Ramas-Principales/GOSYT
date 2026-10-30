@@ -12,7 +12,7 @@
 //    - Técnico: ve solo las suyas + botones de estado
 
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router";
+import { useSearchParams } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";

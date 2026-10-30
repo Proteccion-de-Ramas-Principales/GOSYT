@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { chatSound } from "@/features/work-orders/utils/chatSound";
 import { useSocketCtx } from "@/contexts/SocketContext";
