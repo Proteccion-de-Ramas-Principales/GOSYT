@@ -68,9 +68,22 @@ class ChatMessageService {
             userAvatar: userAvatar || null,
             text: text.trim(),
         });
-
+         // Difundir en tiempo real
         try {
+            // 1. Mensaje completo a la sala exclusiva de la orden
             getIO().to(`order_${orderId}`).emit('chat:message', newMessage);
+
+            // 2. Alerta liviana a la sala de la empresa para notificar a quienes no tienen el chat abierto
+            getIO().to(`company_${companyId}`).emit('chat:new_message_alert', {
+                orderId,
+                numeroOrden: order.numeroOrden,
+                senderId: userId,
+                senderName: userName,
+                senderRole: userRole,
+                text: text.trim().slice(0, 80), // Extracto breve para la vista previa
+                createdAt: newMessage.createdAt,
+            });
+
         } catch {
             console.warn(`⚠️ WebSocket no disponible al emitir mensaje en orden ${orderId}`);
         }

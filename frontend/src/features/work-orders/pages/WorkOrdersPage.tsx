@@ -25,6 +25,7 @@ import WorkOrderFilters from "../components/WorkOrderFilters";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
 import WorkOrderDetailModal from "../components/detail/WorkOrderDetailModal";
 import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
+import { useChatNotifications } from "../hooks/WebSockets/useChatNotifications";
 
 export default function WorkOrdersPage() {
   const { user } = useAuth();
@@ -55,6 +56,17 @@ export default function WorkOrdersPage() {
     if(!selectedOrder) return null;
     return orders.find((o) => o.id === selectedOrder.id) ?? selectedOrder;
   },[orders, selectedOrder]);
+
+  //Notificaciones de Chat en Vivo con sonido e iteraccion
+  useChatNotifications({
+    activeOrderId: activeSelectedOrder?.id ?? null,
+    onOpenOrderChat:(orderId) => {
+      const tarjetOrder = orders.find((o) => o.id === orderId);
+      if(tarjetOrder){
+        setSelectedOrder(tarjetOrder);
+      }
+    }
+  });
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 

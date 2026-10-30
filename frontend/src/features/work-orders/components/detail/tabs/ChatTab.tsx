@@ -4,6 +4,7 @@ import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useOrderChat } from "@/features/work-orders/hooks/useOrderChat";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
+import { chatSound } from "@/features/work-orders/utils/chatSound";
 
 
 interface ChatTabProps {
@@ -30,7 +31,14 @@ export default function ChatTab({ order }: ChatTabProps) {
 
   useEffect(() => {
     scrollToBottom(false);
-  }, [messages.length]);
+
+    // Si entra un mensaje nuevo y no soy yo quien lo escribió, reproducir "pop" sutil
+    const lastMessage = messages[messages.length -1];
+    if(lastMessage && Number(lastMessage.userId) !== Number(user?.id)) {
+      chatSound.playMessagePop();
+    }
+
+  }, [messages.length, user?.id]);
 
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
