@@ -31,6 +31,16 @@ vi.mock("@/config/features", () => ({
   isFeatureEnabled: (feature: string) => Boolean(mockFeaturesState[feature]),
 }));
 
+vi.mock("@/features/work-orders/hooks/useOrderChat", () => ({
+  useOrderChat: () => ({
+    messages: [],
+    isLoading: false,
+    isSending: false,
+    sendMessage: vi.fn(),
+    reloadMessages: vi.fn(),
+  }),
+}));
+
 const mockOrder: WorkOrder = {
   id: 101,
   numeroOrden: "ORD-2026-1001",
@@ -139,9 +149,9 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
     // Act: Clic en pestaña Chat
     fireEvent.click(chatTabButton);
 
-    // Assert: Mensaje explicativo del módulo progresivo
+    // Assert: Canal de chat activo
     expect(
-      screen.getByText(/Módulo en integración progresiva \(Fase MVP-F6\)/i)
+      screen.getByText(/Canal de Obra/i)
     ).toBeInTheDocument();
   });
 

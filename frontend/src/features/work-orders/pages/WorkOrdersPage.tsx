@@ -11,7 +11,8 @@
 //    - Owner/jefe: ve todas las órdenes + botón crear + asignar
 //    - Técnico: ve solo las suyas + botones de estado
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import Modal from "@/components/common/Modal";
@@ -52,13 +53,28 @@ export default function WorkOrdersPage() {
   } = useWorkOrders();
 
   const activeSelectedOrder = useMemo(() => {
-    if(!selectedOrder) return null;
+    if (!selectedOrder) return null;
     return orders.find((o) => o.id === selectedOrder.id) ?? selectedOrder;
-  },[orders, selectedOrder]);
+  }, [orders, selectedOrder]);
+
+  // Detección de orden por URL (para abrir desde notificaciones o toasts)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const orderIdFromUrl = searchParams.get("orderId");
+
+  useEffect(() => {
+    if (orderIdFromUrl) {
+      const order = orders.find((o) => o.id === Number(orderIdFromUrl));
+      if (order) {
+        setSelectedOrder(order);
+        setSearchParams({}); // Limpiar URL después de abrir el modal
+      }
+    }
+  }, [orderIdFromUrl, orders, setSelectedOrder, setSearchParams]);
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
   const [searchQuery, setSearchQuery] = useState("");
+
   //Filtros activos (null = sin filtro)
   const [filterStatus, setFilterStatus] = useState<WorkOrderStatus | null>(
     null,
@@ -81,13 +97,13 @@ export default function WorkOrdersPage() {
 
   const totalOrders = orders.length;
   const pendingCount = orders.filter(
-    (o: WorkOrder) => o.estado === "pendiente" || o.estado === "reabierta"
+    (o: WorkOrder) => o.estado === "pendiente" || o.estado === "reabierta",
   ).length;
   const inProgressCount = orders.filter(
-    (o: WorkOrder) => o.estado === "en_progreso" || o.estado === "asignada"
+    (o: WorkOrder) => o.estado === "en_progreso" || o.estado === "asignada",
   ).length;
   const completedCount = orders.filter(
-    (o: WorkOrder) => o.estado === "completada"
+    (o: WorkOrder) => o.estado === "completada",
   ).length;
 
   const handleResetFilters = () => {
@@ -97,7 +113,7 @@ export default function WorkOrdersPage() {
   };
 
   const hasActiveFilters = Boolean(
-    searchQuery.trim() || filterStatus !== null || filterPriority !== null
+    searchQuery.trim() || filterStatus !== null || filterPriority !== null,
   );
 
   //ÓRDENES FILTRADAS — calculadas al momento de leer
@@ -151,97 +167,97 @@ export default function WorkOrdersPage() {
 
         {/* CONTENEDOR PRINCIPAL DE ÓRDENES */}
         <main className="w-full">
-            {/* Estado de carga */}
-            {isLoading && (
-              <>
-                {/* Skeletons de escritorio */}
-                <div className="hidden lg:block bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
-                  <div className="h-9 bg-slate-100/80 rounded-xl animate-pulse w-full" />
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="h-14 bg-slate-50 rounded-xl animate-pulse w-full"
-                    />
-                  ))}
-                </div>
+          {/* Estado de carga */}
+          {isLoading && (
+            <>
+              {/* Skeletons de escritorio */}
+              <div className="hidden lg:block bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                <div className="h-9 bg-slate-100/80 rounded-xl animate-pulse w-full" />
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-14 bg-slate-50 rounded-xl animate-pulse w-full"
+                  />
+                ))}
+              </div>
 
-                {/* Skeletons de móvil */}
-                <div className="lg:hidden flex flex-col gap-3">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="bg-white border border-slate-100 rounded-2xl h-44 animate-pulse"
-                    />
-                  ))}
-                </div>
-              </>
-            )}
+              {/* Skeletons de móvil */}
+              <div className="lg:hidden flex flex-col gap-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="bg-white border border-slate-100 rounded-2xl h-44 animate-pulse"
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
-            {/* Estado vacío — sin órdenes */}
-            {!isLoading && ordersFiltered.length === 0 && (
-              <div className="bg-white border border-slate-100 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-center shadow-sm">
-                <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
-                  <ClipboardList size={28} />
-                </div>
-                <p className="text-slate-700 font-semibold text-sm">
-                  {totalOrders === 0
-                    ? "Aún no hay órdenes de trabajo."
-                    : "Ninguna orden coincide con los filtros aplicados."}
-                </p>
-                <p className="text-xs text-slate-400 max-w-sm">
-                  {totalOrders === 0
-                    ? "Comienza creando tu primera orden de trabajo para asignar tareas a tu equipo."
-                    : "Intenta cambiar el término de búsqueda o limpia los filtros activos."}
-                </p>
-                {isOwnerOrJefe && totalOrders === 0 && (
-                  <button
-                    onClick={() => setShowCreateModal(true)}
-                    className="
+          {/* Estado vacío — sin órdenes */}
+          {!isLoading && ordersFiltered.length === 0 && (
+            <div className="bg-white border border-slate-100 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-center shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
+                <ClipboardList size={28} />
+              </div>
+              <p className="text-slate-700 font-semibold text-sm">
+                {totalOrders === 0
+                  ? "Aún no hay órdenes de trabajo."
+                  : "Ninguna orden coincide con los filtros aplicados."}
+              </p>
+              <p className="text-xs text-slate-400 max-w-sm">
+                {totalOrders === 0
+                  ? "Comienza creando tu primera orden de trabajo para asignar tareas a tu equipo."
+                  : "Intenta cambiar el término de búsqueda o limpia los filtros activos."}
+              </p>
+              {isOwnerOrJefe && totalOrders === 0 && (
+                <button
+                  onClick={() => setShowCreateModal(true)}
+                  className="
                       mt-2 text-xs font-semibold px-4 py-2.5 rounded-xl
                       bg-brand text-white shadow-sm
                       hover:bg-brand-light transition-all cursor-pointer
                     "
-                  >
-                    Crear primera orden
-                  </button>
-                )}
-              </div>
-            )}
+                >
+                  Crear primera orden
+                </button>
+              )}
+            </div>
+          )}
 
-            {/* Listado de órdenes: Tabla en escritorio y Tarjetas en móvil */}
-            {!isLoading && ordersFiltered.length > 0 && (
-              <>
-                {/* 1. Vista de escritorio (lg+) — Tabla profesional */}
-                <div className="hidden lg:block">
-                  <WorkOrderTable
-                    orders={ordersFiltered}
+          {/* Listado de órdenes: Tabla en escritorio y Tarjetas en móvil */}
+          {!isLoading && ordersFiltered.length > 0 && (
+            <>
+              {/* 1. Vista de escritorio (lg+) — Tabla profesional */}
+              <div className="hidden lg:block">
+                <WorkOrderTable
+                  orders={ordersFiltered}
+                  onStatusChange={handleUpdateStatus}
+                  onDelete={handleDelete}
+                  onAssign={(o) => setOrderToAssign(o)}
+                  onSelect={(o) => setSelectedOrder(o)}
+                  isUpdatingStatus={isThisOrderUpdating}
+                  isDeleting={isThisOrderDeleting}
+                />
+              </div>
+
+              {/* 2. Vista móvil (<lg) — Lista de tarjetas independientes */}
+              <div className="lg:hidden flex flex-col gap-3">
+                {ordersFiltered.map((order: WorkOrder) => (
+                  <WorkOrderCard
+                    key={order.id}
+                    order={order}
                     onStatusChange={handleUpdateStatus}
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
                     onSelect={(o) => setSelectedOrder(o)}
-                    isUpdatingStatus={isThisOrderUpdating}
-                    isDeleting={isThisOrderDeleting}
+                    isUpdatingStatus={isThisOrderUpdating(order.id)}
+                    isDeleting={isThisOrderDeleting(order.id)}
                   />
-                </div>
-
-                {/* 2. Vista móvil (<lg) — Lista de tarjetas independientes */}
-                <div className="lg:hidden flex flex-col gap-3">
-                  {ordersFiltered.map((order: WorkOrder) => (
-                    <WorkOrderCard
-                      key={order.id}
-                      order={order}
-                      onStatusChange={handleUpdateStatus}
-                      onDelete={handleDelete}
-                      onAssign={(o) => setOrderToAssign(o)}
-                      onSelect={(o) => setSelectedOrder(o)}
-                      isUpdatingStatus={isThisOrderUpdating(order.id)}
-                      isDeleting={isThisOrderDeleting(order.id)}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </main>
+                ))}
+              </div>
+            </>
+          )}
+        </main>
       </div>
 
       {/*MODAL: Crear nueva orden*/}
@@ -280,7 +296,7 @@ export default function WorkOrdersPage() {
         onClose={() => setSelectedOrder(null)}
         onManageTechnicians={(order) => {
           setSelectedOrder(null);
-          setOrderToAssign(order); 
+          setOrderToAssign(order);
         }}
       />
     </div>

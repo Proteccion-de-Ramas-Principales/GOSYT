@@ -1,6 +1,6 @@
 //  useWorkOrders  Hook de Estado y Lógica de Negocio
 import { useState, useCallback } from 'react';
-import { useSocketOrders } from './TanStack-Query/useSocketOrders';
+import { useSocketOrders } from './WebSockets/useSocketOrders';
 import { useCreateWorkOrderMutation } from './TanStack-Query/useCreateWorkOrdersMutation';
 
 import type {

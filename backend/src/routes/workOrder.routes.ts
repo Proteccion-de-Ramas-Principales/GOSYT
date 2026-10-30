@@ -2,6 +2,7 @@ import express from 'express';
 import { AuthenticateToken, VerifyRole } from '../middlewares/authMiddleware';
 import checkSubscription from '../middlewares/checkSubscription';
 import { workOrderController } from '../controllers/workOrder.controller';
+import chatMessageController from '../controllers/mongoDB/chatMessage.controller';
 
 
 const routerOrders = express.Router();
@@ -24,5 +25,15 @@ routerOrders.patch("/:id/status", AuthenticateToken, checkSubscription, VerifyRo
 
 // 6: DELETE /gosyt/orders/:id → eliminar orden
 routerOrders.delete("/delete/:id", AuthenticateToken, checkSubscription, VerifyRole("owner", "supervisor"), (req, res, next) => workOrderController.deleteOrder(req, res, next));
+
+// ---Rutas de chat en tiempo real ..
+
+// 7: GET /gosyt/orders/:id/messages → obtener todos los mensajes
+routerOrders.get("/:id/messages", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => chatMessageController.getOrderMessages(req, res, next) );
+
+//8: POST /gosyt/orders/:id/messages → enviar mensaje
+routerOrders.post("/:id/messages", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => chatMessageController.sendMessage(req, res, next));
+
+
 
 export default routerOrders;
