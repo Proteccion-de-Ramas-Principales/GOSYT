@@ -58,6 +58,11 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         - VITE_API_URL=${VITE_API_URL:-}
+        - VITE_FEATURE_CHAT=${VITE_FEATURE_CHAT:-false}
+        - VITE_FEATURE_PHOTOS=${VITE_FEATURE_PHOTOS:-false}
+        - VITE_FEATURE_MATERIALS=${VITE_FEATURE_MATERIALS:-false}
+        - VITE_FEATURE_EXPENSES=${VITE_FEATURE_EXPENSES:-false}
+        - VITE_FEATURE_ATTENDANCE=${VITE_FEATURE_ATTENDANCE:-false}
     container_name: frontend_app
     restart: unless-stopped
     ports:
