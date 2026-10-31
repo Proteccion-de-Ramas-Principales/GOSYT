@@ -1,9 +1,18 @@
 node_modules
 **/node_modules
+.pnpm-store
+**/.pnpm-store
 .git
 .github
 .vscode
 .idea
+.agents
+**/.agents
+.gemini
+coverage
+**/coverage
+uploads
+**/uploads
 *.log
 pnpm-debug.log*
 
