@@ -117,7 +117,7 @@ function Counter({ to, suffix = "" }: HeroDashboardProps) {
 
 export function HeroDashboard() {
   return (
-    <div className="relative h-140 w-full ">
+    <div className="relative h-140 w-full overflow-hidden">
       {/* Glow */}
       <div className="absolute inset-0 -z-50 bg-gradient-hero blur-2xl" />
  

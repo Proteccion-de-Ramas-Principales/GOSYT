@@ -41,15 +41,15 @@ export default function Modal({
         className={
           className
             ? className
-            : "relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
+            : "relative w-full max-w-2xl bg-white border border-slate-100 rounded-2xl shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
         }
       >
         {/* Cabecera del modal */}
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
           {title ? (
             <h2
               id="modal-title"
-              className="text-slate-800 dark:text-slate-100 font-bold text-base sm:text-lg tracking-tight"
+              className="text-slate-800 font-bold text-base sm:text-lg tracking-tight"
             >
               {title}
             </h2>
@@ -59,7 +59,7 @@ export default function Modal({
           <button
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>

@@ -42,11 +42,11 @@ export function Pricing() {
           description="Sin sorpresas. Sin letras chicas. Cancela cuando quieras."
         />
 
-        <div className="mt-14 flex justify-center lg:grid-cols-3 gap-5">
+        <div className="mt-14 flex flex-col lg:flex-row items-center justify-center gap-6">
           {plans.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.08}>
               <div
-                className={`relative h-full w-[20rem] rounded-2xl border p-7 flex flex-col ${
+                className={`relative h-full w-full max-w-[20rem] rounded-2xl border p-7 flex flex-col ${
                   p.featured
                     ? "border-transparent bg-gradient-dark text-white shadow-elegant lg:-translate-y-4"
                     : "border-border bg-card"
