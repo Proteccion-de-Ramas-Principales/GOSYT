@@ -60,6 +60,13 @@ export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
             console.log(`👋 Socket ${socket.id} salió de la sala de chat: ${room}`);
         });
 
+        // Indicador de "escribiendo..." para los integrantes de la orden
+        socket.on('chat:typing', (data: { orderId: number; userId: number; userName: string; isTyping: boolean }) => {
+            if (data?.orderId) {
+                socket.to(`order_${data.orderId}`).emit('chat:typing', data);
+            }
+        });
+
     });
 
     return io;

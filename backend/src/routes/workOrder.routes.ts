@@ -34,6 +34,9 @@ routerOrders.get("/:id/messages", AuthenticateToken, checkSubscription, VerifyRo
 //8: POST /gosyt/orders/:id/messages → enviar mensaje
 routerOrders.post("/:id/messages", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => chatMessageController.sendMessage(req, res, next));
 
+// 9: POST /gosyt/orders/:id/messages/read → marcar mensajes como leídos
+routerOrders.post("/:id/messages/read", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => chatMessageController.markMessagesAsRead(req, res, next));
+
 
 
 export default routerOrders;

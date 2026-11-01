@@ -9,7 +9,8 @@ export interface IChatMessage extends Document {
     userName: string;
     userRole: string;
     userAvatar?: string | null;
-    text: File | string;
+    text: string;
+    readBy: number[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -47,7 +48,10 @@ const ChatMessageSchema: Schema<IChatMessage> = new Schema({
         trim: true,
         maxlength:1500,
     },
-
+    readBy: {
+        type: [Number],
+        default: [],
+    },
 },{timestamps: true});
 
 ChatMessageSchema.index({ orderId: 1, createdAt: 1 });

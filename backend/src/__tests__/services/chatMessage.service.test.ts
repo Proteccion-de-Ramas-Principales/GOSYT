@@ -9,6 +9,7 @@ jest.mock('../../repositories/mongoDB/message', () => ({
   create: jest.fn(),
   findByOrder: jest.fn(),
   countByOrder: jest.fn(),
+  markAsRead: jest.fn(),
 }));
 
 jest.mock('../../repositories/postgreSQL/workOrder.repository.pg', () => ({
@@ -200,6 +201,38 @@ describe('ChatMessageService — Pruebas Unitarias de Chat en Tiempo Real (MVP-F
       await expect(
         chatMessageService.getOrderMessages(14, 1, 99, 'tecnico')
       ).rejects.toThrow('No tienes permiso para ver los mensajes de esta orden');
+    });
+  });
+
+  describe('markMessagesAsRead', () => {
+    it('TEST-CHAT-08: debe marcar mensajes como leídos y emitir chat:messages_read a la sala', async () => {
+      // Arrange
+      (workOrderRepository.findById as jest.Mock).mockResolvedValue(mockOrder);
+      (chatMessageRepository.markAsRead as jest.Mock).mockResolvedValue(3);
+
+      // Act
+      const result = await chatMessageService.markMessagesAsRead(14, 1, 18, 'tecnico');
+
+      // Assert
+      expect(result.success).toBe(true);
+      expect(result.data?.modifiedCount).toBe(3);
+      expect(chatMessageRepository.markAsRead).toHaveBeenCalledWith(14, 1, 18);
+      expect(mockTo).toHaveBeenCalledWith('order_14');
+      expect(mockEmit).toHaveBeenCalledWith('chat:messages_read', expect.objectContaining({
+        orderId: 14,
+        userId: 18,
+      }));
+    });
+
+    it('TEST-CHAT-09: debe lanzar Forbidden si un técnico no asignado intenta marcar como leídos', async () => {
+      // Arrange
+      (workOrderRepository.findById as jest.Mock).mockResolvedValue(mockOrder);
+
+      // Act & Assert
+      await expect(
+        chatMessageService.markMessagesAsRead(14, 1, 99, 'tecnico')
+      ).rejects.toThrow('No tienes permiso para interactuar con esta orden');
+      expect(chatMessageRepository.markAsRead).not.toHaveBeenCalled();
     });
   });
 });
