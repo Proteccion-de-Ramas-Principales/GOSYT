@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
 import { useAuth } from "@/contexts/AuthContexts";
+import { useSocketCtx } from "@/contexts/SocketContext";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "../WorkOrderStatusBadge";
 import WorkOrderSlaBadge from "../WorkOrderSlaBadge";
 import OrderDetailTabs, { type DetailTabId } from "./OrderDetailTabs";
@@ -23,11 +24,41 @@ export default function WorkOrderDetailModal({
   onManageTechnicians,
 }: WorkOrderDetailModalProps) {
   const { user } = useAuth();
+  const { socket } = useSocketCtx();
   const [activeTab, setActiveTab] = useState<DetailTabId>("resumen");
+  const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
+
+  // Escuchar mensajes entrantes cuando el modal está abierto pero en otra pestaña
+  useEffect(() => {
+    if (!socket || !order) return;
+
+    const handleIncomingMessage = (newMessage: { orderId: number; userId: number }) => {
+      if (
+        Number(newMessage.orderId) === Number(order.id) &&
+        Number(newMessage.userId) !== Number(user?.id)
+      ) {
+        if (activeTab !== "chat") {
+          setUnreadChatCount((prev) => prev + 1);
+        }
+      }
+    };
+
+    socket.on("chat:message", handleIncomingMessage);
+    return () => {
+      socket.off("chat:message", handleIncomingMessage);
+    };
+  }, [socket, order, activeTab, user?.id]);
 
   if (!order) return null;
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
+
+  const handleTabChange = (tab: DetailTabId) => {
+    setActiveTab(tab);
+    if (tab === "chat") {
+      setUnreadChatCount(0); // Tipo WhatsApp: al entrar al chat se borra el número
+    }
+  };
 
   return (
     <Modal
@@ -42,8 +73,12 @@ export default function WorkOrderDetailModal({
           <WorkOrderSlaBadge fechaLimite={order.fechaLimite} estado={order.estado} size="md" showOnTime={true} />
         </div>
 
-        {/* Barra modular de pestañas (activas según feature flags) */}
-        <OrderDetailTabs activeTab={activeTab} onChangeTab={setActiveTab} />
+        {/* Barra modular de pestañas (activas según feature flags) con badge de no leídos */}
+        <OrderDetailTabs
+          activeTab={activeTab}
+          onChangeTab={handleTabChange}
+          unreadChatCount={unreadChatCount}
+        />
 
         {/* Contenido de la pestaña activa */}
         {activeTab === "resumen" && (

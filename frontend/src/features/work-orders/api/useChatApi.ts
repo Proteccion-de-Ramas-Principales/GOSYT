@@ -37,9 +37,23 @@ export function useChatApi () {
         }, [executeApiCall]
     );
 
+    // Marcar mensajes de la orden como leídos
+    const markMessagesAsRead = useCallback(
+        async (orderId: number) => {
+            return executeApiCall<{ modifiedCount: number }>(
+                `orders/${orderId}/messages/read`,
+                'POST',
+                null,
+                null,
+                (res) => res?.data
+            );
+        }, [executeApiCall]
+    );
+
     return {
         getOrderMessages,
         sendMessage,
+        markMessagesAsRead,
     }
 
 }

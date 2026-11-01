@@ -5,9 +5,12 @@ import type { WorkOrder } from "../types/workOrder.types";
 import type { ChatMessage } from "../types/chat.types";
 
 const mockSendMessage = vi.fn();
+const mockSendTyping = vi.fn();
+const mockMarkAsRead = vi.fn();
 let mockMessages: ChatMessage[] = [];
 let mockIsLoading = false;
 let mockIsSending = false;
+let mockTypingUsers: string[] = [];
 
 vi.mock("@/features/work-orders/hooks/useOrderChat", () => ({
   useOrderChat: () => ({
@@ -16,6 +19,9 @@ vi.mock("@/features/work-orders/hooks/useOrderChat", () => ({
     isSending: mockIsSending,
     sendMessage: mockSendMessage,
     reloadMessages: vi.fn(),
+    typingUsers: mockTypingUsers,
+    sendTyping: mockSendTyping,
+    markAsRead: mockMarkAsRead,
   }),
 }));
 
@@ -134,6 +140,35 @@ describe("🧪 MVP-F6 Frontend: ChatTab (Chat en Tiempo Real por Orden)", () => 
 
     expect(mockSendMessage).toHaveBeenCalledWith("Mensaje con Enter");
     expect(input).toHaveValue("");
+  });
+
+  it("TEST-FE-F6-05: Muestra indicador de escribiendo y marcas de estado", () => {
+    mockTypingUsers = ["Dabinson Felix"];
+    mockMessages = [
+      {
+        _id: "m-1",
+        orderId: 14,
+        companyId: 1,
+        userId: 1, // Autor es el usuario actual
+        userName: "Admin Demo",
+        userRole: "owner",
+        userAvatar: null,
+        text: "Mensaje leído por el equipo",
+        readBy: [1, 18], // Visto por otro usuario (18)
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+
+    render(<ChatTab order={mockOrder} />);
+
+    // Verifica que se muestra el indicador de escribiendo
+    expect(screen.getByText(/Dabinson Felix/i)).toBeInTheDocument();
+    expect(screen.getByText(/está escribiendo/i)).toBeInTheDocument();
+
+    // Verifica que se muestra el mensaje y el separador Hoy
+    expect(screen.getByText("Mensaje leído por el equipo")).toBeInTheDocument();
+    expect(screen.getByText("Hoy")).toBeInTheDocument();
   });
 });
 
