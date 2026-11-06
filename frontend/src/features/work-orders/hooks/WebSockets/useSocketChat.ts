@@ -10,7 +10,7 @@ export function useSocketChat(orderId: number) {
     const { user } = useAuth();
     const queryClient = useQueryClient();
     const [typingUsers, setTypingUsers] = useState<string[]>([]);
-    const typingTimersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
+    const typingTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
     useEffect(() => {
         if (!socket || !orderId) return;

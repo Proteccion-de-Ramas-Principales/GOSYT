@@ -44,7 +44,7 @@ export function useSendMessageMutation() {
 
             return { previousMessages, tempId, queryKey };
         },
-        onSuccess(newMessage, variables, context) {
+        onSuccess(newMessage, _variables, context) {
             if (!newMessage || !context) return;
             const queryKey = context.queryKey;
             queryClient.setQueryData<ChatMessage[]>(queryKey, (prev = []) => {
@@ -54,7 +54,7 @@ export function useSendMessageMutation() {
                 return [...filtered, { ...newMessage, status: 'sent' }];
             });
         },
-        onError(error, variables, context) {
+        onError(error, _variables, context) {
             if (context) {
                 queryClient.setQueryData<ChatMessage[]>(context.queryKey, (prev = []) =>
                     prev.map((m) =>

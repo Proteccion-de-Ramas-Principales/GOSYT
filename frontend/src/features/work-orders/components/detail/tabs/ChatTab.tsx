@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { Send, Loader2, MessageSquare, Crown, Check, CheckCheck, Clock, AlertCircle, ChevronDown } from "lucide-react";
+import { Send, Loader2, MessageSquare, Crown,  CheckCheck, Clock, AlertCircle, ChevronDown } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useOrderChat } from "@/features/work-orders/hooks/useOrderChat";
@@ -35,7 +35,7 @@ export default function ChatTab({ order }: ChatTabProps) {
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Hook orquestador de chat
   const {
@@ -292,7 +292,7 @@ export default function ChatTab({ order }: ChatTabProps) {
                       {isMe && (
                         <span className="inline-flex items-center">
                           {msg.status === "sending" ? (
-                            <Clock size={11} className="text-slate-400 animate-pulse" title="Enviando..." />
+                            <Clock size={11} className="text-slate-400 animate-pulse" />
                           ) : msg.status === "error" ? (
                             <button
                               type="button"
@@ -304,9 +304,9 @@ export default function ChatTab({ order }: ChatTabProps) {
                               <span className="text-[8px]">Reintentar</span>
                             </button>
                           ) : isRead ? (
-                            <CheckCheck size={13} className="text-brand shrink-0" title="Visto" />
+                            <CheckCheck size={13} className="text-brand shrink-0" />
                           ) : (
-                            <CheckCheck size={13} className="text-slate-400 shrink-0" title="Entregado" />
+                            <CheckCheck size={13} className="text-slate-400 shrink-0" />
                           )}
                         </span>
                       )}
