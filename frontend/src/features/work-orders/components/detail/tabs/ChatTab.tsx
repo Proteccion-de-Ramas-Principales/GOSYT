@@ -100,13 +100,26 @@ export default function ChatTab({ order }: ChatTabProps) {
   }, [messages.length, user?.id, isLoading]);
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInputText(e.target.value);
+    const val = e.target.value;
+    setInputText(val);
+
+    if (!val.trim()) {
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      sendTyping(false);
+      return;
+    }
+
     sendTyping(true);
 
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     typingTimeoutRef.current = setTimeout(() => {
       sendTyping(false);
-    }, 2000);
+    }, 2500);
+  };
+
+  const handleBlur = () => {
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    sendTyping(false);
   };
 
   const handleSend = async (e?: React.FormEvent) => {
@@ -217,10 +230,10 @@ export default function ChatTab({ order }: ChatTabProps) {
               minute: "2-digit",
             });
 
-            // Visto: leído por algún otro miembro que no sea el autor
+            // Visto: leído por algún miembro que no sea el autor del mensaje
             const isRead =
               Array.isArray(msg.readBy) &&
-              msg.readBy.some((id) => Number(id) !== Number(user?.id));
+              msg.readBy.some((id) => Number(id) !== Number(msg.userId));
 
             return (
               <div
@@ -293,7 +306,7 @@ export default function ChatTab({ order }: ChatTabProps) {
                           ) : isRead ? (
                             <CheckCheck size={13} className="text-brand shrink-0" title="Visto" />
                           ) : (
-                            <Check size={13} className="text-slate-400 shrink-0" title="Enviado" />
+                            <CheckCheck size={13} className="text-slate-400 shrink-0" title="Entregado" />
                           )}
                         </span>
                       )}
@@ -341,6 +354,7 @@ export default function ChatTab({ order }: ChatTabProps) {
           rows={1}
           value={inputText}
           onChange={handleTextChange}
+          onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           placeholder="Escribe un mensaje... (Enter para enviar)"
           className="flex-1 resize-none bg-slate-100/70 focus:bg-white text-xs text-slate-800 placeholder-slate-400 rounded-xl px-3.5 py-2.5 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all max-h-24"

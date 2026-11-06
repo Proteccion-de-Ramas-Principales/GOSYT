@@ -44,6 +44,13 @@ vi.mock("@/features/work-orders/hooks/useOrderChat", () => ({
   }),
 }));
 
+vi.mock("../hooks/TanStack-Query/useChatMessageQuery", () => ({
+  useChatMessagesQuery: () => ({
+    data: [],
+    isLoading: false,
+  }),
+}));
+
 const mockOrder: WorkOrder = {
   id: 101,
   numeroOrden: "ORD-2026-1001",

@@ -1,11 +1,3 @@
-import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useSocketCtx } from '@/contexts/SocketContext';
-import { chatKeys } from '@/lib/queryKeys';
-import type { ChatMessage } from '../../types/chat.types';
-
-
-
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSocketCtx } from '@/contexts/SocketContext';
@@ -31,9 +23,17 @@ export function useSocketChat(orderId: number) {
         const handleNewMessage = (newMessage: ChatMessage) => {
             if (Number(newMessage.orderId) !== Number(orderId)) return;
             queryClient.setQueryData<ChatMessage[]>(queryKey, (prev = []) => {
-                const exists = prev.some((m) => m._id === newMessage._id);
-                if (exists) return prev;
-                return [...prev, newMessage];
+                // Eliminar cualquier mensaje optimista temporal que coincida
+                const withoutOptimistic = prev.filter((m) => {
+                    const isTemp = m._id.startsWith('temp-') || Boolean(m.clientTempId);
+                    const isSameSender = Number(m.userId) === Number(newMessage.userId);
+                    const isSameText = m.text === newMessage.text;
+                    return !(isTemp && isSameSender && isSameText);
+                });
+
+                const exists = withoutOptimistic.some((m) => m._id === newMessage._id);
+                if (exists) return withoutOptimistic;
+                return [...withoutOptimistic, newMessage];
             });
         };
 
@@ -43,8 +43,9 @@ export function useSocketChat(orderId: number) {
             queryClient.setQueryData<ChatMessage[]>(queryKey, (prev = []) => {
                 return prev.map((msg) => {
                     const currentReadBy = Array.isArray(msg.readBy) ? msg.readBy : [];
-                    if (!currentReadBy.includes(data.userId)) {
-                        return { ...msg, readBy: [...currentReadBy, data.userId] };
+                    const alreadyRead = currentReadBy.some((id) => Number(id) === Number(data.userId));
+                    if (!alreadyRead) {
+                        return { ...msg, readBy: [...currentReadBy, Number(data.userId)] };
                     }
                     return msg;
                 });
@@ -100,10 +101,11 @@ export function useSocketChat(orderId: number) {
     const sendTyping = useCallback(
         (isTyping: boolean) => {
             if (!socket || !orderId || !user) return;
+            const userName = `${user.firstName || ''} ${user.firstLastName || ''}`.trim() || 'Usuario';
             socket.emit('chat:typing', {
-                orderId,
+                orderId: Number(orderId),
                 userId: Number(user.id),
-                userName: `${user.firstName} ${user.firstLastName}`.trim(),
+                userName,
                 isTyping,
             });
         },

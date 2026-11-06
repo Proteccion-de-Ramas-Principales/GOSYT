@@ -10,23 +10,53 @@ import ChatTab from "./tabs/ChatTab";
 import PhotosTab from "./tabs/PhotosTab";
 import MaterialsTab from "./tabs/MaterialsTab";
 import CostsTab from "./tabs/CostsTab";
+import { useChatMessagesQuery } from "../../hooks/TanStack-Query/useChatMessageQuery";
 import type { WorkOrder } from "../../types/workOrder.types";
 
 interface WorkOrderDetailModalProps {
   order: WorkOrder | null;
   onClose: () => void;
   onManageTechnicians?: (order: WorkOrder) => void;
+  initialUnreadChatCount?: number;
 }
 
 export default function WorkOrderDetailModal({
   order,
   onClose,
   onManageTechnicians,
+  initialUnreadChatCount = 0,
 }: WorkOrderDetailModalProps) {
   const { user } = useAuth();
   const { socket } = useSocketCtx();
   const [activeTab, setActiveTab] = useState<DetailTabId>("resumen");
-  const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
+  const [unreadChatCount, setUnreadChatCount] = useState<number>(initialUnreadChatCount);
+
+  // Consultar historial para calcular mensajes sin leer inicialmente
+  const { data: cachedMessages } = useChatMessagesQuery(order?.id ?? 0);
+
+  useEffect(() => {
+    if (initialUnreadChatCount > 0) {
+      setUnreadChatCount(initialUnreadChatCount);
+    }
+  }, [initialUnreadChatCount]);
+
+  useEffect(() => {
+    if (activeTab === "chat") {
+      setUnreadChatCount(0);
+      return;
+    }
+    if (Array.isArray(cachedMessages) && cachedMessages.length > 0 && user?.id) {
+      const unread = cachedMessages.filter(
+        (m) =>
+          Array.isArray(m.readBy) &&
+          !m.readBy.some((id) => Number(id) === Number(user.id)) &&
+          Number(m.userId) !== Number(user.id)
+      ).length;
+      if (unread > 0) {
+        setUnreadChatCount(unread);
+      }
+    }
+  }, [cachedMessages, activeTab, user?.id]);
 
   // Escuchar mensajes entrantes cuando el modal está abierto pero en otra pestaña
   useEffect(() => {

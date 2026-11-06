@@ -15,6 +15,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
+import { useSocketCtx } from "@/contexts/SocketContext";
 import Modal from "@/components/common/Modal";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { useWorkOrders } from "../hooks/useWorkOrders";
@@ -30,6 +31,8 @@ import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
 
 export default function WorkOrdersPage() {
   const { user } = useAuth();
+  const { socket } = useSocketCtx();
+  const [unreadChatOrders, setUnreadChatOrders] = useState<Record<number, number>>({});
   const {
     data: orders = [],
     isFetching,
@@ -52,6 +55,35 @@ export default function WorkOrdersPage() {
     pendingDeleteOrderId,
     pendingUpdateOrderId,
   } = useWorkOrders();
+
+  // Escuchar alertas de mensajes nuevos para mostrar el badge en la lista de órdenes
+  useEffect(() => {
+    if (!socket) return;
+    const handleNewMessageAlert = (data: { orderId: number; senderId: number }) => {
+      if (Number(data.senderId) !== Number(user?.id)) {
+        if (selectedOrder?.id !== Number(data.orderId)) {
+          setUnreadChatOrders((prev) => ({
+            ...prev,
+            [data.orderId]: (prev[data.orderId] || 0) + 1,
+          }));
+        }
+      }
+    };
+
+    socket.on("chat:new_message_alert", handleNewMessageAlert);
+    return () => {
+      socket.off("chat:new_message_alert", handleNewMessageAlert);
+    };
+  }, [socket, user?.id, selectedOrder?.id]);
+
+  const handleSelectOrder = (order: WorkOrder) => {
+    setUnreadChatOrders((prev) => {
+      const next = { ...prev };
+      delete next[order.id];
+      return next;
+    });
+    setSelectedOrder(order);
+  };
 
   const activeSelectedOrder = useMemo(() => {
     if (!selectedOrder) return null;
@@ -235,9 +267,10 @@ export default function WorkOrdersPage() {
                   onStatusChange={handleUpdateStatus}
                   onDelete={handleDelete}
                   onAssign={(o) => setOrderToAssign(o)}
-                  onSelect={(o) => setSelectedOrder(o)}
+                  onSelect={handleSelectOrder}
                   isUpdatingStatus={isThisOrderUpdating}
                   isDeleting={isThisOrderDeleting}
+                  unreadChatCounts={unreadChatOrders}
                 />
               </div>
 
@@ -250,9 +283,10 @@ export default function WorkOrdersPage() {
                     onStatusChange={handleUpdateStatus}
                     onDelete={handleDelete}
                     onAssign={(o) => setOrderToAssign(o)}
-                    onSelect={(o) => setSelectedOrder(o)}
+                    onSelect={handleSelectOrder}
                     isUpdatingStatus={isThisOrderUpdating(order.id)}
                     isDeleting={isThisOrderDeleting(order.id)}
+                    unreadChatCount={unreadChatOrders[order.id] || 0}
                   />
                 ))}
               </div>
@@ -295,6 +329,7 @@ export default function WorkOrdersPage() {
       <WorkOrderDetailModal
         order={activeSelectedOrder}
         onClose={() => setSelectedOrder(null)}
+        initialUnreadChatCount={activeSelectedOrder ? unreadChatOrders[activeSelectedOrder.id] || 0 : 0}
         onManageTechnicians={(order) => {
           setSelectedOrder(null);
           setOrderToAssign(order);

@@ -31,7 +31,7 @@ export function useChatApi () {
                 'POST',
                 { text },
                 null,
-                (res) => res?.data?.ChatMessage      
+                (res) => res?.data?.chatMessage ?? res?.data?.ChatMessage      
 
             )
         }, [executeApiCall]
