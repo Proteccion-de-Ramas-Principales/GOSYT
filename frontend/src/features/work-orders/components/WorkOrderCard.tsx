@@ -8,7 +8,7 @@
 //    - Fila de botones táctiles inferiores: "Ver detalle", "Asignar"
 //      y menú contextual de tres puntos ⋮
 
-import { Calendar, User, AlertTriangle, Crown } from "lucide-react";
+import { Calendar, User, AlertTriangle, Crown, MessageSquare } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
 import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
@@ -24,6 +24,7 @@ interface WorkOrderCardProps {
   onSelect: (order: WorkOrder) => void;
   isUpdatingStatus: boolean;
   isDeleting: boolean;
+  unreadChatCount?: number;
 }
 
 const roleTranslations: Record<string, string> = {
@@ -40,6 +41,7 @@ export default function WorkOrderCard({
   onSelect,
   isUpdatingStatus,
   isDeleting,
+  unreadChatCount = 0,
 }: WorkOrderCardProps) {
   const { date, time } = formatOrderDate(order.createdAt);
   const overdue = isOrderOverdue(order);
@@ -80,6 +82,12 @@ export default function WorkOrderCard({
         <WorkOrderStatusBadge status={order.estado} size="sm" />
         <WorkOrderPriorityBadge priority={order.prioridad} size="sm" />
         <WorkOrderSlaBadge fechaLimite={order.fechaLimite} estado={order.estado} size="sm" />
+        {unreadChatCount > 0 && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand/10 text-brand border border-brand/20 animate-pulse">
+            <MessageSquare size={11} />
+            <span>{unreadChatCount} nuevo{unreadChatCount > 1 ? "s" : ""}</span>
+          </span>
+        )}
       </div>
 
       {/* 3. Bloque de Técnico y Fecha */}

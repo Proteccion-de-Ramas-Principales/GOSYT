@@ -111,6 +111,34 @@ class ChatMessageService {
 
         return responseBuilder(true, 'Historial de chat obtenido exitosamente', { chatMessage: messages });
     }
+
+    // 3. Marcar mensajes de una orden como leídos
+    async markMessagesAsRead(orderId: number, companyId: number, userId: number, userRole: string) {
+        const order = await workOrderRepository.findById(orderId, companyId);
+        if (!order) throw NotFound('La orden de trabajo no existe o no pertenece a su empresa');
+
+        if (userRole === 'tecnico') {
+            const isAssigned = order.tecnicos?.some((t) => Number(t.id) === Number(userId));
+            const isLider = Number(order.liderId) === Number(userId);
+            if (!isAssigned && !isLider) {
+                throw Forbidden('No tienes permiso para interactuar con esta orden');
+            }
+        }
+
+        const modifiedCount = await chatMessageRepository.markAsRead(orderId, companyId, userId);
+
+        try {
+            getIO().to(`order_${orderId}`).emit('chat:messages_read', {
+                orderId,
+                userId,
+                readAt: new Date().toISOString(),
+            });
+        } catch {
+            // WebSocket no disponible
+        }
+
+        return responseBuilder(true, 'Mensajes marcados como leídos', { modifiedCount });
+    }
 }
 
 export const chatMessageService = new ChatMessageService();

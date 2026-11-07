@@ -38,6 +38,16 @@ vi.mock("@/features/work-orders/hooks/useOrderChat", () => ({
     isSending: false,
     sendMessage: vi.fn(),
     reloadMessages: vi.fn(),
+    typingUsers: [],
+    sendTyping: vi.fn(),
+    markAsRead: vi.fn(),
+  }),
+}));
+
+vi.mock("../hooks/TanStack-Query/useChatMessageQuery", () => ({
+  useChatMessagesQuery: () => ({
+    data: [],
+    isLoading: false,
   }),
 }));
 

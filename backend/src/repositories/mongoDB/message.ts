@@ -15,7 +15,10 @@ export interface CreateMessageData {
 class ChatMessageRepository {
     //QUERY: guardar nuevo mensaje en MongoDB
     async create(data: CreateMessageData): Promise<IChatMessage> {
-        return await ChatMessage.create(data);
+        return await ChatMessage.create({
+            ...data,
+            readBy: [data.userId],
+        });
     }
 
     //Query: Obtener historial cronologico de una orden con aislamiento multi-tenant
@@ -26,10 +29,18 @@ class ChatMessageRepository {
         .exec();
     }
 
-    
     //Query: Contar mensajes de una orden
     async countByOrder(orderId: number, companyId: number): Promise<number> {
         return await ChatMessage.countDocuments({orderId, companyId});
+    }
+
+    //Query: Marcar mensajes de una orden como leídos por un usuario
+    async markAsRead(orderId: number, companyId: number, userId: number): Promise<number> {
+        const result = await ChatMessage.updateMany(
+            { orderId, companyId, readBy: { $ne: userId } },
+            { $addToSet: { readBy: userId } }
+        );
+        return result.modifiedCount;
     }
 }
 

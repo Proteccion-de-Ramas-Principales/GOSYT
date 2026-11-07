@@ -10,7 +10,7 @@
 //    - Acciones compactas y alineadas con botón Ver detalle,
 //      Asignar y menú contextual ⋮
 
-import { Calendar, User, AlertTriangle, Crown } from "lucide-react";
+import { Calendar, User, AlertTriangle, Crown, MessageSquare } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
 import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
@@ -26,6 +26,7 @@ interface WorkOrderTableProps {
   onSelect: (order: WorkOrder) => void;
   isUpdatingStatus: (orderId: number) => boolean;
   isDeleting: (orderId: number) => boolean;
+  unreadChatCounts?: Record<number, number>;
 }
 
 const roleTranslations: Record<string, string> = {
@@ -42,6 +43,7 @@ export default function WorkOrderTable({
   onSelect,
   isUpdatingStatus,
   isDeleting,
+  unreadChatCounts = {},
 }: WorkOrderTableProps) {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -101,9 +103,15 @@ export default function WorkOrderTable({
                   <td className="py-3.5 px-3 align-middle max-w-xs xl:max-w-md">
                     <button
                       onClick={() => onSelect(order)}
-                      className="text-left font-bold text-slate-900 text-xs sm:text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs transition-colors line-clamp-1 cursor-pointer"
+                      className="text-left font-bold text-slate-900 text-xs sm:text-sm hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xs transition-colors line-clamp-1 cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      {order.titulo}
+                      <span>{order.titulo}</span>
+                      {(unreadChatCounts[order.id] || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand text-white animate-pulse">
+                          <MessageSquare size={10} />
+                          <span>{unreadChatCounts[order.id]}</span>
+                        </span>
+                      )}
                     </button>
                     <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5 leading-relaxed">
                       {order.descripcion}

@@ -64,6 +64,24 @@ class ChatMessageController {
             next(error);
         }
     }
+
+    // POST /gosyt/work-orders/:id/messages/read - Marcar mensajes como leídos
+    async markMessagesAsRead(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized('Usuario no autenticado');
+
+            const orderId = Number(req.params.id);
+            const companyId = Number(req.user.companyId);
+            const userId = Number(req.user.id);
+            const userRole = req.user.role;
+
+            const result = await chatMessageService.markMessagesAsRead(orderId, companyId, userId, userRole);
+
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export const chatMessageController = new ChatMessageController();

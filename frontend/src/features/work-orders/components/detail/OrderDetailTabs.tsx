@@ -6,11 +6,13 @@ export type DetailTabId = "resumen" | "chat" | "fotos" | "materiales" | "costos"
 interface OrderDetailTabsProps {
   activeTab: DetailTabId;
   onChangeTab: (tab: DetailTabId) => void;
+  unreadChatCount?: number;
 }
 
 export default function OrderDetailTabs({
   activeTab,
   onChangeTab,
+  unreadChatCount = 0,
 }: OrderDetailTabsProps) {
   const tabs: { id: DetailTabId; label: string; icon: React.ReactNode; enabled: boolean }[] = [
     {
@@ -69,6 +71,15 @@ export default function OrderDetailTabs({
           >
             {tab.icon}
             <span>{tab.label}</span>
+            {tab.id === "chat" && unreadChatCount > 0 ? (
+              <span
+                className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  isActive ? "bg-white text-brand" : "bg-brand text-white"
+                } animate-pulse shadow-xs`}
+              >
+                {unreadChatCount > 99 ? "99+" : unreadChatCount}
+              </span>
+            ) : null}
           </button>
         );
       })}

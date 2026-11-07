@@ -55,6 +55,7 @@ export const responseBuilder = (
         notification?: INotificationResponse | INotificationResponse[] | null,
         notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
         chatMessage?: IChatMessage | IChatMessage[] | null,
+        modifiedCount?: number | null,
     } | null,
     // user?: UserPg | UserPg[] | null,
     // accessToken?: string | null,
