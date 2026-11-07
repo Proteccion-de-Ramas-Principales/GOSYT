@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Modal from "@/components/common/Modal";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useSocketCtx } from "@/contexts/SocketContext";
@@ -30,9 +30,19 @@ export default function WorkOrderDetailModal({
   const { socket } = useSocketCtx();
   const [activeTab, setActiveTab] = useState<DetailTabId>("resumen");
   const [unreadChatCount, setUnreadChatCount] = useState<number>(initialUnreadChatCount);
+  const countedMessagesRef = useRef<Set<string>>(new Set());
 
   // Consultar historial para calcular mensajes sin leer inicialmente
   const { data: cachedMessages } = useChatMessagesQuery(order?.id ?? 0);
+
+  // 1. Unirse a la sala de la orden mientras el modal esté abierto
+  useEffect(() => {
+    if (!socket || !order?.id) return;
+    socket.emit("join:order", order.id);
+    return () => {
+      socket.emit("leave:order", order.id);
+    };
+  }, [socket, order?.id]);
 
   useEffect(() => {
     if (initialUnreadChatCount > 0) {
@@ -43,6 +53,7 @@ export default function WorkOrderDetailModal({
   useEffect(() => {
     if (activeTab === "chat") {
       setUnreadChatCount(0);
+      countedMessagesRef.current.clear();
       return;
     }
     if (Array.isArray(cachedMessages) && cachedMessages.length > 0 && user?.id) {
@@ -58,24 +69,37 @@ export default function WorkOrderDetailModal({
     }
   }, [cachedMessages, activeTab, user?.id]);
 
-  // Escuchar mensajes entrantes cuando el modal está abierto pero en otra pestaña
+  // 2. Escuchar mensajes entrantes (tanto de sala exclusiva como de alerta de empresa)
   useEffect(() => {
     if (!socket || !order) return;
 
-    const handleIncomingMessage = (newMessage: { orderId: number; userId: number }) => {
-      if (
-        Number(newMessage.orderId) === Number(order.id) &&
-        Number(newMessage.userId) !== Number(user?.id)
-      ) {
-        if (activeTab !== "chat") {
-          setUnreadChatCount((prev) => prev + 1);
-        }
+    const handleIncomingMessage = (msg: {
+      orderId: number;
+      userId?: number;
+      senderId?: number;
+      text?: string;
+      createdAt?: string | Date;
+      _id?: string;
+    }) => {
+      const msgOrderId = Number(msg.orderId);
+      const senderId = Number(msg.userId ?? msg.senderId);
+      if (msgOrderId !== Number(order.id) || senderId === Number(user?.id)) return;
+
+      const dedupeKey = msg._id || `${senderId}_${String(msg.createdAt || "")}_${msg.text || ""}`;
+      if (countedMessagesRef.current.has(dedupeKey)) return;
+      countedMessagesRef.current.add(dedupeKey);
+
+      if (activeTab !== "chat") {
+        setUnreadChatCount((prev) => prev + 1);
       }
     };
 
     socket.on("chat:message", handleIncomingMessage);
+    socket.on("chat:new_message_alert", handleIncomingMessage);
+
     return () => {
       socket.off("chat:message", handleIncomingMessage);
+      socket.off("chat:new_message_alert", handleIncomingMessage);
     };
   }, [socket, order, activeTab, user?.id]);
 
@@ -87,6 +111,7 @@ export default function WorkOrderDetailModal({
     setActiveTab(tab);
     if (tab === "chat") {
       setUnreadChatCount(0); // Tipo WhatsApp: al entrar al chat se borra el número
+      countedMessagesRef.current.clear();
     }
   };
 
