@@ -13,7 +13,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, FilterX, Plus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import Modal from "@/components/common/Modal";
@@ -24,6 +24,7 @@ import WorkOrderCard from "../components/WorkOrderCard";
 import WorkOrderTable from "../components/WorkOrderTable";
 import WorkOrderForm from "../components/WorkOrderForm";
 import WorkOrderFilters from "../components/WorkOrderFilters";
+import { WorkOrderTableSkeleton, WorkOrderCardSkeleton } from "../components/WorkOrderSkeletons";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
 import WorkOrderDetailModal from "../components/detail/WorkOrderDetailModal";
 import type { DetailTabId } from "../components/detail/OrderDetailTabs";
@@ -208,58 +209,65 @@ export default function WorkOrdersPage() {
 
         {/* CONTENEDOR PRINCIPAL DE ÓRDENES */}
         <main className="w-full">
-          {/* Estado de carga */}
+          {/* Estado de carga con Skeletons profesionales */}
           {isLoading && (
             <>
               {/* Skeletons de escritorio */}
-              <div className="hidden lg:block bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
-                <div className="h-9 bg-slate-100/80 rounded-xl animate-pulse w-full" />
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-14 bg-slate-50 rounded-xl animate-pulse w-full"
-                  />
-                ))}
+              <div className="hidden lg:block">
+                <WorkOrderTableSkeleton rows={5} />
               </div>
 
               {/* Skeletons de móvil */}
-              <div className="lg:hidden flex flex-col gap-3">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="bg-white border border-slate-100 rounded-2xl h-44 animate-pulse"
-                  />
-                ))}
+              <div className="lg:hidden">
+                <WorkOrderCardSkeleton count={3} />
               </div>
             </>
           )}
 
-          {/* Estado vacío — sin órdenes */}
+          {/* Estado vacío — sin órdenes o sin resultados de filtros */}
           {!isLoading && ordersFiltered.length === 0 && (
-            <div className="bg-white border border-slate-100 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-center shadow-sm">
+            <div className="bg-white border border-slate-100 rounded-2xl p-10 sm:p-14 flex flex-col items-center justify-center gap-3 text-center shadow-sm">
               <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
-                <ClipboardList size={28} />
+                {hasActiveFilters ? (
+                  <FilterX size={26} className="text-slate-400" />
+                ) : (
+                  <ClipboardList size={28} className="text-brand" />
+                )}
               </div>
-              <p className="text-slate-700 font-semibold text-sm">
-                {totalOrders === 0
-                  ? "Aún no hay órdenes de trabajo."
-                  : "Ninguna orden coincide con los filtros aplicados."}
+              <p className="text-slate-800 font-bold text-sm sm:text-base">
+                {hasActiveFilters
+                  ? "No se encontraron órdenes coincidentes"
+                  : totalOrders === 0
+                  ? "Aún no hay órdenes de trabajo"
+                  : "Ninguna orden coincide con los filtros aplicados"}
               </p>
-              <p className="text-xs text-slate-400 max-w-sm">
-                {totalOrders === 0
+              <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
+                {hasActiveFilters
+                  ? "No hay órdenes que coincidan con los filtros o término de búsqueda. Prueba restablecerlos para ver todas las órdenes."
+                  : totalOrders === 0
                   ? "Comienza creando tu primera orden de trabajo para asignar tareas a tu equipo."
                   : "Intenta cambiar el término de búsqueda o limpia los filtros activos."}
               </p>
-              {isOwnerOrJefe && totalOrders === 0 && (
+
+              {hasActiveFilters && (
                 <button
-                  onClick={() => setShowCreateModal(true)}
-                  className="
-                      mt-2 text-xs font-semibold px-4 py-2.5 rounded-xl
-                      bg-brand text-white shadow-sm
-                      hover:bg-brand-light transition-all cursor-pointer
-                    "
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 transition-all cursor-pointer shadow-xs active:scale-95"
                 >
-                  Crear primera orden
+                  <FilterX size={14} />
+                  <span>Limpiar filtros</span>
+                </button>
+              )}
+
+              {isOwnerOrJefe && totalOrders === 0 && !hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(true)}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2.5 rounded-xl bg-brand text-white shadow-sm hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
+                >
+                  <Plus size={15} />
+                  <span>Crear primera orden</span>
                 </button>
               )}
             </div>
