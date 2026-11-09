@@ -39,6 +39,7 @@ interface IAuthContextType {
   clearNotifications: () => void;
   setInitialNotifications: (list: any[]) => void;
   markNotificationAsRead: (id: number) => void;
+  markAllNotificationsAsRead: () => void;
   refreshProfile: () => Promise<void>;
   logout: () => void;
 }
@@ -179,6 +180,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setNotificationCount((prev) => Math.max(0, prev - 1));
   };
 
+  const markAllNotificationsAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setNotificationCount(0);
+  };
+
   const clearNotifications = () => {
     setNotifications([]);
     setNotificationCount(0);
@@ -210,6 +216,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       clearNotifications,
       setInitialNotifications,
       markNotificationAsRead,
+      markAllNotificationsAsRead,
       refreshProfile,
     }),
     [
