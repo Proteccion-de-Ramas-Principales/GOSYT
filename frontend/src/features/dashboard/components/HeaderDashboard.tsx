@@ -26,7 +26,7 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
     markNotificationAsRead,
     markAllNotificationsAsRead,
   } = useAuth();
-  const { getMyNotifications, markAsRead, markAllAsRead } = useNotificationsApi();
+  const { getMyNotifications, markAsRead, markAllAsRead, clearAllNotifications } = useNotificationsApi();
   const location = useLocation();
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
     let isMounted = true;
     getMyNotifications()
       .then((data) => {
-        if (isMounted && Array.isArray(data) && data.length > 0) {
+        if (isMounted && Array.isArray(data)) {
           setInitialNotifications(data);
         }
       })
@@ -58,7 +58,7 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
   const handleClearAll = async () => {
     clearNotifications();
     try {
-      await markAllAsRead();
+      await clearAllNotifications();
     } catch (err) {
       console.warn('Error al limpiar notificaciones:', err);
     }

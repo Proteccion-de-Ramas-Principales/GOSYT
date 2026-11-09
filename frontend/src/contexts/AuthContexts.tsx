@@ -162,33 +162,33 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   // Gestión de notificaciones locales y persistentes
-  const addNotification = (n: any) => {
+  const addNotification = useCallback((n: any) => {
     setNotifications((prev) => [n, ...prev].slice(0, 20)); // Guardar últimas 20
     setNotificationCount((prev) => prev + 1);
-  };
+  }, []);
 
-  const setInitialNotifications = (list: any[]) => {
+  const setInitialNotifications = useCallback((list: any[]) => {
     setNotifications(list.slice(0, 20));
     const unread = list.filter((n) => !n.isRead).length;
     setNotificationCount(unread);
-  };
+  }, []);
 
-  const markNotificationAsRead = (id: number) => {
+  const markNotificationAsRead = useCallback((id: number) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
     );
     setNotificationCount((prev) => Math.max(0, prev - 1));
-  };
+  }, []);
 
-  const markAllNotificationsAsRead = () => {
+  const markAllNotificationsAsRead = useCallback(() => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     setNotificationCount(0);
-  };
+  }, []);
 
-  const clearNotifications = () => {
+  const clearNotifications = useCallback(() => {
     setNotifications([]);
     setNotificationCount(0);
-  };
+  }, []);
 
   // Saber si hay sesión activa
   const isAuthenticated = !!accessToken 

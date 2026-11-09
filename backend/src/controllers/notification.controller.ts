@@ -89,5 +89,29 @@ class NotificationController {
             next(error);
         }
     }
+    //Clear all notifications for current user
+    async clearAll(req: Request, res: Response, next: NextFunction) {
+        try {
+            const userId: number = Number((req as any).user.id);
+            if (!userId) throw new Error('Error al obtener usuario');
+            const result = await notificationService.clearAll(userId);
+            res.status(200).json(
+                responseBuilder(
+                    true,
+                    "Todas las notificaciones fueron eliminadas",
+                    {
+                        modifiedCount: result.deletedCount,
+                        notification: {
+                            number: result.deletedCount,
+                            type: "info",
+                            message: `Se eliminaron ${result.deletedCount} notificaciones`
+                        }
+                    }
+                )
+            );
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 export const notificationController = new NotificationController();

@@ -1,5 +1,3 @@
-import React from "react";
-
 export function WorkOrderTableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-pulse">
@@ -16,7 +14,10 @@ export function WorkOrderTableSkeleton({ rows = 5 }: { rows?: number }) {
       {/* Filas simuladas */}
       <div className="divide-y divide-slate-100">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="px-5 py-4 grid grid-cols-12 gap-3 items-center">
+          <div
+            key={i}
+            className="px-5 py-4 grid grid-cols-12 gap-3 items-center"
+          >
             {/* # Orden */}
             <div className="col-span-2">
               <div className="h-4 bg-slate-200/70 rounded-md w-24" />
@@ -102,4 +103,3 @@ export function WorkOrderCardSkeleton({ count = 3 }: { count?: number }) {
     </div>
   );
 }
-

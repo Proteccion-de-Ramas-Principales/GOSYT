@@ -41,10 +41,22 @@ export function useNotificationsApi() {
     );
   }, [executeApiCall]);
 
+  // Eliminar/limpiar todas las notificaciones del usuario
+  const clearAllNotifications = useCallback(async () => {
+    return executeApiCall(
+      'notifications/clear',
+      'DELETE',
+      null,
+      null,
+      (res) => res?.data
+    );
+  }, [executeApiCall]);
+
   return {
     loading,
     getMyNotifications,
     markAsRead,
     markAllAsRead,
+    clearAllNotifications,
   };
 }

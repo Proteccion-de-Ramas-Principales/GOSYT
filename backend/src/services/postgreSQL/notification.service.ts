@@ -106,6 +106,17 @@ class NotificationService {
             throw error;
         }
     }
+    //Elimina todas las notificaciones de un usuario.
+    async clearAll(userId: number): Promise<{ deletedCount: number }> {
+        try {
+            if (!userId) throw new Error('Usuario no identificado.');
+            const deletedCount = await notificationRepositoryPg.clearByUserId(userId);
+            return { deletedCount };
+        } catch (error) {
+            console.error("❌ Error en clearAll:", error);
+            throw error;
+        }
+    }
     //Elimina notificaciones antiguas para mantener la base de datos limpia.
     async cleanupOldNotifications(days: number = 7): Promise<number> {
         try {
