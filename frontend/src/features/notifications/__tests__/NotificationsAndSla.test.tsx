@@ -46,6 +46,7 @@ vi.mock("@/features/notifications/api/useNotificationsApi", () => ({
     getMyNotifications: vi.fn().mockResolvedValue(mockNotifications),
     markAsRead: vi.fn().mockResolvedValue({ success: true }),
     markAllAsRead: vi.fn().mockResolvedValue({ success: true }),
+    clearAllNotifications: vi.fn().mockResolvedValue({ success: true }),
   }),
 }));
 

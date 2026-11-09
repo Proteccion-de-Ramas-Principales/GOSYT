@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import { useNotificationsApi } from '@/features/notifications/api/useNotificationsApi';
 import { capitalizeFirst as capFirst, fullName } from '@/utils/formatters/names';
-import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
+import { Menu, MenuItem, MenuButton, MenuDivider, FocusableItem } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';
 import { RiArrowDownSLine, RiLogoutCircleRLine, RiNotification3Line, RiSettings3Line } from 'react-icons/ri';
-import { Home, ChevronRight, Menu as MenuIcon } from 'lucide-react';
+import { Home, ChevronRight, Menu as MenuIcon, CheckCheck, Trash2, Check } from 'lucide-react';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -24,8 +24,9 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
     clearNotifications,
     setInitialNotifications,
     markNotificationAsRead,
+    markAllNotificationsAsRead,
   } = useAuth();
-  const { getMyNotifications, markAsRead, markAllAsRead } = useNotificationsApi();
+  const { getMyNotifications, markAsRead, markAllAsRead, clearAllNotifications } = useNotificationsApi();
   const location = useLocation();
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
     let isMounted = true;
     getMyNotifications()
       .then((data) => {
-        if (isMounted && Array.isArray(data) && data.length > 0) {
+        if (isMounted && Array.isArray(data)) {
           setInitialNotifications(data);
         }
       })
@@ -45,10 +46,19 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
     };
   }, [user?.id, getMyNotifications, setInitialNotifications]);
 
+  const handleMarkAllAsRead = async () => {
+    markAllNotificationsAsRead();
+    try {
+      await markAllAsRead();
+    } catch (err) {
+      console.warn('Error al marcar todas las notificaciones como leídas:', err);
+    }
+  };
+
   const handleClearAll = async () => {
     clearNotifications();
     try {
-      await markAllAsRead();
+      await clearAllNotifications();
     } catch (err) {
       console.warn('Error al limpiar notificaciones:', err);
     }
@@ -167,61 +177,105 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
           arrow
           align="end"
         >
-          <div className="flex items-center justify-between px-4 py-2">
-            <h1 className="text-brand-text-muted font-bold text-sm">
-              Notificaciones ({notifications.length})
-            </h1>
-            {notifications.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="text-[10px] text-brand-text-muted hover:underline cursor-pointer"
-              >
-                Limpiar todo
-              </button>
+          <FocusableItem>
+            {({ closeMenu }) => (
+              <div className="flex items-center justify-between w-full px-4 py-2.5">
+                <h1 className="text-brand-text-muted font-bold text-xs uppercase tracking-wider">
+                  Notificaciones ({notifications.length})
+                </h1>
+                {notifications.length > 0 && (
+                  <div className="flex items-center gap-2.5">
+                    {notificationCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkAllAsRead();
+                        }}
+                        title="Marcar todas como leídas"
+                        className="inline-flex items-center gap-1 text-[11px] text-brand hover:text-brand-dark font-medium cursor-pointer transition-colors"
+                      >
+                        <CheckCheck size={13} />
+                        <span>Marcar leídas</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClearAll();
+                        closeMenu();
+                      }}
+                      title="Limpiar todo el historial"
+                      className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer transition-colors"
+                    >
+                      <Trash2 size={12} />
+                      <span>Limpiar</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
-          </div>
-          <hr className="mb-2 border-gray-500 opacity-20" />
+          </FocusableItem>
+
+          <MenuDivider className="my-1 border-gray-500/20" />
 
           {notifications.length === 0 ? (
-            <div className="p-4 text-center text-xs text-brand-text-muted italic">
+            <MenuItem disabled className="p-4 text-center text-xs text-brand-text-muted italic justify-center cursor-default opacity-75">
               Sin notificaciones nuevas
-            </div>
+            </MenuItem>
           ) : (
             notifications.map((n) => (
               <MenuItem key={n.id} className="p-0 hover:bg-transparent">
-                <Link
-                  to={n.link || '/dashboard/work-orders'}
-                  onClick={() => handleNotificationClick(n.id)}
-                  className={`text-brand-text-muted flex flex-1 items-center gap-4 py-3 px-4 hover:bg-brand-bg transition-colors border-b border-gray-500/10 ${
-                    !n.isRead ? 'bg-brand/5 font-medium' : 'opacity-85'
-                  }`}
-                >
-                  <img
-                    src={n.fromAvatar || '/avatarsinperfil.jpg'}
-                    alt={n.title || ''}
-                    className="w-10 h-10 object-cover rounded-full border border-brand-secondary/30"
-                  />
-                  <div className="text-xs flex flex-col flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        {!n.isRead && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
-                        )}
-                        <span className="font-bold text-brand-text truncate">{n.title}</span>
+                <div className="flex items-center justify-between w-full border-b border-gray-500/10 hover:bg-brand-bg transition-colors">
+                  <Link
+                    to={n.link || '/dashboard/work-orders'}
+                    onClick={() => handleNotificationClick(n.id)}
+                    className={`text-brand-text-muted flex flex-1 items-center gap-3.5 py-3 px-4 min-w-0 ${
+                      !n.isRead ? 'bg-brand/5 font-medium' : 'opacity-85'
+                    }`}
+                  >
+                    <img
+                      src={n.fromAvatar || '/avatarsinperfil.jpg'}
+                      alt={n.title || ''}
+                      className="w-9 h-9 object-cover rounded-full border border-brand-secondary/30 shrink-0"
+                    />
+                    <div className="text-xs flex flex-col flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {!n.isRead && (
+                            <span className="w-2 h-2 rounded-full bg-brand shrink-0 animate-pulse" title="No leída" />
+                          )}
+                          <span className="font-bold text-brand-text truncate">{n.title}</span>
+                        </div>
+                        <span className="text-[9px] opacity-60 shrink-0 font-mono">
+                          {new Date(n.date || n.createdAt || Date.now()).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
                       </div>
-                      <span className="text-[9px] opacity-60 shrink-0">
-                        {new Date(n.date || n.createdAt || Date.now()).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
+                      <p className="text-brand-text-muted leading-tight opacity-80 line-clamp-2">
+                        {n.message}
+                      </p>
                     </div>
-                    <p className="text-brand-text-muted leading-tight opacity-80 line-clamp-2">
-                      {n.message}
-                    </p>
-                  </div>
-                </Link>
+                  </Link>
+
+                  {!n.isRead && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        handleNotificationClick(n.id);
+                      }}
+                      title="Marcar como leída"
+                      className="p-2 mr-2 text-slate-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                    >
+                      <Check size={14} />
+                    </button>
+                  )}
+                </div>
               </MenuItem>
             ))
           )}

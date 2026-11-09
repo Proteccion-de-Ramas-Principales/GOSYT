@@ -6,6 +6,7 @@ import { getIO } from '../../sockets/socketServer';
 import { companyRepositoryPg } from '../../repositories/postgreSQL/company.repository.pg';
 import { normalizeLimitDate } from '../../utils/slaCalculator';
 import { UserPg } from '../../models/postgreSQL/User.pg';
+import { notificationService } from './notification.service';
 
 
 // Data Transfer Object (DTO) para la creación de órdenes
@@ -176,6 +177,26 @@ class WorkOrderService {
             console.warn('⚠️ WebSocket no disponible al asignar técnicos');
         }
 
+        // 8. Persistir notificaciones en PostgreSQL para los técnicos asignados
+        try {
+            if (updatedOrder && finalTecnicoIds.length > 0) {
+                await notificationService.notifyUsers(
+                    companyId,
+                    {
+                        type: 'assigned',
+                        title: 'Nueva Orden Asignada',
+                        message: `Te han asignado la orden ${updatedOrder.numeroOrden}: ${updatedOrder.titulo}`,
+                        link: `/dashboard/work-orders?orderId=${updatedOrder.id}`,
+                    },
+                    [],
+                    finalTecnicoIds,
+                    actorId
+                );
+            }
+        } catch (err) {
+            console.warn('⚠️ Error al persistir notificaciones de asignación:', err);
+        }
+
         return responseBuilder(
             true,
             "Orden actualizada exitosamente",
@@ -225,6 +246,27 @@ class WorkOrderService {
             getIO().to(`company_${companyId}`).emit('order:status_changed', { order: updatedOrder, actorId });
         } catch {
             console.warn('⚠️ WebSocket no disponible al actualizar estado');
+        }
+
+        // 6. Persistir notificación de cambio de estado en PostgreSQL para directivos y técnicos asignados
+        try {
+            if (updatedOrder) {
+                const assignedTechIds = updatedOrder.tecnicos?.map((t: any) => Number(t.id)) || [];
+                await notificationService.notifyUsers(
+                    companyId,
+                    {
+                        type: 'status',
+                        title: 'Cambio de Estado',
+                        message: `La orden ${updatedOrder.numeroOrden} cambió a ${updatedOrder.estado}`,
+                        link: `/dashboard/work-orders?orderId=${updatedOrder.id}`,
+                    },
+                    ['owner', 'jefe'],
+                    assignedTechIds,
+                    actorId
+                );
+            }
+        } catch (err) {
+            console.warn('⚠️ Error al persistir notificaciones de estado:', err);
         }
 
         return responseBuilder(

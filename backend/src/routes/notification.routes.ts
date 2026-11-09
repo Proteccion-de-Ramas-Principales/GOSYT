@@ -21,4 +21,7 @@ routerNotifications.patch("/read-all", AuthenticateToken, checkSubscription, Ver
 //4: PATCH /gosyt/notifications/read/:notificationId marca una notificacion como leida
 routerNotifications.patch("/read/:notificationId", AuthenticateToken, checkSubscription, VerifyRole("owner", "supervisor", "tecnico"), (req, res, next) => notificationController.markAsRead(req, res, next));
 
+//5: DELETE /gosyt/notifications/clear elimina todas las notificaciones del usuario
+routerNotifications.delete("/clear", AuthenticateToken, checkSubscription, VerifyRole("owner", "supervisor", "tecnico"), (req, res, next) => notificationController.clearAll(req, res, next));
+
 export default routerNotifications;

@@ -20,6 +20,7 @@ jest.mock('../../repositories/postgreSQL/notification.repository.pg', () => ({
     getByUserId: jest.fn(),
     markAsRead: jest.fn(),
     markAllAsRead: jest.fn(),
+    clearByUserId: jest.fn(),
     cleanupOldNotifications: jest.fn(),
   },
 }));
@@ -109,6 +110,15 @@ describe('🧪 MVP-F4 Backend: NotificationService & SLA Calculator', () => {
 
       expect(result.affectedCount).toBe(5);
       expect(notificationRepositoryPg.markAllAsRead).toHaveBeenCalledWith(7);
+    });
+
+    it('TEST-BE-F4-10: Elimina todas las notificaciones del usuario (clearAll)', async () => {
+      (notificationRepositoryPg.clearByUserId as jest.Mock).mockResolvedValue(8);
+
+      const result = await notificationService.clearAll(7);
+
+      expect(result.deletedCount).toBe(8);
+      expect(notificationRepositoryPg.clearByUserId).toHaveBeenCalledWith(7);
     });
   });
 
