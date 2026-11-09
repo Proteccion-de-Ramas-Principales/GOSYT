@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { chatSound } from "@/features/work-orders/utils/chatSound";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
+import { chatKeys } from "@/lib/queryKeys";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
 
 export function useGlobalSocketListeners() {
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { socket } = useSocketCtx();
     const { user, addNotification } = useAuth();
 
@@ -132,21 +135,13 @@ export function useGlobalSocketListeners() {
             // 1. Si yo mismo envié el mensaje, no me notifico
             if (Number(data.senderId) === Number(currentUser.id)) return;
 
-            // 2. Reproducir sonido de campana armónica
+            // 2. Invalidar caché de mensajes de esa orden para que al abrir el modal pinte los datos frescos de inmediato
+            queryClient.invalidateQueries({ queryKey: chatKeys.order(data.orderId) });
+
+            // 3. Reproducir sonido de campana armónica
             chatSound.playNotificationChime();
 
-            // 3. Añadir notificación a la CAMPANA 🔔 de arriba en la barra
-            addNotificationRef.current({
-                id: Date.now(),
-                type: 'message' as const,
-                title: `Mensaje en ${data.numeroOrden}`,
-                message: `${data.senderName}: "${data.text}"`,
-                fromAvatar: '/avatarsinperfil.jpg',
-                date: new Date().toISOString(),
-                link: `/dashboard/work-orders?orderId=${data.orderId}`,
-            });
-
-            // 4. Mostrar Toast flotante interactivo arriba a la derecha
+            // 4. Mostrar Toast flotante interactivo arriba a la derecha (no ensucia la campana de notificaciones operativas)
             const roleBadge = data.senderRole ? ` · ${data.senderRole}` : '';
             Swal.fire({
                 toast: true,
@@ -159,11 +154,11 @@ export function useGlobalSocketListeners() {
                 timerProgressBar: true,
                 didOpen: (toast) => {
                     toast.style.cursor = 'pointer';
-                    toast.title = 'Haz clic para abrir la orden';
-                    // Al hacer clic, navega directo a la orden sin recargar
+                    toast.title = 'Haz clic para abrir el chat de la orden';
+                    // Al hacer clic, navega directo a la orden y abre la pestaña de chat
                     toast.onclick = () => {
                         Swal.close();
-                        navigate(`/dashboard/work-orders?orderId=${data.orderId}`);
+                        navigate(`/dashboard/work-orders?orderId=${data.orderId}&tab=chat`);
                     };
                     toast.onmouseenter = Swal.stopTimer;
                     toast.onmouseleave = Swal.resumeTimer;

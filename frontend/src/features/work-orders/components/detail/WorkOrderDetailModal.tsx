@@ -18,6 +18,7 @@ interface WorkOrderDetailModalProps {
   onClose: () => void;
   onManageTechnicians?: (order: WorkOrder) => void;
   initialUnreadChatCount?: number;
+  initialTab?: DetailTabId;
 }
 
 export default function WorkOrderDetailModal({
@@ -25,12 +26,20 @@ export default function WorkOrderDetailModal({
   onClose,
   onManageTechnicians,
   initialUnreadChatCount = 0,
+  initialTab,
 }: WorkOrderDetailModalProps) {
   const { user } = useAuth();
   const { socket } = useSocketCtx();
-  const [activeTab, setActiveTab] = useState<DetailTabId>("resumen");
+  const [activeTab, setActiveTab] = useState<DetailTabId>(initialTab || "resumen");
   const [unreadChatCount, setUnreadChatCount] = useState<number>(initialUnreadChatCount);
   const countedMessagesRef = useRef<Set<string>>(new Set());
+
+  // Sincronizar tab inicial cuando cambia desde URL o prop
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   // Consultar historial para calcular mensajes sin leer inicialmente
   const { data: cachedMessages } = useChatMessagesQuery(order?.id ?? 0);

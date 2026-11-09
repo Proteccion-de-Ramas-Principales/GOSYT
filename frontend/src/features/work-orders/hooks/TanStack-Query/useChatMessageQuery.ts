@@ -13,6 +13,7 @@ export function useChatMessagesQuery(orderId: number) {
             return response || [];
         },
         enabled: Boolean(orderId),
-        staleTime: 1000 * 60, // 1 minuto en caché fresco
+        staleTime: 0, // Inmediatamente fresco al abrir o entrar al chat
+        refetchOnMount: "always",
     });
 }

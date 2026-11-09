@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { Send, Loader2, MessageSquare, Crown,  CheckCheck, Clock, AlertCircle, ChevronDown } from "lucide-react";
+import { Send, Loader2, MessageSquare, Crown, CheckCheck, Clock, AlertCircle, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useOrderChat } from "@/features/work-orders/hooks/useOrderChat";
@@ -33,9 +33,14 @@ export default function ChatTab({ order }: ChatTabProps) {
   const { user } = useAuth();
   const [inputText, setInputText] = useState("");
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => chatSound.getMuted());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleToggleMute = () => {
+    setIsMuted(chatSound.toggleMute());
+  };
 
   // Hook orquestador de chat
   const {
@@ -187,6 +192,23 @@ export default function ChatTab({ order }: ChatTabProps) {
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={handleToggleMute}
+          title={isMuted ? "Activar sonidos del chat" : "Silenciar sonidos del chat"}
+          aria-label={isMuted ? "Activar sonidos" : "Silenciar sonidos"}
+          className={`p-1.5 rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 text-xs ${
+            isMuted
+              ? "bg-slate-100 text-slate-400 border-slate-200 hover:text-slate-600"
+              : "bg-brand/10 text-brand border-brand/20 hover:bg-brand/20"
+          }`}
+        >
+          {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          <span className="text-[10px] font-medium hidden sm:inline">
+            {isMuted ? "Silenciado" : "Sonido"}
+          </span>
+        </button>
       </div>
 
       {/* 2. Área de Mensajes con Scroll */}

@@ -26,6 +26,7 @@ import WorkOrderForm from "../components/WorkOrderForm";
 import WorkOrderFilters from "../components/WorkOrderFilters";
 import AssignTechnicianForm from "../components/AssignTechnicianForm";
 import WorkOrderDetailModal from "../components/detail/WorkOrderDetailModal";
+import type { DetailTabId } from "../components/detail/OrderDetailTabs";
 import type { WorkOrder, WorkOrderStatus } from "../types/workOrder.types";
 
 export default function WorkOrdersPage() {
@@ -81,6 +82,7 @@ export default function WorkOrdersPage() {
       delete next[order.id];
       return next;
     });
+    setModalInitialTab("resumen");
     setSelectedOrder(order);
   };
 
@@ -92,16 +94,23 @@ export default function WorkOrdersPage() {
   // Detección de orden por URL (para abrir desde notificaciones o toasts)
   const [searchParams, setSearchParams] = useSearchParams();
   const orderIdFromUrl = searchParams.get("orderId");
+  const tabFromUrl = searchParams.get("tab") as DetailTabId | null;
+  const [modalInitialTab, setModalInitialTab] = useState<DetailTabId>("resumen");
 
   useEffect(() => {
     if (orderIdFromUrl) {
       const order = orders.find((o) => o.id === Number(orderIdFromUrl));
       if (order) {
+        if (tabFromUrl) {
+          setModalInitialTab(tabFromUrl);
+        } else {
+          setModalInitialTab("resumen");
+        }
         setSelectedOrder(order);
         setSearchParams({}); // Limpiar URL después de abrir el modal
       }
     }
-  }, [orderIdFromUrl, orders, setSelectedOrder, setSearchParams]);
+  }, [orderIdFromUrl, tabFromUrl, orders, setSelectedOrder, setSearchParams]);
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 
@@ -328,6 +337,7 @@ export default function WorkOrdersPage() {
       <WorkOrderDetailModal
         order={activeSelectedOrder}
         onClose={() => setSelectedOrder(null)}
+        initialTab={modalInitialTab}
         initialUnreadChatCount={activeSelectedOrder ? unreadChatOrders[activeSelectedOrder.id] || 0 : 0}
         onManageTechnicians={(order) => {
           setSelectedOrder(null);
