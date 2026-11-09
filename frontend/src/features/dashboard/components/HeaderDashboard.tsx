@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
 import { useNotificationsApi } from '@/features/notifications/api/useNotificationsApi';
 import { capitalizeFirst as capFirst, fullName } from '@/utils/formatters/names';
-import { Menu, MenuItem, MenuButton } from '@szhsin/react-menu';
+import { Menu, MenuItem, MenuButton, MenuDivider, FocusableItem } from '@szhsin/react-menu';
 import '@szhsin/react-menu/dist/index.css';
 import '@szhsin/react-menu/dist/transitions/zoom.css';
 import { RiArrowDownSLine, RiLogoutCircleRLine, RiNotification3Line, RiSettings3Line } from 'react-icons/ri';
@@ -177,41 +177,53 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
           arrow
           align="end"
         >
-          <div className="flex items-center justify-between px-4 py-2.5">
-            <h1 className="text-brand-text-muted font-bold text-xs uppercase tracking-wider">
-              Notificaciones ({notifications.length})
-            </h1>
-            {notifications.length > 0 && (
-              <div className="flex items-center gap-2.5">
-                {notificationCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleMarkAllAsRead}
-                    title="Marcar todas como leídas"
-                    className="inline-flex items-center gap-1 text-[11px] text-brand hover:text-brand-dark font-medium cursor-pointer transition-colors"
-                  >
-                    <CheckCheck size={13} />
-                    <span>Marcar leídas</span>
-                  </button>
+          <FocusableItem>
+            {({ closeMenu }) => (
+              <div className="flex items-center justify-between w-full px-4 py-2.5">
+                <h1 className="text-brand-text-muted font-bold text-xs uppercase tracking-wider">
+                  Notificaciones ({notifications.length})
+                </h1>
+                {notifications.length > 0 && (
+                  <div className="flex items-center gap-2.5">
+                    {notificationCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkAllAsRead();
+                        }}
+                        title="Marcar todas como leídas"
+                        className="inline-flex items-center gap-1 text-[11px] text-brand hover:text-brand-dark font-medium cursor-pointer transition-colors"
+                      >
+                        <CheckCheck size={13} />
+                        <span>Marcar leídas</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClearAll();
+                        closeMenu();
+                      }}
+                      title="Limpiar todo el historial"
+                      className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer transition-colors"
+                    >
+                      <Trash2 size={12} />
+                      <span>Limpiar</span>
+                    </button>
+                  </div>
                 )}
-                <button
-                  type="button"
-                  onClick={handleClearAll}
-                  title="Limpiar todo el historial"
-                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer transition-colors"
-                >
-                  <Trash2 size={12} />
-                  <span>Limpiar</span>
-                </button>
               </div>
             )}
-          </div>
-          <hr className="mb-2 border-gray-500 opacity-20" />
+          </FocusableItem>
+
+          <MenuDivider className="my-1 border-gray-500/20" />
 
           {notifications.length === 0 ? (
-            <div className="p-4 text-center text-xs text-brand-text-muted italic">
+            <MenuItem disabled className="p-4 text-center text-xs text-brand-text-muted italic justify-center cursor-default opacity-75">
               Sin notificaciones nuevas
-            </div>
+            </MenuItem>
           ) : (
             notifications.map((n) => (
               <MenuItem key={n.id} className="p-0 hover:bg-transparent">
