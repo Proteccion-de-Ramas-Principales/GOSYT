@@ -11,7 +11,12 @@ const plans = [
     period: "/mes",
     desc: "Para equipos pequeños que empiezan a profesionalizar su operación.",
     cta: "Comenzar",
-    features: ["Hasta 8 usuarios", "Órdenes ilimitadas", "App móvil (Fase 2)", "Soporte"],
+    features: [
+      "Hasta 8 usuarios",
+      "Órdenes ilimitadas",
+      "App móvil (Fase 2)",
+      "Soporte",
+    ],
   },
   {
     name: "Profesional",
@@ -51,7 +56,7 @@ const plans = [
   },
 ];
 
-export function Pricing() { 
+export function Pricing() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
@@ -62,11 +67,18 @@ export function Pricing() {
       navigate("/plan-demo");
     }
   };
+
+  return (
     <section id="precios" className="py-24 px-4">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           eyebrow="Precios"
-          title={<>Planes que <span className="text-gradient-brand">escalan contigo</span>.</>}
+          title={
+            <>
+              Planes que{" "}
+              <span className="text-gradient-brand">escalan contigo</span>.
+            </>
+          }
           description="Sin sorpresas. Sin letras chicas. Cancela cuando quieras."
         />
 
@@ -86,18 +98,36 @@ export function Pricing() {
                   </div>
                 )}
                 <div>
-                  <h3 className="font-display text-xl font-semibold">{p.name}</h3>
-                  <p className={`mt-2 text-sm ${p.featured ? "text-white/70" : "text-muted-foreground"}`}>{p.desc}</p>
+                  <h3 className="font-display text-xl font-semibold">
+                    {p.name}
+                  </h3>
+                  <p
+                    className={`mt-2 text-sm ${p.featured ? "text-white/70" : "text-muted-foreground"}`}
+                  >
+                    {p.desc}
+                  </p>
                 </div>
                 <div className="mt-5 flex items-baseline gap-1">
-                  <span className="font-display text-4xl font-semibold">{p.price}</span>
-                  <span className={p.featured ? "text-white/60" : "text-muted-foreground"}>{p.period}</span>
+                  <span className="font-display text-4xl font-semibold">
+                    {p.price}
+                  </span>
+                  <span
+                    className={
+                      p.featured ? "text-white/60" : "text-muted-foreground"
+                    }
+                  >
+                    {p.period}
+                  </span>
                 </div>
                 <ul className="mt-6 space-y-2.5 flex-1">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm">
-                      <Check className={`size-4 mt-0.5 shrink-0 ${p.featured ? "text-brand" : "text-success"}`} />
-                      <span className={p.featured ? "text-white/85" : ""}>{f}</span>
+                      <Check
+                        className={`size-4 mt-0.5 shrink-0 ${p.featured ? "text-brand" : "text-success"}`}
+                      />
+                      <span className={p.featured ? "text-white/85" : ""}>
+                        {f}
+                      </span>
                     </li>
                   ))}
                 </ul>
