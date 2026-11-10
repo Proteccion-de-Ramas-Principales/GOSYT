@@ -36,7 +36,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 backdrop-blur px-3 py-1 text-xs text-muted-foreground"
           >
             <span className="size-1.5 rounded-full bg-success animate-pulse" />{" "}
-            Plataforma Inteligente de Operaciones.
+            Software de Gestión de Mantenimiento y Servicios Técnicos
           </motion.div>
 
           <motion.h1
@@ -45,19 +45,17 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]"
           >
-            Tu operación ya genera datos.
-            <br />
-            GOSYT los convierte en{" "}
-            <span className="text-gradient-brand">decisiones</span>.
+            Control total de tus{" "}
+            <span className="text-gradient-brand">órdenes de trabajo</span> y técnicos en terreno
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="mt-5 text-lg text-muted-foreground max-w-xl"
+            className="mt-5 text-lg text-muted-foreground max-w-xl leading-relaxed"
           >
-            Gestiona órdenes, técnicos, clientes, activos, inventario y mucho más desde una sola plataforma.
+            <strong className="text-foreground font-semibold">GOSYT</strong> centraliza la asignación de tareas, seguimiento de estados en tiempo real, chat operativo y evidencias fotográficas para empresas de mantenimiento, instalaciones y servicios técnicos.
           </motion.p>
 
           <motion.div
@@ -82,7 +80,7 @@ export function Hero() {
             className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
           >
             {[
-              " 🛡️ Pagos seguros, finzalizando Demo",
+              "🛡️ Pagos seguros y activación inmediata",
               " ⚡ Configuración rápida",
               " 🎧 Soporte incluido",
             ].map((t) => (

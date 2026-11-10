@@ -1,4 +1,6 @@
 import { Check } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContexts";
 import Button from "../common/Button";
 import { Reveal, SectionHeader } from "./SectionHeader";
 
@@ -9,31 +11,57 @@ const plans = [
     period: "/mes",
     desc: "Para equipos pequeños que empiezan a profesionalizar su operación.",
     cta: "Comenzar",
-    features: ["Hasta 8 usuarios", "Órdenes ilimitadas", "App móvil(muy pronto)", "Soporte"],
+    features: ["Hasta 8 usuarios", "Órdenes ilimitadas", "App móvil (Fase 2)", "Soporte"],
   },
   {
     name: "Profesional",
     price: "$60",
     period: "/mes",
-    desc: "Para operaciones en crecimiento y un Equipo en crecimiento.",
-    features: ["Hasta 20 usuarios","Órdenes ilimitadas", "App móvil(muy pronto)", "Mapa en tiempo real(muy pronto)", "Chat y evidencias", "Gestion de inventario(muy pronto)","Reportes en excel y pdf (muy pronto)", "Soporte"],
+    desc: "Para operaciones en crecimiento y equipos técnicos consolidados.",
+    features: [
+      "Hasta 20 usuarios",
+      "Órdenes ilimitadas",
+      "Chat y evidencias fotográficas",
+      "Soporte prioritario",
+      "App móvil (Fase 2)",
+      "Mapa en tiempo real (Fase 2)",
+      "Gestión de inventario (Fase 2)",
+      "Reportes en Excel y PDF (Fase 2)",
+    ],
     cta: "Comenzar",
     featured: true,
-    
   },
   {
     name: "Empresas",
     price: "$110",
     period: "/mes",
-    desc: "Para equipos multiempresa en crecimiento.",
-    features: ["10-50 usuarios y más", "Órdenes ilimitadas", "App móvil(muy pronto)", "Mapa en tiempo real(muy pronto)", "Chat y evidencias", "Gestion de inventario(muy pronto)", "Reportes en excel y pdf", "IA Integrada(muy pronto)","Integración con tus sistemas (ERP)", "Soporte"],
+    desc: "Para operaciones multiempresa de alta exigencia.",
+    features: [
+      "10-50 usuarios y más",
+      "Órdenes ilimitadas",
+      "Chat y evidencias",
+      "Múltiples sedes",
+      "Soporte 24/7",
+      "App móvil (Fase 2)",
+      "Mapa en tiempo real (Fase 2)",
+      "Gestión de inventario (Fase 2)",
+      "IA Integrada y ERP (Fase 2)",
+    ],
     cta: "Comenzar",
   },
 ];
 
-
 export function Pricing() { 
-  return (
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  const handleSelectPlan = () => {
+    if (isAuthenticated) {
+      navigate("/dashboard/upgrade");
+    } else {
+      navigate("/plan-demo");
+    }
+  };
     <section id="precios" className="py-24 px-4">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
@@ -74,6 +102,7 @@ export function Pricing() {
                   ))}
                 </ul>
                 <Button
+                  onClick={handleSelectPlan}
                   className={`mt-7 h-11 ${
                     p.featured
                       ? "bg-gradient-brand text-primary-foreground hover:opacity-95 shadow-elegant"

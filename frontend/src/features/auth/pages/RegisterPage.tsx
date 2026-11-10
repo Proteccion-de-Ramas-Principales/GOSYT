@@ -80,15 +80,15 @@ export default function RegisterPage() {
   return (
     <>
       <div className=" bg-brand-dark text-white p-6 rounded-lg shadow-md mt-10 mb-10 mx-2 w-auto text-center max-[1000px]:text-sm">
-        <h1 className="text-2xl font-bold mb-2 tracking-[5px]">
-          Prueba la Demo de  <span className="text-brand-accent">20 Dias</span> para gestionar Todas las ordenes de trabajo desde un solo lugar. Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
+        <h1 className="text-2xl font-bold mb-2 tracking-[3px] leading-snug">
+          Prueba la Demo de <span className="text-brand-accent">20 Días</span> para gestionar todas las órdenes de trabajo desde un solo lugar. Asigna tareas en segundos y lleva el control de tus técnicos en tiempo real.
         </h1>
       </div>
       <section className=" flex items-center justify-center  p-6 rounded-lg shadow-md mt-10 mb-10 w-auto gap-20 max-[1000px]:flex-col max-[1000px]:flex-reverse">
         <div className="bg-brand-card text-brand-text border border-brand-border p-8 rounded-xl shadow-2xl w-auto ">
           {/* Título del formulario de registro */}
           <h2 className="text-3xl text-center uppercase font-bold tracking-[5px] mb-8 text-brand-text">
-            Crear<span className="text-brand-accent">Demo</span>
+            Crear <span className="text-brand-accent">Demo</span>
           </h2>
           {/* Formulario de registro */}
           <form className="mb-8" onSubmit={handleSubmit}>

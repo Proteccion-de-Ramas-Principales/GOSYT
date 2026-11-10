@@ -1,44 +1,112 @@
+interface FooterLink {
+  label: string;
+  href: string;
+  isPhase2?: boolean;
+}
+
+interface FooterCol {
+  title: string;
+  links: FooterLink[];
+}
+
 export default function Footer() {
-  const cols = [
-    { title: "Producto", links: ["Plataforma",  "App móvil", "Integraciones", "Precios"] },
-    { title: "Empresa", links: ["Sobre nosotros", "Clientes", "Blog", "Carreras"] },
-    { title: "Recursos", links: ["Documentación", "Guías", "Soporte"] },
-    { title: "Legal", links: ["Términos", "Privacidad", "Seguridad"] },
+  const cols: FooterCol[] = [
+    {
+      title: "Producto",
+      links: [
+        { label: "Plataforma (MVP)", href: "/" },
+        { label: "Órdenes de trabajo", href: "/dashboard/work-orders" },
+        { label: "Planes y Precios", href: "#precios" },
+        { label: "App móvil nativa", href: "#", isPhase2: true },
+        { label: "Integraciones ERP", href: "#", isPhase2: true },
+      ],
+    },
+    {
+      title: "Empresa",
+      links: [
+        { label: "Sobre nosotros", href: "/" },
+        { label: "Clientes y Casos", href: "/" },
+        { label: "Portal de empleo", href: "#", isPhase2: true },
+        { label: "Blog técnico", href: "#", isPhase2: true },
+      ],
+    },
+    {
+      title: "Recursos",
+      links: [
+        {
+          label: "Soporte WhatsApp",
+          href: "https://wa.me/573001234567?text=Hola%20equipo%20GOSYT,%20necesito%20soporte%20t%C3%A9cnico.",
+        },
+        { label: "Guía de inicio rápido", href: "/plan-demo" },
+        { label: "Documentación API", href: "#", isPhase2: true },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { label: "Términos del servicio", href: "#" },
+        { label: "Política de privacidad", href: "#" },
+        { label: "Seguridad de la información", href: "#" },
+      ],
+    },
   ];
+
   return (
     <footer className="border-t border-border bg-card/50">
       <div className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-8">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2">
-              <div className="size-20 rounded-lg grid place-items-center text-primary-foreground font-display font-bold">
-                <img src="/gosyt.png" alt="GOSYT" />
+              <div className="size-16 rounded-lg grid place-items-center text-primary-foreground font-display font-bold">
+                <img src="/gosyt.png" alt="GOSYT" className="object-contain max-h-12" />
               </div>
-              <span className="font-display text-lg font-semibold tracking-tight">GOSYT</span>
+              <span className="font-display text-xl font-bold tracking-tight">GOSYT</span>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground max-w-xs">
-              El centro de control para operaciones modernas.
+            <p className="mt-3 text-sm text-muted-foreground max-w-xs leading-relaxed">
+              Software integral para la gestión y control de órdenes de trabajo y mantenimiento técnico.
             </p>
+
+            <div className="mt-4 flex items-center gap-2 text-xs text-brand-accent">
+              <span className="size-2 rounded-full bg-brand-accent animate-pulse" />
+              <span>Enlaces turquesa: Hoja de ruta Fase 2</span>
+            </div>
           </div>
+
           {cols.map((c) => (
             <div key={c.title}>
-              <div className="text-sm font-semibold">{c.title}</div>
+              <div className="text-sm font-semibold text-foreground">{c.title}</div>
               <ul className="mt-3 space-y-2">
                 {c.links.map((l) => (
-                  <li key={l}>
-                    <a href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{l}</a>
+                  <li key={l.label}>
+                    <a
+                      href={l.href}
+                      target={l.href.startsWith("http") ? "_blank" : undefined}
+                      rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className={`text-xs transition-colors flex items-center gap-1.5 ${
+                        l.isPhase2
+                          ? "text-brand-accent/80 hover:text-brand-accent font-medium"
+                          : "text-muted-foreground hover:text-foreground font-normal"
+                      }`}
+                    >
+                      {l.label}
+                      {l.isPhase2 && (
+                        <span className="text-[9px] px-1.5 py-0.2 rounded-sm bg-brand-accent/15 text-brand-accent font-semibold">
+                          Fase 2
+                        </span>
+                      )}
+                    </a>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
+
         <div className="mt-10 pt-6 border-t border-border flex flex-wrap justify-between items-center gap-3 text-xs text-muted-foreground">
           <span>© {new Date().getFullYear()} GOSYT. Todos los derechos reservados.</span>
-          <span>Operación inteligente · Hecho con precisión</span>
+          <span>Gestión de mantenimiento inteligente · Hecho para equipos en terreno</span>
         </div>
       </div>
     </footer>
   );
 }
-

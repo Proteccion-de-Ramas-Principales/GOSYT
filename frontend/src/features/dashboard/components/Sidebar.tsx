@@ -1,17 +1,21 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
+  LayoutDashboard,
   ClipboardList,
   UserPlus,
   Users,
   CreditCard,
   Zap,
   Headphones,
+  Shield,
   X,
 } from "lucide-react";
 import { RiLogoutCircleRLine } from "react-icons/ri";
 import { useAuth } from "@/contexts/AuthContexts";
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
+import SupportModal from "./SupportModal";
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -20,6 +24,7 @@ interface SidebarProps {
 const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   const { user, company, subscription, logout } = useAuth();
   const location = useLocation();
+  const [isSupportOpen, setIsSupportOpen] = useState<boolean>(false);
 
   const getPlanName = (planId: number | any) => {
     if (planId === 1) return "Demo";
@@ -29,31 +34,14 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
     return "Sin plan";
   };
 
-  const routerDashboard = (role: string) => {
-    switch (role) {
-      case "owner":
-        return "/dashboard/work-orders";
-      case "jefe":
-        return "/dashboard/work-orders";
-      case "tecnico":
-        return "/dashboard/work-orders";
-      case "superadmin":
-        return "/dashboard/superadmin";
-      default:
-        return "/dashboard";
-    }
-  };
-
   const handleLogout = () => {
     onNavigate?.();
     logout();
   };
 
-  const dashboardPath = routerDashboard(user?.role || "");
-
   const isActive = (path: string) => {
-    if (path === dashboardPath || path === "/dashboard") {
-      return location.pathname === path;
+    if (path === "/dashboard") {
+      return location.pathname === "/dashboard";
     }
     return location.pathname.startsWith(path);
   };
@@ -73,6 +61,7 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   };
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
+  const isSuperAdmin = user?.role === "superadmin";
 
   return (
     <div className="bg-brand-dark w-full h-full p-4 flex flex-col justify-between overflow-y-auto select-none">
@@ -104,30 +93,48 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
           )}
         </div>
 
-        {/* Selector / Card de Empresa */}
+        {/* Identificador de Empresa */}
         <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between mb-4">
           <span className="text-xs font-semibold text-white truncate">
             {capFirst(company?.companyName || "GOSYT Demo Company")}
+          </span>
+          <span className="text-[10px] text-brand-accent px-1.5 py-0.5 rounded bg-brand-accent/15 font-mono">
+            {capFirst(user?.role || "Técnico")}
           </span>
         </div>
 
         {/* Lista de navegación */}
         <nav aria-label="Navegación principal">
           <ul className="flex flex-col gap-1">
+            {/* Dashboard General */}
+            <li>
+              <Link
+                to="/dashboard"
+                onClick={onNavigate}
+                className={getLinkClass("/dashboard")}
+              >
+                <LayoutDashboard className={getIconClass("/dashboard")} />
+                <span>Dashboard</span>
+              </Link>
+            </li>
+
+            {/* Órdenes de trabajo: visible para todos los roles (owner, jefe, técnico) */}
+            <li>
+              <Link
+                to="/dashboard/work-orders"
+                onClick={onNavigate}
+                className={getLinkClass("/dashboard/work-orders")}
+              >
+                <ClipboardList
+                  className={getIconClass("/dashboard/work-orders")}
+                />
+                <span>Órdenes de trabajo</span>
+              </Link>
+            </li>
+
+            {/* Rutas administrativas de Owner y Jefe */}
             {isOwnerOrJefe && (
               <>
-                <li>
-                  <Link
-                    to="/dashboard/work-orders"
-                    onClick={onNavigate}
-                    className={getLinkClass("/dashboard/work-orders")}
-                  >
-                    <ClipboardList
-                      className={getIconClass("/dashboard/work-orders")}
-                    />
-                    <span>Órdenes</span>
-                  </Link>
-                </li>
                 <li>
                   <Link
                     to="/dashboard/created-empleado"
@@ -177,15 +184,33 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
               </>
             )}
 
+            {/* Panel SuperAdmin si aplica */}
+            {isSuperAdmin && (
+              <li>
+                <Link
+                  to="/dashboard/superadmin"
+                  onClick={onNavigate}
+                  className={getLinkClass("/dashboard/superadmin")}
+                >
+                  <Shield className={getIconClass("/dashboard/superadmin")} />
+                  <span>Panel SuperAdmin</span>
+                </Link>
+              </li>
+            )}
+
+            {/* Soporte Técnico (Modal interactivo con WhatsApp y Correo directo) */}
             <li>
-              <Link
-                to="/dashboard/tickets"
-                onClick={onNavigate}
-                className={getLinkClass("/dashboard/tickets")}
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate?.();
+                  setIsSupportOpen(true);
+                }}
+                className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:text-white hover:bg-white/10 border border-transparent cursor-pointer text-left"
               >
-                <Headphones className={getIconClass("/dashboard/tickets")} />
+                <Headphones className="w-5 h-5 shrink-0 text-slate-400 group-hover:text-white" />
                 <span>Soporte técnico</span>
-              </Link>
+              </button>
             </li>
           </ul>
         </nav>
@@ -202,12 +227,18 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full bg-brand-accent text-brand-dark font-bold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2.5 hover:bg-brand-accent/90 transition-all duration-150 shadow-sm cursor-pointer"
+          className="w-full bg-brand-accent text-brand-dark font-bold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2.5 hover:bg-brand-accent/90 transition-all duration-150 shadow-xs cursor-pointer"
         >
           <RiLogoutCircleRLine className="w-5 h-5 text-brand-dark shrink-0" />
           <span>Cerrar sesión</span>
         </button>
       </div>
+
+      {/* Modal interactivo de Soporte Técnico */}
+      <SupportModal
+        isOpen={isSupportOpen}
+        onClose={() => setIsSupportOpen(false)}
+      />
     </div>
   );
 };
