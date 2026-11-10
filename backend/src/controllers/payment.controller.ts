@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import paymentServicePg from "../services/postgreSQL/payment.service";
-import { planRepositoryPg } from "../repositories/postgreSQL/plan.repository.pg";
+
 
 //Controlador de pagos
 class PaymentControllerPg {
@@ -46,7 +46,7 @@ class PaymentControllerPg {
     async getAllPlans(_req: Request, res: Response, next: NextFunction) {
         try {
 
-            const getAllPlans = await planRepositoryPg.getAllPlans();
+            const getAllPlans = await paymentServicePg.getAllPlans();
             res.status(200).json(getAllPlans);
         } catch (error) {
             next(error);

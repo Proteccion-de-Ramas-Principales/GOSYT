@@ -10,7 +10,7 @@ const items = [
 
 export function Benefits() {
   return (
-    <section className="py-24 px-4">
+    <section id="beneficios" className="py-24 px-4">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           eyebrow="Beneficios"

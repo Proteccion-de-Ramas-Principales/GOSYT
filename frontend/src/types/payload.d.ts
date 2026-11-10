@@ -7,5 +7,8 @@ export interface ILoginPayload {
 };
 
 
-//Payload para rgistros de usuarion como admn,jefes, tecnicos
-export interface IRegisterPayload extends Iuser { };
+// Payload para registros de usuarios como admin, jefes, técnicos o demo
+export interface IRegisterPayload extends Omit<Iuser, "id"> {
+  id?: number;
+  token?: string;
+}

@@ -169,9 +169,17 @@ class PaymentServicePg {
         return await paymentRepositoryPg.getHistoryByCompanyId(companyId);
     }
 
+    // Obtener todos los planes
     async getAllPlans() {
         const plans = await planRepositoryPg.getAllPlans();
-        return plans;
+        return responseBuilder(
+            true,
+            "Planes disponibles",
+            {
+                plan: plans
+            }
+
+        )
     }
 
     //Metodos privados
