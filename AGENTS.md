@@ -72,8 +72,9 @@ Público objetivo del MVP: ingenieros, jefes de mantenimiento y empresas privada
 | MVP-F9 | Cotizaciones, compras y gastos | ⏳ |
 | MVP-F10 | Personal y asistencia | ⏳ |
 | MVP-F11 | Validación integral | ⏳ |
+| MVP-F12 | SuperAdmin multiempresa y destrucción en cascada | ⏳ |
 
-**Entregas del MVP (demo en producción):** MVP 1 = F0–F3 + endurecimiento de seguridad + chat y fotos integrados progresivamente detrás de feature flags (`VITE_FEATURE_*`). Después: MVP 2 (F4–F5), MVP 3 (F8–F9) y MVP 4 (F10–F11).
+**Entregas del MVP (demo en producción):** MVP 1 = F0–F3 + endurecimiento de seguridad + chat y fotos integrados progresivamente detrás de feature flags (`VITE_FEATURE_*`). Después: MVP 2 (F4–F5), MVP 3 (F8–F9) y MVP 4 (F10–F12).
 
 ---
 
