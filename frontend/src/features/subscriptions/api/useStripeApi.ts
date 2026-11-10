@@ -2,9 +2,9 @@ import { useCallback } from "react";
 import { useApiExecutor } from "@/hooks/api/useApiExecutor";
 import { IAlertMessages } from "@/types/messages";
 
-export function useStripePlansApi(){
+export function useStripePlansApi() {
 
-   const { loading, executeApiCall} = useApiExecutor();
+    const { loading, executeApiCall } = useApiExecutor();
 
     // Hook para obtener los planes de stripe
     const getAllPlansService = useCallback(async (
@@ -15,11 +15,11 @@ export function useStripePlansApi(){
             "GET",
             null,
             alertMessages,
-            (response: any) => Array.isArray(response) ? response : response?.data ?? []
+            (response: any) => Array.isArray(response) ? response : response?.data?.plan ?? []
         );
 
     }, [executeApiCall]);
-    
+
     // Hook para crear una sesion de checkout de Stripe
     const createCheckoutSession = useCallback(async (
         payload: {
@@ -32,7 +32,7 @@ export function useStripePlansApi(){
             days: number;
         },
         alertMessages: IAlertMessages = {}
-    ): Promise<any> =>{
+    ): Promise<any> => {
         return executeApiCall(
             "payments/create-checkout-session",
             "POST",
@@ -43,9 +43,9 @@ export function useStripePlansApi(){
     }, [executeApiCall]);
 
     //Hook para obtener el historia de pagos de la empresa
-    const getPaymentHistory = useCallback(async(
-        alertMessages: IAlertMessages ={}
-    ): Promise<any[]> =>{
+    const getPaymentHistory = useCallback(async (
+        alertMessages: IAlertMessages = {}
+    ): Promise<any[]> => {
         return executeApiCall(
             "payments/history",
             "GET",
