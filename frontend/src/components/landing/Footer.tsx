@@ -144,7 +144,7 @@ export default function Footer() {
         isOpen={isComingSoonOpen}
         onClose={() => setIsComingSoonOpen(false)}
         featureName={comingSoonFeature || ""}
-        durationMs={2000}
+        durationMs={8000}
       />
     </>
   );
