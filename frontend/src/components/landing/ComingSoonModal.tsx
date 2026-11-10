@@ -13,7 +13,7 @@ export function ComingSoonModal({
   isOpen,
   onClose,
   featureName,
-  durationMs = 2000,
+  durationMs = 8000,
 }: ComingSoonModalProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -74,7 +74,7 @@ export function ComingSoonModal({
             Esta sección se encuentra en desarrollo activo y estará disponible próximamente en nuestra siguiente entrega.
           </p>
 
-          {/* Barra de progreso de 2 segundos */}
+          {/* Barra de progreso de cierre automático */}
           <div className="mt-5 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
             <motion.div
               initial={{ width: "100%" }}
@@ -84,7 +84,7 @@ export function ComingSoonModal({
             />
           </div>
           <span className="mt-1.5 block text-[10px] text-slate-400 font-mono">
-            Cerrando automáticamente en 2s...
+            Cerrando automáticamente en {Math.round(durationMs / 1000)}s...
           </span>
         </motion.div>
       </div>
