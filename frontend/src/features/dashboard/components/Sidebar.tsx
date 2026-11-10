@@ -33,11 +33,11 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   const routerDashboard = (role: string) => {
     switch (role) {
       case "owner":
-        return "/dashboard-owner";
+        return "/dashboard/work-orders";
       case "jefe":
-        return "/dashboard-jefe";
+        return "/dashboard/work-orders";
       case "tecnico":
-        return "/dashboard-tecnico";
+        return "/dashboard/work-orders";
       case "superadmin":
         return "/dashboard/superadmin";
       default:
@@ -83,9 +83,15 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
         <div className="flex items-center justify-between pb-3">
           <div className="flex items-center gap-2.5">
             <div className="bg-white p-1 rounded-full shadow-xs">
-              <img src="/gosyt.png" alt="Logo de GOSYT" className="w-8 h-8 object-contain" />
+              <img
+                src="/gosyt.png"
+                alt="Logo de GOSYT"
+                className="w-8 h-8 object-contain"
+              />
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">GOSYT</span>
+            <span className="text-xl font-bold tracking-tight text-white">
+              GOSYT
+            </span>
           </div>
           {onNavigate && (
             <button
@@ -100,27 +106,15 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
         </div>
 
         {/* Selector / Card de Empresa */}
-        <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer transition-colors mb-4">
-          <span className="text-xs font-semibold text-white truncate max-w-42.5">
-            {capFirst(company?.companyName || "Empresa GOSYT Demo")}
+        <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between mb-4">
+          <span className="text-xs font-semibold text-white truncate">
+            {capFirst(company?.companyName || "GOSYT Demo Company")}
           </span>
-          <RiArrowDownSLine className="text-white/60 text-lg shrink-0" />
         </div>
 
         {/* Lista de navegación */}
         <nav aria-label="Navegación principal">
           <ul className="flex flex-col gap-1">
-            <li>
-              <Link
-                to={dashboardPath}
-                onClick={onNavigate}
-                className={getLinkClass(dashboardPath)}
-              >
-                <LayoutDashboard className={getIconClass(dashboardPath)} />
-                <span>Dashboard</span>
-              </Link>
-            </li>
-
             {isOwnerOrJefe && (
               <>
                 <li>
@@ -129,7 +123,9 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                     onClick={onNavigate}
                     className={getLinkClass("/dashboard/work-orders")}
                   >
-                    <ClipboardList className={getIconClass("/dashboard/work-orders")} />
+                    <ClipboardList
+                      className={getIconClass("/dashboard/work-orders")}
+                    />
                     <span>Órdenes</span>
                   </Link>
                 </li>
@@ -139,7 +135,9 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                     onClick={onNavigate}
                     className={getLinkClass("/dashboard/created-empleado")}
                   >
-                    <UserPlus className={getIconClass("/dashboard/created-empleado")} />
+                    <UserPlus
+                      className={getIconClass("/dashboard/created-empleado")}
+                    />
                     <span>Cargar personal</span>
                   </Link>
                 </li>
@@ -149,7 +147,9 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                     onClick={onNavigate}
                     className={getLinkClass("/dashboard/view-employees")}
                   >
-                    <Users className={getIconClass("/dashboard/view-employees")} />
+                    <Users
+                      className={getIconClass("/dashboard/view-employees")}
+                    />
                     <span>Ver personal</span>
                   </Link>
                 </li>
@@ -159,7 +159,9 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                     onClick={onNavigate}
                     className={getLinkClass("/dashboard/billing")}
                   >
-                    <CreditCard className={getIconClass("/dashboard/billing")} />
+                    <CreditCard
+                      className={getIconClass("/dashboard/billing")}
+                    />
                     <span>Facturación</span>
                   </Link>
                 </li>
@@ -178,11 +180,11 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
 
             <li>
               <Link
-                to="/tickets"
+                to="/dashboard/tickets"
                 onClick={onNavigate}
-                className={getLinkClass("/tickets")}
+                className={getLinkClass("/dashboard/tickets")}
               >
-                <Headphones className={getIconClass("/tickets")} />
+                <Headphones className={getIconClass("/dashboard/tickets")} />
                 <span>Soporte técnico</span>
               </Link>
             </li>
