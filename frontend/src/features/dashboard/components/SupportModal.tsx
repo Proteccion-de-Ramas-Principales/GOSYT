@@ -9,7 +9,7 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
   if (!isOpen) return null;
 
   const whatsappUrl =
-    "https://wa.me/573001234567?text=Hola%20equipo%20de%20soporte%20GOSYT,%20necesito%20asistencia%20t%C3%A9cnica%20con%20mi%20cuenta.";
+    "https://wa.me/573107729036a%20equipo%20de%20soporte%20GOSYT,%20necesito%20asistencia%20t%C3%A9cnica%20con%20mi%20cuenta.";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
@@ -88,11 +88,13 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
           </div>
           <div className="flex items-center gap-2 text-[11px] text-brand-accent/90">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>El sistema automatizado de tickets internos está planificado para la Fase 2.</span>
+            <span>
+              El sistema automatizado de tickets internos está planificado para
+              la Fase 2.
+            </span>
           </div>
         </div>
       </div>
     </div>
   );
 }
-

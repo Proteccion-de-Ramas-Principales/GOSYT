@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
   ClipboardList,
   UserPlus,
   Users,
@@ -107,7 +106,7 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
         <nav aria-label="Navegación principal">
           <ul className="flex flex-col gap-1">
             {/* Dashboard General */}
-            <li>
+            {/* <li>
               <Link
                 to="/dashboard"
                 onClick={onNavigate}
@@ -116,7 +115,7 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                 <LayoutDashboard className={getIconClass("/dashboard")} />
                 <span>Dashboard</span>
               </Link>
-            </li>
+            </li> */}
 
             {/* Órdenes de trabajo: visible para todos los roles (owner, jefe, técnico) */}
             <li>
