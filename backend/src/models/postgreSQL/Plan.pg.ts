@@ -14,9 +14,9 @@ import {
 //
 //  Estos son los planes fijos que GOSYT ofrece:
 //    - demo       → gratuito 20 días
-//    - basic      → $15-20 USD / mes
-//    - pro        → $30-45 USD / mes
-//    - enterprise → $65-100 USD / mes
+//    - basic-emprendedor      → $20 USD / mes
+//    - intemedio-profesional        → $60 USD / mes
+//    - avanzado-empresas → $110 USD / mes
 //
 //  Los datos de esta tabla se insertan una sola vez
 //  (son los planes del producto, no cambian por empresa)
@@ -32,8 +32,8 @@ export class PlanPg extends Model {
 
     // Nombre interno del plan (usado en el código)
     @AllowNull(false)
-    @Column(DataType.ENUM('demo', 'basic', 'pro', 'enterprise'))
-    name!: 'demo' | 'basic' | 'pro' | 'enterprise';
+    @Column(DataType.ENUM('demo', 'basic', 'intermediate', 'advanced'))
+    name!: 'demo' | 'basic' | 'intermediate' | 'advanced';
 
     // Precio mensual en USD
     @AllowNull(false)

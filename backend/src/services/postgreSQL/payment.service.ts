@@ -49,7 +49,6 @@ class PaymentServicePg {
             days
         } = data;
 
-        //console.log("💳 Datos recibidos para Checkout:", { companyId, planId, planName, amount, currency, days });
 
         try {
             // Se crea la sesion de pagos con Stripe.
@@ -92,7 +91,7 @@ class PaymentServicePg {
             return responseBuilder(
                 true,
                 "Checkout session creada exitosamente",
-                { 
+                {
                     webhooks: {
                         url: session.url
                     }
@@ -112,7 +111,7 @@ class PaymentServicePg {
         try {
             // Verficamos que el webhook sea de stripe.
             const event = stripe.webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET!);
-            //console.log(`🔔 Webhook recibido: ${event.type}`);
+
 
             // Verficamos que el evento sea de checkout session completed. (Cuando el pago se completa exitosamente).
             if (event.type !== 'checkout.session.completed') return;
