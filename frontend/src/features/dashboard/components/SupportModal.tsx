@@ -9,7 +9,7 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
   if (!isOpen) return null;
 
   const whatsappUrl =
-    "https://wa.me/573107729036a%20equipo%20de%20soporte%20GOSYT,%20necesito%20asistencia%20t%C3%A9cnica%20con%20mi%20cuenta.";
+    "https://wa.me/573107729036?text=Hola,%20equipo%20de%20soporte%20GOSYT,%20necesito%20asistencia%20t%C3%A9cnica%20con%20mi%20cuenta.";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
