@@ -27,7 +27,7 @@ const items = [
 
 export function Testimonials() {
   return (
-    <section className="py-24 px-4">
+    <section id="testimonios" className="py-24 px-4">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           eyebrow="Testimonios"
