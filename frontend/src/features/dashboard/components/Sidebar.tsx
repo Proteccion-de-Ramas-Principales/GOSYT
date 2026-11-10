@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ClipboardList,
@@ -14,7 +13,6 @@ import { RiLogoutCircleRLine } from "react-icons/ri";
 import { useAuth } from "@/contexts/AuthContexts";
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
-import SupportModal from "./SupportModal";
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -23,7 +21,6 @@ interface SidebarProps {
 const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   const { user, company, subscription, logout } = useAuth();
   const location = useLocation();
-  const [isSupportOpen, setIsSupportOpen] = useState<boolean>(false);
 
   const getPlanName = (planId: number | any) => {
     if (planId === 1) return "Demo";
@@ -197,19 +194,16 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
               </li>
             )}
 
-            {/* Soporte Técnico (Modal interactivo con WhatsApp y Correo directo) */}
+            {/* Soporte Técnico: Página dedicada y responsive */}
             <li>
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate?.();
-                  setIsSupportOpen(true);
-                }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:text-white hover:bg-white/10 border border-transparent cursor-pointer text-left"
+              <Link
+                to="/dashboard/soporte"
+                onClick={onNavigate}
+                className={getLinkClass("/dashboard/soporte")}
               >
-                <Headphones className="w-5 h-5 shrink-0 text-slate-400 group-hover:text-white" />
+                <Headphones className={getIconClass("/dashboard/soporte")} />
                 <span>Soporte técnico</span>
-              </button>
+              </Link>
             </li>
           </ul>
         </nav>
@@ -232,12 +226,6 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
           <span>Cerrar sesión</span>
         </button>
       </div>
-
-      {/* Modal interactivo de Soporte Técnico */}
-      <SupportModal
-        isOpen={isSupportOpen}
-        onClose={() => setIsSupportOpen(false)}
-      />
     </div>
   );
 };
