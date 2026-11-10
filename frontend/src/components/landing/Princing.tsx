@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContexts";
 import Button from "../common/Button";
 import { Reveal, SectionHeader } from "./SectionHeader";
+import { TryDemoModal } from "./TryDemoModal";
+import { LeadModal } from "@/features/lead/components/LeadModal";
 
 const plans = [
   {
@@ -59,12 +62,20 @@ const plans = [
 export function Pricing() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const [selectedPlan, setSelectedPlan] = useState<{
+    name: string;
+    price: string;
+    period: string;
+  } | null>(null);
+  const [isTryDemoOpen, setIsTryDemoOpen] = useState(false);
+  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
 
-  const handleSelectPlan = () => {
+  const handleSelectPlan = (plan: (typeof plans)[number]) => {
     if (isAuthenticated) {
       navigate("/dashboard/upgrade");
     } else {
-      navigate("/plan-demo");
+      setSelectedPlan(plan);
+      setIsTryDemoOpen(true);
     }
   };
 
@@ -132,7 +143,7 @@ export function Pricing() {
                   ))}
                 </ul>
                 <Button
-                  onClick={handleSelectPlan}
+                  onClick={() => handleSelectPlan(p)}
                   className={`mt-7 h-11 ${
                     p.featured
                       ? "bg-gradient-brand text-primary-foreground hover:opacity-95 shadow-elegant"
@@ -146,6 +157,20 @@ export function Pricing() {
           ))}
         </div>
       </div>
+
+      {/* Modal persuasivo para probar la demo antes de comprar */}
+      <TryDemoModal
+        isOpen={isTryDemoOpen}
+        onClose={() => setIsTryDemoOpen(false)}
+        selectedPlan={selectedPlan}
+        onOpenLeadModal={() => setIsLeadModalOpen(true)}
+      />
+
+      {/* Modal oficial de registro de Lead/Demo */}
+      <LeadModal
+        isOpen={isLeadModalOpen}
+        onClose={() => setIsLeadModalOpen(false)}
+      />
     </section>
   );
 }
