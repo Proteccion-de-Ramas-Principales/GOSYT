@@ -71,7 +71,8 @@ export function ComingSoonModal({
           </h3>
 
           <p className="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs mx-auto">
-            Esta sección se encuentra en desarrollo activo y estará disponible próximamente en nuestra siguiente entrega.
+            Esta sección se encuentra en desarrollo activo y estará disponible
+            próximamente en nuestra siguiente entrega.
           </p>
 
           {/* Barra de progreso de 2 segundos */}
@@ -91,4 +92,3 @@ export function ComingSoonModal({
     </AnimatePresence>
   );
 }
-
