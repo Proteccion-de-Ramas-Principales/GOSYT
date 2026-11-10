@@ -3,9 +3,10 @@ import { CompanyPg } from "../models/postgreSQL/Company.pg"
 import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg"
 import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
 import { IChatMessage } from "../models/mongoDB/message";
+import { PlanPg } from "../models/postgreSQL/Plan.pg";
 
 
-interface IResponseWebhooks{
+interface IResponseWebhooks {
     url?: string,
     status?: string,
     companyId?: number,
@@ -14,7 +15,7 @@ interface IResponseWebhooks{
     paidAt?: string,
 }
 
-export interface INotificationResponse{
+export interface INotificationResponse {
     title?: string,
     message?: string,
     type?: string,
@@ -29,7 +30,7 @@ export interface IMarkedNotificationResponse {
 
 interface IresponseLead {
     id?: string;
-    company?: string ;
+    company?: string;
     email?: string;
     name?: string;
     phoneNumber?: number | string;
@@ -51,11 +52,12 @@ export const responseBuilder = (
         subscription?: SubscriptionPg | null,
         workOrder?: WorkOrderPg | WorkOrderPg[] | null,
         webhooks?: IResponseWebhooks | IResponseWebhooks[] | null,
-        lead?: IresponseLead | IresponseLead[] | null ,
+        lead?: IresponseLead | IresponseLead[] | null,
         notification?: INotificationResponse | INotificationResponse[] | null,
         notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
         chatMessage?: IChatMessage | IChatMessage[] | null,
         modifiedCount?: number | null,
+        plan?: PlanPg | PlanPg[] | null
     } | null,
     // user?: UserPg | UserPg[] | null,
     // accessToken?: string | null,
