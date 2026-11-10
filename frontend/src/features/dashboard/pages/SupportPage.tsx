@@ -15,7 +15,7 @@ export default function SupportPage() {
   const [copied, setCopied] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
-  const whatsappNumber = "+57 300 123 4567";
+  const whatsappNumber = "+57 310 772 9036";
   const whatsappUrl =
     "https://wa.me/573107729036?text=Hola%20equipo%20de%20soporte%20GOSYT,%20necesito%20asistencia%20t%C3%A9cnica%20con%20mi%20cuenta.";
 
