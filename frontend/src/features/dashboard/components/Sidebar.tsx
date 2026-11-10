@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
   ClipboardList,
   UserPlus,
   Users,
@@ -9,7 +8,7 @@ import {
   Headphones,
   X,
 } from "lucide-react";
-import { RiLogoutCircleRLine, RiArrowDownSLine } from "react-icons/ri";
+import { RiLogoutCircleRLine } from "react-icons/ri";
 import { useAuth } from "@/contexts/AuthContexts";
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
