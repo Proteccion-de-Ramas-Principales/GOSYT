@@ -15,10 +15,57 @@ import { useEmployeeMutation } from "../hooks/TanStack-Query/useEmployeeMutation
 import { showErrorDialog } from "@/services/swal";
 
 export default function UploadEmployees() {
-  const { createEmployeesMassive } = useEmployees();
+  //1. Hooks de TansStack Query
+  const { data: employees = [], isLoading } = useEmployeesQuery();
+  const { uploadMassiveMutation, createEmployeeMutation } =
+    useEmployeeMutation();
+
+  //2. Control de Pestañas  ("bulk" = masiva, "manual" = formulario individual)
+  const [activeTab, setActiveTab] = useState<"bulk" | "manual">("bulk");
+
+  // 3. Estados para la Carga de Archivo (useRef + File)
   const [file, setFile] = useState<File | null>(null);
+  const [dragActive, setDragActive] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  //4. Estado para el Formulario Manual
+  const [manualForm, setManualForm] = useState({
+    firstName: "",
+    secondName: "",
+    firstLastName: "",
+    secondLastName: "",
+    tipoDocumento: "CC",
+    cedula: "",
+    email: "",
+    telefono: "",
+    role: "tecnico" as "tecnico" | "jefe",
+  });
+
+  // Descarga de Plantilla Oficial CSV lista para diligenciar
+  const handleDownloadTemplate = () => {
+    const headers =
+      "Primer Nombre,Segundo Nombre,Primer Apellido,Segundo Apellido,Cedula,Tipo Documento,Correo,Rol,Telefono,Estado\n";
+
+    const example1 =
+      "Carlos,Andres,Perez,Gomez,1020304050,CC,carlos.perez@gosyt.com,tecnico,3001234567,activo\n";
+
+    const example2 =
+      "Maria,Fernanda,Rodriguez,,1030405060,CC,maria.rodriguez@gosyt.com,jefe,3109876543,activo\n";
+
+    const blob = new Blob([headers + example1 + example2], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "plantilla_empleados.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // Manejo de archivo seleccionado por input
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
@@ -26,24 +73,106 @@ export default function UploadEmployees() {
     }
   };
 
-  const handleCancel = () => {
+  // Arrastrar y soltar (Drag and Drop)
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const droppedFile = e.dataTransfer.files[0];
+      const ext = droppedFile.name.split(".").pop()?.toLowerCase();
+      if (ext === "xlsx" || ext === "csv") {
+        setFile(droppedFile);
+      } else {
+        showErrorDialog(
+          "Formato no permitido",
+          "Solo se permiten archivos .xlsx o .csv",
+        );
+      }
+    }
+  };
+
+  //Cancelar archivo y resetear el input usando useRef
+  const handleCancelFile = () => {
     setFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
-  const handleUploadFile = async () => {
+  // Enviar archivo masivo mediante TanStack Mutation
+  const handleUploadMassive = async () => {
     if (!file) {
-      showErrorDialog("Error", "No se selecciono ningun archivo");
+      showErrorDialog(
+        "Archivo requerido",
+        "Por favor selecciona un archivo Excel o CSV.",
+      );
+      return;
+    }
+    try {
+      await uploadMassiveMutation.mutateAsync(file || new File([], ""));
+      handleCancelFile();
+    } catch (error) {
+      console.error("Error al subir archivo masivo: ", error);
+    }
+  };
+
+  // Manejadores del formulario Manual
+  const handleManualChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = e.target;
+    setManualForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleManualSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      !manualForm.firstName ||
+      !manualForm.firstLastName ||
+      !manualForm.email ||
+      !manualForm.cedula
+    ) {
+      showErrorDialog(
+        "Campos requeridos",
+        "Nombre, apellido, cédula y correo son obligatorios.",
+      );
       return;
     }
 
-    const response = await createEmployeesMassive(file);
-    if (response?.okz) {
-      setFile(null);
+    try {
+      await createEmployeeMutation.mutateAsync(manualForm);
+      // Resetea el formulario tras crear exitosamente
+      setManualForm({
+        firstName: "",
+        secondName: "",
+        firstLastName: "",
+        secondLastName: "",
+        tipoDocumento: "CC",
+        cedula: "",
+        email: "",
+        telefono: "",
+        role: "tecnico",
+      });
+    } catch (error) {
+      console.error("Error al registrar empleado:", error);
     }
   };
+
+  //Calculo dinamico de metricas a partir del cache de TanStack Query
+  const totalEmployees = employees.length;
+  const totalTecnicos = employees.filter((e) => e.role === "tecnico").length;
+  const totalJefes = employees.filter((e) => e.role === "jefe").length;
 
   return (
     <section className="w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 text-brand-text animate-fade-in">

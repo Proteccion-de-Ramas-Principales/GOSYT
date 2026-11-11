@@ -40,6 +40,10 @@ prompts/
 *.swp
 *.swo
 
+# ─── Documentación Externa y SENA ───
+documentacion_sena/
+documentos para lista de chequeo/
+
 # ─── Docker ───
 docker-data/
 postgres_data/
