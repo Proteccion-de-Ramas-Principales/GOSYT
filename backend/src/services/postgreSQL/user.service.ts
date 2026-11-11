@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
 
 // Errores HTTP personalizados
-import { 
-    BadRequest, 
-    NotFound 
+import {
+    BadRequest,
+    NotFound
 } from "../../utils/httpError";
 
 // Utilidades: validaciones, token
@@ -35,7 +35,7 @@ class UserServicePg {
     // Solo el owner puede llamar a este método.
     // El rol "owner" NO puede crearse desde aquí por seguridad.
     async createEmployee(
-        data: any,
+        data: UserPg,
         companyId: number,
         file: any,
     ) {
@@ -45,10 +45,11 @@ class UserServicePg {
             secondName,
             firstLastName,
             secondLastName,
+            cedula,
+            tipoDocumento,
             role,
             telefono,
             email,
-            password,
         } = data;
 
         // 1. Validar campos obligatorios
@@ -56,10 +57,11 @@ class UserServicePg {
         validateRequiredFields(data, [
             "firstName",
             "firstLastName",
+            "cedula",
+            "tipoDocumento",
             "role",
             "telefono",
             "email",
-            "password",
         ]);
 
         // Validar suscripcion activa y maximo de usuarios
@@ -78,12 +80,14 @@ class UserServicePg {
         const existingUser: UserPg | null = await userRepositoryPg.getUserByEmail(normalizedEmail);
         if (existingUser) throw BadRequest("El email ya está registrado");
 
-        // 4. Validar longitud mínima de contraseña (modo demo: min 6 chars)
-        if (!validatePasswordDemo(password)) throw BadRequest("La contraseña debe tener al menos 6 caracteres");
+        // 4. El servidor generara una temporal
+        const passwordDemo: string = "Gosyt@123";
+
+        if (!validatePasswordDemo(passwordDemo)) throw BadRequest("La contraseña debe tener almenos 6 caracteres, una mayuscula, un numero y un simbolo");
 
         // 5. Encriptar contraseña
         //    Nunca se guarda en texto plano. El campo en PG es "passwordHash".
-        const passwordHash: string = await bcrypt.hash(password, 10);
+        const passwordHash: string = await bcrypt.hash(passwordDemo, 10);
 
         // 6. Subir avatar a Cloudinary si viene archivo
         let avatarUrl: string | null = null;
@@ -95,7 +99,7 @@ class UserServicePg {
         }
 
         // 7. Validar rol: solo "jefe" o "tecnico" están permitidos aquí
-        const normalizedRole = role.toLowerCase();
+        const normalizedRole = role.toLowerCase() as "jefe" | "tecnico" | "owner";
         if (normalizedRole === "owner") throw BadRequest("No se puede crear un usuario con rol 'owner' desde aquí");
         if (!isRoleJefeOrTecnico(normalizedRole)) throw BadRequest("No tienes permiso para crear usuarios");
 
@@ -105,10 +109,13 @@ class UserServicePg {
             secondName,
             firstLastName,
             secondLastName,
+            cedula: cedula ? String(cedula).trim() : null,
+            tipoDocumento: tipoDocumento ? String(tipoDocumento).trim() : null,
             email: normalizedEmail,
             telefono,
             passwordHash,
             role: normalizedRole,
+            mustChangePassword: true,
             companyId,
             avatar: avatarUrl,
             avatarPublicId
@@ -127,7 +134,7 @@ class UserServicePg {
             {
                 user: newUser,
                 accessToken: token
-            } 
+            }
         );
     }
 
@@ -141,7 +148,7 @@ class UserServicePg {
 
         return responseBuilder(
             true,
-            "Empleados obtenidos correctamente", 
+            "Empleados obtenidos correctamente",
             {
                 user: employees
             }
@@ -203,7 +210,7 @@ class UserServicePg {
         return responseBuilder(
             true,
             "Usuario actualizado exitosamente",
-            { user: updatedUser}
+            { user: updatedUser }
         );
     }
 
@@ -217,7 +224,7 @@ class UserServicePg {
 
         return responseBuilder(
             true,
-            "Usuario eliminado correctamente", 
+            "Usuario eliminado correctamente",
             { id } as any
         );
     }
