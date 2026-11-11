@@ -53,10 +53,9 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
 
     // Cargar datos iniciales para modo editar
     useEffect(() => {
-        if (mode === "edit" && employeeId) {
-            const employeeToEdit =
-                (user?.id === employeeId ? user : null) ||
-                employees?.find((emp) => emp.id === employeeId);
+        if (mode === "edit" && employeeId && employees) {
+
+            const employeeToEdit = (user?.id === employeeId ? user : null) || employees?.find((emp) => emp.id === employeeId);
 
             if (employeeToEdit) {
                 setForm((prev) => {
@@ -83,7 +82,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
                 });
             }
         }
-    }, [mode, employeeId, user?.id, employees]);
+    }, [mode, employeeId, employees, user]);
 
     // Construcción de datos para el formulario
     const buildFormData = (): FormData | Record<string, string | File | null> => {
