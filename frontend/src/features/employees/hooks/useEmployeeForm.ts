@@ -54,7 +54,9 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
     // Cargar datos iniciales para modo editar
     useEffect(() => {
         if (mode === "edit" && employeeId && employees) {
-            const employeeToEdit = employees.find((emp) => emp.id === employeeId);
+
+            const employeeToEdit = (user?.id === employeeId ? user : null) || employees?.find((emp) => emp.id === employeeId);
+
             if (employeeToEdit) {
                 setForm({
                     firstName: employeeToEdit.firstName || "",
@@ -67,11 +69,9 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
                     password: "",
                     avatar: employeeToEdit.avatar || "",
                 });
-            } else {
-                setForm({});
             }
         }
-    }, [mode, employeeId, employees]);
+    }, [mode, employeeId, employees, user]);
 
     // Construcción de datos para el formulario
     const buildFormData = (): FormData | Record<string, string | File | null> => {
