@@ -36,6 +36,12 @@ jest.mock('../../sockets/socketServer', () => ({
   })),
 }));
 
+jest.mock('../../services/postgreSQL/notification.service', () => ({
+  notificationService: {
+    notifyUsers: jest.fn().mockResolvedValue(undefined),
+  },
+}));
+
 describe('WorkOrderService — Pruebas Unitarias (Lógica de Negocio)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
