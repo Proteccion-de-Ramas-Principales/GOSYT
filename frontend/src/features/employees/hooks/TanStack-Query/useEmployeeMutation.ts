@@ -6,6 +6,7 @@ import {
     DeleteResult,
 } from "../../api/useEmployeeApi";
 import { employeesKeys } from "@/lib/queryKeys";
+import type { Iuser } from "@/types/auth";
 
 export function useEmployeeMutation() {
     const queryClient = useQueryClient();
@@ -80,8 +81,12 @@ export function useEmployeeMutation() {
                 errorTitle: "Error al eliminar empleado",
             });
         },
-        onSuccess: (_data) => {
-            // data extrae: { message?: string }
+        onSuccess: (_data, id) => {
+            // Remueve de inmediato al usuario de cualquier lista en caché
+            queryClient.setQueriesData<Iuser[]>({ queryKey: employeesKeys.all }, (prev = []) =>
+                prev.filter((emp) => emp.id !== id)
+            );
+            // Invalida el caché de empleados para sincronizar en tiempo real
             queryClient.invalidateQueries({ queryKey: employeesKeys.all });
         },
     });

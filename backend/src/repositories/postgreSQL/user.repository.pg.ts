@@ -80,7 +80,7 @@ class UserRepositoryPg {
     async getAllByCompany(companyId: number): Promise<UserPg[]> {
         return await UserPg.findAll(
             {
-                where: { companyId },
+                where: { companyId, isActive: true },
                 include: [
                     {
                         model: CompanyPg,

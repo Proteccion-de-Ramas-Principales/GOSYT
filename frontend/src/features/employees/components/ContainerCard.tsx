@@ -19,8 +19,11 @@ export default function ContainerCard({
   showEmployeeList,
 }: ContainerCardProps) {
   // Hooks de TanStack Query
-  const { data: employees = [] } = useEmployeesQuery();
+  const { data: allEmployees = [] } = useEmployeesQuery();
   const { deleteEmployeeMutation } = useEmployeeMutation();
+
+  // Filtrar solo los empleados activos
+  const employees = allEmployees.filter((e) => e.isActive !== false);
 
   // states - Id del empleado que esta siendo editado (null = ninguno)
   const [editingEmployeeId, setEditingEmployeeId] = useState<number | null>(
