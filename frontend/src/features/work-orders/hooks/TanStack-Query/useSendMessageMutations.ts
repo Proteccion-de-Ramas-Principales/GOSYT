@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useChatApi } from '../../api/useChatApi';
 import { chatKeys } from '@/lib/queryKeys';
-import { showErrorToast } from '@/services/alert';
 import { useAuth } from '@/contexts/AuthContexts';
 import type { ChatMessage } from '../../types/chat.types';
 
@@ -54,7 +53,7 @@ export function useSendMessageMutation() {
                 return [...filtered, { ...newMessage, status: 'sent' }];
             });
         },
-        onError(error, _variables, context) {
+        onError(_error, _variables, context) {
             if (context) {
                 queryClient.setQueryData<ChatMessage[]>(context.queryKey, (prev = []) =>
                     prev.map((m) =>
@@ -62,7 +61,6 @@ export function useSendMessageMutation() {
                     )
                 );
             }
-            showErrorToast('Error al enviar', error?.message || 'No se pudo enviar el mensaje.');
         },
     });
 }

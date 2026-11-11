@@ -116,6 +116,12 @@ export default function HeaderDashboard({ onToggleSidebar, isSidebarOpen }: Head
         subtitle: 'Panel general de administración',
       };
     }
+    if (pathname.includes('/soporte')) {
+      return {
+        title: 'Soporte Técnico',
+        subtitle: 'Canales oficiales de asistencia y resolución de incidencias',
+      };
+    }
     return {
       title: 'Dashboard',
       subtitle: 'Resumen general de operaciones',

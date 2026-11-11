@@ -31,3 +31,8 @@ export const chatKeys = {
     order: (orderId: number) => [...chatKeys.all, 'order', orderId] as const,
 }
 
+export const employeesKeys = {
+    all: ['employees'] as const,
+    list: (params: { companyId?: number | string; role?: string }) =>
+        [...employeesKeys.all, params.companyId, params.role] as const,
+}

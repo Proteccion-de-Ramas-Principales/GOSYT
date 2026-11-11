@@ -30,6 +30,13 @@ vi.mock("@/contexts/AuthContexts", () => ({
   }),
 }));
 
+vi.mock("@/features/employees/hooks/TanStack-Query/useEmployeesQuery", () => ({
+  useEmployeesQuery: () => ({
+    data: mockEmployees,
+    isLoading: false,
+  }),
+}));
+
 const mockOrder: WorkOrder = {
   id: 101,
   numeroOrden: "ORD-2026-1001",

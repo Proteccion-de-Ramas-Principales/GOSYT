@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { request } from "@/services/http/request";
-import { showSuccessToast, showErrorToast} from "@/services/alert";
+import { showSuccessToast, showErrorToast } from "@/services/alert";
 import { IAlertMessages } from "@/types/messages";
 import { IApiResponse } from "@/types/apiResponse";
 
@@ -19,32 +19,37 @@ export const useApiExecutor = () => {
         endpoint: string,
         method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         payload?: FormData | Record<string, any> | null,
-        alertMessages?: IAlertMessages  | null,
+        alertMessages?: IAlertMessages | null,
         dataExtractor?: DataExtractor<T>,
     ): Promise<T> => {
         setLoading(true);
         try {
-        const response = await request(endpoint, payload, {
-            method,
-        });
-        // Mostrar toast de éxito usando el mensaje del backend si existe,
-        // o el mensaje hardcodeado como fallback
-        const successMsg =  alertMessages?.success;
-        if (successMsg ) {
-            
-            showSuccessToast(successMsg);
-        }
-        // Devolver extracción personalizada de datos o la respuesta completa
-        return (dataExtractor ? dataExtractor(response) : response) as T;
+            const response = await request(endpoint, payload, {
+                method,
+            });
+            // 1. Si el backend responde con error en su JSON, lo forzamos al catch
+            if (response && response.success === false) {
+                throw new Error(response.message || "Error en la petición");
+            }
+            // 2. Toast de Éxito centralizado (solo en acciones de escritura no silenciosas, no en GET)
+            if (method !== 'GET' && !alertMessages?.silent) {
+                const successMsg = response?.message || alertMessages?.success;
+                if (successMsg) {
+                    showSuccessToast(successMsg);
+                }
+            }
+
+            // Devolver extracción personalizada de datos o la respuesta completa
+            return (dataExtractor ? dataExtractor(response) : response) as T;
 
 
         } catch (error: unknown) {
-        const errorTitle = alertMessages?.errorTitle ?? "Error en el servidor";
-        const errorMessage = error instanceof Error ? error.message : "Error inesperado";
-        showErrorToast(errorTitle, errorMessage);
-        throw error; 
+            const errorTitle = alertMessages?.errorTitle ?? "Error en el servidor";
+            const errorMessage = error instanceof Error ? error.message : "Error inesperado";
+            showErrorToast(errorTitle, errorMessage);
+            throw error;
         } finally {
-        setLoading(false);
+            setLoading(false);
         }
     }, []);
 

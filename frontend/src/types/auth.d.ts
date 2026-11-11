@@ -5,10 +5,10 @@ export type UserRole = "owner" | "jefe" | "tecnico" | "superadmin";
 export interface Iuser {
     id: number;
     firstName: string;
-    secondName?: string ;
+    secondName?: string;
     firstLastName: string;
     secondLastName?: string;
-    cedula?: string ;
+    cedula?: string;
     tipoDocumento?: string;
     email: string;
     role?: UserRole;
@@ -19,6 +19,7 @@ export interface Iuser {
     companyId?: number;
     password?: string;
     confirmPassword?: string;
+    isActive?: boolean;
 }
 
 

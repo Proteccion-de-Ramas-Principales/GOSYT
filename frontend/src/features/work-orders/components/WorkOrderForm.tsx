@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContexts';
+import { useEmployeesQuery } from '@/features/employees/hooks/TanStack-Query/useEmployeesQuery';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
 import { Loader2, Crown } from 'lucide-react';
 import type { CreateWorkOrderPayload, WorkOrderPriority } from '../types/workOrder.types';
@@ -15,11 +16,14 @@ export default function WorkOrderForm({
   onCancel,
   isCreating = false,
 }: WorkOrderFormProps) {
-  // Obtenemos la lista de employees del contexto global (ya cargada en AuthContext)
-  const { employees } = useAuth();
+  // Obtenemos la lista de employees desde TanStack Query con fallback a AuthContext
+  const { data: queryEmployees = [], isLoading: isLoadingTecnicos } = useEmployeesQuery();
+  const { employees: authEmployees = [] } = useAuth();
 
-  // Los técnicos disponibles para asignar
-  const tecnicos = employees.filter((e) => e.role === 'tecnico');
+  const employees = queryEmployees.length > 0 ? queryEmployees : authEmployees;
+
+  // Los técnicos activos disponibles para asignar
+  const tecnicos = employees.filter((e) => e.role === 'tecnico' && e.isActive !== false);
 
   // Estado del formulario
   const [titulo, setTitulo] = useState('');
@@ -177,7 +181,12 @@ export default function WorkOrderForm({
           </span>
         </div>
         <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-xl bg-slate-50/50 p-2 space-y-1.5 custom-scrollbar">
-          {tecnicos.length > 0 ? (
+          {isLoadingTecnicos && employees.length === 0 ? (
+            <div className="flex items-center justify-center py-4 text-xs text-slate-400 gap-1.5">
+              <Loader2 size={16} className="animate-spin text-brand" />
+              <span>Cargando técnicos...</span>
+            </div>
+          ) : tecnicos.length > 0 ? (
             tecnicos.map((t) => {
               const isSelected = tecnicoIds.includes(t.id);
               const isLider = liderId === t.id;
