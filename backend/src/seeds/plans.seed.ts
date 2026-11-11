@@ -1,12 +1,12 @@
 import { PlanPg } from "../models/postgreSQL/Plan.pg";
 
 export const seedPlans = async () => {
-    // 1.Definimos los planes fijos de Gosyt
+    // 1. Definimos los planes fijos de Gosyt
     const plans = [
         {
             name: 'demo' as const,
             priceMonthly: 0,
-            maxUsers: 5,
+            maxUsers: 8,
             description: "Plan demo gratuito por 20 dias"
         },
         {
@@ -27,15 +27,23 @@ export const seedPlans = async () => {
             maxUsers: null, // null = usuarios ilimitados
             description: 'Plan Empresarial  — 10-50 usuarios y mas',
         },
-    ]
+    ];
 
-    // 2.Iteramos sobre cada plan
+    // 2. Iteramos sobre cada plan
     for (const plan of plans) {
-        // 3.Sequilize busca el plan por nombre. si no existe, usa "defaults" para crealo
-        await PlanPg.findOrCreate({
+        // 3. Sequelize busca el plan por nombre. Si no existe, lo crea; si existe y su límite cambió, lo sincroniza.
+        const [existingPlan, created] = await PlanPg.findOrCreate({
             where: { name: plan.name },
             defaults: plan,
         });
+
+        if (!created && existingPlan.maxUsers !== plan.maxUsers) {
+            await existingPlan.update({
+                maxUsers: plan.maxUsers,
+                description: plan.description,
+                priceMonthly: plan.priceMonthly,
+            });
+        }
     }
-    console.log('✅ Planes de suscripción verificados/creados en la BD');
-}
+    console.log('✅ Planes de suscripción verificados/sincronizados en la BD');
+};
