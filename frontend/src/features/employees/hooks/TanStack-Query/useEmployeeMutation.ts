@@ -14,7 +14,6 @@ export function useEmployeeMutation() {
             const formData = new FormData();
             formData.append("file", file);
             return await registerEmployeesMassive(formData, {
-                success: "Archivo procesado exitosamente",
                 errorTitle: "Error al cargar plantilla de empleados",
             });
         },
@@ -27,7 +26,6 @@ export function useEmployeeMutation() {
     const createEmployeeMutation = useMutation({
         mutationFn: async (payload: FormData | Record<string, any>) => {
             return await registerEmployee(payload, {
-                success: "Empleado registrado exitosamente",
                 errorTitle: "Error al registrar empleado",
             });
         },
