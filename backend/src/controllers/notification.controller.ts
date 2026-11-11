@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { notificationService } from "../services/postgreSQL/notification.service";
 import { responseBuilder } from "../utils/responseBuilder";
+import { BadRequest } from "../utils/httpError";
 
 //Funcion para contruir respuestas de este controlador utilizando el builder de respuestas estandarrizado.
 
@@ -21,7 +22,7 @@ class NotificationController {
                     {
                         notification: result,
                     }
-                    
+
                 ));
         } catch (error) {
             next(error);
@@ -48,9 +49,28 @@ class NotificationController {
     }
     //Mark Notifications as read
     async markAsRead(req: Request, res: Response, next: NextFunction) {
+
         try {
             const notificationId: number = Number(req.params.notificationId);
-            if (!notificationId) throw new Error('Error al obtener notificaciones');
+            const MAX_PG_INT = 2147483647;
+
+            if (!notificationId || notificationId <= 0) throw BadRequest('Error al obtener notificaciones');
+
+            if (notificationId > MAX_PG_INT) {
+                res.status(200).json(
+                    responseBuilder(
+                        true,
+                        "Notificacion temporal procesada",
+                        {
+                            notificationMarked: {
+                                notificationId: [0]
+                            }
+                        }
+                    )
+                );
+                return;
+            }
+
             const result = await notificationService.markAsRead(notificationId);
             res.status(200).json(
                 responseBuilder(
@@ -76,13 +96,13 @@ class NotificationController {
                     true,
                     "Todas las notificaciones fueron marcadas como leidas",
                     {
-                        notification:{
+                        notification: {
                             number: result.affectedCount,
                             type: "info",
                             message: `Se marcaron como leidas ${result.affectedCount} notificaciones`
                         }
                     }
-                    
+
                 )
             );
         } catch (error) {
