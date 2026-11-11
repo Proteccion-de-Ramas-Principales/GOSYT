@@ -206,7 +206,7 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
               >
                 <Headphones className={getIconClass("/dashboard/soporte")} />
                 <span>Soporte técnico</span>
-              </button>
+              </Link>
             </li>
           </ul>
         </nav>
