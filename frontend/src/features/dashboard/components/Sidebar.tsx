@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ClipboardList,
@@ -13,6 +14,7 @@ import { RiLogoutCircleRLine } from "react-icons/ri";
 import { useAuth } from "@/contexts/AuthContexts";
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
 import SubscriptionStatus from "./SubscriptionStatus";
+import SupportModal from "./SupportModal";
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -21,6 +23,7 @@ interface SidebarProps {
 const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   const { user, company, subscription, logout } = useAuth();
   const location = useLocation();
+  const [isSupportOpen, setIsSupportOpen] = useState<boolean>(false);
 
   const getPlanName = (planId: number | any) => {
     if (planId === 1) return "Demo";
@@ -203,7 +206,7 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
               >
                 <Headphones className={getIconClass("/dashboard/soporte")} />
                 <span>Soporte técnico</span>
-              </Link>
+              </button>
             </li>
           </ul>
         </nav>
@@ -226,6 +229,12 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
           <span>Cerrar sesión</span>
         </button>
       </div>
+
+      {/* Modal interactivo de Soporte Técnico */}
+      <SupportModal
+        isOpen={isSupportOpen}
+        onClose={() => setIsSupportOpen(false)}
+      />
     </div>
   );
 };
