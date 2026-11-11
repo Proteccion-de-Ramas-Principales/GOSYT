@@ -35,7 +35,7 @@ class UserServicePg {
     // Solo el owner puede llamar a este método.
     // El rol "owner" NO puede crearse desde aquí por seguridad.
     async createEmployee(
-        data: UserPg,
+        data: Partial<UserPg> | Record<string, any>,
         companyId: number,
         file: any,
     ) {
@@ -224,7 +224,7 @@ class UserServicePg {
 
         return responseBuilder(
             true,
-            "Usuario eliminado correctamente",
+            "Empleado dado de baja exitosamente",
             { id } as any
         );
     }

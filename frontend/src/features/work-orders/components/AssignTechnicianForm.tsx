@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { WorkOrder } from "../types/workOrder.types";
 import { useAuth } from "@/contexts/AuthContexts";
+import { useEmployeesQuery } from "@/features/employees/hooks/TanStack-Query/useEmployeesQuery";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
-import { Loader2, UserCheck, Crown} from "lucide-react";
+import { Loader2, UserCheck, Crown } from "lucide-react";
 
 export default function AssignTechnicianForm({
   order,
@@ -15,9 +16,12 @@ export default function AssignTechnicianForm({
   onCancel: () => void;
   isAssigning: boolean;
 }) {
-  const { employees } = useAuth();
+  // Leemos de la caché de TanStack Query, con fallback a AuthContext
+  const { data: queryEmployees = [], isLoading } = useEmployeesQuery();
+  const { employees: authEmployees = [] } = useAuth();
 
-  const tecnicos = employees.filter((e) => e.role === "tecnico");
+  const employees = queryEmployees.length > 0 ? queryEmployees : authEmployees;
+  const tecnicos = employees.filter((e) => e.role === "tecnico" && e.isActive !== false);
 
   // Inicializamos con los IDs de técnicos asignados
   const [selectedIds, setSelectedIds] = useState<number[]>(
@@ -82,7 +86,13 @@ export default function AssignTechnicianForm({
 
       {/* Lista de técnicos con checklist y selector de Líder */}
       <div className="flex flex-col gap-2 max-h-80 overflow-y-auto custom-scrollbar border border-slate-100 rounded-xl p-1.5 bg-slate-50/40">
-        {tecnicos.length === 0 && (
+        {isLoading && employees.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-6 text-slate-400 gap-2">
+            <Loader2 size={24} className="animate-spin text-brand-accent" />
+            <p className="text-xs">Cargando técnicos de la empresa...</p>
+          </div>
+        )}
+        {!isLoading && tecnicos.length === 0 && (
           <div className="flex flex-col items-center justify-center py-6 text-slate-400 gap-2">
             <UserCheck size={28} className="opacity-40" />
             <p className="text-xs italic">No hay técnicos registrados disponibles.</p>
@@ -99,70 +109,66 @@ export default function AssignTechnicianForm({
               className={`
                 flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer
                 ${
-                  isLider
-                    ? "border-amber-300 bg-amber-50/50 shadow-xs ring-1 ring-amber-300"
-                    : isSelected
-                    ? "border-brand/40 bg-brand/10 shadow-xs"
-                    : "border-slate-200/80 bg-white hover:bg-slate-50 hover:border-slate-300"
+                  isSelected
+                    ? "bg-brand/10 border-brand/40 shadow-xs"
+                    : "bg-white border-slate-200/80 hover:bg-slate-50/80"
                 }
               `}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 accent-brand cursor-pointer rounded shrink-0"
                   checked={isSelected}
                   onChange={() => toggleTecnico(t.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-4 h-4 accent-brand rounded cursor-pointer shrink-0"
                 />
-                <div className="relative w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
-                  <ImageWithFallback
-                    src={t.avatar ?? undefined}
-                    alt={t.firstName}
-                    fallbackSrc="/avatarsinperfil.jpg"
-                    className="w-full h-full object-cover"
-                  />
-                  {isLider && (
-                    <div className="absolute -bottom-0.5 -right-0.5 bg-amber-500 text-white rounded-full p-0.5 shadow-xs">
-                      <Crown size={10} className="fill-white" />
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <p className="text-xs sm:text-sm font-semibold text-slate-800 truncate">
-                      {t.firstName} {t.firstLastName}
-                    </p>
-                    {isLider && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-md">
-                        <Crown size={11} className="fill-amber-500 text-amber-600" /> Líder
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-400 truncate">{t.email}</p>
+                <ImageWithFallback
+                  src={t.avatar ?? undefined}
+                  alt={t.firstName}
+                  fallbackSrc="/avatarsinperfil.jpg"
+                  className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
+                />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-semibold text-slate-800 truncate">
+                    {t.firstName} {t.firstLastName}
+                  </span>
+                  <span className="text-[11px] text-slate-400 truncate">
+                    {t.email}
+                  </span>
                 </div>
               </div>
 
-              {/* Botón para designar/quitar como Líder */}
-              {isSelected && (
-                <button
-                  type="button"
-                  onClick={(e) => handleSetLider(t.id, e)}
-                  title={isLider ? "Quitar rol de líder" : "Designar como líder de la orden"}
-                  className={`
-                    shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer
-                    ${
-                      isLider
-                        ? "bg-amber-500 text-white shadow-xs hover:bg-amber-600"
-                        : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50/50"
-                    }
-                  `}
-                >
-                  <Crown size={13} className={isLider ? "fill-white" : "text-amber-500"} />
-                  <span className="hidden sm:inline">
-                    {isLider ? "Líder asignado" : "Hacer líder"}
+              {/* Botón / Badge de Líder */}
+              <div className="flex items-center gap-2 shrink-0">
+                {isLider && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-lg">
+                    <Crown size={12} className="fill-amber-500 text-amber-600" /> Líder
                   </span>
-                </button>
-              )}
+                )}
+                {isSelected && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleSetLider(t.id, e)}
+                    className={`
+                      inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer
+                      ${
+                        isLider
+                          ? "bg-amber-500 text-white shadow-xs hover:bg-amber-600"
+                          : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50"
+                      }
+                    `}
+                  >
+                    <Crown
+                      size={13}
+                      className={isLider ? "fill-white text-white" : "text-amber-500"}
+                    />
+                    <span className="hidden sm:inline">
+                      {isLider ? "Líder asignado" : "Hacer líder"}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
           );
         })}
@@ -174,12 +180,7 @@ export default function AssignTechnicianForm({
           type="button"
           onClick={onCancel}
           disabled={isAssigning}
-          className="
-            text-xs sm:text-sm px-4 py-2.5 rounded-xl font-medium
-            text-slate-600 border border-slate-200
-            hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer
-            disabled:opacity-50
-          "
+          className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
         >
           Cancelar
         </button>
@@ -187,16 +188,15 @@ export default function AssignTechnicianForm({
           type="button"
           onClick={handleConfirm}
           disabled={isAssigning}
-          className="
-            inline-flex items-center gap-2
-            text-xs sm:text-sm px-5 py-2.5 rounded-xl font-semibold
-            bg-brand text-white shadow-sm
-            hover:bg-brand-light transition-all cursor-pointer
-            disabled:opacity-50 disabled:cursor-not-allowed
-          "
+          className="px-4 py-2 text-xs font-semibold text-brand-dark bg-brand-accent hover:bg-brand-accent/80 rounded-xl transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
-          {isAssigning && <Loader2 size={15} className="animate-spin" />}
-          <span>{isAssigning ? "Guardando..." : "Guardar cambios"}</span>
+          {isAssigning ? (
+            <>
+              <Loader2 size={14} className="animate-spin" /> Guardando...
+            </>
+          ) : (
+            "Guardar cambios"
+          )}
         </button>
       </div>
     </div>
