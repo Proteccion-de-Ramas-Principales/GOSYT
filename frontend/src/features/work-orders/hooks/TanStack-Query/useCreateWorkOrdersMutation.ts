@@ -5,7 +5,6 @@ import {
 } from "@tanstack/react-query";
 import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import { CreateWorkOrderPayload, WorkOrder } from "../../types/workOrder.types";
-import { showSuccessToast, showErrorToast } from "@/services/alert";
 import { useAuth } from "@/contexts/AuthContexts";
 import { workOrdersKeys } from "@/lib/queryKeys";
 
@@ -18,33 +17,22 @@ export function useCreateWorkOrderMutation() {
         userId: user?.id,
         companyId: user?.companyId,
         role: user?.role,
-    })
+    });
 
     return useMutation({
         mutationFn: (payload: CreateWorkOrderPayload) => api.createOrder(payload),
         onSuccess(data) {
-
             if (!data?.workOrder) return;
 
-            if (data?.workOrder) {
-                queryClient.setQueryData(queryKey, (oldData: WorkOrder[]) => {
+            // 1. Actualización optimista de la lista en caché (con fallback si oldData es undefined)
+            queryClient.setQueryData(queryKey, (oldData: WorkOrder[] = []) => {
+                const exists = oldData.some(o => String(o.id) === String(data.workOrder.id));
+                if (exists) return oldData;
+                return [data.workOrder, ...oldData];
+            });
 
-                    const exists = oldData.some(o => String(o.id) === String(data.workOrder.id));
-
-                    if(exists) return oldData;
-                    
-
-                    return [
-                        data?.workOrder,
-                        ...oldData
-                    ]
-                });
-                showSuccessToast(data?.message || 'Orden creada exitosamente');
-            }
+            // 2. Invalida para sincronizar con la verdad del servidor
+            queryClient.invalidateQueries({ queryKey: workOrdersKeys.all });
         },
-        onError(error) {
-
-            showErrorToast('Error', error?.message || 'Error al crear orden');
-        }
     });
-};
+}

@@ -2,15 +2,10 @@
 import {
     useMutation,
     useQueryClient
-
 } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useWorkOrdersApi } from "../../api/useWorkOrdersApi";
 import { WorkOrder } from "../../types/workOrder.types";
-import {
-    showSuccessToast,
-    showErrorToast
-} from "@/services/alert";
 import { workOrdersKeys } from "@/lib/queryKeys";
 
 interface AssignTechniciansInput {
@@ -18,7 +13,6 @@ interface AssignTechniciansInput {
     tecnicoIds: number[];
     liderId?: number | null;
 }
-
 
 export function useAssignTechniciansMutation() {
     const { user } = useAuth();
@@ -29,27 +23,23 @@ export function useAssignTechniciansMutation() {
         userId: user?.id,
         companyId: user?.companyId,
         role: user?.role,
-    })
+    });
 
     return useMutation({
         mutationFn: ({ orderId, tecnicoIds, liderId }: AssignTechniciansInput) => 
             api.assignTechnicians(orderId, tecnicoIds, liderId),
         onSuccess(data) {
             if (data?.workOrder) {
-                // Actualizamos el array en cache
-                queryClient.setQueryData(queryKey, (prev: WorkOrder[]) => {
-
+                // Actualizamos el array en cache con fallback seguro
+                queryClient.setQueryData(queryKey, (prev: WorkOrder[] = []) => {
                     return prev.map((order) =>
                         order.id === data.workOrder?.id
                             ? data.workOrder
                             : order
                     );
                 });
+                queryClient.invalidateQueries({ queryKey: workOrdersKeys.all });
             }
-            showSuccessToast(data.message || 'Tecnicos asignados a la orden exitosamente');
         },
-        onError(error) {
-            showErrorToast('Error', error?.message || 'Error al asignar tecnicos a la orden');
-        }
     });
 }

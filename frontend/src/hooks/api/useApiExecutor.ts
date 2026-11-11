@@ -31,8 +31,8 @@ export const useApiExecutor = () => {
             if (response && response.success === false) {
                 throw new Error(response.message || "Error en la petición");
             }
-            // 2. Toast de Éxito centralizado (solo en acciones de escritura, no en GET)
-            if (method !== 'GET') {
+            // 2. Toast de Éxito centralizado (solo en acciones de escritura no silenciosas, no en GET)
+            if (method !== 'GET' && !alertMessages?.silent) {
                 const successMsg = response?.message || alertMessages?.success;
                 if (successMsg) {
                     showSuccessToast(successMsg);
