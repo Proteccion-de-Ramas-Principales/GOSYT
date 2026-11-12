@@ -109,9 +109,11 @@ export default function WorkOrdersPage() {
         }
         setSelectedOrder(order);
         setSearchParams({}); // Limpiar URL después de abrir el modal
+      } else if (!isFetching && !isLoading) {
+        refetch();
       }
     }
-  }, [orderIdFromUrl, tabFromUrl, orders, setSelectedOrder, setSearchParams]);
+  }, [orderIdFromUrl, tabFromUrl, orders, isFetching, isLoading, refetch, setSelectedOrder, setSearchParams]);
 
   const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
 

@@ -55,7 +55,7 @@ export function useGlobalSocketListeners() {
                     message: `Te han asignado la nueva orden: ${newOrder.titulo}`,
                     fromAvatar: newOrder.creadoPor?.avatar,
                     date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
+                    link: `/dashboard/work-orders?orderId=${newOrder.id}`
                 });
             }
         };
@@ -79,7 +79,7 @@ export function useGlobalSocketListeners() {
                     message: `Te han asignado la orden: ${updated.titulo}`,
                     fromAvatar: updated.creadoPor?.avatar,
                     date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
+                    link: `/dashboard/work-orders?orderId=${updated.id}`
                 });
             }
         };
@@ -112,7 +112,7 @@ export function useGlobalSocketListeners() {
                     message: `La orden ${updated.numeroOrden} cambió a ${updated.estado}`,
                     fromAvatar: updated.tecnicos?.[0]?.avatar || '/avatarsinperfil.jpg',
                     date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
+                    link: `/dashboard/work-orders?orderId=${updated.id}`
                 });
             }
         };
