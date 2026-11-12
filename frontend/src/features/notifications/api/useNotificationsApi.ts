@@ -25,7 +25,7 @@ export function useNotificationsApi() {
       `notifications/read/${notificationId}`,
       'PATCH',
       null,
-      null,
+      { silent: true },
       (res) => res?.data
     );
   }, [executeApiCall]);
@@ -36,7 +36,7 @@ export function useNotificationsApi() {
       'notifications/read-all',
       'PATCH',
       null,
-      null,
+      { silent: true },
       (res) => res?.data
     );
   }, [executeApiCall]);

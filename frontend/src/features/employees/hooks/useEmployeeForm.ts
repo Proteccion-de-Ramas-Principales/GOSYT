@@ -16,7 +16,7 @@ interface EmployeeFormProps {
 export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeFormProps) {
     // hooks de auth y TanStack Query
     const { user, setUser } = useAuth();
-    const { data: employees = [] } = useEmployeesQuery();
+    const { data: employees } = useEmployeesQuery();
     const { createEmployeeMutation, updateEmployeeMutation } = useEmployeeMutation();
 
     // states
@@ -54,24 +54,35 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
     // Cargar datos iniciales para modo editar
     useEffect(() => {
         if (mode === "edit" && employeeId && employees) {
-            const employeeToEdit = employees.find((emp) => emp.id === employeeId);
+
+            const employeeToEdit = (user?.id === employeeId ? user : null) || employees?.find((emp) => emp.id === employeeId);
+
             if (employeeToEdit) {
-                setForm({
-                    firstName: employeeToEdit.firstName || "",
-                    secondName: employeeToEdit.secondName || "",
-                    firstLastName: employeeToEdit.firstLastName || "",
-                    secondLastName: employeeToEdit.secondLastName || "",
-                    email: employeeToEdit.email || "",
-                    role: employeeToEdit.role || "",
-                    telefono: employeeToEdit.telefono || "",
-                    password: "",
-                    avatar: employeeToEdit.avatar || "",
+                setForm((prev) => {
+                    // Evitar bucle infinito si los datos ya fueron cargados
+                    if (
+                        prev.email === employeeToEdit.email &&
+                        prev.firstName === employeeToEdit.firstName &&
+                        prev.firstLastName === employeeToEdit.firstLastName
+                    ) {
+                        return prev;
+                    }
+
+                    return {
+                        firstName: employeeToEdit.firstName || "",
+                        secondName: employeeToEdit.secondName || "",
+                        firstLastName: employeeToEdit.firstLastName || "",
+                        secondLastName: employeeToEdit.secondLastName || "",
+                        email: employeeToEdit.email || "",
+                        role: employeeToEdit.role || "",
+                        telefono: employeeToEdit.telefono || "",
+                        password: "",
+                        avatar: employeeToEdit.avatar || "",
+                    };
                 });
-            } else {
-                setForm({});
             }
         }
-    }, [mode, employeeId, employees]);
+    }, [mode, employeeId, employees, user]);
 
     // Construcción de datos para el formulario
     const buildFormData = (): FormData | Record<string, string | File | null> => {
