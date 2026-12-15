@@ -107,7 +107,7 @@ git pull origin develop
 Crea los archivos `.env` a partir de sus plantillas:
 
 #### **A. En el Backend**
-Crea el archivo [backend/.env](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/backend/.env) (puedes copiar el contenido de [.env.example](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/backend/.env.example)) y configúralo para conectar a tus bases de datos locales de Docker:
+Crea el archivo `backend/.env` (puedes copiar el contenido de [`backend/.env.example`](backend/.env.example) y limpiarlo según [`docs/00-empezar-aqui/02-instalacion-local.md`](docs/00-empezar-aqui/02-instalacion-local.md)) para conectar a tus bases de datos locales de Docker:
 ```env
 PORT=4000
 NODE_ENV=development
@@ -130,7 +130,7 @@ TOKEN_SECRET=secreto_de_token_desarrollo_123
 ```
 
 #### **B. En el Frontend**
-Crea el archivo [frontend/.env](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/frontend/.env) y define el endpoint del backend local de desarrollo:
+Crea el archivo `frontend/.env` (a partir de [`frontend/.env.example`](frontend/.env.example)) y define el endpoint del backend local de desarrollo:
 ```env
 # En desarrollo apuntamos al puerto mapeado del backend
 VITE_API_URL_DEV=http://localhost:4001
@@ -201,7 +201,7 @@ flowchart TD
 3. **Durante la implementación:** No tocar módulos ajenos a la fase ni crear carpetas vacías en el código.
 4. **Validación:** Ejecutar linter, compilación de TypeScript (`pnpm build`) y tests automáticos (`pnpm test`).
 5. **Commit:** Atómico, en español, verificando que el hash exista con `git log -1`.
-6. **Informe de cierre:** Redactar el informe según la plantilla de `_plantilla-fase/04-informe-cierre.md`.
+6. **Checklist de cierre:** Completar el `05-checklist-cierre.md` de la fase en [`docs/05-fases/`](docs/05-fases/README.md) (o [`docs/05-fases/_plantilla/README.md`](docs/05-fases/_plantilla/README.md)).
 7. **Detenerse:** Una fase aprobada no autoriza automáticamente a iniciar la siguiente.
 
 ---
@@ -235,7 +235,7 @@ Todos los mensajes de commit deben redactarse en español, en minúsculas y sin 
 * `test(ui): valida el comportamiento responsive en moviles`
 * `docs(arquitectura): actualiza el modelo de datos relacional`
 
-> 📚 Para redactar títulos y descripciones profesionales de Pull Requests, consulta la guía maestra en [`.agents/skills/pull-request-guide/SKILL.md`](file:///c:/Users/Yaorj/Documents/clonedummyjson/GOSYT/.agents/skills/pull-request-guide/SKILL.md).
+> 📚 Para redactar títulos y descripciones profesionales de Pull Requests, consulta [`docs/04-como-se-hace/07-git-commits-y-pr.md`](docs/04-como-se-hace/07-git-commits-y-pr.md) (o `.agents/skills/pull-request-guide/SKILL.md` en local).
 
 ---
 

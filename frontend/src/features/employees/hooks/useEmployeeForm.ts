@@ -53,7 +53,7 @@ export function useEmployeeForm({ mode, employeeId, onCloseModal }: EmployeeForm
 
     // Cargar datos iniciales para modo editar
     useEffect(() => {
-        if (mode === "edit" && employeeId && employees) {
+        if (mode === "edit" && employeeId) {
 
             const employeeToEdit = (user?.id === employeeId ? user : null) || employees?.find((emp) => emp.id === employeeId);
 

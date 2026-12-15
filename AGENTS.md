@@ -53,7 +53,7 @@ Público objetivo del MVP: ingenieros, jefes de mantenimiento y empresas privada
 | Etapa | Fases | Estado |
 |---|---|---|
 | 1 — Fundamentos | Antiguas Fases 1–6 (setup, auth, suscripciones, Stripe, usuarios, órdenes base) | ✅ Completada (histórica) |
-| **2 — MVP por módulos** | **MVP-F0 … MVP-F11** | 🔄 **Vigente** |
+| **2 — MVP por módulos** | **MVP-F0 … MVP-F12 + F11A** | 🔄 **Vigente** |
 | 3 — Visión futura | IA, gamificación, GPS, PWA offline, marketplace | ❄️ Congelada |
 
 > Si el usuario dice "Fase 7" sin prefijo, confirma si se refiere a **MVP-F7 (Fotografías)**. En los documentos antiguos, "Fase 7" significa IA.
@@ -62,20 +62,20 @@ Público objetivo del MVP: ingenieros, jefes de mantenimiento y empresas privada
 |---|---|---|
 | MVP-F0 | Auditoría y plan | ✅ |
 | MVP-F1 | Arquitectura objetivo, modelo de datos, feature flags | ✅ |
-| MVP-F2 | Layout responsive | ✅ |
-| MVP-F3 | Componentes de órdenes y detalle | ✅ |
+| MVP-F2 | Layout responsive | 🟡 Código listo (falta verificación visual real 360–1440 px) |
+| MVP-F3 | Componentes de órdenes y detalle | ✅ (con placeholders para F7/F8/F9) |
 | MVP-F4 | Alertas de vencimiento y notificaciones | ✅ |
 | MVP-F5 | Liderazgo, permisos y actividad | ✅ |
-| MVP-F6 | Chat en tiempo real | ✅ |
-| MVP-F12 | SuperAdmin multiempresa y destrucción en cascada | 🔄 **Siguiente / En curso** |
-| MVP-F7 | Fotografías y documentos | 🟡 Base (`EvidencePg` + Cloudinary) |
+| MVP-F6 | Chat en tiempo real | ✅ (detrás de `VITE_FEATURE_CHAT`) |
+| MVP-F11A | Endurecimiento de seguridad (JWT WebSocket, Helmet, Rate Limit) | ⏳ **Siguiente recomendada** |
+| MVP-F12 | SuperAdmin multiempresa, planes manuales y destrucción en cascada | ⏳ *(hoy solo tiene leads)* |
+| MVP-F7 | Fotografías y documentos | 🟡 Solo modelo `EvidencePg` + Cloudinary avatares |
 | MVP-F8 | Materiales | ⏳ |
 | MVP-F9 | Cotizaciones, compras y gastos | ⏳ |
 | MVP-F10 | Personal y asistencia | ⏳ |
-| MVP-F11 | Validación integral | ⏳ |
-| MVP-F12 | SuperAdmin multiempresa y destrucción en cascada | ⏳ |
+| MVP-F11 | Validación integral y release | ⏳ |
 
-**Entregas del MVP (demo en producción):** MVP 1 = F0–F3 + endurecimiento de seguridad + chat y fotos integrados progresivamente detrás de feature flags (`VITE_FEATURE_*`). Después: MVP 2 (F4–F5), MVP 3 (F8–F9) y MVP 4 (F10–F12).
+**Entregas del MVP (demo en producción):** MVP 1 = F0–F3 + `MVP-F11A` + chat (`F6`) detrás de `VITE_FEATURE_CHAT`. Después: MVP 2 (`F4`, `F5`, `F12`, `F7`), MVP 3 (`F8`, `F9`) y MVP 4 (`F10`, `F11`).
 
 ---
 
@@ -83,15 +83,17 @@ Público objetivo del MVP: ingenieros, jefes de mantenimiento y empresas privada
 
 | Necesito… | Leer |
 |---|---|
+| Índice maestro para humanos (sin IA) | [`docs/README.md`](docs/README.md) |
+| Estado real verificado contra el código | [`docs/01-estado-actual/ESTADO_PROYECTO.md`](docs/01-estado-actual/ESTADO_PROYECTO.md) |
+| Roadmap oficial y orden de fases | [`docs/03-roadmap/ROADMAP.md`](docs/03-roadmap/ROADMAP.md) |
+| Arquitectura (capas, BD, seguridad, sockets, flags) | [`docs/02-arquitectura/README.md`](docs/02-arquitectura/README.md) |
+| Recetas paso a paso ("cómo se hace") | [`docs/04-como-se-hace/README.md`](docs/04-como-se-hace/README.md) |
+| Desglose ejecutable por fase pendiente y fichas cerradas | [`docs/05-fases/README.md`](docs/05-fases/README.md) |
+| Setup, Docker, CI y Stripe CLI | [`docs/00-empezar-aqui/02-instalacion-local.md`](docs/00-empezar-aqui/02-instalacion-local.md), [`docs/06-operacion/README.md`](docs/06-operacion/README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| UAT y capacitación | [`docs/07-uat-y-capacitacion/README.md`](docs/07-uat-y-capacitacion/README.md) |
+| Rendimiento | [`docs/performance-guide/README.md`](docs/performance-guide/README.md) |
 | Plan maestro completo y protocolo | `.agents/skills/gosyt-architecture-master-plan/SKILL.md` *(local)* |
-| Guías por fase (aprendizaje, backend, frontend, tests) | `.agents/fases-practices/practica-mvp-fNN-*/` *(local)* |
-| Skills por tecnología | `.agents/skills/{backend,frontend,devops,...}/` *(local)* |
-| Título y descripción de un PR | `.agents/skills/pull-request-guide/SKILL.md` *(local)* |
-| Setup y Docker | `README.md`, `DOCKER_GUIDE.md`, `CONTRIBUTING.md` |
-| Estado real del proyecto | `SETUP_COMPLETED.md` |
-| Roadmap y equivalencias con la numeración antigua | `ROADMAP_IMPLEMENTACION.md` |
-| Rendimiento | `docs/performance-guide/` |
-| Tests del backend | `backend/doc/GUIA_TESTS_UNITARIOS.md` |
+| Skills por tecnología y PRs | `.agents/skills/{backend,frontend,devops,pull-request-guide}/` *(local)* |
 
 > `.agents/` está en `.gitignore` por decisión del equipo (`GUIA_LIDER_TECNICO.md` §1). Si esa carpeta no existe en tu entorno, este archivo y `docs/` son suficientes para orientarte.
 
