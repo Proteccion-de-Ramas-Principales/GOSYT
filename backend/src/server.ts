@@ -26,11 +26,18 @@ import routerSuperAdmin from './routes/superAdmin.routes';
 import { seedPlans } from './seeds/plans.seed';
 import { seedDemoData } from './seeds/demo.seed';
 import { initSocketServer } from './sockets/socketServer';
+import { helmetMiddleware, authLimiter, refreshLimiter, leadsLimiter } from './middlewares/security';
 
 
 
 // inicializacion de express.
 const app: Application = express();
+
+// Confiar en el primer proxy (Nginx / Railway / Cloudflare) para obtener la IP real en rate-limit
+app.set('trust proxy', 1);
+
+// Cabeceras HTTP de seguridad
+app.use(helmetMiddleware);
 
 // Configurar cookie-parser
 app.use(cookieParser());
@@ -76,11 +83,16 @@ app.use(cors({
 app.use('/gosyt', routerPayment);
 
 // Middleware para parsear JSON (Importante: después del webhook para no interferir con el raw body)
-app.use(express.json({ limit: '25mb' }));
-app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-//Rutas de Leads
-app.use('/gosyt/leads', routerLead);
+//Rutas de Leads (protegidas con rate limit)
+app.use('/gosyt/leads', leadsLimiter, routerLead);
+
+// Rate limit en rutas de autenticación y registro
+app.use('/gosyt/login-users', authLimiter);
+app.use('/gosyt/register-owner', authLimiter);
+app.use('/gosyt/refresh', refreshLimiter);
 
 //Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);

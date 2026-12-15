@@ -173,7 +173,7 @@ class LeadService {
             // El flujo es: Lead verifica -> queda PENDING -> SuperAdmin aprueba -> Lead recibe Magic Link
 
             try {
-                getIO().emit('client:verified', leadVeryfied);
+                getIO().to('superadmin_global').emit('client:verified', leadVeryfied);
                 console.log("Evento client:verified emitido para lead:", leadVeryfied.email);
             } catch (error) {
                 console.warn('Error al emitir evento socket client:verified:', error);
