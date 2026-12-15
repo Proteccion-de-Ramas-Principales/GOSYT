@@ -27,9 +27,9 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
 
   const getPlanName = (planId: number | any) => {
     if (planId === 1) return "Demo";
-    if (planId === 2) return "Basic";
-    if (planId === 3) return "Pro";
-    if (planId === 4) return "Enterprise";
+    if (planId === 2) return "Emprendedor";
+    if (planId === 5) return "Profesional";
+    if (planId === 6) return "Empresarial";
     return "Sin plan";
   };
 
