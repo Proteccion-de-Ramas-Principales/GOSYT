@@ -14,10 +14,10 @@ const mockSocketInstance = {
   connect: mockConnect,
 };
 
-const mockIo = vi.fn(() => mockSocketInstance);
+const mockIo = vi.fn((..._args: unknown[]) => mockSocketInstance);
 
 vi.mock("socket.io-client", () => ({
-  io: (...args: any[]) => mockIo(...args),
+  io: (...args: unknown[]) => mockIo(...args),
 }));
 
 function TestConsumer() {
