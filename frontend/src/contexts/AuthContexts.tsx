@@ -238,7 +238,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // SocketProvider envuelve a todos los hijos del AuthProvider.
     // Así el socket singleton está disponible en toda la app mediante useSocketCtx().
     // Se conecta automáticamente cuando company?.id exista (usuario logueado).
-    <SocketProvider companyId={company?.id}>
+    <SocketProvider companyId={company?.id} accessToken={accessToken}>
       <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
     </SocketProvider>
   );

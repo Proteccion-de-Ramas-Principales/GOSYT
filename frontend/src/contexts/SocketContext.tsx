@@ -1,15 +1,7 @@
 //  SocketContext — Contexto Global de WebSocket para GOSYT
-//    - SocketProvider crea UNA SOLA conexión al iniciar sesión.
+//    - SocketProvider crea UNA SOLA conexión autenticada con JWT al iniciar sesión.
 //    - Cualquier componente puede acceder al socket con useSocketCtx().
 //    - Al cerrar sesión, la conexión se cierra automáticamente.
-//
-//  Uso:
-//    const { socket, isConnected } = useSocketCtx();
-//    socket?.on('mi:evento', handler);
-//
-//  Eventos base gestionados aquí:
-//    - connect / disconnect / connect_error   (logs)
-//    - join:company                           (unirse a la sala multiempresa)
 
 import React, {
   createContext,
@@ -25,53 +17,56 @@ const SOCKET_URL = (import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL)
   : import.meta.env.VITE_API_URL) || window.location.origin;
 
-
 // ── Tipos del contexto
 interface SocketContextType {
   socket: Socket | null;
   isConnected: boolean;
 }
 
-// Crear el contexto
 const SocketContext = createContext<SocketContextType>({
   socket: null,
   isConnected: false,
 });
 
-// Props del Provider
 interface SocketProviderProps {
   children: React.ReactNode;
-  // companyId: se pasa desde el AuthProvider una vez que el usuario está logueado.
-  // Si es null/undefined, el socket NO se conecta (sesión no iniciada).
+  // companyId y accessToken vienen del AuthProvider una vez autenticado el usuario.
+  // Si alguno falta, el socket NO se conecta.
   companyId: number | string | null | undefined;
+  accessToken?: string | null;
 }
-
-// SocketProvider — Singleton de conexión WebSocket
 
 export const SocketProvider: React.FC<SocketProviderProps> = ({
   children,
   companyId,
+  accessToken,
 }) => {
-  // Refs: no causan re-renders al cambiar
-  // El socket se guarda en ref para que los consumidores siempre
-  // accedan a la instancia actual sin provocar renders del árbol.
   const socketRef = useRef<Socket | null>(null);
-
-  // isConnected como ref: solo nos interesa para lógica interna,
-  // NO queremos que un connect/disconnect re-renderice toda la app.
+  const accessTokenRef = useRef<string | null | undefined>(accessToken);
   const isConnectedRef = useRef(false);
-
-  // Estado mínimo: solo para forzar un re-render cuando el socket
-  // esté listo la PRIMERA vez (para que los consumidores vean el socket).
   const [socketReady, setSocketReady] = useState(false);
 
-  useEffect(() => {
-    // No conectar si no hay companyId (usuario no logueado)
-    if (!companyId) return;
+  const hasToken = Boolean(accessToken);
 
-    // Crear la conexión UNA SOLA VEZ
+  // Si el accessToken se refresca silenciosamente, actualizamos socket.auth sin recrear toda la instancia
+  useEffect(() => {
+    accessTokenRef.current = accessToken;
+    if (socketRef.current && accessToken) {
+      socketRef.current.auth = { token: accessToken };
+      if (!socketRef.current.connected) {
+        socketRef.current.connect();
+      }
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    if (!companyId || !hasToken) return;
+
     const newSocket = io(SOCKET_URL, {
       withCredentials: true,
+      auth: {
+        token: accessTokenRef.current,
+      },
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionAttempts: 5,
@@ -79,19 +74,12 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({
 
     socketRef.current = newSocket;
 
-    // Al conectar → unirse a la sala de la empresa
     newSocket.on("connect", () => {
       console.log("🔌 Socket conectado:", newSocket.id);
       isConnectedRef.current = true;
-      // Unirse a la sala multiempresa para recibir eventos de la organización
-      newSocket.emit("join:company", companyId);
-
-      // Solo forzamos re-render UNA VEZ para que los consumidores
-      // reciban la referencia al socket (no en cada reconexión).
       setSocketReady(true);
     });
 
-    // disconnect/connect_error: no actualizamos estado → no hay re-renders
     newSocket.on("disconnect", () => {
       console.log("❌ Socket desconectado");
       isConnectedRef.current = false;
@@ -102,18 +90,15 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({
       isConnectedRef.current = false;
     });
 
-    // Cleanup: desconectar al cambiar de empresa o cerrar sesión
     return () => {
       newSocket.disconnect();
       socketRef.current = null;
       isConnectedRef.current = false;
       setSocketReady(false);
     };
-  }, [companyId]); // Se reconecta solo si cambia la empresa
+  }, [companyId, hasToken]);
 
   return (
-    // socketRef.current: acceso directo al socket sin re-renders extras
-    // socketReady: true solo cuando el socket ya se conectó la primera vez
     <SocketContext.Provider
       value={{
         socket: socketReady ? socketRef.current : null,
@@ -125,10 +110,6 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({
   );
 };
 
-//  useSocketCtx — Hook de acceso al socket global
-//
-//  Uso en cualquier componente del árbol:
-//    const { socket, isConnected } = useSocketCtx();
 export const useSocketCtx = (): SocketContextType => {
   return useContext(SocketContext);
 };
