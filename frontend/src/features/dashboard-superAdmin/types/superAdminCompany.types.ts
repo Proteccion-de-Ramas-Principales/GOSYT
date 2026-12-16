@@ -98,3 +98,19 @@ export interface UpdateManualSubscriptionPayload {
   expiresAt?: string | null;
   reason?: string;
 }
+
+export interface SuperAdminGlobalMetrics {
+  totalCompanies: number;
+  activeCompanies: number;
+  suspendedCompanies: number;
+  trialCompanies: number;
+  paidActiveCompanies: number;
+  expiredSubscriptions: number;
+  estimatedMrrUsd: number;
+  planDistribution: {
+    demo: number;
+    basic: number;
+    intermediate: number;
+    advanced: number;
+  };
+}

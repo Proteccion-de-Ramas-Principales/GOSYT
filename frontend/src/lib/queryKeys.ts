@@ -39,6 +39,7 @@ export const employeesKeys = {
 
 export const superAdminKeys = {
     all: ['superadmin'] as const,
+    metrics: () => [...superAdminKeys.all, 'metrics'] as const,
     companies: (params: { search?: string; status?: string; page?: number }) =>
         [...superAdminKeys.all, 'companies', params.search || '', params.status || 'all', params.page || 1] as const,
     companyDetail: (companyId: number | null) =>

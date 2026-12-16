@@ -2,6 +2,7 @@ import MetricCard from "../components/MetricCard";
 import DemoRequest from "../components/DemoRequest";
 import LeadDetailModal, { LeadDetail } from "../components/LeadDetailModal";
 import CompaniesSection from "../components/CompaniesSection";
+import CompaniesMetricsGrid from "../components/CompaniesMetricsGrid";
 import CompanyDetailModal from "../components/CompanyDetailModal";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, CheckCircle2, Clock, RefreshCw, Users } from "lucide-react";
@@ -164,6 +165,7 @@ export default function AdminMainPage() {
 
                 {activeSection === "companies" ? (
                     <>
+                        <CompaniesMetricsGrid />
                         <CompaniesSection onSelectCompany={(id) => setSelectedCompanyId(id)} />
                         <CompanyDetailModal
                             companyId={selectedCompanyId}

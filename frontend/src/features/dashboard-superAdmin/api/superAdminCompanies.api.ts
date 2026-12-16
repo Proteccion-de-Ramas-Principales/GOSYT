@@ -4,6 +4,7 @@ import type {
   PaginationMeta,
   SuperAdminCompanyDetail,
   SuperAdminCompanySummary,
+  SuperAdminGlobalMetrics,
   UpdateManualSubscriptionPayload,
 } from "../types/superAdminCompany.types";
 
@@ -90,4 +91,12 @@ export async function toggleCompanyStatusApi(
   }
 
   return res?.message || "Estado de empresa actualizado";
+}
+
+export async function getSuperAdminMetrics(): Promise<SuperAdminGlobalMetrics> {
+  const res = await request("superadmin/metrics", null, { method: "GET" });
+  if (!res?.success || !res?.data?.companyMetrics) {
+    throw new Error(res?.message || "Error al obtener métricas globales");
+  }
+  return res.data.companyMetrics as SuperAdminGlobalMetrics;
 }
