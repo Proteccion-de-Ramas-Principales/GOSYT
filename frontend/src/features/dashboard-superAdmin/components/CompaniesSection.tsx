@@ -9,10 +9,12 @@ import {
   Users,
 } from "lucide-react";
 import { useSuperAdminCompaniesQuery } from "../hooks/TanStack-Query/useSuperAdminCompaniesQuery";
-import type {
-  CompanyFilterStatus,
-  SuperAdminCompanySummary,
-} from "../types/superAdminCompany.types";
+import type { CompanyFilterStatus } from "../types/superAdminCompany.types";
+import {
+  formatSuperAdminDate,
+  getCompanyStatusBadge,
+  PLAN_LABELS,
+} from "../utils/companyFormatters";
 
 interface CompaniesSectionProps {
   onSelectCompany: (companyId: number) => void;
@@ -25,54 +27,6 @@ const STATUS_FILTERS: Array<{ value: CompanyFilterStatus; label: string }> = [
   { value: "expired", label: "Expiradas" },
   { value: "suspended", label: "Suspendidas" },
 ];
-
-const PLAN_LABELS: Record<string, string> = {
-  demo: "Demo",
-  basic: "Emprendedor",
-  intermediate: "Profesional",
-  advanced: "Empresarial",
-};
-
-function getCompanyStatusBadge(company: SuperAdminCompanySummary) {
-  if (!company.isActive) {
-    return {
-      text: "Suspendida",
-      className: "bg-red-50 text-red-700 border-red-200",
-    };
-  }
-  const subStatus = company.subscription?.status;
-  if (subStatus === "active") {
-    return {
-      text: "Activa",
-      className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    };
-  }
-  if (subStatus === "trial") {
-    return {
-      text: "Demo",
-      className: "bg-amber-50 text-amber-700 border-amber-200",
-    };
-  }
-  if (subStatus === "expired") {
-    return {
-      text: "Expirada",
-      className: "bg-rose-50 text-rose-700 border-rose-200",
-    };
-  }
-  return {
-    text: subStatus || "Sin plan",
-    className: "bg-slate-100 text-slate-600 border-slate-200",
-  };
-}
-
-function formatDate(iso: string | null | undefined) {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("es-CO", {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
-}
 
 export default function CompaniesSection({
   onSelectCompany,
@@ -223,7 +177,7 @@ export default function CompaniesSection({
                         {c.ordersCount}
                       </td>
                       <td className="px-4 py-3 text-slate-600">
-                        {formatDate(c.subscription?.expiresAt)}
+                        {formatSuperAdminDate(c.subscription?.expiresAt)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button
@@ -262,7 +216,7 @@ export default function CompaniesSection({
                       </h3>
                       <p className="text-xs text-brand-text-muted">
                         Plan: {planLabel} · Vence:{" "}
-                        {formatDate(c.subscription?.expiresAt)}
+                        {formatSuperAdminDate(c.subscription?.expiresAt)}
                       </p>
                     </div>
                     <span
