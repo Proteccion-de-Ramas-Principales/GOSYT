@@ -87,3 +87,14 @@ export interface SuperAdminCompanyDetail {
     planName: string | null;
   }>;
 }
+
+export type PlanName = "demo" | "basic" | "intermediate" | "advanced";
+export type SubscriptionStatus = "trial" | "active" | "expired" | "canceled";
+
+export interface UpdateManualSubscriptionPayload {
+  planName?: PlanName;
+  status?: SubscriptionStatus;
+  extendDays?: number;
+  expiresAt?: string | null;
+  reason?: string;
+}

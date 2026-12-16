@@ -4,6 +4,7 @@ import type {
   PaginationMeta,
   SuperAdminCompanyDetail,
   SuperAdminCompanySummary,
+  UpdateManualSubscriptionPayload,
 } from "../types/superAdminCompany.types";
 
 export interface GetCompaniesResponse {
@@ -54,4 +55,39 @@ export async function getSuperAdminCompanyDetail(
   }
 
   return res.data.companyDetail as SuperAdminCompanyDetail;
+}
+
+export async function updateCompanySubscriptionApi(
+  companyId: number,
+  payload: UpdateManualSubscriptionPayload
+): Promise<string> {
+  const res = await request(
+    `superadmin/companies/${companyId}/subscription`,
+    payload,
+    { method: "PATCH" }
+  );
+
+  if (!res?.success) {
+    throw new Error(res?.message || "Error al actualizar suscripción");
+  }
+
+  return res?.message || "Suscripción actualizada manualmente";
+}
+
+export async function toggleCompanyStatusApi(
+  companyId: number,
+  isActive: boolean,
+  reason?: string
+): Promise<string> {
+  const res = await request(
+    `superadmin/companies/${companyId}/status`,
+    { isActive, reason },
+    { method: "PATCH" }
+  );
+
+  if (!res?.success) {
+    throw new Error(res?.message || "Error al cambiar estado de la empresa");
+  }
+
+  return res?.message || "Estado de empresa actualizado";
 }
