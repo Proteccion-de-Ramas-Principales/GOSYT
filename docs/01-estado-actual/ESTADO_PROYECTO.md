@@ -12,7 +12,7 @@
 | **Etapa 1 (Fundamentos SaaS)** | ✅ **Operativa**: Landing + Leads OTP + Magic Link, Auth JWT (`15m`) + Refresh (`7d` HttpOnly), Planes y Checkout/Webhooks Stripe, CRUD empleados + carga masiva Excel/CSV, Perfil + Avatar Cloudinary. |
 | **Órdenes de trabajo, SLA, Liderazgo y Notificaciones (`MVP-F2`–`F5`)** | ✅ **Operativas**: Dashboard responsive, filtros, modal modular (`OrderDetailTabs`), líder de cuadrilla 👑, semáforo SLA, campana de notificaciones persistente en PostgreSQL. *(Falta verificación visual formal en navegador real para cerrar `MVP-F2`.)* |
 | **Chat en tiempo real por orden (`MVP-F6`)** | ✅ **Operativo** detrás de `VITE_FEATURE_CHAT` (`false` por defecto en `docker-compose.yml` y `.env.example`): MongoDB + Socket.io, typing, doble check de lectura y toasts. |
-| **Endurecimiento de seguridad (`MVP-F11A`)** | 🔴 **Pendiente (crítico)**: Socket.io sin validación JWT en el handshake; sin `helmet` ni `express-rate-limit` instalados. |
+| **Endurecimiento de seguridad (`MVP-F11A`)** | ✅ **Implementado (PR #67)**: Socket.io autenticado con JWT y salas aisladas; `helmet`, `express-rate-limit` y JSON limitado a `1mb`. |
 | **Panel SuperAdmin multiempresa (`MVP-F12`)** | 🟡 **Solo leads**: `superAdmin.routes.ts` únicamente lista/aprueba/rechaza/elimina leads. **0 %** de gestión de empresas, planes manuales, KPIs MRR o destrucción en cascada. |
 | **Fotografías y evidencias (`MVP-F7`)** | 🟡 **Solo modelo**: `EvidencePg` existe en PostgreSQL; no hay rutas TS montadas (`evidence.routes.js` es legacy sin montar, `evidence.controller.ts` está comentado) y `PhotosTab.tsx` es un placeholder. |
 | **Materiales (`MVP-F8`), Costos (`MVP-F9`), Asistencia (`MVP-F10`)** | ⏳ **Pendientes**: solo existen feature flags (`VITE_FEATURE_*`) y placeholders en `MaterialsTab.tsx` y `CostsTab.tsx`; para Asistencia ni siquiera existe pestaña en `OrderDetailTabs.tsx`. |
@@ -95,17 +95,13 @@ Registrados en `backend/src/config/dbPostgres.ts` (sincronizados con `sequelize.
 
 ## 4. Pruebas automatizadas existentes
 
-- **Backend (Jest + Supertest):** `11` archivos de test en `backend/src/__tests__/` (`services/`: `auth.refresh`, `auth.services`, `chatMessage.service`, `notification.service`, `user.service`, `workOrder.service`; `integration/`: `auth.login`, `payment.webhook`, `user.getAll`; utilidades: `validators`, `validators.ejercicios`).
-- **Frontend (Vitest + Testing Library):** `10` archivos de test en `frontend/src/` (incluyendo `ChatTab.test.tsx`, `LeadershipAndPermissions.test.tsx`, `WorkOrderDetailModal.test.tsx`, `WorkOrdersResponsive.test.tsx`, `useAuthApi.test.ts` y pruebas de features).
+- **Backend (Jest + Supertest):** `12` archivos de test en `backend/src/__tests__/` (`services/`: `auth.refresh`, `auth.services`, `chatMessage.service`, `notification.service`, `user.service`, `workOrder.service`; `integration/`: `auth.login`, `payment.webhook`, `security.hardening`, `user.getAll`; utilidades: `validators`, `validators.ejercicios`).
+- **Frontend (Vitest + Testing Library):** `11` archivos de test en `frontend/src/` (incluyendo `ChatTab.test.tsx`, `LeadershipAndPermissions.test.tsx`, `WorkOrderDetailModal.test.tsx`, `WorkOrdersResponsive.test.tsx`, `SocketContext.test.tsx`, `useAuthApi.test.ts` y pruebas de features).
 
 ---
 
-## 5. Deuda técnica y brechas de seguridad detectadas
+## 5. Deuda técnica pendiente
 
-1. **Socket.io sin autenticación JWT (`backend/src/sockets/socketServer.ts`):** `io.on('connection')` no verifica token en el handshake y confía en el `companyId` enviado por el cliente en `join:company` (y en `orderId` de `join:order`). **Prioridad máxima (`MVP-F11A`).**
-2. **Sin `helmet` ni `express-rate-limit` (`backend/package.json`):** no hay cabeceras de seguridad HTTP ni limitación de intentos en `/login-users`, `/refresh` o `/leads/*`. **Incluido en `MVP-F11A`.**
-3. **`express.json({ limit: '25mb' })` en `server.ts`:** límite global muy alto para peticiones JSON comunes. **Ajustar en `MVP-F11A`.**
-4. **Discrepancia Sidebar vs Backend para rol `jefe`:** el sidebar muestra *Facturación*, *Mejorar Plan* y *Cargar personal* al `jefe`, aunque las rutas de pagos y registro individual/baja en backend son solo de `owner`.
-5. **Limpieza automática de notificaciones:** `cleanupOldNotifications(7)` existe en `notification.service.ts`, pero ningún job periódico lo invoca (ver `MVP-F11`).
-6. **`socketServer.ts` vs `user-socket-${userId}`:** la campana de notificaciones se actualiza en vivo escuchando eventos `order:*` de `company_${companyId}`, no por sala individual de usuario.
-7. **Limpieza de repositorio:** existen `backend/.env.example` con restos de conflicto de merge, `backend/src/routes/*.js`, modelos Mongo legacy, `backend/src/test_*.ts` y `backend/src/uploads/tmp-*`, además de `temp_develop_auth.tsx` y `scratch_list_issues.js` en la raíz (se limpian en `MVP-F11`).
+1. **Discrepancia Sidebar vs Backend para rol `jefe`:** el sidebar muestra *Facturación*, *Mejorar Plan* y *Cargar personal* al `jefe`, aunque las rutas de pagos y registro individual/baja en backend son solo de `owner`.
+2. **Limpieza automática de notificaciones:** `cleanupOldNotifications(7)` existe en `notification.service.ts`, pero ningún job periódico lo invoca (ver `MVP-F11`).
+3. **Limpieza de repositorio:** existen `backend/src/routes/*.js`, modelos Mongo legacy, `backend/src/test_*.ts` y `backend/src/uploads/tmp-*`, además de `temp_develop_auth.tsx` y `scratch_list_issues.js` en la raíz (se limpian en `MVP-F11`).
