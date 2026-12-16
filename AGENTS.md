@@ -67,8 +67,8 @@ Público objetivo del MVP: ingenieros, jefes de mantenimiento y empresas privada
 | MVP-F4 | Alertas de vencimiento y notificaciones | ✅ |
 | MVP-F5 | Liderazgo, permisos y actividad | ✅ |
 | MVP-F6 | Chat en tiempo real | ✅ (detrás de `VITE_FEATURE_CHAT`) |
-| MVP-F11A | Endurecimiento de seguridad (JWT WebSocket, Helmet, Rate Limit) | ⏳ **Siguiente recomendada** |
-| MVP-F12 | SuperAdmin multiempresa, planes manuales y destrucción en cascada | ⏳ *(hoy solo tiene leads)* |
+| MVP-F11A | Endurecimiento de seguridad (JWT WebSocket, Helmet, Rate Limit) | ✅ |
+| MVP-F12 | SuperAdmin multiempresa, planes manuales y destrucción en cascada | ⏳ **Siguiente** *(hoy solo tiene leads)* |
 | MVP-F7 | Fotografías y documentos | 🟡 Solo modelo `EvidencePg` + Cloudinary avatares |
 | MVP-F8 | Materiales | ⏳ |
 | MVP-F9 | Cotizaciones, compras y gastos | ⏳ |

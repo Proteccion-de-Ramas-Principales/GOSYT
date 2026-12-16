@@ -33,28 +33,27 @@
 | **MVP-F4** | Alertas de vencimiento (SLA) y notificaciones persistentes | ✅ Completada | [`MVP-F04-notificaciones.md`](../05-fases/completadas/MVP-F04-notificaciones.md) |
 | **MVP-F5** | Liderazgo por orden, permisos granulares y actividad | ✅ Completada | [`MVP-F05-liderazgo.md`](../05-fases/completadas/MVP-F05-liderazgo.md) |
 | **MVP-F6** | Chat en tiempo real por orden (Mongo + Socket.io) | ✅ Completada *(detrás de `VITE_FEATURE_CHAT`)* | [`MVP-F06-chat.md`](../05-fases/completadas/MVP-F06-chat.md) |
+| **MVP-F11A** | Endurecimiento de seguridad (JWT WebSocket, Helmet, Rate Limit) | ✅ Completada *(PR #67)* | [`MVP-F11A-endurecimiento.md`](../05-fases/completadas/MVP-F11A-endurecimiento.md) |
 
 ### 2.2 Fases pendientes — Orden recomendado de ejecución
 
 ```mermaid
 flowchart LR
-    F11A["1. MVP-F11A<br/>Endurecimiento Seguridad<br/>(Siguiente recomendada)"] --> F12["2. MVP-F12<br/>SuperAdmin Multiempresa<br/>y Cascada"]
-    F12 --> F7["3. MVP-F07<br/>Fotografías y<br/>Documentos"]
-    F7 --> F8["4. MVP-F08<br/>Materiales<br/>y Despacho"]
-    F8 --> F9["5. MVP-F09<br/>Cotizaciones,<br/>Compras y Costos"]
-    F9 --> F10["6. MVP-F10<br/>Personal y<br/>Asistencia"]
-    F10 --> F11["7. MVP-F11<br/>Validación Integral<br/>y Release"]
+    F12["1. MVP-F12<br/>SuperAdmin Multiempresa<br/>y Cascada (Siguiente)"] --> F7["2. MVP-F07<br/>Fotografías y<br/>Documentos"]
+    F7 --> F8["3. MVP-F08<br/>Materiales<br/>y Despacho"]
+    F8 --> F9["4. MVP-F09<br/>Cotizaciones,<br/>Compras y Costos"]
+    F9 --> F10["5. MVP-F10<br/>Personal y<br/>Asistencia"]
+    F10 --> F11["6. MVP-F11<br/>Validación Integral<br/>y Release"]
 ```
 
 | Orden | Fase | Qué se construye | Estado real | Guía completa (para hacer sin IA) |
 |---|---|---|---|---|
-| **1** | **MVP-F11A** | JWT en handshake de Socket.io, aislamiento real de salas `company_`/`order_`, `helmet`, `express-rate-limit`, ajuste de límite JSON | ⏳ **Pendiente (Recomendada primero)** | [`MVP-F11A-endurecimiento`](../05-fases/MVP-F11A-endurecimiento/README.md) |
-| **2** | **MVP-F12** | Panel SuperAdmin: listado/detalle empresas, control manual de planes/demo, KPIs + MRR, destrucción en cascada (PG + Mongo + Cloudinary) | ⏳ **Pendiente** *(hoy solo tiene leads)* | [`MVP-F12-superadmin`](../05-fases/MVP-F12-superadmin/README.md) |
-| **3** | **MVP-F07** | Subida múltiple de evidencias por orden a Cloudinary, galería por días en `PhotosTab`, permisos y borrado | 🟡 **Solo modelo `EvidencePg`** | [`MVP-F07-fotografias`](../05-fases/MVP-F07-fotografias/README.md) |
-| **4** | **MVP-F08** | Solicitud, aprobación, despacho y recepción conciliada de materiales por orden | ⏳ **Pendiente** | [`MVP-F08-materiales`](../05-fases/MVP-F08-materiales/README.md) |
-| **5** | **MVP-F09** | Cotizaciones, compras, gastos (`DECIMAL` en COP) y resumen financiero por orden | ⏳ **Pendiente** | [`MVP-F09-costos`](../05-fases/MVP-F09-costos/README.md) |
-| **6** | **MVP-F10** | Entrada/salida de técnicos por orden/obra, novedades de jornada, cálculo de horas y nueva pestaña Asistencia | ⏳ **Pendiente** | [`MVP-F10-asistencia`](../05-fases/MVP-F10-asistencia/README.md) |
-| **7** | **MVP-F11** | Pruebas E2E, auditoría responsive 360–1440 px, accesibilidad, rendimiento, limpieza de legacy y release a `main` | ⏳ **Pendiente** | [`MVP-F11-validacion`](../05-fases/MVP-F11-validacion/README.md) |
+| **1** | **MVP-F12** | Panel SuperAdmin: listado/detalle empresas, control manual de planes/demo, KPIs + MRR, destrucción en cascada (PG + Mongo + Cloudinary) | ⏳ **Siguiente** *(hoy solo tiene leads)* | [`MVP-F12-superadmin`](../05-fases/MVP-F12-superadmin/README.md) |
+| **2** | **MVP-F07** | Subida múltiple de evidencias por orden a Cloudinary, galería por días en `PhotosTab`, permisos y borrado | 🟡 **Solo modelo `EvidencePg`** | [`MVP-F07-fotografias`](../05-fases/MVP-F07-fotografias/README.md) |
+| **3** | **MVP-F08** | Solicitud, aprobación, despacho y recepción conciliada de materiales por orden | ⏳ **Pendiente** | [`MVP-F08-materiales`](../05-fases/MVP-F08-materiales/README.md) |
+| **4** | **MVP-F09** | Cotizaciones, compras, gastos (`DECIMAL` en COP) y resumen financiero por orden | ⏳ **Pendiente** | [`MVP-F09-costos`](../05-fases/MVP-F09-costos/README.md) |
+| **5** | **MVP-F10** | Entrada/salida de técnicos por orden/obra, novedades de jornada, cálculo de horas y nueva pestaña Asistencia | ⏳ **Pendiente** | [`MVP-F10-asistencia`](../05-fases/MVP-F10-asistencia/README.md) |
+| **6** | **MVP-F11** | Pruebas E2E, auditoría responsive 360–1440 px, accesibilidad, rendimiento, limpieza de legacy y release a `main` | ⏳ **Pendiente** | [`MVP-F11-validacion`](../05-fases/MVP-F11-validacion/README.md) |
 
 ---
 
