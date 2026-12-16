@@ -64,6 +64,13 @@ vi.mock("../hooks/TanStack-Query/useToggleCompanyStatusMutation", () => ({
   }),
 }));
 
+vi.mock("../hooks/TanStack-Query/useDestroyCompanyMutation", () => ({
+  useDestroyCompanyMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+}));
+
 describe("CompanyDetailModal — MVP-F12 Sub-fase B", () => {
   beforeEach(() => {
     vi.clearAllMocks();
