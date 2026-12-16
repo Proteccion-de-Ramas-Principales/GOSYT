@@ -1,6 +1,9 @@
 import { superAdminCompanyService } from '../../services/postgreSQL/superAdminCompany.service';
 import { superAdminRepositoryPg } from '../../repositories/postgreSQL/superAdmin.repository.pg';
 import { SuperAdminAuditLogModel } from '../../models/mongoDB/superAdminAuditLog.model';
+import { ChatMessage } from '../../models/mongoDB/message';
+import { LeadModel } from '../../models/mongoDB/lead.model';
+import { deleteImage } from '../../services/postgreSQL/cloudinay.service';
 
 jest.mock('../../repositories/postgreSQL/superAdmin.repository.pg', () => ({
     superAdminRepositoryPg: {
@@ -12,6 +15,7 @@ jest.mock('../../repositories/postgreSQL/superAdmin.repository.pg', () => ({
         saveManualSubscription: jest.fn(),
         updateCompanyActiveStatus: jest.fn(),
         getGlobalMetrics: jest.fn(),
+        destroyCompanyCascade: jest.fn(),
     },
 }));
 
@@ -19,6 +23,22 @@ jest.mock('../../models/mongoDB/superAdminAuditLog.model', () => ({
     SuperAdminAuditLogModel: {
         create: jest.fn().mockResolvedValue({}),
     },
+}));
+
+jest.mock('../../models/mongoDB/message', () => ({
+    ChatMessage: {
+        deleteMany: jest.fn().mockResolvedValue({ deletedCount: 4 }),
+    },
+}));
+
+jest.mock('../../models/mongoDB/lead.model', () => ({
+    LeadModel: {
+        deleteMany: jest.fn().mockResolvedValue({ deletedCount: 1 }),
+    },
+}));
+
+jest.mock('../../services/postgreSQL/cloudinay.service', () => ({
+    deleteImage: jest.fn().mockResolvedValue({ result: 'ok' }),
 }));
 
 describe('SuperAdminCompanyService — Sub-fase A y B', () => {
@@ -226,6 +246,86 @@ describe('SuperAdminCompanyService — Sub-fase A y B', () => {
             expect(res.success).toBe(true);
             expect(res.data?.companyMetrics?.estimatedMrrUsd).toBe(240);
             expect(res.data?.companyMetrics?.totalCompanies).toBe(10);
+        });
+    });
+
+    describe('Sub-fase D: Destrucción total en cascada', () => {
+        const actor = { id: 1, role: 'superadmin', companyId: 1 };
+
+        it('SA-D01: impide destruir la propia empresa del superadmin', async () => {
+            await expect(
+                superAdminCompanyService.destroyCompany(1, 'GOSYT Demo Company', actor)
+            ).rejects.toThrow('No puedes eliminar tu propia empresa');
+            expect(superAdminRepositoryPg.destroyCompanyCascade).not.toHaveBeenCalled();
+        });
+
+        it('SA-D02: rechaza si confirmName no coincide exactamente con companyName', async () => {
+            (superAdminRepositoryPg.findCompanyById as jest.Mock).mockResolvedValue({
+                id: 14,
+                companyName: 'Empresa Prueba SAS',
+            });
+
+            await expect(
+                superAdminCompanyService.destroyCompany(14, 'Empresa Incorrecta', actor)
+            ).rejects.toThrow('El nombre de confirmación no coincide');
+            expect(superAdminRepositoryPg.destroyCompanyCascade).not.toHaveBeenCalled();
+        });
+
+        it('SA-D03: destruye en PG, limpia MongoDB y Cloudinary y guarda auditoría', async () => {
+            (superAdminRepositoryPg.findCompanyById as jest.Mock).mockResolvedValue({
+                id: 14,
+                companyName: 'Empresa Prueba SAS',
+            });
+            (superAdminRepositoryPg.destroyCompanyCascade as jest.Mock).mockResolvedValue({
+                companyId: 14,
+                companyName: 'Empresa Prueba SAS',
+                orderIds: [101, 102],
+                ownerEmails: ['owner@prueba.com'],
+                publicIdsToDelete: ['users/avatar1', 'evidences/img2'],
+            });
+
+            const res = await superAdminCompanyService.destroyCompany(
+                14,
+                'Empresa Prueba SAS',
+                actor,
+                'Cuenta de pruebas cerrada'
+            );
+
+            expect(res.success).toBe(true);
+            expect(ChatMessage.deleteMany).toHaveBeenCalledWith({
+                $or: [{ companyId: 14 }, { orderId: { $in: [101, 102] } }],
+            });
+            expect(LeadModel.deleteMany).toHaveBeenCalledWith({
+                email: { $in: ['owner@prueba.com'] },
+            });
+            expect(deleteImage).toHaveBeenCalledTimes(2);
+            expect(SuperAdminAuditLogModel.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    action: 'COMPANY_DESTROYED',
+                    targetCompanyId: 14,
+                    reason: 'Cuenta de pruebas cerrada',
+                })
+            );
+            expect(res.data?.destroySummary?.warnings).toEqual([]);
+        });
+
+        it('SA-D04: si falla MongoDB después del commit PG, reporta warning sin romper', async () => {
+            (superAdminRepositoryPg.findCompanyById as jest.Mock).mockResolvedValue({
+                id: 15,
+                companyName: 'Empresa Fallo Mongo',
+            });
+            (superAdminRepositoryPg.destroyCompanyCascade as jest.Mock).mockResolvedValue({
+                companyId: 15,
+                companyName: 'Empresa Fallo Mongo',
+                orderIds: [],
+                ownerEmails: [],
+                publicIdsToDelete: [],
+            });
+            (ChatMessage.deleteMany as jest.Mock).mockRejectedValueOnce(new Error('Mongo timeout'));
+
+            const res = await superAdminCompanyService.destroyCompany(15, 'Empresa Fallo Mongo', actor);
+            expect(res.success).toBe(true);
+            expect(res.data?.destroySummary?.warnings).toHaveLength(1);
         });
     });
 });
