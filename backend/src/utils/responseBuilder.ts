@@ -4,6 +4,10 @@ import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg"
 import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
 import { IChatMessage } from "../models/mongoDB/message";
 import { PlanPg } from "../models/postgreSQL/Plan.pg";
+import type {
+    CompanyDetailResult,
+    CompanySummaryRow,
+} from "../repositories/postgreSQL/superAdmin.repository.pg";
 
 
 interface IResponseWebhooks {
@@ -57,7 +61,10 @@ export const responseBuilder = (
         notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
         chatMessage?: IChatMessage | IChatMessage[] | null,
         modifiedCount?: number | null,
-        plan?: PlanPg | PlanPg[] | null
+        plan?: PlanPg | PlanPg[] | null,
+        companies?: CompanySummaryRow[] | null,
+        companyDetail?: CompanyDetailResult | null,
+        pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,
     // accessToken?: string | null,

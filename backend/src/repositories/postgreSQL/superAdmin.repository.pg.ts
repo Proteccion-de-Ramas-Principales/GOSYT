@@ -1,0 +1,309 @@
+import { Op, fn, col } from 'sequelize';
+import { CompanyPg } from '../../models/postgreSQL/Company.pg';
+import { SubscriptionPg, } from '../../models/postgreSQL/Subscription.pg';
+import { PlanPg } from '../../models/postgreSQL/Plan.pg';
+import { UserPg } from '../../models/postgreSQL/User.pg';
+import { WorkOrderPg } from '../../models/postgreSQL/WorkOrder.pg';
+import { PaymentPg } from '../../models/postgreSQL/Payment.pg';
+
+export type CompanyFilterStatus =
+    | 'all'
+    | 'trial'
+    | 'active'
+    | 'expired'
+    | 'canceled'
+    | 'suspended';
+
+export interface ListCompaniesParams {
+    search?: string;
+    status?: CompanyFilterStatus;
+    page: number;
+    limit: number;
+}
+
+export interface CompanySummaryRow {
+    id: number;
+    companyName: string;
+    isActive: boolean;
+    trialExpiresAt: Date | null;
+    createdAt: Date;
+    usersCount: number;
+    ordersCount: number;
+    subscription: {
+        id: number;
+        status: string;
+        expiresAt: Date | null;
+        plan: {
+            id: number;
+            name: string;
+            priceMonthly: number;
+            maxUsers: number | null;
+        } | null;
+    } | null;
+}
+
+export interface CompanyDetailResult {
+    company: {
+        id: number;
+        companyName: string;
+        isActive: boolean;
+        trialExpiresAt: Date | null;
+        createdAt: Date;
+    };
+    owner: {
+        id: number;
+        firstName: string;
+        firstLastName: string;
+        email: string;
+        isActive: boolean;
+    } | null;
+    subscription: CompanySummaryRow['subscription'];
+    usersSummary: {
+        total: number;
+        active: number;
+        inactive: number;
+        byRole: {
+            owner: number;
+            jefe: number;
+            tecnico: number;
+        };
+    };
+    users: Array<{
+        id: number;
+        firstName: string;
+        firstLastName: string;
+        email: string;
+        role: string;
+        isActive: boolean;
+        createdAt: Date;
+    }>;
+    ordersSummary: {
+        total: number;
+        byStatus: Record<string, number>;
+    };
+    recentPayments: Array<{
+        id: number;
+        amount: number;
+        currency: string;
+        status: string;
+        paidAt: Date | null;
+        createdAt: Date;
+        planName: string | null;
+    }>;
+}
+
+/**
+ * Repositorio exclusivo del panel SuperAdmin para consultas globales multiempresa.
+ * Nota: No filtra por req.user.companyId porque el SuperAdmin audita todas las empresas.
+ */
+class SuperAdminRepositoryPg {
+    async findCompaniesPaginated(params: ListCompaniesParams): Promise<{
+        companies: CompanySummaryRow[];
+        total: number;
+    }> {
+        const whereCompany: Record<string, any> = {};
+
+        if (params.search?.trim()) {
+            whereCompany.companyName = { [Op.iLike]: `%${params.search.trim()}%` };
+        }
+
+        if (params.status === 'suspended') {
+            whereCompany.isActive = false;
+        } else if (params.status && params.status !== 'all') {
+            // Filtrar empresas activas cuya suscripción coincida con el estado solicitado
+            whereCompany.isActive = true;
+            const matchingSubs = await SubscriptionPg.findAll({
+                attributes: ['companyId'],
+                where: { status: params.status },
+                raw: true,
+            });
+            const matchingIds = matchingSubs.map((s) => Number(s.companyId));
+            whereCompany.id = { [Op.in]: matchingIds.length > 0 ? matchingIds : [-1] };
+        }
+
+        const offset = (params.page - 1) * params.limit;
+        const { rows, count } = await CompanyPg.findAndCountAll({
+            where: whereCompany,
+            limit: params.limit,
+            offset,
+            order: [['createdAt', 'DESC']],
+        });
+
+        if (rows.length === 0) {
+            return { companies: [], total: count };
+        }
+
+        const companyIds = rows.map((c) => c.id);
+
+        // 3 consultas agrupadas en paralelo para evitar el problema N+1
+        const [subscriptions, userCountsRaw, orderCountsRaw] = await Promise.all([
+            SubscriptionPg.findAll({
+                where: { companyId: { [Op.in]: companyIds } },
+                include: [{ model: PlanPg }],
+            }),
+            UserPg.findAll({
+                attributes: ['companyId', [fn('COUNT', col('id')), 'count']],
+                where: { companyId: { [Op.in]: companyIds }, isActive: true },
+                group: ['companyId'],
+                raw: true,
+            }) as unknown as Promise<Array<{ companyId: number; count: string }>>,
+            WorkOrderPg.findAll({
+                attributes: ['companyId', [fn('COUNT', col('id')), 'count']],
+                where: { companyId: { [Op.in]: companyIds } },
+                group: ['companyId'],
+                raw: true,
+            }) as unknown as Promise<Array<{ companyId: number; count: string }>>,
+        ]);
+
+        const subMap = new Map<number, SubscriptionPg>();
+        for (const sub of subscriptions) {
+            subMap.set(Number(sub.companyId), sub);
+        }
+
+        const userCountMap = new Map<number, number>();
+        for (const row of userCountsRaw) {
+            userCountMap.set(Number(row.companyId), Number(row.count));
+        }
+
+        const orderCountMap = new Map<number, number>();
+        for (const row of orderCountsRaw) {
+            orderCountMap.set(Number(row.companyId), Number(row.count));
+        }
+
+        const companies: CompanySummaryRow[] = rows.map((company) => {
+            const sub = subMap.get(company.id) ?? null;
+            return {
+                id: company.id,
+                companyName: company.companyName,
+                isActive: company.isActive,
+                trialExpiresAt: company.trialExpiresAt,
+                createdAt: company.createdAt,
+                usersCount: userCountMap.get(company.id) ?? 0,
+                ordersCount: orderCountMap.get(company.id) ?? 0,
+                subscription: sub
+                    ? {
+                        id: sub.id,
+                        status: sub.status,
+                        expiresAt: sub.expiresAt,
+                        plan: sub.plan
+                            ? {
+                                id: sub.plan.id,
+                                name: sub.plan.name,
+                                priceMonthly: Number(sub.plan.priceMonthly),
+                                maxUsers: sub.plan.maxUsers,
+                            }
+                            : null,
+                    }
+                    : null,
+            };
+        });
+
+        return { companies, total: count };
+    }
+
+    async findCompanyDetailById(companyId: number): Promise<CompanyDetailResult | null> {
+        const company = await CompanyPg.findByPk(companyId);
+        if (!company) return null;
+
+        const [subscription, users, ordersByStatusRaw, recentPayments] = await Promise.all([
+            SubscriptionPg.findOne({
+                where: { companyId },
+                include: [{ model: PlanPg }],
+            }),
+            UserPg.findAll({
+                where: { companyId },
+                attributes: [
+                    'id',
+                    'firstName',
+                    'firstLastName',
+                    'email',
+                    'role',
+                    'isActive',
+                    'createdAt',
+                ],
+                order: [['role', 'ASC'], ['createdAt', 'ASC']],
+            }),
+            WorkOrderPg.findAll({
+                attributes: ['estado', [fn('COUNT', col('id')), 'count']],
+                where: { companyId },
+                group: ['estado'],
+                raw: true,
+            }) as unknown as Promise<Array<{ estado: string; count: string }>>,
+            PaymentPg.findAll({
+                where: { companyId },
+                include: [{ model: PlanPg }],
+                order: [['createdAt', 'DESC']],
+                limit: 10,
+            }),
+        ]);
+
+        const owner = users.find((u) => u.role === 'owner') ?? null;
+        const ordersByStatus: Record<string, number> = {};
+        let totalOrders = 0;
+        for (const row of ordersByStatusRaw) {
+            const qty = Number(row.count);
+            ordersByStatus[row.estado] = qty;
+            totalOrders += qty;
+        }
+
+        return {
+            company: {
+                id: company.id,
+                companyName: company.companyName,
+                isActive: company.isActive,
+                trialExpiresAt: company.trialExpiresAt,
+                createdAt: company.createdAt,
+            },
+            owner: owner
+                ? {
+                    id: owner.id,
+                    firstName: owner.firstName,
+                    firstLastName: owner.firstLastName,
+                    email: owner.email,
+                    isActive: owner.isActive,
+                }
+                : null,
+            subscription: subscription
+                ? {
+                    id: subscription.id,
+                    status: subscription.status,
+                    expiresAt: subscription.expiresAt,
+                    plan: subscription.plan
+                        ? {
+                            id: subscription.plan.id,
+                            name: subscription.plan.name,
+                            priceMonthly: Number(subscription.plan.priceMonthly),
+                            maxUsers: subscription.plan.maxUsers,
+                        }
+                        : null,
+                }
+                : null,
+            usersSummary: {
+                total: users.length,
+                active: users.filter((u) => u.isActive).length,
+                inactive: users.filter((u) => !u.isActive).length,
+                byRole: {
+                    owner: users.filter((u) => u.role === 'owner' && u.isActive).length,
+                    jefe: users.filter((u) => u.role === 'jefe' && u.isActive).length,
+                    tecnico: users.filter((u) => u.role === 'tecnico' && u.isActive).length,
+                },
+            },
+            users,
+            ordersSummary: {
+                total: totalOrders,
+                byStatus: ordersByStatus,
+            },
+            recentPayments: recentPayments.map((p) => ({
+                id: p.id,
+                amount: Number(p.amount),
+                currency: p.currency,
+                status: p.status,
+                paidAt: p.paidAt,
+                createdAt: p.createdAt,
+                planName: p.plan?.name ?? null,
+            })),
+        };
+    }
+}
+
+export const superAdminRepositoryPg = new SuperAdminRepositoryPg();

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { leadService } from '../services/mongoDB/lead.service';
+import { superAdminCompanyService } from '../services/postgreSQL/superAdminCompany.service';
 
 // SuperAdminController
 // Responsabilidad: Panel exclusivo para el equipo interno de GOSYT.
@@ -61,6 +62,33 @@ class SuperAdminController {
                 next(error);
             }
         }
+
+    // GET /gosyt/superadmin/companies — Listado paginado y filtrable de empresas
+    async listCompanies(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { search, status, page, limit } = req.query;
+            const result = await superAdminCompanyService.listCompanies({
+                search: typeof search === 'string' ? search : undefined,
+                status: typeof status === 'string' ? status : undefined,
+                page: page ? Number(page) : undefined,
+                limit: limit ? Number(limit) : undefined,
+            });
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // GET /gosyt/superadmin/companies/:id — Detalle completo de una empresa
+    async getCompanyDetail(req: Request, res: Response, next: NextFunction) {
+        try {
+            const companyId = Number(req.params.id);
+            const result = await superAdminCompanyService.getCompanyDetail(companyId);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export const superAdminController = new SuperAdminController();

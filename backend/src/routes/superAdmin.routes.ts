@@ -46,4 +46,24 @@ routerSuperAdmin.delete(
 
 )
 
+// ── Gestión de Empresas (MVP-F12 Sub-fase A) ──────────────────
+
+// GET /gosyt/superadmin/companies — Listado de empresas con búsqueda y paginación
+routerSuperAdmin.get(
+    "/companies",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.listCompanies(req, res, next)
+);
+
+// GET /gosyt/superadmin/companies/:id — Detalle de empresa
+routerSuperAdmin.get(
+    "/companies/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.getCompanyDetail(req, res, next)
+);
+
 export default routerSuperAdmin;
