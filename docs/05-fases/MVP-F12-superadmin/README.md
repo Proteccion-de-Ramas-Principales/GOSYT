@@ -27,6 +27,7 @@ Convertir `/dashboard/superadmin` en un centro real de control SaaS multiempresa
 - **Sub-fase B:** Gestión manual de suscripción (cambiar `planId`, cambiar `status`, extender `expiresAt` en N días o fecha exacta) y suspender/reactivar empresa (`CompanyPg.isActive`).
 - **Sub-fase C:** KPIs globales en cabecera: total empresas, activas vs demo vs suspendidas, MRR estimado y distribución por plan.
 - **Sub-fase D:** Destrucción total en cascada (transacción ACID en PostgreSQL + limpieza en MongoDB + borrado en Cloudinary) con modal que exige escribir el nombre exacto de la empresa y log de auditoría.
+- **Sub-fase E:** Subsanación de Leads y rechazo con comentario visible: solicitar corrección al lead guardando el comentario, enviándolo por Gmail (Resend) y enlace de WhatsApp (`wa.me`) para que corrija datos o suba un documento quedando `Pendiente`; y al rechazar definitivo, guardar/mostrar motivo de bloqueo antes de eliminar si todos los datos son falsos.
 
 ### NO entra
 - Impersonación (entrar "como" un usuario de la empresa cliente) — fuera de alcance por seguridad.
@@ -43,12 +44,13 @@ Convertir `/dashboard/superadmin` en un centro real de control SaaS multiempresa
 
 ---
 
-## 5. Decisiones que requieren aprobación antes de implementar
+## 5. Decisiones aprobadas para implementar
 
-> [!IMPORTANT] Requiere aprobación antes de implementar
-> 1. **Registro de auditoría de acciones del SuperAdmin:** ¿guardamos un log mínimo (en MongoDB `superadmin_audit_logs` o tabla PG `admin_audit_logs`) cuando un `superadmin` asigna un plan manual o destruye una empresa, incluyendo `actorId`, `companyName` y `motivo`? *(Muy recomendado para soporte y trazabilidad tras borrar una empresa).*
-> 2. **¿Qué pasa con los `leads` en MongoDB al destruir una empresa?** Decidir si al borrar la empresa también se elimina o marca el `Lead` de MongoDB cuyo correo coincide con el `owner` (para permitirle volver a pedir demo en el futuro) o si se conserva el histórico comercial.
-> 3. **Confirmación de borrado en backend:** además de exigir escribir el `companyName` en el modal del frontend, el endpoint `DELETE /gosyt/superadmin/companies/:id` debería exigir `{ confirmName: "..." }` en el body (en `DELETE` o `POST .../destroy`) y validar coincidencia exacta antes de ejecutar la cascada.
+> [!NOTE] Aprobado por el usuario (2026-12-16)
+> 1. **Registro de auditoría (`superadmin_audit_logs` en MongoDB):** se guarda registro de cambios manuales de plan, suspensiones y destrucción de empresas (`actorId`, `companyName`, `motivo`, `fecha`).
+> 2. **Leads al destruir empresa:** al destruir una empresa en Sub-fase D, se elimina/desvincula el `Lead` de MongoDB cuyo correo coincide con el `owner` para permitirle volver a solicitar demo en el futuro.
+> 3. **Confirmación de borrado en backend:** `DELETE /gosyt/superadmin/companies/:id` exige `{ confirmName: "..." }` con coincidencia exacta antes de ejecutar la cascada.
+> 4. **Subsanación y rechazo de Leads (Sub-fase E):** opción de solicitar corrección (comentario + Gmail + WhatsApp + link `/corregir-solicitud?token=...` + subida de documento a Cloudinary) y rechazo definitivo con motivo visible.
 
 ---
 
@@ -58,3 +60,4 @@ Convertir `/dashboard/superadmin` en un centro real de control SaaS multiempresa
 - **Sub-fase B:** Asignación manual de plan/extensión demo y suspender/reactivar (`PATCH /companies/:id/subscription`, `PATCH /companies/:id/status`).
 - **Sub-fase C:** KPIs globales y MRR (`GET /metrics` + tarjetas `MetricCard`).
 - **Sub-fase D:** Destrucción total en cascada (`DELETE /companies/:id`) + modal de confirmación crítica.
+- **Sub-fase E:** Subsanación de leads (comentario + Gmail/WhatsApp + corrección/documento) y rechazo definitivo con motivo.
