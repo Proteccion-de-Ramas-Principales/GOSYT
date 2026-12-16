@@ -1,15 +1,18 @@
+import { useState } from "react";
 import {
   Building2,
   ClipboardList,
   CreditCard,
   Mail,
   ShieldCheck,
+  Trash2,
   Users,
   X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContexts";
 import { useSuperAdminCompanyDetailQuery } from "../hooks/TanStack-Query/useSuperAdminCompanyDetailQuery";
 import CompanySubscriptionForm from "./CompanySubscriptionForm";
+import DestroyCompanyModal from "./DestroyCompanyModal";
 import {
   formatSuperAdminDate,
   PLAN_DETAIL_LABELS,
@@ -27,6 +30,7 @@ export default function CompanyDetailModal({
   onClose,
 }: CompanyDetailModalProps) {
   const { user } = useAuth();
+  const [isDestroyOpen, setIsDestroyOpen] = useState(false);
   const {
     data: detail,
     isPending,
@@ -196,6 +200,28 @@ export default function CompanyDetailModal({
                   </div>
                 )}
               </div>
+
+              {/* Zona de peligro: Destrucción total en cascada */}
+              {!isOwnCompany && (
+                <div className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-red-700">
+                      Zona de peligro
+                    </h3>
+                    <p className="mt-0.5 text-xs text-red-600">
+                      Elimina permanentemente la empresa, sus usuarios, órdenes y archivos.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsDestroyOpen(true)}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+                  >
+                    <Trash2 className="size-3.5" />
+                    Eliminar empresa
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -211,6 +237,21 @@ export default function CompanyDetailModal({
           </button>
         </div>
       </div>
+
+      {detail && isDestroyOpen && (
+        <DestroyCompanyModal
+          companyId={companyId}
+          companyName={detail.company.companyName}
+          usersCount={detail.usersSummary.total}
+          ordersCount={detail.ordersSummary.total}
+          isOpen={isDestroyOpen}
+          onClose={() => setIsDestroyOpen(false)}
+          onDestroyed={() => {
+            setIsDestroyOpen(false);
+            onClose();
+          }}
+        />
+      )}
     </div>
   );
 }
