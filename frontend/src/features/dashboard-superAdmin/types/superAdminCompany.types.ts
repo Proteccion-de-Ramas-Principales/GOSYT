@@ -114,3 +114,11 @@ export interface SuperAdminGlobalMetrics {
     advanced: number;
   };
 }
+
+export interface DestroyCompanySummary {
+  companyId: number;
+  companyName: string;
+  deletedOrders: number;
+  deletedCloudAssets: number;
+  warnings: string[];
+}
