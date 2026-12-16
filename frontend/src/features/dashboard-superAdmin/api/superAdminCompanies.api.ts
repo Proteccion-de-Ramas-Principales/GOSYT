@@ -1,0 +1,57 @@
+import { request } from "@/services/http/request";
+import type {
+  CompanyFilterStatus,
+  PaginationMeta,
+  SuperAdminCompanyDetail,
+  SuperAdminCompanySummary,
+} from "../types/superAdminCompany.types";
+
+export interface GetCompaniesResponse {
+  companies: SuperAdminCompanySummary[];
+  pagination: PaginationMeta;
+}
+
+export async function getSuperAdminCompanies(params: {
+  search?: string;
+  status?: CompanyFilterStatus;
+  page?: number;
+  limit?: number;
+}): Promise<GetCompaniesResponse> {
+  const query = new URLSearchParams();
+  if (params.search?.trim()) query.set("search", params.search.trim());
+  if (params.status && params.status !== "all") query.set("status", params.status);
+  if (params.page) query.set("page", String(params.page));
+  if (params.limit) query.set("limit", String(params.limit));
+
+  const qs = query.toString();
+  const path = qs ? `superadmin/companies?${qs}` : "superadmin/companies";
+
+  const res = await request(path, null, { method: "GET" });
+  if (!res?.success) {
+    throw new Error(res?.message || "Error al obtener empresas");
+  }
+
+  return {
+    companies: Array.isArray(res?.data?.companies) ? res.data.companies : [],
+    pagination: res?.data?.pagination ?? {
+      total: 0,
+      page: 1,
+      limit: 20,
+      totalPages: 1,
+    },
+  };
+}
+
+export async function getSuperAdminCompanyDetail(
+  companyId: number
+): Promise<SuperAdminCompanyDetail> {
+  const res = await request(`superadmin/companies/${companyId}`, null, {
+    method: "GET",
+  });
+
+  if (!res?.success || !res?.data?.companyDetail) {
+    throw new Error(res?.message || "Error al obtener detalle de empresa");
+  }
+
+  return res.data.companyDetail as SuperAdminCompanyDetail;
+}
