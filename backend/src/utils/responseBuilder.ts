@@ -20,6 +20,14 @@ interface IResponseWebhooks {
     paidAt?: string,
 }
 
+export interface DestroyCompanySummary {
+    companyId: number;
+    companyName: string;
+    deletedOrders: number;
+    deletedCloudAssets: number;
+    warnings: string[];
+}
+
 export interface INotificationResponse {
     title?: string,
     message?: string,
@@ -66,6 +74,7 @@ export const responseBuilder = (
         companies?: CompanySummaryRow[] | null,
         companyDetail?: CompanyDetailResult | null,
         companyMetrics?: SuperAdminGlobalMetrics | null,
+        destroySummary?: DestroyCompanySummary | null,
         pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,
