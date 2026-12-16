@@ -11,6 +11,7 @@ jest.mock('../../repositories/postgreSQL/superAdmin.repository.pg', () => ({
         findSubscriptionByCompanyId: jest.fn(),
         saveManualSubscription: jest.fn(),
         updateCompanyActiveStatus: jest.fn(),
+        getGlobalMetrics: jest.fn(),
     },
 }));
 
@@ -205,6 +206,26 @@ describe('SuperAdminCompanyService — Sub-fase A y B', () => {
                     reason: 'Incumplimiento de pago',
                 })
             );
+        });
+    });
+
+    describe('Sub-fase C: Métricas globales y MRR', () => {
+        it('SA-C01: devuelve métricas globales y MRR estimado desde el repositorio', async () => {
+            (superAdminRepositoryPg.getGlobalMetrics as jest.Mock).mockResolvedValue({
+                totalCompanies: 10,
+                activeCompanies: 8,
+                suspendedCompanies: 2,
+                trialCompanies: 4,
+                paidActiveCompanies: 4,
+                expiredSubscriptions: 1,
+                estimatedMrrUsd: 240,
+                planDistribution: { demo: 4, basic: 2, intermediate: 1, advanced: 1 },
+            });
+
+            const res = await superAdminCompanyService.getGlobalMetrics();
+            expect(res.success).toBe(true);
+            expect(res.data?.companyMetrics?.estimatedMrrUsd).toBe(240);
+            expect(res.data?.companyMetrics?.totalCompanies).toBe(10);
         });
     });
 });

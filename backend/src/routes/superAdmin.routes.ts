@@ -46,7 +46,16 @@ routerSuperAdmin.delete(
 
 )
 
-// ── Gestión de Empresas (MVP-F12 Sub-fase A) ──────────────────
+// ── Gestión de Empresas (MVP-F12) ─────────────────────────────────
+
+// GET /gosyt/superadmin/metrics — KPIs globales y MRR estimado
+routerSuperAdmin.get(
+    "/metrics",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.getMetrics(req, res, next)
+);
 
 // GET /gosyt/superadmin/companies — Listado de empresas con búsqueda y paginación
 routerSuperAdmin.get(

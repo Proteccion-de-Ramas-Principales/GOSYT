@@ -239,6 +239,16 @@ class SuperAdminCompanyService {
             { company: updated }
         );
     }
+
+    /**
+     * Calcula los KPIs globales del SaaS (total empresas, activas vs demo, MRR y distribución de planes).
+     */
+    async getGlobalMetrics() {
+        const metrics = await superAdminRepositoryPg.getGlobalMetrics();
+        return responseBuilder(true, 'Métricas globales obtenidas', {
+            companyMetrics: metrics,
+        });
+    }
 }
 
 export const superAdminCompanyService = new SuperAdminCompanyService();

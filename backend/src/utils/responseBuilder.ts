@@ -7,6 +7,7 @@ import { PlanPg } from "../models/postgreSQL/Plan.pg";
 import type {
     CompanyDetailResult,
     CompanySummaryRow,
+    SuperAdminGlobalMetrics,
 } from "../repositories/postgreSQL/superAdmin.repository.pg";
 
 
@@ -64,6 +65,7 @@ export const responseBuilder = (
         plan?: PlanPg | PlanPg[] | null,
         companies?: CompanySummaryRow[] | null,
         companyDetail?: CompanyDetailResult | null,
+        companyMetrics?: SuperAdminGlobalMetrics | null,
         pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,

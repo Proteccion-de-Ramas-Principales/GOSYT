@@ -65,6 +65,16 @@ class SuperAdminController {
             }
         }
 
+    // GET /gosyt/superadmin/metrics — Métricas globales SaaS (KPIs y MRR)
+    async getMetrics(_req: Request, res: Response, next: NextFunction) {
+        try {
+            const result = await superAdminCompanyService.getGlobalMetrics();
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     // GET /gosyt/superadmin/companies — Listado paginado y filtrable de empresas
     async listCompanies(req: Request, res: Response, next: NextFunction) {
         try {

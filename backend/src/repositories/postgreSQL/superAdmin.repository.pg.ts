@@ -45,6 +45,22 @@ export interface CompanySummaryRow {
     } | null;
 }
 
+export interface SuperAdminGlobalMetrics {
+    totalCompanies: number;
+    activeCompanies: number;
+    suspendedCompanies: number;
+    trialCompanies: number;
+    paidActiveCompanies: number;
+    expiredSubscriptions: number;
+    estimatedMrrUsd: number;
+    planDistribution: {
+        demo: number;
+        basic: number;
+        intermediate: number;
+        advanced: number;
+    };
+}
+
 export interface CompanyDetailResult {
     company: {
         id: number;
@@ -351,6 +367,53 @@ class SuperAdminRepositoryPg {
         company.isActive = isActive;
         await company.save();
         return company;
+    }
+
+    async getGlobalMetrics(): Promise<SuperAdminGlobalMetrics> {
+        const [companies, subscriptions] = await Promise.all([
+            CompanyPg.findAll({ attributes: ['id', 'isActive'], raw: true }),
+            SubscriptionPg.findAll({ include: [{ model: PlanPg }] }),
+        ]);
+
+        const activeCompanyIds = new Set(
+            companies.filter((c) => c.isActive).map((c) => Number(c.id))
+        );
+
+        const metrics: SuperAdminGlobalMetrics = {
+            totalCompanies: companies.length,
+            activeCompanies: activeCompanyIds.size,
+            suspendedCompanies: companies.length - activeCompanyIds.size,
+            trialCompanies: 0,
+            paidActiveCompanies: 0,
+            expiredSubscriptions: 0,
+            estimatedMrrUsd: 0,
+            planDistribution: { demo: 0, basic: 0, intermediate: 0, advanced: 0 },
+        };
+
+        for (const sub of subscriptions) {
+            const planName = sub.plan?.name as PlanName | undefined;
+            if (planName && planName in metrics.planDistribution) {
+                metrics.planDistribution[planName] += 1;
+            }
+
+            if (sub.status === 'expired' || sub.status === 'canceled') {
+                metrics.expiredSubscriptions += 1;
+                continue;
+            }
+
+            const isCompanyActive = activeCompanyIds.has(Number(sub.companyId));
+            if (!isCompanyActive) continue;
+
+            if (sub.status === 'trial') {
+                metrics.trialCompanies += 1;
+            } else if (sub.status === 'active') {
+                metrics.paidActiveCompanies += 1;
+                metrics.estimatedMrrUsd += Number(sub.plan?.priceMonthly ?? 0);
+            }
+        }
+
+        metrics.estimatedMrrUsd = Number(metrics.estimatedMrrUsd.toFixed(2));
+        return metrics;
     }
 }
 
