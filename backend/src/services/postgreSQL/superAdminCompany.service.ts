@@ -5,6 +5,9 @@ import {
     SubscriptionStatus,
 } from '../../repositories/postgreSQL/superAdmin.repository.pg';
 import { SuperAdminAuditLogModel } from '../../models/mongoDB/superAdminAuditLog.model';
+import { ChatMessage } from '../../models/mongoDB/message';
+import { LeadModel } from '../../models/mongoDB/lead.model';
+import { deleteImage } from './cloudinay.service';
 import { BadRequest, NotFound } from '../../utils/httpError';
 import { responseBuilder } from '../../utils/responseBuilder';
 
@@ -247,6 +250,102 @@ class SuperAdminCompanyService {
         const metrics = await superAdminRepositoryPg.getGlobalMetrics();
         return responseBuilder(true, 'Métricas globales obtenidas', {
             companyMetrics: metrics,
+        });
+    }
+
+    /**
+     * Destruye completamente una empresa en cascada:
+     * 1) Valida confirmName exacto y protege la propia empresa del SuperAdmin.
+     * 2) Ejecuta transacción ACID en PostgreSQL (hijos -> padres).
+     * 3) Tras commit, limpia MongoDB (chatmessages + lead del owner) y Cloudinary.
+     * 4) Registra auditoría irreversible en superadmin_audit_logs.
+     */
+    async destroyCompany(
+        companyId: number,
+        confirmName: string | undefined,
+        actor: { id: number; role: string; companyId: number },
+        reason?: string
+    ) {
+        if (!Number.isInteger(companyId) || companyId <= 0) {
+            throw BadRequest('ID de empresa inválido');
+        }
+        if (companyId === Number(actor.companyId)) {
+            throw BadRequest('No puedes eliminar tu propia empresa');
+        }
+        if (!confirmName?.trim()) {
+            throw BadRequest('Debes escribir el nombre exacto de la empresa para confirmar');
+        }
+
+        const company = await superAdminRepositoryPg.findCompanyById(companyId);
+        if (!company) {
+            throw NotFound('Empresa no encontrada');
+        }
+        if (confirmName.trim() !== company.companyName.trim()) {
+            throw BadRequest('El nombre de confirmación no coincide con el de la empresa');
+        }
+
+        const pgResult = await superAdminRepositoryPg.destroyCompanyCascade(companyId);
+        if (!pgResult) {
+            throw NotFound('Empresa no encontrada');
+        }
+
+        const warnings: string[] = [];
+
+        // Limpieza en MongoDB (fuera de transacción PG)
+        try {
+            const chatFilter =
+                pgResult.orderIds.length > 0
+                    ? { $or: [{ companyId }, { orderId: { $in: pgResult.orderIds } }] }
+                    : { companyId };
+            await ChatMessage.deleteMany(chatFilter);
+
+            if (pgResult.ownerEmails.length > 0) {
+                await LeadModel.deleteMany({ email: { $in: pgResult.ownerEmails } });
+            }
+        } catch (mongoErr) {
+            console.error(
+                `⚠️ Falló limpieza en MongoDB tras destruir empresa ${companyId}:`,
+                mongoErr
+            );
+            warnings.push('La empresa fue eliminada de PostgreSQL, pero falló la limpieza parcial en MongoDB.');
+        }
+
+        // Limpieza de avatares y evidencias en Cloudinary
+        let deletedCloudAssets = 0;
+        if (pgResult.publicIdsToDelete.length > 0) {
+            const results = await Promise.allSettled(
+                pgResult.publicIdsToDelete.map((publicId) => deleteImage(publicId))
+            );
+            const failed = results.filter((r) => r.status === 'rejected').length;
+            deletedCloudAssets = results.length - failed;
+            if (failed > 0) {
+                warnings.push(`No se pudieron eliminar ${failed} archivos en Cloudinary.`);
+            }
+        }
+
+        await this.recordAuditLog({
+            actorId: actor.id,
+            actorRole: actor.role,
+            action: 'COMPANY_DESTROYED',
+            targetCompanyId: companyId,
+            targetCompanyName: pgResult.companyName,
+            reason: reason?.trim() || undefined,
+            details: {
+                deletedOrders: pgResult.orderIds.length,
+                deletedCloudAssets,
+                ownerEmailsCleaned: pgResult.ownerEmails,
+                warnings,
+            },
+        });
+
+        return responseBuilder(true, `Empresa "${pgResult.companyName}" eliminada permanentemente`, {
+            destroySummary: {
+                companyId,
+                companyName: pgResult.companyName,
+                deletedOrders: pgResult.orderIds.length,
+                deletedCloudAssets,
+                warnings,
+            },
         });
     }
 }
