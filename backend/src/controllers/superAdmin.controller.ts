@@ -139,6 +139,28 @@ class SuperAdminController {
             next(error);
         }
     }
+
+    // DELETE /gosyt/superadmin/companies/:id — Destrucción total en cascada
+    async destroyCompany(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized('Usuario no autenticado');
+            const companyId = Number(req.params.id);
+            const { confirmName, reason } = req.body || {};
+            const result = await superAdminCompanyService.destroyCompany(
+                companyId,
+                confirmName,
+                {
+                    id: Number(req.user.id),
+                    role: req.user.role,
+                    companyId: Number(req.user.companyId),
+                },
+                reason
+            );
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export const superAdminController = new SuperAdminController();
