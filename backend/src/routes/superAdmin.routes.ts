@@ -93,4 +93,13 @@ routerSuperAdmin.patch(
         superAdminController.toggleCompanyStatus(req, res, next)
 );
 
+// DELETE /gosyt/superadmin/companies/:id — Destrucción total en cascada (PG + Mongo + Cloudinary)
+routerSuperAdmin.delete(
+    "/companies/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.destroyCompany(req, res, next)
+);
+
 export default routerSuperAdmin;
