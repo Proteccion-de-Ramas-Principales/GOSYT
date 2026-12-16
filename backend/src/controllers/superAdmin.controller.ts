@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { leadService } from '../services/mongoDB/lead.service';
+import { superAdminCompanyService } from '../services/postgreSQL/superAdminCompany.service';
+import { AuthenticatedRequest } from '../middlewares/authMiddleware';
+import { Unauthorized } from '../utils/httpError';
 
 // SuperAdminController
 // Responsabilidad: Panel exclusivo para el equipo interno de GOSYT.
@@ -61,6 +64,103 @@ class SuperAdminController {
                 next(error);
             }
         }
+
+    // GET /gosyt/superadmin/metrics — Métricas globales SaaS (KPIs y MRR)
+    async getMetrics(_req: Request, res: Response, next: NextFunction) {
+        try {
+            const result = await superAdminCompanyService.getGlobalMetrics();
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // GET /gosyt/superadmin/companies — Listado paginado y filtrable de empresas
+    async listCompanies(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { search, status, page, limit } = req.query;
+            const result = await superAdminCompanyService.listCompanies({
+                search: typeof search === 'string' ? search : undefined,
+                status: typeof status === 'string' ? status : undefined,
+                page: page ? Number(page) : undefined,
+                limit: limit ? Number(limit) : undefined,
+            });
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // GET /gosyt/superadmin/companies/:id — Detalle completo de una empresa
+    async getCompanyDetail(req: Request, res: Response, next: NextFunction) {
+        try {
+            const companyId = Number(req.params.id);
+            const result = await superAdminCompanyService.getCompanyDetail(companyId);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // PATCH /gosyt/superadmin/companies/:id/subscription — Asignar plan o extender días manualmente
+    async updateCompanySubscription(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized('Usuario no autenticado');
+            const companyId = Number(req.params.id);
+            const result = await superAdminCompanyService.updateManualSubscription(
+                companyId,
+                req.body,
+                { id: Number(req.user.id), role: req.user.role }
+            );
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // PATCH /gosyt/superadmin/companies/:id/status — Suspender o reactivar empresa
+    async toggleCompanyStatus(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized('Usuario no autenticado');
+            const companyId = Number(req.params.id);
+            const { isActive, reason } = req.body;
+            const result = await superAdminCompanyService.toggleCompanyStatus(
+                companyId,
+                isActive,
+                {
+                    id: Number(req.user.id),
+                    role: req.user.role,
+                    companyId: Number(req.user.companyId),
+                },
+                reason
+            );
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // DELETE /gosyt/superadmin/companies/:id — Destrucción total en cascada
+    async destroyCompany(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized('Usuario no autenticado');
+            const companyId = Number(req.params.id);
+            const { confirmName, reason } = req.body || {};
+            const result = await superAdminCompanyService.destroyCompany(
+                companyId,
+                confirmName,
+                {
+                    id: Number(req.user.id),
+                    role: req.user.role,
+                    companyId: Number(req.user.companyId),
+                },
+                reason
+            );
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export const superAdminController = new SuperAdminController();
