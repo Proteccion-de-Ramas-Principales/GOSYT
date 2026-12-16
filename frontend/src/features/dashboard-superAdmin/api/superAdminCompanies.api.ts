@@ -1,6 +1,7 @@
 import { request } from "@/services/http/request";
 import type {
   CompanyFilterStatus,
+  DestroyCompanySummary,
   PaginationMeta,
   SuperAdminCompanyDetail,
   SuperAdminCompanySummary,
@@ -99,4 +100,25 @@ export async function getSuperAdminMetrics(): Promise<SuperAdminGlobalMetrics> {
     throw new Error(res?.message || "Error al obtener métricas globales");
   }
   return res.data.companyMetrics as SuperAdminGlobalMetrics;
+}
+
+export async function destroyCompanyApi(
+  companyId: number,
+  confirmName: string,
+  reason?: string
+): Promise<{ message: string; summary: DestroyCompanySummary | null }> {
+  const res = await request(
+    `superadmin/companies/${companyId}`,
+    { confirmName, reason },
+    { method: "DELETE" }
+  );
+
+  if (!res?.success) {
+    throw new Error(res?.message || "Error al eliminar la empresa");
+  }
+
+  return {
+    message: res?.message || "Empresa eliminada permanentemente",
+    summary: (res?.data?.destroySummary as DestroyCompanySummary) ?? null,
+  };
 }
