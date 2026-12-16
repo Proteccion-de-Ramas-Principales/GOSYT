@@ -1,90 +1,210 @@
 import { superAdminCompanyService } from '../../services/postgreSQL/superAdminCompany.service';
 import { superAdminRepositoryPg } from '../../repositories/postgreSQL/superAdmin.repository.pg';
+import { SuperAdminAuditLogModel } from '../../models/mongoDB/superAdminAuditLog.model';
 
 jest.mock('../../repositories/postgreSQL/superAdmin.repository.pg', () => ({
     superAdminRepositoryPg: {
         findCompaniesPaginated: jest.fn(),
         findCompanyDetailById: jest.fn(),
+        findCompanyById: jest.fn(),
+        findPlanByName: jest.fn(),
+        findSubscriptionByCompanyId: jest.fn(),
+        saveManualSubscription: jest.fn(),
+        updateCompanyActiveStatus: jest.fn(),
     },
 }));
 
-describe('SuperAdminCompanyService — Sub-fase A (Listado y Detalle)', () => {
+jest.mock('../../models/mongoDB/superAdminAuditLog.model', () => ({
+    SuperAdminAuditLogModel: {
+        create: jest.fn().mockResolvedValue({}),
+    },
+}));
+
+describe('SuperAdminCompanyService — Sub-fase A y B', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
-    it('SA-A01: lista empresas con paginación normalizada y totalPages calculado', async () => {
-        (superAdminRepositoryPg.findCompaniesPaginated as jest.Mock).mockResolvedValue({
-            companies: [
+    describe('Sub-fase A: Listado y Detalle', () => {
+        it('SA-A01: lista empresas con paginación normalizada y totalPages calculado', async () => {
+            (superAdminRepositoryPg.findCompaniesPaginated as jest.Mock).mockResolvedValue({
+                companies: [
+                    {
+                        id: 1,
+                        companyName: 'GOSYT Demo Company',
+                        isActive: true,
+                        usersCount: 4,
+                        ordersCount: 12,
+                    },
+                ],
+                total: 25,
+            });
+
+            const res = await superAdminCompanyService.listCompanies({
+                search: 'Demo',
+                status: 'trial',
+                page: 2,
+                limit: 10,
+            });
+
+            expect(superAdminRepositoryPg.findCompaniesPaginated).toHaveBeenCalledWith({
+                search: 'Demo',
+                status: 'trial',
+                page: 2,
+                limit: 10,
+            });
+            expect(res.success).toBe(true);
+            expect(res.data?.companies).toHaveLength(1);
+            expect(res.data?.pagination).toEqual({
+                total: 25,
+                page: 2,
+                limit: 10,
+                totalPages: 3,
+            });
+        });
+
+        it('SA-A02: si envían status desconocido cae a "all" y limita page/limit a rangos seguros', async () => {
+            (superAdminRepositoryPg.findCompaniesPaginated as jest.Mock).mockResolvedValue({
+                companies: [],
+                total: 0,
+            });
+
+            await superAdminCompanyService.listCompanies({
+                status: 'hacker_status',
+                page: -3,
+                limit: 999,
+            });
+
+            expect(superAdminRepositoryPg.findCompaniesPaginated).toHaveBeenCalledWith({
+                search: undefined,
+                status: 'all',
+                page: 1,
+                limit: 50,
+            });
+        });
+
+        it('SA-A03: devuelve el detalle de una empresa existente', async () => {
+            (superAdminRepositoryPg.findCompanyDetailById as jest.Mock).mockResolvedValue({
+                company: { id: 5, companyName: 'Taller Norte' },
+                usersSummary: { total: 3, active: 3, inactive: 0 },
+            });
+
+            const res = await superAdminCompanyService.getCompanyDetail(5);
+            expect(res.success).toBe(true);
+            expect(res.data?.companyDetail).toBeDefined();
+        });
+
+        it('SA-A04: lanza BadRequest si el ID es inválido y NotFound si no existe', async () => {
+            await expect(superAdminCompanyService.getCompanyDetail(0)).rejects.toThrow('ID de empresa inválido');
+
+            (superAdminRepositoryPg.findCompanyDetailById as jest.Mock).mockResolvedValue(null);
+            await expect(superAdminCompanyService.getCompanyDetail(999)).rejects.toThrow('Empresa no encontrada');
+        });
+    });
+
+    describe('Sub-fase B: Planes manuales y Suspensión', () => {
+        const actor = { id: 1, role: 'superadmin', companyId: 1 };
+
+        it('SA-B01: asigna plan manual y extiende días guardando auditoría', async () => {
+            const futureDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+            (superAdminRepositoryPg.findCompanyById as jest.Mock).mockResolvedValue({
+                id: 8,
+                companyName: 'Mantenimiento Sur',
+            });
+            (superAdminRepositoryPg.findSubscriptionByCompanyId as jest.Mock).mockResolvedValue({
+                id: 12,
+                status: 'trial',
+                expiresAt: futureDate,
+                plan: { id: 1, name: 'demo' },
+            });
+            (superAdminRepositoryPg.findPlanByName as jest.Mock).mockResolvedValue({
+                id: 3,
+                name: 'intermediate',
+            });
+            (superAdminRepositoryPg.saveManualSubscription as jest.Mock).mockResolvedValue({
+                id: 12,
+                status: 'active',
+                expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+                plan: { id: 3, name: 'intermediate' },
+            });
+
+            const res = await superAdminCompanyService.updateManualSubscription(
+                8,
                 {
-                    id: 1,
-                    companyName: 'GOSYT Demo Company',
-                    isActive: true,
-                    usersCount: 4,
-                    ordersCount: 12,
+                    planName: 'intermediate',
+                    status: 'active',
+                    extendDays: 30,
+                    reason: 'Pago por transferencia bancaria',
                 },
-            ],
-            total: 25,
+                actor
+            );
+
+            expect(res.success).toBe(true);
+            expect(superAdminRepositoryPg.saveManualSubscription).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    companyId: 8,
+                    planId: 3,
+                    status: 'active',
+                })
+            );
+            expect(SuperAdminAuditLogModel.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    action: 'MANUAL_SUBSCRIPTION',
+                    targetCompanyId: 8,
+                    reason: 'Pago por transferencia bancaria',
+                })
+            );
         });
 
-        const res = await superAdminCompanyService.listCompanies({
-            search: 'Demo',
-            status: 'trial',
-            page: 2,
-            limit: 10,
+        it('SA-B02: rechaza cambios vacíos o extendDays inválido', async () => {
+            (superAdminRepositoryPg.findCompanyById as jest.Mock).mockResolvedValue({
+                id: 8,
+                companyName: 'Mantenimiento Sur',
+            });
+            (superAdminRepositoryPg.findSubscriptionByCompanyId as jest.Mock).mockResolvedValue({
+                id: 12,
+                status: 'trial',
+                expiresAt: null,
+            });
+
+            await expect(
+                superAdminCompanyService.updateManualSubscription(8, {}, actor)
+            ).rejects.toThrow('Debes enviar al menos un cambio');
+
+            await expect(
+                superAdminCompanyService.updateManualSubscription(8, { extendDays: -5 }, actor)
+            ).rejects.toThrow('extendDays debe ser un número mayor a 0');
         });
 
-        expect(superAdminRepositoryPg.findCompaniesPaginated).toHaveBeenCalledWith({
-            search: 'Demo',
-            status: 'trial',
-            page: 2,
-            limit: 10,
-        });
-        expect(res.success).toBe(true);
-        expect(res.data?.companies).toHaveLength(1);
-        expect(res.data?.pagination).toEqual({
-            total: 25,
-            page: 2,
-            limit: 10,
-            totalPages: 3,
-        });
-    });
-
-    it('SA-A02: si envían status desconocido cae a "all" y limita page/limit a rangos seguros', async () => {
-        (superAdminRepositoryPg.findCompaniesPaginated as jest.Mock).mockResolvedValue({
-            companies: [],
-            total: 0,
+        it('SA-B03: impide que el superadmin suspenda su propia empresa', async () => {
+            await expect(
+                superAdminCompanyService.toggleCompanyStatus(1, false, actor)
+            ).rejects.toThrow('No puedes suspender o desactivar tu propia empresa');
         });
 
-        await superAdminCompanyService.listCompanies({
-            status: 'hacker_status',
-            page: -3,
-            limit: 999,
+        it('SA-B04: suspende otra empresa y registra auditoría', async () => {
+            (superAdminRepositoryPg.updateCompanyActiveStatus as jest.Mock).mockResolvedValue({
+                id: 9,
+                companyName: 'Cliente Mora',
+                isActive: false,
+            });
+
+            const res = await superAdminCompanyService.toggleCompanyStatus(
+                9,
+                false,
+                actor,
+                'Incumplimiento de pago'
+            );
+
+            expect(res.success).toBe(true);
+            expect(res.message).toContain('suspendida');
+            expect(SuperAdminAuditLogModel.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    action: 'TOGGLE_COMPANY_STATUS',
+                    targetCompanyId: 9,
+                    reason: 'Incumplimiento de pago',
+                })
+            );
         });
-
-        expect(superAdminRepositoryPg.findCompaniesPaginated).toHaveBeenCalledWith({
-            search: undefined,
-            status: 'all',
-            page: 1,
-            limit: 50,
-        });
-    });
-
-    it('SA-A03: devuelve el detalle de una empresa existente', async () => {
-        (superAdminRepositoryPg.findCompanyDetailById as jest.Mock).mockResolvedValue({
-            company: { id: 5, companyName: 'Taller Norte' },
-            usersSummary: { total: 3, active: 3, inactive: 0 },
-        });
-
-        const res = await superAdminCompanyService.getCompanyDetail(5);
-        expect(res.success).toBe(true);
-        expect(res.data?.companyDetail).toBeDefined();
-    });
-
-    it('SA-A04: lanza BadRequest si el ID es inválido y NotFound si no existe', async () => {
-        await expect(superAdminCompanyService.getCompanyDetail(0)).rejects.toThrow('ID de empresa inválido');
-
-        (superAdminRepositoryPg.findCompanyDetailById as jest.Mock).mockResolvedValue(null);
-        await expect(superAdminCompanyService.getCompanyDetail(999)).rejects.toThrow('Empresa no encontrada');
     });
 });

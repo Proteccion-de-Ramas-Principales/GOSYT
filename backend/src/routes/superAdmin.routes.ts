@@ -66,4 +66,22 @@ routerSuperAdmin.get(
         superAdminController.getCompanyDetail(req, res, next)
 );
 
+// PATCH /gosyt/superadmin/companies/:id/subscription — Asignar plan o extender vigencia manualmente
+routerSuperAdmin.patch(
+    "/companies/:id/subscription",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.updateCompanySubscription(req, res, next)
+);
+
+// PATCH /gosyt/superadmin/companies/:id/status — Suspender o reactivar empresa
+routerSuperAdmin.patch(
+    "/companies/:id/status",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.toggleCompanyStatus(req, res, next)
+);
+
 export default routerSuperAdmin;

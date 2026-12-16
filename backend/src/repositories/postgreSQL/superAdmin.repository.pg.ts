@@ -1,7 +1,10 @@
 import { Op, fn, col } from 'sequelize';
 import { CompanyPg } from '../../models/postgreSQL/Company.pg';
-import { SubscriptionPg, } from '../../models/postgreSQL/Subscription.pg';
+import { SubscriptionPg } from '../../models/postgreSQL/Subscription.pg';
 import { PlanPg } from '../../models/postgreSQL/Plan.pg';
+
+export type PlanName = 'demo' | 'basic' | 'intermediate' | 'advanced';
+export type SubscriptionStatus = 'trial' | 'active' | 'expired' | 'canceled';
 import { UserPg } from '../../models/postgreSQL/User.pg';
 import { WorkOrderPg } from '../../models/postgreSQL/WorkOrder.pg';
 import { PaymentPg } from '../../models/postgreSQL/Payment.pg';
@@ -303,6 +306,51 @@ class SuperAdminRepositoryPg {
                 planName: p.plan?.name ?? null,
             })),
         };
+    }
+
+    async findCompanyById(companyId: number): Promise<CompanyPg | null> {
+        return await CompanyPg.findByPk(companyId);
+    }
+
+    async findPlanByName(planName: PlanName): Promise<PlanPg | null> {
+        return await PlanPg.findOne({ where: { name: planName } });
+    }
+
+    async findSubscriptionByCompanyId(companyId: number): Promise<SubscriptionPg | null> {
+        return await SubscriptionPg.findOne({
+            where: { companyId },
+            include: [{ model: PlanPg }],
+        });
+    }
+
+    async saveManualSubscription(params: {
+        companyId: number;
+        planId?: number;
+        status?: SubscriptionStatus;
+        expiresAt?: Date | null;
+    }): Promise<SubscriptionPg | null> {
+        const sub = await SubscriptionPg.findOne({ where: { companyId: params.companyId } });
+        if (!sub) return null;
+
+        if (params.planId !== undefined) sub.planId = params.planId;
+        if (params.status !== undefined) sub.status = params.status;
+        if (params.expiresAt !== undefined) sub.expiresAt = params.expiresAt;
+
+        await sub.save();
+
+        return await SubscriptionPg.findOne({
+            where: { companyId: params.companyId },
+            include: [{ model: PlanPg }],
+        });
+    }
+
+    async updateCompanyActiveStatus(companyId: number, isActive: boolean): Promise<CompanyPg | null> {
+        const company = await CompanyPg.findByPk(companyId);
+        if (!company) return null;
+
+        company.isActive = isActive;
+        await company.save();
+        return company;
     }
 }
 
