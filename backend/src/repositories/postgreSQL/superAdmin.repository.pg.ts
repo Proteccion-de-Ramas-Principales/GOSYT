@@ -7,7 +7,11 @@ export type PlanName = 'demo' | 'basic' | 'intermediate' | 'advanced';
 export type SubscriptionStatus = 'trial' | 'active' | 'expired' | 'canceled';
 import { UserPg } from '../../models/postgreSQL/User.pg';
 import { WorkOrderPg } from '../../models/postgreSQL/WorkOrder.pg';
+import { WorkOrderTechnicianPg } from '../../models/postgreSQL/WorkOrderTechnician.pg';
+import { EvidencePg } from '../../models/postgreSQL/Evidence.pg';
+import { NotificationPg } from '../../models/postgreSQL/Notification.pg';
 import { PaymentPg } from '../../models/postgreSQL/Payment.pg';
+import sequelize from '../../config/dbPostgres';
 
 export type CompanyFilterStatus =
     | 'all'
@@ -59,6 +63,14 @@ export interface SuperAdminGlobalMetrics {
         intermediate: number;
         advanced: number;
     };
+}
+
+export interface DestroyCascadePgResult {
+    companyId: number;
+    companyName: string;
+    orderIds: number[];
+    ownerEmails: string[];
+    publicIdsToDelete: string[];
 }
 
 export interface CompanyDetailResult {
@@ -414,6 +426,99 @@ class SuperAdminRepositoryPg {
 
         metrics.estimatedMrrUsd = Number(metrics.estimatedMrrUsd.toFixed(2));
         return metrics;
+    }
+
+    /**
+     * Elimina una empresa y todos sus registros dependientes en PostgreSQL dentro de una transacción ACID.
+     * Orden estricto de hijos a padres para respetar claves foráneas.
+     * NOTA: Si en fases futuras se agregan material_requests, expenses o attendances,
+     * deben destruirse antes de WorkOrderPg.destroy.
+     */
+    async destroyCompanyCascade(companyId: number): Promise<DestroyCascadePgResult | null> {
+        return await sequelize.transaction(async (t) => {
+            const company = await CompanyPg.findByPk(companyId, { transaction: t });
+            if (!company) return null;
+
+            const [users, orders] = await Promise.all([
+                UserPg.findAll({
+                    attributes: ['id', 'email', 'role', 'avatarPublicId'],
+                    where: { companyId },
+                    transaction: t,
+                }),
+                WorkOrderPg.findAll({
+                    attributes: ['id'],
+                    where: { companyId },
+                    transaction: t,
+                }),
+            ]);
+
+            const userIds = users.map((u) => Number(u.id));
+            const orderIds = orders.map((o) => Number(o.id));
+            const ownerEmails = users
+                .filter((u) => u.role === 'owner' && u.email)
+                .map((u) => u.email.toLowerCase());
+            const avatarPublicIds = users
+                .map((u) => u.avatarPublicId)
+                .filter((pid): pid is string => Boolean(pid));
+
+            let evidencePublicIds: string[] = [];
+            if (orderIds.length > 0) {
+                const evidences = await EvidencePg.findAll({
+                    attributes: ['publicId'],
+                    where: { workOrderId: { [Op.in]: orderIds } },
+                    transaction: t,
+                });
+                evidencePublicIds = evidences
+                    .map((e) => e.publicId)
+                    .filter((pid): pid is string => Boolean(pid));
+            }
+
+            // 1. Notificaciones de usuarios de la empresa
+            if (userIds.length > 0) {
+                await NotificationPg.destroy({
+                    where: { userId: { [Op.in]: userIds } },
+                    transaction: t,
+                });
+            }
+
+            // 2. Evidencias de órdenes de la empresa
+            if (orderIds.length > 0) {
+                await EvidencePg.destroy({
+                    where: { workOrderId: { [Op.in]: orderIds } },
+                    transaction: t,
+                });
+            }
+
+            // 3. Asignaciones técnicas (por orden o usuario)
+            const techWhereOr: Array<Record<string, unknown>> = [];
+            if (orderIds.length > 0) {
+                techWhereOr.push({ workOrderId: { [Op.in]: orderIds } });
+            }
+            if (userIds.length > 0) {
+                techWhereOr.push({ userId: { [Op.in]: userIds } });
+            }
+            if (techWhereOr.length > 0) {
+                await WorkOrderTechnicianPg.destroy({
+                    where: { [Op.or]: techWhereOr },
+                    transaction: t,
+                });
+            }
+
+            // 4. Órdenes, pagos, suscripciones, usuarios y finalmente empresa
+            await WorkOrderPg.destroy({ where: { companyId }, transaction: t });
+            await PaymentPg.destroy({ where: { companyId }, transaction: t });
+            await SubscriptionPg.destroy({ where: { companyId }, transaction: t });
+            await UserPg.destroy({ where: { companyId }, transaction: t });
+            await CompanyPg.destroy({ where: { id: companyId }, transaction: t });
+
+            return {
+                companyId,
+                companyName: company.companyName,
+                orderIds,
+                ownerEmails,
+                publicIdsToDelete: [...new Set([...avatarPublicIds, ...evidencePublicIds])],
+            };
+        });
     }
 }
 
