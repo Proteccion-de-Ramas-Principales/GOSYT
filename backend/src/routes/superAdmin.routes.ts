@@ -36,6 +36,15 @@ routerSuperAdmin.post(
         superAdminController.rejectLead(req, res, next)
 );
 
+// POST /gosyt/superadmin/leads/request-correction — Solicitar corrección (subsanación)
+routerSuperAdmin.post(
+    "/leads/request-correction",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.requestLeadCorrection(req, res, next)
+);
+
 //DELETE /gosyt/superadmin/leads/delete/:id
 routerSuperAdmin.delete(
     "/leads/deleted/:id",
