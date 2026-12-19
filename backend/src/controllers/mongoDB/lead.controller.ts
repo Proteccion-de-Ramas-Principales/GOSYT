@@ -57,6 +57,33 @@ class LeadController {
         }
     }
 
+    async getCorrectionInfo(req: Request, res: Response, next: NextFunction) {
+        try {
+            const token = typeof req.query.token === 'string' ? req.query.token : '';
+            const result = await leadService.validateCorrectionToken(token);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async submitCorrection(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { token, name, company, codeCountry, phoneNumber } = req.body;
+            const result = await leadService.submitLeadCorrection({
+                token,
+                name,
+                company,
+                codeCountry,
+                phoneNumber,
+                fileBuffer: req.file?.buffer,
+            });
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
 }
 
 export  const leadController = new LeadController();
