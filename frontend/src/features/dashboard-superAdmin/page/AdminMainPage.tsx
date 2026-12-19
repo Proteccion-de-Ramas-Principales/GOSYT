@@ -13,6 +13,7 @@ import { useGetLeadsQuery } from "../hooks/TanStack-Query/useGetLeads-Query";
 import { useApproveLeadMutation } from "../hooks/TanStack-Query/useApproveLeadMutation";
 import { useRejectLeadMutation } from "../hooks/TanStack-Query/useRejectLeadMutation";
 import { useDeleteLeadMutation } from "../hooks/TanStack-Query/useDeleteLeadMutation";
+import { useRequestLeadCorrectionMutation } from "../hooks/TanStack-Query/useRequestLeadCorrectionMutation";
 import { useSocketLeads } from "../hooks/TanStack-Query/useSocketLead";
 
 export default function AdminMainPage() {
@@ -37,7 +38,12 @@ export default function AdminMainPage() {
     const rejectMutation = useRejectLeadMutation();
     const deleteMutation = useDeleteLeadMutation();
     const approveMutation = useApproveLeadMutation();
-    const isActionLoading = rejectMutation.isPending || deleteMutation.isPending || approveMutation.isPending;
+    const requestCorrectionMutation = useRequestLeadCorrectionMutation();
+    const isActionLoading =
+        rejectMutation.isPending ||
+        deleteMutation.isPending ||
+        approveMutation.isPending ||
+        requestCorrectionMutation.isPending;
 
     // El error de la query se muestra una vez como toast (la query reintenta sola 1 vez).
     useEffect(() => {
@@ -89,6 +95,45 @@ export default function AdminMainPage() {
         // El toast de éxito/error y la invalidación del caché viven en la mutation.
         await rejectMutation.mutateAsync({ email: lead.email, reason: reason.trim() });
         handleCloseDetail();
+    };
+
+    const handleRequestCorrection = async (lead: LeadDetail) => {
+        const { value: comment, isDismissed } = await Swal.fire({
+            title: "Solicitar corrección",
+            text: `Indica qué debe corregir o adjuntar ${lead.company || lead.email}`,
+            input: "textarea",
+            inputPlaceholder: "Ej: El teléfono está incompleto o necesitamos adjuntar RUT / cámara de comercio...",
+            inputValidator: (value) => {
+                if (!value?.trim()) return "Debes escribir qué necesita corregir el cliente";
+                return undefined;
+            },
+            showCancelButton: true,
+            confirmButtonText: "Enviar solicitud",
+            cancelButtonText: "Cancelar",
+        });
+
+        if (isDismissed || !comment?.trim()) return;
+
+        const result = await requestCorrectionMutation.mutateAsync({
+            email: lead.email,
+            comment: comment.trim(),
+        });
+
+        handleCloseDetail();
+
+        if (result.whatsappUrl) {
+            const waConfirm = await Swal.fire({
+                icon: "success",
+                title: "Corrección solicitada",
+                text: "Ya enviamos el correo al cliente. ¿Deseas enviarle también el recordatorio por WhatsApp?",
+                showCancelButton: true,
+                confirmButtonText: "Abrir WhatsApp",
+                cancelButtonText: "Cerrar",
+            });
+            if (waConfirm.isConfirmed) {
+                window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
+            }
+        }
     };
 
     const handleDelete = async (lead: LeadItems | LeadDetail) => {
@@ -236,6 +281,7 @@ export default function AdminMainPage() {
                             onApprove={handleApprove}
                             onReject={handleReject}
                             onDelete={handleDelete}
+                            onRequestCorrection={handleRequestCorrection}
                             isLoading={isActionLoading}
                         />
                     </>
