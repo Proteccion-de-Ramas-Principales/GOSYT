@@ -13,6 +13,12 @@ export interface Ilead extends Document {
     verificationCode: string,
     status?: LeadStatus,
     rejectionReason?: string,
+    correctionComment?: string,
+    correctionRequired?: boolean,
+    correctionToken?: string,
+    correctionExpiration?: Date,
+    correctionDocumentUrl?: string,
+    correctionDocumentPublicId?: string,
     invitationToken?: string,
     invitationExpiration?: Date,
     isRegistered?: boolean,
@@ -56,6 +62,30 @@ const LeadSchema = new Schema<Ilead>({
         default: 'Pendiente',
     },
     rejectionReason: {
+        type: String,
+        required: false,
+    },
+    correctionComment: {
+        type: String,
+        required: false,
+    },
+    correctionRequired: {
+        type: Boolean,
+        default: false,
+    },
+    correctionToken: {
+        type: String,
+        required: false,
+    },
+    correctionExpiration: {
+        type: Date,
+        required: false,
+    },
+    correctionDocumentUrl: {
+        type: String,
+        required: false,
+    },
+    correctionDocumentPublicId: {
         type: String,
         required: false,
     },
