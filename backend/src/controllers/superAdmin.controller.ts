@@ -47,6 +47,19 @@ class SuperAdminController {
         }
     }
 
+    // POST /gosyt/superadmin/leads/request-correction
+    // Solicita corrección/subsanación a un lead manteniendo estado Pendiente
+    async requestLeadCorrection(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { email, comment } = req.body;
+            const urlFront = process.env.FRONTEND_URL || 'http://localhost:5173';
+            const result = await leadService.requestLeadCorrection(email, comment, urlFront);
+            res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
     //DELETE /gosyt/superadmin/leads/deleted/:id
     async deletedLead(req: Request, res:Response, next:NextFunction){
             try {
