@@ -635,6 +635,79 @@ class EmailService {
         }
     }
 
+    async sendLeadCorrectionRequest(params: {
+        destinationEmail: string;
+        name: string;
+        company: string;
+        comment: string;
+        correctionUrl: string;
+    }): Promise<boolean> {
+        const escapeHtml = (v: string) =>
+            v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const subject = `GOSYT — Corrige o completa tu solicitud (${params.company})`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                <div style="background: #0f172a; padding: 24px; border-radius: 12px 12px 0 0; text-align: center;">
+                    <h1 style="color: #fff; margin: 0; font-size: 20px;">GOSYT — Revisión de Solicitud Demo</h1>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px; background: #fff;">
+                    <p>Hola <strong>${escapeHtml(params.name)}</strong>,</p>
+                    <p>Nuestro equipo revisó la solicitud de demo para <strong>${escapeHtml(params.company)}</strong> y necesitamos que corrijas o adjuntes la siguiente información antes de activarla:</p>
+                    <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px; margin: 16px 0; border-radius: 6px;">
+                        <p style="margin: 0; font-weight: bold; color: #92400e;">Observación del equipo GOSYT:</p>
+                        <p style="margin: 6px 0 0 0; color: #78350f;">${escapeHtml(params.comment)}</p>
+                    </div>
+                    <div style="text-align: center; margin: 24px 0;">
+                        <a href="${params.correctionUrl}" style="background: #0d9488; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
+                            Corregir datos / Subir documento
+                        </a>
+                    </div>
+                    <p style="font-size: 12px; color: #64748b;">Tu solicitud sigue pendiente. Una vez envíes la corrección, revisaremos los datos para activar tu acceso demo.</p>
+                </div>
+            </div>
+        `;
+
+        return await this.sendMail({
+            destinationEmail: params.destinationEmail,
+            subject,
+            html,
+        });
+    }
+
+    async sendLeadRejectedNotification(params: {
+        destinationEmail: string;
+        name: string;
+        company: string;
+        reason: string;
+    }): Promise<boolean> {
+        const escapeHtml = (v: string) =>
+            v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const subject = `GOSYT — Estado de tu solicitud (${params.company})`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                <div style="background: #0f172a; padding: 24px; border-radius: 12px 12px 0 0; text-align: center;">
+                    <h1 style="color: #fff; margin: 0; font-size: 20px;">GOSYT — Solicitud No Aprobada</h1>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px; background: #fff;">
+                    <p>Hola <strong>${escapeHtml(params.name)}</strong>,</p>
+                    <p>Lamentamos informarte que la solicitud de acceso para <strong>${escapeHtml(params.company)}</strong> fue rechazada y bloqueada por el siguiente motivo:</p>
+                    <div style="background: #fef2f2; border-left: 4px solid #ef4444; padding: 14px; margin: 16px 0; border-radius: 6px;">
+                        <p style="margin: 0; color: #991b1b;">${escapeHtml(params.reason)}</p>
+                    </div>
+                    <p style="font-size: 12px; color: #64748b;">Si consideras que se trata de un error, comunícate con soporte@gosyt.com.</p>
+                </div>
+            </div>
+        `;
+
+        return await this.sendMail({
+            destinationEmail: params.destinationEmail,
+            subject,
+            html,
+        });
+    }
+
 }            
 
 export const emailService = new EmailService();
