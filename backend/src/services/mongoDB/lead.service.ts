@@ -13,6 +13,7 @@ import { responseBuilder } from "../../utils/responseBuilder";
 import { BadRequest } from "../../utils/httpError";
 import { isValidObjectId } from "mongoose";
 import { getIO } from "../../sockets/socketServer";
+import { uploadBufferToCloudinary, deleteImage } from "../postgreSQL/cloudinay.service";
 
 
 
@@ -291,15 +292,19 @@ class LeadService {
                         'Clientes Cargados', 
                         {
                         lead: leads.map(l => ({
-                            id:           l._id.toString(),
-                            company:      l.company,
-                            email:        l.email,
-                            name:         l.name,
-                            phoneNumber:  l.phoneNumber,
-                            codeCountry:  l.codeCountry,
-                            status:       l.status,
-                            isRegistered: l.isRegistered,
-                            createdAt:    l.createdAt,
+                            id:                    l._id.toString(),
+                            company:               l.company,
+                            email:                 l.email,
+                            name:                  l.name,
+                            phoneNumber:           l.phoneNumber,
+                            codeCountry:           l.codeCountry,
+                            status:                l.status,
+                            isRegistered:          l.isRegistered,
+                            createdAt:             l.createdAt,
+                            rejectionReason:       l.rejectionReason ?? null,
+                            correctionComment:     l.correctionComment ?? null,
+                            correctionRequired:    Boolean(l.correctionRequired),
+                            correctionDocumentUrl: l.correctionDocumentUrl ?? null,
                         }))}
                     );
         } catch (error) {
@@ -341,7 +346,7 @@ class LeadService {
         }
     }
 
-    // Rechazar lead con motivo opcional
+    // Rechazar lead con motivo opcional y notificación por correo
     async rejectLead(email: string, reason?: string) {
         try {
             const normalizedEmail = normalizeEmail(email);
@@ -350,7 +355,19 @@ class LeadService {
             if (!lead) throw BadRequest('Lead no encontrado.');
             if (lead.isRegistered) throw BadRequest('Este Cliente ya completó su registro, no se puede rechazar.');
 
-            await leadRepository.rejectLead(normalizedEmail, reason);
+            const finalReason = reason?.trim() || 'Solicitud rechazada por el equipo GOSYT.';
+            await leadRepository.rejectLead(normalizedEmail, finalReason);
+
+            try {
+                await emailService.sendLeadRejectedNotification({
+                    destinationEmail: normalizedEmail,
+                    name: lead.name,
+                    company: lead.company,
+                    reason: finalReason,
+                });
+            } catch (emailError) {
+                console.warn('No se pudo enviar el correo de rechazo al lead:', emailError);
+            }
 
             return responseBuilder(true, `Lead ${normalizedEmail} rechazado correctamente.`);
 
@@ -360,17 +377,222 @@ class LeadService {
         }
     }
 
+    // Solicitar corrección (subsanación) a un lead manteniendo estado Pendiente
+    async requestLeadCorrection(email: string, comment: string, urlFront: string) {
+        try {
+            const normalizedEmail = normalizeEmail(email);
+            const trimmedComment = comment?.trim();
+
+            if (!trimmedComment) {
+                throw BadRequest('Debes ingresar un comentario explicando qué debe corregir el cliente.');
+            }
+
+            const lead = await leadRepository.findByEmail(normalizedEmail);
+            if (!lead) throw BadRequest('Lead no encontrado.');
+            if (!lead.isVerified) throw BadRequest('Cliente aún no ha verificado su correo.');
+            if (lead.isRegistered) throw BadRequest('Cliente ya completó su registro.');
+
+            const correctionToken = generateInvitationToken();
+            const expirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 días
+
+            const updatedLead = await leadRepository.saveCorrectionRequest(
+                normalizedEmail,
+                trimmedComment,
+                correctionToken,
+                expirationDate
+            );
+
+            const cleanFront = urlFront.replace(/\/+$/, '');
+            const correctionUrl = `${cleanFront}/corregir-solicitud?token=${correctionToken}`;
+
+            const rawPhone = `${lead.codeCountry || ''}${lead.phoneNumber || ''}`.replace(/\D/g, '');
+            const whatsappText = [
+                `Hola ${lead.name}, te saludamos del equipo de GOSYT.`,
+                `Revisamos tu solicitud de demo para ${lead.company} y necesitamos que corrijas/completes lo siguiente:`,
+                `"${trimmedComment}"`,
+                `Puedes actualizar tus datos o adjuntar tu documento aquí: ${correctionUrl}`
+            ].join('\n\n');
+            const whatsappUrl = rawPhone
+                ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(whatsappText)}`
+                : null;
+
+            let emailSent = true;
+            try {
+                await emailService.sendLeadCorrectionRequest({
+                    destinationEmail: normalizedEmail,
+                    name: lead.name,
+                    company: lead.company,
+                    comment: trimmedComment,
+                    correctionUrl,
+                });
+            } catch (emailError) {
+                emailSent = false;
+                console.warn('No se pudo enviar el correo de solicitud de corrección:', emailError);
+            }
+
+            const message = emailSent
+                ? `Solicitud de corrección enviada a ${normalizedEmail}.`
+                : `Corrección registrada para ${normalizedEmail} (el correo falló, puedes compartir el enlace por WhatsApp).`;
+
+            return responseBuilder(true, message, {
+                lead: {
+                    id: updatedLead?._id.toString() ?? lead._id.toString(),
+                    email: normalizedEmail,
+                    status: 'Pendiente',
+                    correctionRequired: true,
+                    correctionComment: trimmedComment,
+                    correctionUrl,
+                    whatsappUrl,
+                }
+            });
+        } catch (error) {
+            console.error('Error al solicitar corrección al lead: ', error);
+            throw error;
+        }
+    }
+
+    // Validar token de corrección y devolver datos actuales al lead
+    async validateCorrectionToken(token: string) {
+        if (!token?.trim()) {
+            throw BadRequest('Token de corrección requerido.');
+        }
+
+        const lead = await leadRepository.findByCorrectionToken(token.trim());
+        if (!lead) {
+            throw BadRequest('El enlace de corrección es inválido o ha expirado.');
+        }
+        if (lead.isRegistered) {
+            throw BadRequest('Esta solicitud ya fue completada y registrada.');
+        }
+        if (lead.status === 'Rechazado') {
+            throw BadRequest('Esta solicitud fue rechazada definitivamente.');
+        }
+
+        return responseBuilder(true, 'Token de corrección válido.', {
+            lead: {
+                id: lead._id.toString(),
+                company: lead.company,
+                email: lead.email,
+                name: lead.name,
+                phoneNumber: lead.phoneNumber,
+                codeCountry: lead.codeCountry,
+                status: lead.status,
+                correctionComment: lead.correctionComment ?? null,
+                correctionDocumentUrl: lead.correctionDocumentUrl ?? null,
+            }
+        });
+    }
+
+    // Recibir datos corregidos y documento opcional del lead
+    async submitLeadCorrection(params: {
+        token: string;
+        name: string;
+        company: string;
+        codeCountry: string;
+        phoneNumber: string;
+        fileBuffer?: Buffer;
+    }) {
+        const token = params.token?.trim();
+        if (!token) throw BadRequest('Token de corrección requerido.');
+
+        validateRequiredFields(
+            {
+                name: params.name,
+                company: params.company,
+                codeCountry: params.codeCountry,
+                phoneNumber: params.phoneNumber,
+            },
+            ['name', 'company', 'codeCountry', 'phoneNumber']
+        );
+
+        const lead = await leadRepository.findByCorrectionToken(token);
+        if (!lead) {
+            throw BadRequest('El enlace de corrección es inválido o ha expirado.');
+        }
+        if (lead.isRegistered) {
+            throw BadRequest('Esta solicitud ya fue completada.');
+        }
+        if (lead.status === 'Rechazado') {
+            throw BadRequest('Esta solicitud fue rechazada definitivamente.');
+        }
+
+        let correctionDocumentUrl: string | undefined;
+        let correctionDocumentPublicId: string | undefined;
+
+        if (params.fileBuffer) {
+            const uploaded = await uploadBufferToCloudinary(params.fileBuffer, 'gosyt/leads', 'auto');
+            correctionDocumentUrl = uploaded.secure_url;
+            correctionDocumentPublicId = uploaded.public_id;
+
+            if (lead.correctionDocumentPublicId) {
+                try {
+                    await deleteImage(lead.correctionDocumentPublicId);
+                } catch (cleanupError) {
+                    console.warn('No se pudo eliminar el documento previo en Cloudinary:', cleanupError);
+                }
+            }
+        }
+
+        const updatedLead = await leadRepository.applyLeadCorrection(lead._id.toString(), {
+            name: params.name.trim(),
+            company: params.company.trim(),
+            codeCountry: String(params.codeCountry).trim(),
+            phoneNumber: String(params.phoneNumber).trim(),
+            correctionDocumentUrl,
+            correctionDocumentPublicId,
+        });
+
+        try {
+            getIO().to('superadmin_global').emit('client:verified', {
+                id: updatedLead?._id.toString() ?? lead._id.toString(),
+                company: updatedLead?.company ?? params.company.trim(),
+                email: lead.email,
+                name: updatedLead?.name ?? params.name.trim(),
+                phoneNumber: updatedLead?.phoneNumber ?? params.phoneNumber,
+                codeCountry: updatedLead?.codeCountry ?? params.codeCountry,
+                status: 'Pendiente',
+                correctionRequired: false,
+                correctionComment: updatedLead?.correctionComment ?? lead.correctionComment ?? null,
+                correctionDocumentUrl: updatedLead?.correctionDocumentUrl ?? correctionDocumentUrl ?? lead.correctionDocumentUrl ?? null,
+            });
+        } catch (socketError) {
+            console.warn('No se pudo emitir evento socket client:verified tras corrección:', socketError);
+        }
+
+        return responseBuilder(
+            true,
+            'Corrección enviada correctamente. Nuestro equipo revisará tu solicitud nuevamente.',
+            {
+                lead: {
+                    id: updatedLead?._id.toString() ?? lead._id.toString(),
+                    company: updatedLead?.company ?? params.company.trim(),
+                    email: lead.email,
+                    name: updatedLead?.name ?? params.name.trim(),
+                    status: 'Pendiente',
+                    correctionRequired: false,
+                    correctionDocumentUrl: updatedLead?.correctionDocumentUrl ?? null,
+                }
+            }
+        );
+    }
+
     async deletedLead(id: string) {
         try {
             if (!id || !isValidObjectId(id)) throw BadRequest('ID inválido.');
 
             const existingLead = await leadRepository.findById(id);
-            console.log("id lead recibido: ", id);
 
             if (!existingLead) throw BadRequest('Lead no encontrado.');
-            console.log("exite el lead:", existingLead);
 
             if (existingLead.isRegistered) throw BadRequest('Cliente ya registrado, no se puede eliminar.');
+
+            if (existingLead.correctionDocumentPublicId) {
+                try {
+                    await deleteImage(existingLead.correctionDocumentPublicId);
+                } catch (cleanupError) {
+                    console.warn('No se pudo eliminar documento de lead en Cloudinary:', cleanupError);
+                }
+            }
 
             const result = await leadRepository.deletedLead(id);
 
