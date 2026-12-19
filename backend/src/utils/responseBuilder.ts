@@ -51,6 +51,12 @@ interface IresponseLead {
     status?: string;
     isRegistered?: boolean;
     createdAt?: Date;
+    rejectionReason?: string | null;
+    correctionComment?: string | null;
+    correctionRequired?: boolean;
+    correctionDocumentUrl?: string | null;
+    correctionUrl?: string | null;
+    whatsappUrl?: string | null;
 }
 
 
