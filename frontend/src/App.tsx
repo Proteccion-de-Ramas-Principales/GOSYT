@@ -4,6 +4,7 @@ import HomePage from "./components/landing/HomePage";
 //import RegisterPage from './features/auth/pages/RegisterPage'
 import LoginPage from "./features/auth/pages/LoginPage";
 import PlanDemoPage from "./features/lead/pages/PlanDemoPage";
+import LeadCorrectionPage from "./features/lead/pages/LeadCorrectionPage";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import HomeDashboard from "@/features/dashboard/pages/HomeDashboard";
@@ -33,6 +34,7 @@ function App() {
       <Route path="/onboarding-premium-gosyt" />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/plan-demo" element={<PlanDemoPage />} />
+      <Route path="/corregir-solicitud" element={<LeadCorrectionPage />} />
 
       {/* Páginas protegidas por autenticación */}
       <Route element={<PrivateRoute />}>
