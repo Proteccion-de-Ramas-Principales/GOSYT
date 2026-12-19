@@ -9,4 +9,8 @@ export interface LeadItems {
     status: "Pendiente" | "Aprobado" | "Rechazado";
     isRegistered?: boolean;
     createdAt?: string;
+    rejectionReason?: string | null;
+    correctionComment?: string | null;
+    correctionRequired?: boolean;
+    correctionDocumentUrl?: string | null;
 }
