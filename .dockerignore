@@ -27,6 +27,9 @@ frontend/dist
 
 # Documentación del proyecto (no necesaria para ejecución)
 *.md
+**/*.md
+docs/
+backend/doc/
 DOCS_EVIDENCIA_SENA.md
 ESTRATEGIA_IMPLEMENTACION.md
 EVIDENCIA_SENA_RELACIONAL.md

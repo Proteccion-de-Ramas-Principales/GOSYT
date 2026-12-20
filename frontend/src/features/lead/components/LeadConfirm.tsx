@@ -29,16 +29,20 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
     return () => clearInterval(intervalId);
   }, [secondsLeft, isOpen]);
 
-  // EFECTO: Para  Auto-enfocar al siguiente inpu
-    useEffect(() =>{
-      const findFirstEmpty = code.findIndex((digit) => digit === '');
+  // EFECTO: Auto-enfocar el siguiente input vacío o el último si ya están los 6
+  useEffect(() => {
+    const findFirstEmpty = code.findIndex((digit) => digit === "");
 
-      if(findFirstEmpty >= 0 && findFirstEmpty <=5){
-        inputRefs.current[findFirstEmpty]?.focus()
-      }
-    },[code]);
+    if (findFirstEmpty >= 0 && findFirstEmpty <= 5) {
+      inputRefs.current[findFirstEmpty]?.focus();
+    } else if (code.every((digit) => digit !== "")) {
+      requestAnimationFrame(() => {
+        inputRefs.current[5]?.focus();
+      });
+    }
+  }, [code]);
 
-  // CONTROLADOR: Cambio en los inputs individuales
+  // CONTROLADOR: Cambio en los inputs individuales (incluye autocompletado OTP)
   const handleOnChange = (index: number, value: string) => {
     // Permitir borrar (si el valor viene vacío)
     if (value === "") {
@@ -48,10 +52,16 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
       return;
     }
 
-    // Quedarnos solo con el último carácter presionado (por si sobrescriben)
-    const lastChar = value.slice(-1);
-    if (!/^[0-9]$/.test(lastChar)) return; // Si no es un número, ignorar
+    const digits = value.replace(/\D/g, "");
+    if (!digits) return;
 
+    // Si el navegador/teclado autocompleta los 6 dígitos de golpe
+    if (digits.length >= 6) {
+      setCode(digits.slice(0, 6).split(""));
+      return;
+    }
+
+    const lastChar = digits.slice(-1);
     const newCode = [...code];
     newCode[index] = lastChar;
     setCode(newCode);
@@ -71,16 +81,11 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
   // CONTROLADOR: Pegar código completo (Paste)
   const handleOnPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault(); // Evitar comportamiento de pegado nativo
-    const pastedData = event.clipboardData.getData("text").trim();
+    const digits = event.clipboardData.getData("text").replace(/\D/g, "");
 
-    // Validamos que sean exactamente 6 dígitos numéricos
-    if (!/^[0-9]{6}$/.test(pastedData)) return;
+    if (digits.length < 6) return;
 
-    const newCode = pastedData.split("");
-    setCode(newCode);
-
-    // Enfocamos el último input automáticamente
-    inputRefs.current[5]?.focus();
+    setCode(digits.slice(0, 6).split(""));
   };
   
   //ACCION: enviar codigo de vereficacion
@@ -189,8 +194,9 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
             <p className="text-xs mb-2">
               ¿Quieres cambiar el correo electrónico?{" "}
               <button
+                type="button"
                 onClick={onClose}
-                className="text-white font-medium border-b border-white hover:border-transparent"
+                className="text-white font-medium border-b border-white hover:border-transparent cursor-pointer"
               >
                 Click aquí
               </button>
@@ -199,8 +205,8 @@ export default function LeadConfirm({ isOpen, onClose, onCleanForm }: LeadModalP
             <button
               type="submit"
               className="w-full px-4 py-2 bg-dark text-white rounded-lg cursor-pointer hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              // Deshabilitar botón hasta que los 6 dígitos estén completos
-              disabled={code.some((num) => num === "")}
+              // Deshabilitar botón hasta que los 6 dígitos estén completos o mientras carga
+              disabled={loading || code.some((num) => num === "")}
             >
               {loading ? "Verificando..." : "Enviar"}
             </button>
