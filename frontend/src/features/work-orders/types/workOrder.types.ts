@@ -1,11 +1,11 @@
-// ─────────────────────────────────────────────────────────
+
 //  Tipados de Órdenes de Trabajo
 //
 //  Reflejan exactamente lo que retorna el backend:
 //    WorkOrderPg con relaciones 'creadoPor' y 'tecnico'
 //  Estos tipos son importados por todos los componentes
 //  y el hook de estado para garantizar consistencia.
-// ─────────────────────────────────────────────────────────
+
 
 // ── Usuario embebido en la orden (creadoPor / tecnico) ──
 export interface WorkOrderUser {
@@ -16,7 +16,7 @@ export interface WorkOrderUser {
   role?: string;          // role viene incluido para badges visuales
 }
 
-// ── Evidencia adjunta a la orden ────────────────────────
+// ── Evidencia adjunta a la orden 
 export interface WorkOrderEvidence {
   id: number;
   url: string;
@@ -24,7 +24,7 @@ export interface WorkOrderEvidence {
   uploadedBy: number;
 }
 
-// ── Estados del ciclo de vida ────────────────────────────
+// ── Estados del ciclo de vida 
 export type WorkOrderStatus =
   | 'pendiente'
   | 'asignada'
@@ -33,10 +33,10 @@ export type WorkOrderStatus =
   | 'completada'
   | 'cancelada';
 
-// ── Prioridades disponibles ──────────────────────────────
+// ── Prioridades disponibles
 export type WorkOrderPriority = 'baja' | 'media' | 'alta';
 
-// ── Orden de trabajo completa (respuesta del backend) ───
+// ── Orden de trabajo completa (respuesta del backend) 
 export interface WorkOrder {
   id: number;
   numeroOrden: string;
@@ -46,21 +46,24 @@ export interface WorkOrder {
   prioridad: WorkOrderPriority;
   companyId: number;
   creadoPorId: number;
+  liderId?: number | null;          // ID del técnico responsable (MVP-F5)
   tecnicoIds: number[];             // Lista de IDs de técnicos
   fechaLimite: string | null;
   createdAt: string;
   updatedAt: string;
   // Relaciones embebidas por el backend
   creadoPor: WorkOrderUser;         // quién creó la orden (jefe/owner)
+  lider?: WorkOrderUser | null;     // Líder de la orden (MVP-F5)
   tecnicos: WorkOrderUser[];       // técnicos asignados (lista)
   evidencias: WorkOrderEvidence[];
 }
 
-// ── Payload para crear una orden ────────────────────────
+// ── Payload para crear una orden 
 export interface CreateWorkOrderPayload {
   titulo: string;
   descripcion: string;
   prioridad?: WorkOrderPriority;
   fechaLimite?: string | null;
   tecnicoIds?: number[];            // Ahora es una lista
+  liderId?: number | null;          // Líder opcional (MVP-F5)
 }

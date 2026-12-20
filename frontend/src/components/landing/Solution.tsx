@@ -1,18 +1,10 @@
 import { motion } from "framer-motion";
-import {
-  Users,
-  ClipboardList,
-  HardHat,
-  Brain,
-  FileBarChart,
-} from "lucide-react";
+import { ClipboardList, HardHat, FileBarChart } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
 
 const flow = [
-  { icon: Users, label: "Clientes", desc: "Solicitudes y portal" },
   { icon: ClipboardList, label: "Órdenes", desc: "Asignación automática" },
-  { icon: HardHat, label: "Técnicos", desc: "App móvil y ruta" },
-  { icon: Brain, label: "IA", desc: "Análisis y predicción" },
+  { icon: HardHat, label: "Técnicos", desc: "Órdenes distribuidas" },
   { icon: FileBarChart, label: "Reportes", desc: "KPIs y SLA" },
 ];
 
@@ -32,7 +24,7 @@ export function Solution() {
           description="Un flujo continuo donde cada interacción alimenta a la siguiente. Sin silos, sin duplicidad, sin caos."
         />
 
-        <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
           {flow.map((step, i) => (
             <motion.div
               key={step.label}

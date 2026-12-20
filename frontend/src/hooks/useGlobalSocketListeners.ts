@@ -1,13 +1,19 @@
 import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import Swal from "sweetalert2";
+import { chatSound } from "@/features/work-orders/utils/chatSound";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
-import { showSuccessToast } from "@/services/alert";
+import { chatKeys } from "@/lib/queryKeys";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
 
 export function useGlobalSocketListeners() {
-    const { socket} = useSocketCtx();
-    const { user, addNotification} = useAuth();
-    
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const { socket } = useSocketCtx();
+    const { user, addNotification } = useAuth();
+
     // Usamos useRef para mantener siempre las funciones y datos más actualizados
     // sin obligar al socket a re-registrarse cada vez que el estado de Auth cambie.
     const userRef = useRef(user);
@@ -17,13 +23,14 @@ export function useGlobalSocketListeners() {
         userRef.current = user;
         addNotificationRef.current = addNotification;
     }, [user, addNotification]);
-    useEffect(() => {
+
+    useEffect(() => {
         if (!socket) return;
 
-        console.log("🔔 Global Listeners: Activos", { 
-            socketId: socket.id, 
+        console.log("🔔 Global Listeners: Activos", {
+            socketId: socket.id,
             userId: userRef.current?.id,
-            role: userRef.current?.role 
+            role: userRef.current?.role
         });
 
         // Listener: Nueva orden creada
@@ -38,26 +45,6 @@ export function useGlobalSocketListeners() {
 
             console.log("🔍 Created filtering:", { isCreatedByMe, isOwnerOrJefe, isAssignedToMe });
 
-            // Feedback para mí (Toast)
-            if (isCreatedByMe) {
-                showSuccessToast(`Orden ${newOrder.numeroOrden} creada`);
-                return; 
-            }
-
-            // Notificar a Jefe/Owner (Campana)
-            if (isOwnerOrJefe) {
-                console.log("✅ Añadiendo notificación a campana (Jefe/Owner)");
-                addNotificationRef.current({
-                    id: Date.now(),
-                    type: 'created',
-                    title: 'Nueva Orden',
-                    message: `Se ha creado la orden: ${newOrder.titulo}`,
-                    fromAvatar: newOrder.creadoPor?.avatar,
-                    date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
-                });
-            }
-
             // Notificar al Técnico si fue asignado en la creación (Campana)
             if (isAssignedToMe && currentUser.role === 'tecnico') {
                 console.log("✅ Añadiendo notificación a campana (Técnico)");
@@ -68,7 +55,7 @@ export function useGlobalSocketListeners() {
                     message: `Te han asignado la nueva orden: ${newOrder.titulo}`,
                     fromAvatar: newOrder.creadoPor?.avatar,
                     date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
+                    link: `/dashboard/work-orders?orderId=${newOrder.id}`
                 });
             }
         };
@@ -76,19 +63,12 @@ export function useGlobalSocketListeners() {
         // Listener: Orden asignada (cambio posterior)
         const handleOrderAssigned = (data: { order: WorkOrder, actorId?: number }) => {
             console.log("📦 Socket Event: order:assigned", data);
-            const { order: updated, actorId } = data;
+            const { order: updated/*, actorId */ } = data;
             const currentUser = userRef.current;
             if (!currentUser) return;
 
-            const isActor = String(actorId) === String(currentUser.id);
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            console.log("🔍 Assigned filtering:", { isActor, isAssignedToMe });
-
-            if (isActor) {
-                showSuccessToast(`Técnicos asignados a la orden ${updated.numeroOrden}`);
-                return;
-            }
 
             if (isAssignedToMe && currentUser.role === 'tecnico') {
                 console.log("✅ Añadiendo notificación a campana (Técnico)");
@@ -99,7 +79,7 @@ export function useGlobalSocketListeners() {
                     message: `Te han asignado la orden: ${updated.titulo}`,
                     fromAvatar: updated.creadoPor?.avatar,
                     date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
+                    link: `/dashboard/work-orders?orderId=${updated.id}`
                 });
             }
         };
@@ -111,19 +91,19 @@ export function useGlobalSocketListeners() {
             const currentUser = userRef.current;
             if (!currentUser) return;
 
-            const isActor = String(actorId) === String(currentUser.id);
+            const isChangeByMe = String(actorId) === String(currentUser.id);
             const isOwnerOrJefe = currentUser.role === 'owner' || currentUser.role === 'jefe';
             const isAssignedToMe = updated.tecnicos?.some(t => String(t.id) === String(currentUser.id));
 
-            console.log("🔍 Status filtering:", { isActor, isOwnerOrJefe, isAssignedToMe });
-
-            if (isActor) {
-                showSuccessToast(`Estado actualizado: ${updated.estado}`);
-                return;
-            }
+            const shouldNotify =
+                !isChangeByMe
+                && (
+                    isOwnerOrJefe
+                    || (isAssignedToMe && currentUser.role === 'tecnico')
+                );
 
             // Notificar a Jefe/Owner sobre cambios de cualquier tipo
-            if (isOwnerOrJefe || (isAssignedToMe && currentUser.role === 'tecnico')) {
+            if (shouldNotify) {
                 console.log("✅ Añadiendo notificación a campana");
                 addNotificationRef.current({
                     id: Date.now(),
@@ -132,20 +112,74 @@ export function useGlobalSocketListeners() {
                     message: `La orden ${updated.numeroOrden} cambió a ${updated.estado}`,
                     fromAvatar: updated.tecnicos?.[0]?.avatar || '/avatarsinperfil.jpg',
                     date: new Date().toISOString(),
-                    link: '/dashboard/work-orders'
+                    link: `/dashboard/work-orders?orderId=${updated.id}`
                 });
             }
         };
 
+        //Listener: Nuevo mensaje de chat recibido en cualquier orden 
+        const handleChatMessageAlert = (data: {
+            orderId: number;
+            numeroOrden: string;
+            senderId: number;
+            senderName: string;
+            senderRole: string;
+            text: string;
+        }) => {
+            console.log("💬 Socket Event: chat:new_message_alert", data);
+
+            const currentUser = userRef.current;
+            if (!currentUser) return;
+
+
+            // 1. Si yo mismo envié el mensaje, no me notifico
+            if (Number(data.senderId) === Number(currentUser.id)) return;
+
+            // 2. Invalidar caché de mensajes de esa orden para que al abrir el modal pinte los datos frescos de inmediato
+            queryClient.invalidateQueries({ queryKey: chatKeys.order(data.orderId) });
+
+            // 3. Reproducir sonido de campana armónica
+            chatSound.playNotificationChime();
+
+            // 4. Mostrar Toast flotante interactivo arriba a la derecha (no ensucia la campana de notificaciones operativas)
+            const roleBadge = data.senderRole ? ` · ${data.senderRole}` : '';
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: `💬 ${data.senderName}${roleBadge}`,
+                text: `En ${data.numeroOrden}: "${data.text}"`,
+                showConfirmButton: false,
+                timer: 5000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.style.cursor = 'pointer';
+                    toast.title = 'Haz clic para abrir el chat de la orden';
+                    // Al hacer clic, navega directo a la orden y abre la pestaña de chat
+                    toast.onclick = () => {
+                        Swal.close();
+                        navigate(`/dashboard/work-orders?orderId=${data.orderId}&tab=chat`);
+                    };
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                },
+            });
+
+
+        }
+
+
         socket.on('order:created', handleOrderCreated);
         socket.on('order:assigned', handleOrderAssigned);
         socket.on('order:status_changed', handleStatusChanged);
+        socket.on('chat:new_message_alert', handleChatMessageAlert);
 
         return () => {
             socket.off('order:created', handleOrderCreated);
             socket.off('order:assigned', handleOrderAssigned);
             socket.off('order:status_changed', handleStatusChanged);
+            socket.off('chat:new_message_alert', handleChatMessageAlert);
         };
     }, [socket]);
 }
-
+

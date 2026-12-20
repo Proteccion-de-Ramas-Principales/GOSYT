@@ -66,15 +66,15 @@ export class BulkUploadService {
 
     // 6. Filtrar usuarios que YA EXISTEN en la BD (por email) para evitar duplicados
     const existingUsers: UserPg[] = await userRepositoryPg.getAllByCompany(companyId);
-    const existingEmails: string[] = existingUsers.map(u => u.email);
-    const newUsers = usersToCreate.filter(u => !existingEmails.includes(u.email));
+    const existingEmails: string[] = existingUsers.map(u => u.email.toLowerCase().trim());
+    const newUsers = usersToCreate.filter(u => !existingEmails.includes(u.email.toLowerCase().trim()));
 
     if (newUsers.length === 0) {
-      throw BadRequest('Todos los usuarios del Excel ya están registrados. No hay nada nuevo que crear.');
+      throw BadRequest('Todos los usuarios del archivo ya están registrados como activos. No hay nuevos usuarios para crear.');
     }
 
-    // 7. Calcular slots disponibles y recortar si se excede el límite del plan
-    const availableSlots = maxUsers !== null ? maxUsers - existingUsers.length : null;
+    // 7. Calcular slots disponibles usando el conteo de usuarios activos y recortar si se excede el límite
+    const availableSlots = maxUsers !== null ? Math.max(0, maxUsers - currentUser) : null;
 
     let usersToInsert = newUsers;
     let omitted = 0;

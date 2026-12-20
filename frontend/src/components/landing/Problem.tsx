@@ -5,7 +5,7 @@ const items = [
   {
     icon: Phone,
     title: "Llamadas constantes",
-    desc: "Equipos saturados coordinando por teléfono y WhatsApp.",
+    desc: "Equipos saturados coordinando por teléfono y WhatsApp si llevar registro.",
   },
   {
     icon: ClipboardX,

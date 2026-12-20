@@ -36,4 +36,79 @@ routerSuperAdmin.post(
         superAdminController.rejectLead(req, res, next)
 );
 
+// POST /gosyt/superadmin/leads/request-correction — Solicitar corrección (subsanación)
+routerSuperAdmin.post(
+    "/leads/request-correction",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.requestLeadCorrection(req, res, next)
+);
+
+//DELETE /gosyt/superadmin/leads/delete/:id
+routerSuperAdmin.delete(
+    "/leads/deleted/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.deletedLead(req, res, next)
+
+)
+
+// ── Gestión de Empresas (MVP-F12) ─────────────────────────────────
+
+// GET /gosyt/superadmin/metrics — KPIs globales y MRR estimado
+routerSuperAdmin.get(
+    "/metrics",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.getMetrics(req, res, next)
+);
+
+// GET /gosyt/superadmin/companies — Listado de empresas con búsqueda y paginación
+routerSuperAdmin.get(
+    "/companies",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.listCompanies(req, res, next)
+);
+
+// GET /gosyt/superadmin/companies/:id — Detalle de empresa
+routerSuperAdmin.get(
+    "/companies/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.getCompanyDetail(req, res, next)
+);
+
+// PATCH /gosyt/superadmin/companies/:id/subscription — Asignar plan o extender vigencia manualmente
+routerSuperAdmin.patch(
+    "/companies/:id/subscription",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.updateCompanySubscription(req, res, next)
+);
+
+// PATCH /gosyt/superadmin/companies/:id/status — Suspender o reactivar empresa
+routerSuperAdmin.patch(
+    "/companies/:id/status",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.toggleCompanyStatus(req, res, next)
+);
+
+// DELETE /gosyt/superadmin/companies/:id — Destrucción total en cascada (PG + Mongo + Cloudinary)
+routerSuperAdmin.delete(
+    "/companies/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        superAdminController.destroyCompany(req, res, next)
+);
+
 export default routerSuperAdmin;

@@ -53,7 +53,7 @@ export class UserPg extends Model {
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    secondLastName?: string | undefined; 
+    secondLastName?: string | undefined;
 
     @AllowNull(true)
     @Column(DataType.STRING)
@@ -61,7 +61,7 @@ export class UserPg extends Model {
 
     @AllowNull(true)
     @Column(DataType.STRING)
-    tipoDocumento!: string | undefined;
+    tipoDocumento!: string | null;
 
     // Email único en toda la BD (no puede repetirse entre empresas)
     @Unique
@@ -76,7 +76,7 @@ export class UserPg extends Model {
 
     // Rol del usuario dentro de su empresa
     @AllowNull(false)
-    @Column(DataType.ENUM('superadmin','owner', 'jefe', 'tecnico'))
+    @Column(DataType.ENUM('superadmin', 'owner', 'jefe', 'tecnico'))
     role!: 'superadmin' | 'owner' | 'jefe' | 'tecnico';
 
     // Teléfono opcional

@@ -1,81 +1,101 @@
-import { Request, Response, NextFunction } from 'express';
-import workOrderService from '../services/postgreSQL/workOrder.service';
+import { Response, NextFunction } from 'express';
+import workOrderService, { CreateWorkOrderDTO } from '../services/postgreSQL/workOrder.service';
+import { AuthenticatedRequest } from '../middlewares/authMiddleware';
+import { Unauthorized } from '../utils/httpError';
 
-//  WorkOrderController
-//  Responsabilidad: extraer datos de req y pasar al servicio.
+
+// Controller: WorkOrderController
+// Responsabilidad única: Extraer parámetros HTTP (body, params, query, user)
+// y delegar al servicio de negocio. No toma decisiones de dominio.
+
 class WorkOrderController {
-    // POST /gosyt/orders crear orden
-    async createOrder(req: Request, res: Response, next: NextFunction) {
+
+    // POST /gosyt/orders/create — Crear orden
+    async createOrder(req: AuthenticatedRequest, res: Response, next: NextFunction) {
         try {
-            // 1: extraer data de req.body, companyId y creadoPorId del token
-            const data = req.body;
-            const companyId = Number((req as any).user.companyId);
-            const creadoPorId = Number((req as any).user.id);
-            // 2: llamar workOrderService.createOrder(data, companyId, creadoPorId)
+            if (!req.user) throw Unauthorized("Usuario no autenticado");
+
+            const data: CreateWorkOrderDTO = req.body;
+            const companyId = Number(req.user.companyId);
+            const creadoPorId = Number(req.user.id);
+
             const result = await workOrderService.createOrder(data, companyId, creadoPorId);
-            //3: Retornar  
             res.status(201).json(result);
         } catch (error) {
             next(error);
         }
     }
-    // GET /gosyt/orders/company obtener ordenes de la empresa
-    async getCompanyOrders(req: Request, res: Response, next: NextFunction) {
+
+    // GET /gosyt/orders/company/:companyId — Obtener órdenes de la empresa
+    async getCompanyOrders(req: AuthenticatedRequest, res: Response, next: NextFunction) {
         try {
-            const companyId = Number((req as any).user.companyId);
+            if (!req.user) throw Unauthorized("Usuario no autenticado");
+
+            const companyId = Number(req.user.companyId);
             const result = await workOrderService.getCompanyOrders(companyId);
             res.status(200).json(result);
         } catch (error) {
             next(error);
         }
     }
-    // GET /gosyt/orders/my  ← técnico ve solo sus órdenes
-    async getMyOrders(req: Request, res: Response, next: NextFunction) {
+
+    // GET /gosyt/orders/my — Técnico ve solo sus órdenes
+    async getMyOrders(req: AuthenticatedRequest, res: Response, next: NextFunction) {
         try {
-            // 1: extraer tecnicoId y companyId del token JWT (no de params ni body)
-            const tecnicoId = Number((req as any).user.id);
-            const companyId = Number((req as any).user.companyId);
-            // 2: llamar al servicio y res.status(200)
+            if (!req.user) throw Unauthorized("Usuario no autenticado");
+
+            const tecnicoId = Number(req.user.id);
+            const companyId = Number(req.user.companyId);
+
             const result = await workOrderService.getMyOrders(tecnicoId, companyId);
             res.status(200).json(result);
         } catch (error) {
             next(error);
         }
     }
-    // PATCH /gosyt/orders/:id/assign asignar tecnicos a ordenes de trabajo
-    async assignTechnicians(req: Request, res: Response, next: NextFunction) {
-        try {
-            const orderId = Number(req.params.id);
-            const { tecnicoIds } = req.body; // Se espera un array: [1, 2, 3]
-            const companyId = Number((req as any).user.companyId);
-            const actorId = Number((req as any).user.id);
 
-            const result = await workOrderService.assignTechnicians(orderId, tecnicoIds, companyId, actorId);
+    // PATCH /gosyt/orders/:id/assign — Asignar técnicos y líder a la orden
+    async assignTechnicians(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized("Usuario no autenticado");
+
+            const orderId = Number(req.params.id);
+            const { tecnicoIds, liderId }: { tecnicoIds: number[]; liderId?: number | null } = req.body;
+            const companyId = Number(req.user.companyId);
+            const actorId = Number(req.user.id);
+
+            const result = await workOrderService.assignTechnicians(orderId, tecnicoIds, companyId, actorId, liderId);
             res.status(200).json(result);
         } catch (error) {
             next(error);
         }
     }
-    // PATCH /gosyt/orders/:id/status actualizar estado de ordenes de trabajo
-    async updateStatus(req: Request, res: Response, next: NextFunction) {
-        try {
-            const orderId = Number(req.params.id);
-            const estado = req.body.estado;
-            const companyId = Number((req as any).user.companyId);
-            const actorId = Number((req as any).user.id);
 
-            const result = await workOrderService.updateStatus(orderId, estado, companyId, actorId);
+    // PATCH /gosyt/orders/:id/status — Actualizar estado del ciclo de vida
+    async updateStatus(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+        try {
+            if (!req.user) throw Unauthorized("Usuario no autenticado");
+
+            const orderId = Number(req.params.id);
+            const { estado }: { estado: string } = req.body;
+            const companyId = Number(req.user.companyId);
+            const actorId = Number(req.user.id);
+            const actorRole = req.user.role;
+
+            const result = await workOrderService.updateStatus(orderId, estado, companyId, actorId, actorRole);
             res.status(200).json(result);
         } catch (error) {
             next(error);
         }
     }
-    // DELETE /gosyt/orders/:id eliminar orden de trabajo
-    async deleteOrder(req: Request, res: Response, next: NextFunction) {
+
+    // DELETE /gosyt/orders/delete/:id — Eliminar orden de trabajo
+    async deleteOrder(req: AuthenticatedRequest, res: Response, next: NextFunction) {
         try {
+            if (!req.user) throw Unauthorized("Usuario no autenticado");
 
             const orderId = Number(req.params.id);
-            const companyId = Number((req as any).user.companyId)
+            const companyId = Number(req.user.companyId);
 
             const result = await workOrderService.deleteOrder(orderId, companyId);
             res.status(200).json(result);
@@ -84,4 +104,5 @@ class WorkOrderController {
         }
     }
 }
+
 export const workOrderController = new WorkOrderController();

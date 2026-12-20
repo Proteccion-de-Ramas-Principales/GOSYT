@@ -5,6 +5,7 @@ import React, {
   useMemo,
   useState,
   useEffect,
+  useCallback,
 } from "react";
 import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { Iuser } from "@/types/auth.js";
@@ -12,7 +13,8 @@ import { Icompany } from "@/types/company";
 import { Isubscription } from "@/types/subcription";
 import { getAuthData, clearAuthData, saveAuthData } from "@/utils/auth-storage";
 import { SocketProvider } from "@/contexts/SocketContext"; // Contexto global de WebSocket
-import { refreshToken } from "@/features/auth/api/refreshToken";
+import { refreshToken, isTransientRefreshError } from "@/features/auth/api/refreshToken";
+import { showErrorToast } from "@/services/alert";
 import { 
   setMemoryAccessToken ,
   clearMemoryAccessToken,
@@ -36,6 +38,9 @@ interface IAuthContextType {
   notifications: any[];
   addNotification: (n: any) => void;
   clearNotifications: () => void;
+  setInitialNotifications: (list: any[]) => void;
+  markNotificationAsRead: (id: number) => void;
+  markAllNotificationsAsRead: () => void;
   refreshProfile: () => Promise<void>;
   logout: () => void;
 }
@@ -87,9 +92,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           } catch (error) {
             console.error("Error al restaurar sesion", error);
 
-            clearMemoryAccessToken();
-            setAccessToken(null);
-            clearAuthData();
+            if (isTransientRefreshError(error)) {
+                // Fallo de red/servidor: NO se borra la sesión local.
+                // Se conserva localStorage para reintentar al recargar.
+                showErrorToast("Sin conexión", "No se pudo contactar al servidor. Tus datos se conservan.");
+            } else {
+                // Fallo de auth real (401/sin sesión): sí se limpia todo.
+                clearMemoryAccessToken();
+                setAccessToken(null);
+                clearAuthData();
+            }
 
           } finally {
 
@@ -150,16 +162,34 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  // Gestión de notificaciones locales
-  const addNotification = (n: any) => {
+  // Gestión de notificaciones locales y persistentes
+  const addNotification = useCallback((n: any) => {
     setNotifications((prev) => [n, ...prev].slice(0, 20)); // Guardar últimas 20
     setNotificationCount((prev) => prev + 1);
-  };
+  }, []);
 
-  const clearNotifications = () => {
+  const setInitialNotifications = useCallback((list: any[]) => {
+    setNotifications(list.slice(0, 20));
+    const unread = list.filter((n) => !n.isRead).length;
+    setNotificationCount(unread);
+  }, []);
+
+  const markNotificationAsRead = useCallback((id: number) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+    );
+    setNotificationCount((prev) => Math.max(0, prev - 1));
+  }, []);
+
+  const markAllNotificationsAsRead = useCallback(() => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setNotificationCount(0);
+  }, []);
+
+  const clearNotifications = useCallback(() => {
     setNotifications([]);
     setNotificationCount(0);
-  };
+  }, []);
 
   // Saber si hay sesión activa
   const isAuthenticated = !!accessToken 
@@ -185,6 +215,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       notifications,
       addNotification,
       clearNotifications,
+      setInitialNotifications,
+      markNotificationAsRead,
+      markAllNotificationsAsRead,
       refreshProfile,
     }),
     [
@@ -205,7 +238,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // SocketProvider envuelve a todos los hijos del AuthProvider.
     // Así el socket singleton está disponible en toda la app mediante useSocketCtx().
     // Se conecta automáticamente cuando company?.id exista (usuario logueado).
-    <SocketProvider companyId={company?.id}>
+    <SocketProvider companyId={company?.id} accessToken={accessToken}>
       <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
     </SocketProvider>
   );

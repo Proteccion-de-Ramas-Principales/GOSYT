@@ -23,7 +23,7 @@ export function useAuthApi() {
       "POST",
       payload,
       alertMessages,
-      (response: any) => response?.data // Extractor de datos personalizado
+      (response: any) => response// Extractor de datos personalizado
     )
 
   }, [executeApiCall])

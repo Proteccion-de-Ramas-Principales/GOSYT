@@ -28,6 +28,8 @@ describe('UserService - createUserByOwnerOrAdmin', () => {
     const payload = {
       firstName: 'Juan',
       firstLastName: 'Perez',
+      cedula: '1020304050',
+      tipoDocumento: 'CC',
       email: 'juan@gmsil.com',
       password: 'password',
       role: 'tecnico',
@@ -37,6 +39,8 @@ describe('UserService - createUserByOwnerOrAdmin', () => {
       id: 1,
       firstName: 'Juan',
       firstLastName: 'Perez',
+      cedula: '1020304050',
+      tipoDocumento: 'CC',
       email: 'juan@gmsil.com',
       passwordHash: 'hashedPassword123!',
       role: 'tecnico',

@@ -1,5 +1,4 @@
 import { Hero } from "../../components/landing/Hero"
-import { AI } from "./AI"
 import { Benefits } from "./Benefits"
 import { CTA } from "./CTA"
 import { Dashboard } from "./Dashboard"
@@ -14,7 +13,7 @@ export default function HomePrincipal() {
           <Hero />
           <Problem/>
           <Solution/>
-          <AI/> 
+           
           <Dashboard/>
           <Benefits/>
           <Testimonials/>

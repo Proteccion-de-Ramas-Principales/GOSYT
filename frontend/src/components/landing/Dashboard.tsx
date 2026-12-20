@@ -18,7 +18,7 @@ const stats = [
 
 export function Dashboard() {
   return (
-    <section id="dashboard" className="py-24 px-24">
+    <section id="dashboard" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
           eyebrow="Dashboard"
@@ -28,7 +28,7 @@ export function Dashboard() {
               de tu operacion.
             </>
           }
-          description="Una sola pantalla. Toda tu operacion. En tiempo real."
+          description="Toda tu operacion. En tiempo real."
         />
 
         <motion.div
@@ -62,13 +62,10 @@ export function Dashboard() {
                 Operacion
               </div>
               {[
-                "Resumen",
                 "Ordenes",
                 "Tecnicos",
                 "Mapa",
-                "Clientes",
-                "Reportes",
-                "IA",
+                "Reportes", 
               ].map((l, i) => (
                 <div
                   key={l}

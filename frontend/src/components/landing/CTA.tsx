@@ -1,8 +1,19 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import Button from "../common/Button";
+import { LeadModal } from "@/features/lead/components/LeadModal";
+
 
 export function CTA() {
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  
+    const openModal = () => {
+      setIsModalOpen(true);
+    };
+  
+    const closedModal = () => {
+      setIsModalOpen(false);
+    };
   return (
     <section className="px-4 py-24">
       <div className="mx-auto max-w-6xl">
@@ -44,15 +55,17 @@ export function CTA() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="relative mt-8 flex flex-wrap justify-center gap-3"
           >
-            <Button size="lg" className="h-12 px-7 bg-gradient-brand text-primary-foreground hover:opacity-95 shadow-elegant">
-              Solicitar demostración <ArrowRight className="ml-1 size-4" />
-            </Button>
-            <Button size="lg" variant="outline" className="h-12 px-7 bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white">
+            <Button 
+              onClick={openModal}
+              size="lg" 
+              variant="outline" 
+              className="h-12 px-7 bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white cursor-pointer">
               Probar gratis 20 días
             </Button>
           </motion.div>
         </div>
       </div>
+      <LeadModal isOpen={isModalOpen} onClose={closedModal} />
     </section>
   );
 }

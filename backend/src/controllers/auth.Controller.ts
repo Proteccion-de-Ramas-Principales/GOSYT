@@ -16,8 +16,7 @@ class AuthController {
     async registerOwnerAndCompany(req: Request, res: Response, next: NextFunction) {
         try {
 
-            const { token } = req.body;
-            const result = await authServices.registerOwnerAndCompany(req.body, token);
+            const result = await authServices.registerOwnerAndCompany(req.body);
 
             // devuelve el mensaje más los campos de resultado del servicio
             res.status(201).json(result);
@@ -39,12 +38,13 @@ class AuthController {
 
             if (!refreshToken) throw new Error("No se pudo generar el refresh token.");
 
+                const isProd = process.env.NODE_ENV === "production";
                 res.cookie("refreshToken", refreshToken, {
                     httpOnly: true,
-                    secure: process.env.NODE_ENV === "production", // Cambiar a true en producción con HTTPS
-                    sameSite: "strict", // O 'lax' dependiendo de tus necesidades
+                    secure: isProd, // Obligatorio con sameSite: "none" en HTTPS (Vercel + Railway)
+                    sameSite: isProd ? "none" : "lax",
                     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días
-                    path:"/gosyt/refresh",
+                    path: "/gosyt/refresh",
                 });
             delete result.data?.refreshToken;   
             // devuelve el mensaje más los campos de resultado del servicio
@@ -69,6 +69,7 @@ class AuthController {
     async refresh(req: Request, res: Response, next: NextFunction) {
         try {
             const refreshToken = req.cookies.refreshToken;
+            console.log("refresh token obtenido por el controlador: ", refreshToken);
 
             if (!refreshToken) {
                     throw Unauthorized("Refresh token no proporcionado");

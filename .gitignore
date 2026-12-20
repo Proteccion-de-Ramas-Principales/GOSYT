@@ -40,6 +40,10 @@ prompts/
 *.swp
 *.swo
 
+# ─── Documentación Externa y SENA ───
+documentacion_sena/
+documentos para lista de chequeo/
+
 # ─── Docker ───
 docker-data/
 postgres_data/
@@ -73,7 +77,8 @@ frontend/final-fixes.cjs
 frontend/fix-anomalies.cjs
 frontend/fix-relative-imports.cjs
 frontend/refactor-fda.cjs
-backend/src/scripts/
+backend/src/scripts/*
+!backend/src/scripts/createSuperAdmin.ts
 backend/src/test_*.ts
 backend/src/test_*.js
 

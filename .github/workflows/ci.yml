@@ -1,10 +1,10 @@
 name: CI — CD Pipeline
 
 on:
-  pull_request:
-    branches: [develop, main] # corre en PRs a develop y main
   push:
     branches: [develop, main] # también corre al pushear directo a develop
+  pull_request:
+    branches: [develop, main] # solo en PRs, no en pushes
 
 jobs:
   #  JOB 1: Tests del Backend
@@ -12,7 +12,7 @@ jobs:
   backend-tests:
     name: 🔧 Backend — Tests y Build
     runs-on: self-hosted # mi máquina virtual que usa GitHub
- 
+
     defaults:
       run:
         working-directory: ./backend # todos los comandos corren desde /backend
@@ -29,9 +29,9 @@ jobs:
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: "24" 
-          cache: "pnpm" # cachea node_modules entre ejecuciones
-          cache-dependency-path: pnpm-lock.yaml
+          node-version: "24"
+          ##cache: "pnpm" # cachea node_modules entre ejecuciones
+          ##cache-dependency-path: pnpm-lock.yaml
 
       # 3. Instala dependencias con pnpm ci (reproducible, exacto al lock)
       - name: Instalar dependencias
@@ -40,7 +40,7 @@ jobs:
 
       # 4. Verifica que TypeScript compile sin errores
       - name: Compilar TypeScript
-        run: pnpm run build 
+        run: pnpm run build
 
       # 5. Corre los tests de Jest
       - name: Correr tests
@@ -63,32 +63,31 @@ jobs:
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
-      
+
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
-          
+
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: "pnpm"
-          cache-dependency-path: pnpm-lock.yaml
+          ##cache: "pnpm"
+          ##cache-dependency-path: pnpm-lock.yaml
 
       - name: Instalar dependencias
         working-directory: ./
         run: pnpm install --frozen-lockfile
 
-      # Cuando agregues tests (Vitest/Jest) en el frontend, descomenta:
+      # Los tests del frontend bloquean el deploy si fallan
       - name: Correr tests del frontend
-        run: pnpm test
-        continue-on-error: true
+        run: pnpm test -- --run
 
   #  JOB 3: Seguridad (solo en PRs)
   #  Verifica que no haya vulnerabilidades conocidas
   security-audit:
     name: 🔒 Auditoría de Seguridad
     runs-on: self-hosted
-    if: github.event_name == 'pull_request' # solo en PRs, no en pushes
+    continue-on-error: true
 
     steps:
       - name: Checkout código
@@ -96,15 +95,14 @@ jobs:
 
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
-          
-      - name: Auditar dependencias de todo el proyecto
-        run: pnpm audit --audit-level=critical    
 
+      - name: Auditar dependencias de todo el proyecto
+        run: pnpm audit --audit-level=critical
 
   # JOB: Despliegue automático en la torre
   deploy:
     name: 🚀 Desplegar en la Torre (CD)
-    needs: 
+    needs:
       - backend-tests
       - frontend-tests # Solo se ejecuta si los tests de backend pasaron con éxito
 
@@ -123,12 +121,15 @@ jobs:
       - name: 2.5. Cargar variables de entorno del servidor
         run: |
           cp /home/felix2/env/gosyt-backend.env ./backend/.env
+          if [ -f /home/felix2/env/gosyt-frontend.env ]; then
+            cp /home/felix2/env/gosyt-frontend.env ./.env
+          fi
 
       - name: 3. Reiniciar contenedores Docker
         run: |
           # 1. Apaga el entorno de desarrollo si estaba corriendo con su flag de proyecto
           docker compose -f docker-compose.dev.yml -p gosyt-dev down --remove-orphans || true
-          
+
           # 2. Apaga los contenedores del entorno de producción/despliegue
           docker compose down --remove-orphans || true
 

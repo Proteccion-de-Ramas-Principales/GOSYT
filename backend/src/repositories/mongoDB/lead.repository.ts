@@ -113,7 +113,7 @@ class LeadRepository {
         );
     }
 
-    // Rechazar lead: cambia status a REJECTED con motivo opcional
+    // Rechazar lead: cambia status a REJECTED con motivo opcional y limpia tokens de correccion
     async rejectLead(email: string, reason?: string): Promise<Ilead | null>{
         return await LeadModel.findOneAndUpdate(
             { email },
@@ -121,9 +121,89 @@ class LeadRepository {
                 $set: {
                     status: 'Rechazado',
                     rejectionReason: reason || 'Solicitud rechazada por el equipo GOSYT.',
+                    correctionRequired: false,
+                },
+                $unset: {
+                    correctionToken: '',
+                    correctionExpiration: '',
                 }
             },
             { new: true }
+        );
+    }
+
+    // Guardar solicitud de correccion (subsanacion) manteniendo el lead en Pendiente
+    async saveCorrectionRequest(
+        email: string,
+        comment: string,
+        token: string,
+        expirationDate: Date
+    ): Promise<Ilead | null> {
+        return await LeadModel.findOneAndUpdate(
+            { email },
+            {
+                $set: {
+                    status: 'Pendiente',
+                    correctionRequired: true,
+                    correctionComment: comment,
+                    correctionToken: token,
+                    correctionExpiration: expirationDate,
+                }
+            },
+            { new: true }
+        );
+    }
+
+    // Buscar lead por token de correccion vigente
+    async findByCorrectionToken(token: string): Promise<Ilead | null> {
+        return await LeadModel.findOne({
+            correctionToken: token,
+            correctionExpiration: { $gt: new Date() },
+        });
+    }
+
+    // Aplicar correcciones enviadas por el lead y limpiar el token usado
+    async applyLeadCorrection(
+        leadId: string,
+        updates: {
+            name: string;
+            company: string;
+            codeCountry: string;
+            phoneNumber: string;
+            correctionDocumentUrl?: string;
+            correctionDocumentPublicId?: string;
+        }
+    ): Promise<Ilead | null> {
+        const setFields: Record<string, unknown> = {
+            name: updates.name,
+            company: updates.company,
+            codeCountry: updates.codeCountry,
+            phoneNumber: updates.phoneNumber,
+            status: 'Pendiente',
+            correctionRequired: false,
+        };
+
+        if (updates.correctionDocumentUrl && updates.correctionDocumentPublicId) {
+            setFields.correctionDocumentUrl = updates.correctionDocumentUrl;
+            setFields.correctionDocumentPublicId = updates.correctionDocumentPublicId;
+        }
+
+        return await LeadModel.findByIdAndUpdate(
+            leadId,
+            {
+                $set: setFields,
+                $unset: {
+                    correctionToken: '',
+                    correctionExpiration: '',
+                }
+            },
+            { new: true }
+        );
+    }
+
+    async deletedLead(id:string){
+        return await LeadModel.deleteOne(
+            {_id: id}
         );
     }
 

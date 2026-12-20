@@ -43,7 +43,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
     
 
-    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
 
@@ -58,6 +58,8 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                 setTimeout(() => {
                     setIsOpenLeadConfirm(true);
                 }, 1000); 
+            }else{
+                showErrorToast("Error", response.message || "Error al registrarse.");
             }
             
         } catch (error: unknown) {
@@ -101,7 +103,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                 {/* Logo de Gosyt y titulo del modal*/}
                 <div className='flex flex-col justify-center items-center'>
                     <img
-                        src="/gosytLogo.png"
+                        src="/gosyt.png"
                         alt="logo-gosyt"
                         className='w-20 mb-2'
                     />

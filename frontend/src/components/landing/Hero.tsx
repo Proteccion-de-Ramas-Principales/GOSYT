@@ -36,7 +36,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 backdrop-blur px-3 py-1 text-xs text-muted-foreground"
           >
             <span className="size-1.5 rounded-full bg-success animate-pulse" />{" "}
-            Plataforma Inteligente de Operaciones.
+            Software de Gestión de Mantenimiento y Servicios Técnicos
           </motion.div>
 
           <motion.h1
@@ -45,20 +45,17 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]"
           >
-            Tu operación ya genera datos.
-            <br />
-            GOSYT los convierte en{" "}
-            <span className="text-gradient-brand">decisiones</span>.
+            Control total de tus{" "}
+            <span className="text-gradient-brand">órdenes de trabajo</span> y técnicos en terreno
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="mt-5 text-lg text-muted-foreground max-w-xl"
+            className="mt-5 text-lg text-muted-foreground max-w-xl leading-relaxed"
           >
-            Gestiona órdenes, técnicos, activos, clientes e inteligencia
-            artificial desde una sola plataforma.
+            <strong className="text-foreground font-semibold">GOSYT</strong> centraliza la asignación de tareas, seguimiento de estados en tiempo real, chat operativo y evidencias fotográficas para empresas de mantenimiento, instalaciones y servicios técnicos.
           </motion.p>
 
           <motion.div
@@ -69,17 +66,10 @@ export function Hero() {
           >
             <Button
               size="lg"
-              className="bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95 h-12 px-6"
+              className="flex bg-gradient-brand text-primary-foreground shadow-elegant hover:opacity-95 h-12 px-2"
               onClick={openModal}
             >
-              Solicitar Demo <ArrowRight className="ml-1 size-4" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 px-6 border-foreground/15 hover:bg-card"
-            >
-              Iniciar Sesión
+              Solicitar Demo <ArrowRight className=" ml-2 size-4" />
             </Button>
           </motion.div>
 
@@ -90,7 +80,7 @@ export function Hero() {
             className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"
           >
             {[
-              " 🛡️ Pagos seguros, finzalizando Demo",
+              "🛡️ Pagos seguros y activación inmediata",
               " ⚡ Configuración rápida",
               " 🎧 Soporte incluido",
             ].map((t) => (

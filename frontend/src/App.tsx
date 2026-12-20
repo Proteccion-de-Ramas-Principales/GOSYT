@@ -3,6 +3,8 @@ import MainLayout from "./layouts/MainLayout";
 import HomePage from "./components/landing/HomePage";
 //import RegisterPage from './features/auth/pages/RegisterPage'
 import LoginPage from "./features/auth/pages/LoginPage";
+import PlanDemoPage from "./features/lead/pages/PlanDemoPage";
+import LeadCorrectionPage from "./features/lead/pages/LeadCorrectionPage";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ProfilePage from "@/features/profile/pages/ProfilePage";
 import HomeDashboard from "@/features/dashboard/pages/HomeDashboard";
@@ -15,7 +17,8 @@ import BillingPanel from "@/features/subscriptions/pages/BillingPanel";
 import NotFoundPage from "./components/landing/NotFoundPage";
 import { PrivateRoute } from "./routes/PrivateRoute";
 import WorkOrdersPage from "@/features/work-orders/pages/WorkOrdersPage";
-import AdminMain from "@/features/dashboard/dashboard-superadmin/components/pages/AdminMainPage";
+import AdminMain from "@/features/dashboard-superAdmin/page/AdminMainPage";
+import SupportPage from "@/features/dashboard/pages/SupportPage";
 
 import "./App.css";
 
@@ -30,21 +33,21 @@ function App() {
       {/* Páginas de Registro e Inicio de sesión */}
       <Route path="/onboarding-premium-gosyt" />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/plan-demo" element={<PlanDemoPage />} />
+      <Route path="/corregir-solicitud" element={<LeadCorrectionPage />} />
 
       {/* Páginas protegidas por autenticación */}
       <Route element={<PrivateRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<HomeDashboard />} />
-          <Route path="/dashboard/perfil" element={<ProfilePage />} />
-          <Route path="/dashboard/work-orders" element={<WorkOrdersPage />} />
-          <Route
-            path="/dashboard/created-empleado"
-            element={<UploadEmployees />}
-          />
-          <Route path="/dashboard/view-employees" element={<ViewEmployees />} />
-          <Route path="/dashboard/billing" element={<BillingPanel />} />
-          <Route path="/dashboard/upgrade" element={<UpgradePlanPage />} />
-          <Route path="/dashboard/superadmin" element={<AdminMain />} />
+          <Route path="perfil" element={<ProfilePage />} />
+          <Route path="work-orders" element={<WorkOrdersPage />} />
+          <Route path="created-empleado" element={<UploadEmployees />} />
+          <Route path="view-employees" element={<ViewEmployees />} />
+          <Route path="billing" element={<BillingPanel />} />
+          <Route path="upgrade" element={<UpgradePlanPage />} />
+          <Route path="superadmin" element={<AdminMain />} />
+          <Route path="soporte" element={<SupportPage />} />
         </Route>
 
         {/* Rutas de Pago (Fuera del layout de dashboard para enfoque total) */}

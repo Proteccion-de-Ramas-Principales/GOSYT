@@ -2,9 +2,16 @@ import { UserPg } from "../models/postgreSQL/User.pg"
 import { CompanyPg } from "../models/postgreSQL/Company.pg"
 import { SubscriptionPg } from "../models/postgreSQL/Subscription.pg"
 import { WorkOrderPg } from "../models/postgreSQL/WorkOrder.pg"
+import { IChatMessage } from "../models/mongoDB/message";
+import { PlanPg } from "../models/postgreSQL/Plan.pg";
+import type {
+    CompanyDetailResult,
+    CompanySummaryRow,
+    SuperAdminGlobalMetrics,
+} from "../repositories/postgreSQL/superAdmin.repository.pg";
 
 
-interface IResponseWebhooks{
+interface IResponseWebhooks {
     url?: string,
     status?: string,
     companyId?: number,
@@ -13,11 +20,20 @@ interface IResponseWebhooks{
     paidAt?: string,
 }
 
-export interface INotificationResponse{
+export interface DestroyCompanySummary {
+    companyId: number;
+    companyName: string;
+    deletedOrders: number;
+    deletedCloudAssets: number;
+    warnings: string[];
+}
+
+export interface INotificationResponse {
     title?: string,
     message?: string,
     type?: string,
     link?: string,
+    number?: number | null,
 }
 
 
@@ -26,7 +42,8 @@ export interface IMarkedNotificationResponse {
 }
 
 interface IresponseLead {
-    company?: string ;
+    id?: string;
+    company?: string;
     email?: string;
     name?: string;
     phoneNumber?: number | string;
@@ -34,6 +51,12 @@ interface IresponseLead {
     status?: string;
     isRegistered?: boolean;
     createdAt?: Date;
+    rejectionReason?: string | null;
+    correctionComment?: string | null;
+    correctionRequired?: boolean;
+    correctionDocumentUrl?: string | null;
+    correctionUrl?: string | null;
+    whatsappUrl?: string | null;
 }
 
 
@@ -48,9 +71,17 @@ export const responseBuilder = (
         subscription?: SubscriptionPg | null,
         workOrder?: WorkOrderPg | WorkOrderPg[] | null,
         webhooks?: IResponseWebhooks | IResponseWebhooks[] | null,
-        lead?: IresponseLead | IresponseLead[] | null ,
+        lead?: IresponseLead | IresponseLead[] | null,
         notification?: INotificationResponse | INotificationResponse[] | null,
         notificationMarked?: IMarkedNotificationResponse | IMarkedNotificationResponse[] | null,
+        chatMessage?: IChatMessage | IChatMessage[] | null,
+        modifiedCount?: number | null,
+        plan?: PlanPg | PlanPg[] | null,
+        companies?: CompanySummaryRow[] | null,
+        companyDetail?: CompanyDetailResult | null,
+        companyMetrics?: SuperAdminGlobalMetrics | null,
+        destroySummary?: DestroyCompanySummary | null,
+        pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,
     // accessToken?: string | null,

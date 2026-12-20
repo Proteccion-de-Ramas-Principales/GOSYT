@@ -25,6 +25,7 @@ class dbClient {
         if (process.env.MONGO_URI) {
             // Desarrollo → Docker en La Torre
             queryString = process.env.MONGO_URI;
+            console.log("usando la url:", queryString)
             console.log('ℹ️ MongoDB: Usando conexión local (MONGO_URI)');
         } else {
             // Producción → MongoDB Atlas
@@ -37,10 +38,14 @@ class dbClient {
         }
 
         try {
+            const isLocal = Boolean(process.env.MONGO_URI);
+
             await mongoose.connect(queryString, {
                 maxPoolSize: 10,
-                serverSelectionTimeoutMS: 5000,
+                serverSelectionTimeoutMS: 30000,
                 socketTimeoutMS: 45000,
+                family: 4,
+                directConnection: isLocal
             });
 
             // Limpiar automáticamente el índice TTL viejo (createdAt_1) en MongoDB Atlas

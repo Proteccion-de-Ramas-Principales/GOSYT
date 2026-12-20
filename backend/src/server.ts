@@ -8,7 +8,7 @@ if (dns && typeof dns.setDefaultResultOrder === 'function') {
     dns.setDefaultResultOrder('ipv4first');
 }
 
-import cookieParser from'cookie-parser';
+import cookieParser from 'cookie-parser';
 import http from 'http';
 import express, { Application } from 'express';
 import cors from 'cors';
@@ -26,11 +26,18 @@ import routerSuperAdmin from './routes/superAdmin.routes';
 import { seedPlans } from './seeds/plans.seed';
 import { seedDemoData } from './seeds/demo.seed';
 import { initSocketServer } from './sockets/socketServer';
+import { helmetMiddleware, authLimiter, refreshLimiter, leadsLimiter } from './middlewares/security';
 
 
 
 // inicializacion de express.
 const app: Application = express();
+
+// Confiar en el primer proxy (Nginx / Railway / Cloudflare) para obtener la IP real en rate-limit
+app.set('trust proxy', 1);
+
+// Cabeceras HTTP de seguridad
+app.use(helmetMiddleware);
 
 // Configurar cookie-parser
 app.use(cookieParser());
@@ -48,6 +55,7 @@ const allowedOrigins = [
     // La Torre (192.168.40.150) — servidor de staging/desarrollo
     "http://192.168.40.150",
     "http://192.168.40.150:5173",   // Frontend dev en La Torre
+    "http://192.168.40.150:4000",
     "http://192.168.40.150:4000",   // Backend directo en La Torre // Backend staging en La Torre
     // Tailscale
     "http://100.102.36.67",
@@ -55,9 +63,11 @@ const allowedOrigins = [
     "http://100.102.36.67:5173",
 ].filter(Boolean) as string[];
 
+console.log("hola")
+
 
 app.use(cors({
-    origin: ( origin, callback) => {
+    origin: (origin, callback) => {
         console.log("CORS Check - Origin:", origin, "Allowed:", allowedOrigins);
         // Sin origin = requests del mismo servidor o herramientas como Postman
         if (!origin || allowedOrigins.includes(origin)) {
@@ -73,10 +83,16 @@ app.use(cors({
 app.use('/gosyt', routerPayment);
 
 // Middleware para parsear JSON (Importante: después del webhook para no interferir con el raw body)
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-//Rutas de Leads
-app.use('/gosyt/leads', routerLead);
+//Rutas de Leads (protegidas con rate limit)
+app.use('/gosyt/leads', leadsLimiter, routerLead);
+
+// Rate limit en rutas de autenticación y registro
+app.use('/gosyt/login-users', authLimiter);
+app.use('/gosyt/register-owner', authLimiter);
+app.use('/gosyt/refresh', refreshLimiter);
 
 //Rutas de admin y inicios de sesion usuarios 
 app.use('/gosyt', routeAuth);

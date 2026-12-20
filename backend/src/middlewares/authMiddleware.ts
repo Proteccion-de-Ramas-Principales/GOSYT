@@ -26,7 +26,7 @@ interface CustomJwtPayload extends JwtPayload {
     companyId: string;
 }
 //Extendemos Request para poder pasar el objeto user por toda la request y sea solo ese user y no toda la request. 
-interface AuthenticatedRequest extends Request {
+export interface AuthenticatedRequest extends Request {
     user?: UserPg;
 }
 //Funcion para verificar que el token sea valido y que el usuario exista.

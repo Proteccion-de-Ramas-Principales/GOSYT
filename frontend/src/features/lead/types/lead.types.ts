@@ -14,3 +14,8 @@ export interface IConfirmLeadPayload{
 export interface IResendCodePayload{
     email: string;
 }
+
+export interface IValidatedLead {
+    email: string;
+    company?: string;
+}

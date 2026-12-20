@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 // Componentes
 import { MainForm } from "@/features/profile/components/MainForm";
 import Button from "@/components/common/Button";
@@ -6,22 +6,12 @@ import ContainerCard from "@/features/employees/components/ContainerCard";
 import FilteredSearch from "@/components/common/FilteredSearch";
 // Iconos
 import { BsCaretDownFill, BsCaretUpFill } from "react-icons/bs";
-// Context
-import { useAuth } from "@/contexts/AuthContexts";
-
-// Hooks
-import { useEmployees } from "../../../hooks/useEmployees";
-import SearchBar from "../components/SearchBar";
 
 export default function ViewEmployees() {
-  const { employees } = useAuth();
-
-  const { fetchEmployees } = useEmployees(); // employees unused here
-
   // Estado para mostrar la lista de empleados
   const [showEmployeeList, setShowEmployeeList] = useState<boolean>(false);
 
-  // Estado para saber si se esta editando un empledo:
+  // Estado para saber si se esta editando un empleado:
   const [editingEmployeeId, setEditingEmployeeId] = useState<number | null>(
     null,
   );
@@ -29,8 +19,7 @@ export default function ViewEmployees() {
   const [creatingEmployee, setCreatingEmployee] = useState<boolean>(false);
 
   // Funcion toggle para mostrar/ocultar lista de empleados
-  const toggleEmployeeList = async () => {
-    if (!showEmployeeList && employees.length === 0) await fetchEmployees();
+  const toggleEmployeeList = () => {
     setShowEmployeeList(!showEmployeeList);
   };
 
@@ -56,7 +45,7 @@ export default function ViewEmployees() {
           <div className="flex lg:flex-row max-[630px]:flex-col gap-3">
             <Button
               className={
-                "flex sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark font-medium rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
+                "flex sm:flex-none sm:min-w-50 px-6 py-3 bg-brand-accent text-brand-dark font-medium rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
               }
               onClick={toggleEmployeeList}
             >
@@ -67,7 +56,7 @@ export default function ViewEmployees() {
             </Button>
             <Button
               onClick={toggleCreatingEmployee}
-              className="flex-1 sm:flex-none sm:min-w-[200px] px-6 py-3 bg-brand-accent text-brand-dark font-medium rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
+              className="flex-1 sm:flex-none sm:min-w-50 px-6 py-3 bg-brand-accent text-brand-dark font-medium rounded-xl cursor-pointer hover:bg-brand-accent/80 active:scale-95 transition-all shadow-lg hover:shadow-xl"
             >
               {creatingEmployee ? "Cancelar" : "Crear Empleado"}
             </Button>

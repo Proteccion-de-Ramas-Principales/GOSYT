@@ -20,6 +20,7 @@ import { setMemoryAccessToken } from "@/utils/access-token";
 import { Iuser } from "@/types/auth";
 import { Isubscription } from "@/types/subcription";
 import { Icompany } from "@/types/company";
+import { showErrorToast, showSuccessToast } from "@/services/alert";
 
 // Pagina de Login
 export default function LoginPage() {
@@ -42,40 +43,46 @@ export default function LoginPage() {
   //Hook para navegar entre paginas
   const navigateTo = useNavigate();
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
       // hook useAuthApi
       const response = await login(
         { email, password },
-        {
-          success: "Bienvenido",
-          errorTitle: "No se pudo Iniciar sesion",
-        },
       );
-      // enviando token, user y company al localstorage para que este disponible para el AuthContext
 
-      if (
-        response?.data?.user &&
-        response?.data?.company &&
-        response?.data?.subscription &&
-        response?.data?.accessToken
-      ) {
+      if(!response?.success){
+        showErrorToast("Error", ` ${response?.message || "Error al iniciar Sesión"}`);
+
+      }
+
+      // enviando token, user y company al localstorage para que este disponible para el AuthContext
+      if(response?.success){
+        showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
+        
+        if (
+          response?.data?.user &&
+          response?.data?.company &&
+          response?.data?.subscription &&
+          response?.data?.accessToken
+        ) {
         saveAuthData(
           response?.data?.user,
           response?.data?.company,
           response?.data?.subscription,
         );
 
-        setMemoryAccessToken(response.data.accessToken);
+          setMemoryAccessToken(response.data.accessToken);
+  
+          setAccessToken(response.data.accessToken);
+  
+          setUser(response.data.user as Iuser);
+          setCompany(response.data.company as Icompany);
+          setSubscription(response.data.subscription as Isubscription);
+        }
 
-        setAccessToken(response.data.accessToken);
-
-        setUser(response.data.user as Iuser);
-        setCompany(response.data.company as Icompany);
-        setSubscription(response.data.subscription as Isubscription);
-      }
+      } 
 
       setJustLoggedIn(true);
 
@@ -100,9 +107,9 @@ export default function LoginPage() {
       <div className="bg-brand-bg min-h-screen overflow-hidden text-brand-text-muted">
         {/** seccion Titulo principal Demo */}
         <div className="lg:h-30 md:h-25 bg-brand-dark text-white p-6 rounded-xl shadow-sm mt-5 mx-4 text-center">
-          <h1 className="lg:text-2xl md:text-[17px] font-bold tracking-[5px]">
-            Prueba la Demo de <span className="text-brand-accent">20 Dias</span>{" "}
-            para gestionar Todas las ordenes de trabajo desde un solo lugar.
+          <h1 className="lg:text-2xl md:text-[17px] font-bold tracking-[3px] leading-snug">
+            Prueba la Demo de <span className="text-brand-accent">20 Días</span>{" "}
+            para gestionar todas las órdenes de trabajo desde un solo lugar.
             Asigna tareas en segundos y lleva el control de tus técnicos en
             tiempo real.
           </h1>
@@ -112,7 +119,7 @@ export default function LoginPage() {
           <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-brand-border">
             {/* Título del formulario de Inicio sesion Demo */}
             <h2 className="lg:text-3xl text-center uppercase font-bold tracking-[5px] mb-4 text-brand-text">
-              Iniciar<span className="text-brand-accent">Demo</span>
+              Iniciar <span className="text-brand-accent">Demo</span>
             </h2>
             {/* Formulario de Inicio sesion Demo */}
             <form className="space-y-4" onSubmit={handleSubmit}>

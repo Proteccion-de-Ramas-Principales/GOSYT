@@ -56,12 +56,13 @@ export const validatePasswordDemo = (password: string): boolean => {
 }
 
 
-// Generar Access Token JWT (1 hora de duración)
+// Generar Access Token JWT (15 mn de duración)
 export const generateAccessToken = (id: string, role: string, companyId: string): string => {
 
-    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "2m"}); 
+    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "15m"}); 
 
 }
+
 
 // Generar Refresh Token JWT (7 días de duración)
 export const generateRefreshToken = (id: string): string => {
@@ -73,8 +74,9 @@ export const generateRefreshToken = (id: string): string => {
 //Generar token de invitacion para el registro
 export const generateInvitationToken = () => crypto.randomBytes(32).toString('hex');
 
-//Generar fecha de expiracion token de invitacion
+//Generar fecha de expiracion token de invitacion 2 minutos parar pruebas de error
 export const generateInvitationExpirationDate = () => new Date(Date.now() + 60 * 60 * 1000);
+
 
 // validar rol para jefe y tecnico 
 export const isRoleJefeOrTecnico = (role: string): boolean => {

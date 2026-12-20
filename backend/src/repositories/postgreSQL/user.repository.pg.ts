@@ -6,13 +6,13 @@ import { Transaction } from "sequelize";
 class UserRepositoryPg {
     //Crear usuario
     async createUser(
-        data: Partial<UserPg>, 
+        data: Partial<UserPg>,
         transaction?: Transaction
     ): Promise<UserPg> {
 
         return UserPg.create(
-            data, 
-            {transaction}
+            data,
+            { transaction }
         );
     };
     //Crear o Actualizar usuarios en bloque (Upsert)
@@ -42,7 +42,7 @@ class UserRepositoryPg {
     // Recibe campos parciales. Devuelve el usuario actualizado.
     async updateUser(id: number, data: Partial<UserPg>): Promise<UserPg | null> {
         await UserPg.update(
-            data, 
+            data,
             { where: { id } }
         );
         return await this.getUserById(id);
@@ -52,23 +52,23 @@ class UserRepositoryPg {
         return await UserPg.findOne({
             where: { email },
             include: [
-                { 
-                    model: CompanyPg, 
-                    attributes: ["id", "companyName"] 
+                {
+                    model: CompanyPg,
+                    attributes: ["id", "companyName"]
                 }
             ],
         });
-    }; 
+    };
     //Buscar usuario por id 
     //Usado para verificar existencia antes de editar/eliminar.
     async getUserById(id: number): Promise<UserPg | null> {
         return await UserPg.findByPk(
-            id, 
+            id,
             {
                 include: [
-                    { 
-                        model: CompanyPg, 
-                        attributes: ["id", "companyName"] 
+                    {
+                        model: CompanyPg,
+                        attributes: ["id", "companyName"]
                     }
                 ],
             }
@@ -80,13 +80,13 @@ class UserRepositoryPg {
     async getAllByCompany(companyId: number): Promise<UserPg[]> {
         return await UserPg.findAll(
             {
-               where: { companyId },
-               include: [
-                   { 
-                    model: CompanyPg, 
-                    attributes: ["id", "companyName"] 
-                   }
-               ],
+                where: { companyId, isActive: true },
+                include: [
+                    {
+                        model: CompanyPg,
+                        attributes: ["id", "companyName"]
+                    }
+                ],
             }
         );
     };
@@ -94,21 +94,22 @@ class UserRepositoryPg {
     async countUsersByCompany(companyId: number): Promise<number> {
         return await UserPg.count(
             {
-                where: { companyId } 
+                where: { companyId, isActive: true }
             }
         );
     };
-  
+
     //Eliminar usuario
     // Devuelve true si se eliminó, false si el id no existía.
     async deleteUser(id: number): Promise<boolean> {
-        const deleted = await UserPg.destroy(
-            { 
-                where: { id } 
+        const [affectedRows] = await UserPg.update(
+            { isActive: false },
+            {
+                where: { id }
             }
         );
-        // destroy() devuelve el número de filas eliminadas (0 o 1)
-        return deleted > 0;
+
+        return affectedRows > 0;
     };
     //Buscar usuario por empresa especifica que tenga ciertos roles
     async getUsersByRoles(companyId: number, roles: string[]): Promise<UserPg[]> {
