@@ -13,3 +13,6 @@ minimumReleaseAgeExclude:
 
 overrides:
   uuid: 11.1.1
+  proxy-addr: ">=2.0.8"
+  handlebars: ">=4.7.10"
+  cross-spawn: ">=7.1.0"
