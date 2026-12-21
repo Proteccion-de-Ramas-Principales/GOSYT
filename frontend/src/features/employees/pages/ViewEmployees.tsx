@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MainForm } from "@/features/profile/components/MainForm";
 import Button from "@/components/common/Button";
+import Modal from "@/components/common/Modal";
 import ContainerCard from "@/features/employees/components/ContainerCard";
 import FilteredSearch from "@/components/common/FilteredSearch";
 import { BsCaretDownFill, BsCaretUpFill } from "react-icons/bs";
@@ -62,23 +63,13 @@ export default function ViewEmployees() {
       )}
 
       {creatingEmployee && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="relative w-full max-w-4xl">
-            <button
-              type="button"
-              onClick={toggleCreatingEmployee}
-              aria-label="Cerrar modal"
-              className="absolute -top-12 right-0 sm:-top-14 sm:-right-2 w-10 h-10 bg-red-500 text-white font-bold rounded-xl cursor-pointer hover:bg-red-600 active:scale-95 transition-all flex items-center justify-center shadow-lg"
-            >
-              ✕
-            </button>
-            <MainForm
-              mode="create"
-              onCloseModal={toggleCreatingEmployee}
-              className="w-full grid bg-white shadow-2xl p-4 sm:p-6 rounded-2xl grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-h-[85vh] overflow-y-auto"
-            />
-          </div>
-        </div>
+        <Modal onClose={toggleCreatingEmployee} title="Crear empleado">
+          <MainForm
+            mode="create"
+            onCloseModal={toggleCreatingEmployee}
+            className="w-full grid grid-cols-1 md:grid-cols-2 gap-4"
+          />
+        </Modal>
       )}
     </>
   );
