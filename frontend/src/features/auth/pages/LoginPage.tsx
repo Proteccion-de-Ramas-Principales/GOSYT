@@ -9,7 +9,7 @@ import {
   RiEyeLine,
 } from "react-icons/ri";
 //Hooks
-import { data, Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
@@ -56,41 +56,42 @@ export default function LoginPage() {
           "Error",
           ` ${response?.message || "Error al iniciar Sesión"}`,
         );
+        return;
       }
 
       // enviando token, user y company al localstorage para que este disponible para el AuthContext
-      if (response?.success) {
-        showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
+      showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
 
-        if (
-          response?.data?.user &&
-          response?.data?.company &&
-          response?.data?.subscription &&
-          response?.data?.accessToken
-        ) {
-          saveAuthData(
-            response?.data?.user,
-            response?.data?.company,
-            response?.data?.subscription,
-          );
+      if (
+        response?.data?.user &&
+        response?.data?.company &&
+        response?.data?.subscription &&
+        response?.data?.accessToken
+      ) {
+        saveAuthData(
+          response?.data?.user,
+          response?.data?.company,
+          response?.data?.subscription,
+        );
 
-          setMemoryAccessToken(response.data.accessToken);
-
-          setAccessToken(response.data.accessToken);
-
-          setUser(response.data.user as Iuser);
-          setCompany(response.data.company as Icompany);
-          setSubscription(response.data.subscription as Isubscription);
-        }
+        setMemoryAccessToken(response.data.accessToken);
+        setAccessToken(response.data.accessToken);
+        setUser(response.data.user as Iuser);
+        setCompany(response.data.company as Icompany);
+        setSubscription(response.data.subscription as Isubscription);
       }
 
       setJustLoggedIn(true);
 
+      // Leemos el rol directo de response.data.user (user del closure aún sería null en este render)
+      const targetPath =
+        response?.data?.user?.role === "superadmin"
+          ? "/dashboard/superadmin"
+          : "/dashboard";
+
       setTimeout(() => {
-        const isAdmin = user?.role === "superadmin";
-        if (isAdmin) navigateTo("/dashboard/superadmin", { replace: true });
-        else navigateTo("/dashboard", { replace: true });
-      }, 3000);
+        navigateTo(targetPath, { replace: true });
+      }, 1500);
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres
       console.error("Error de login", err);
@@ -99,12 +100,12 @@ export default function LoginPage() {
 
   // Redirección automática si ya está autenticado
   useEffect(() => {
-    if (isAuthenticated && !justLoggedIn) {
-      const isAdmin = user?.role === "superadmin";
-      if (isAdmin) navigateTo("/dashboard/superadmin", { replace: true });
-      else navigateTo("/dashboard", { replace: true });
+    if (isAuthenticated && !justLoggedIn && user) {
+      const targetPath =
+        user.role === "superadmin" ? "/dashboard/superadmin" : "/dashboard";
+      navigateTo(targetPath, { replace: true });
     }
-  }, [isAuthenticated, navigateTo, justLoggedIn]);
+  }, [isAuthenticated, user, navigateTo, justLoggedIn]);
 
   return (
     <>
