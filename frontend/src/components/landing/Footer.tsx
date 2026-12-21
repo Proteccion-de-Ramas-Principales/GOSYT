@@ -79,9 +79,9 @@ export default function Footer() {
     {
       title: "Legal",
       links: [
-        { label: "Términos del servicio", href: "#", isComingSoon: true },
-        { label: "Política de privacidad", href: "#", isComingSoon: true },
-        { label: "Seguridad de la información", href: "#", isComingSoon: true },
+        { label: "Términos del servicio", href: "/terminos" },
+        { label: "Política de privacidad", href: "/privacidad" },
+        { label: "Seguridad de la información", href: "/privacidad" },
       ],
     },
   ];
@@ -150,30 +150,39 @@ export default function Footer() {
                 <ul className="mt-3 space-y-2">
                   {c.links.map((l) => (
                     <li key={l.label}>
-                      <a
-                        href={l.href}
-                        onClick={(e) => handleLinkClick(e, l)}
-                        target={
-                          l.href.startsWith("http") ? "_blank" : undefined
-                        }
-                        rel={
-                          l.href.startsWith("http")
-                            ? "noopener noreferrer"
-                            : undefined
-                        }
-                        className={`text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
-                          l.isPhase2
-                            ? "text-brand-accent/80 hover:text-brand-accent font-medium"
-                            : "text-muted-foreground hover:text-foreground font-normal"
-                        }`}
-                      >
-                        {l.label}
-                        {l.isPhase2 && (
-                          <span className="text-[9px] px-1.5 py-0.2 rounded-sm bg-brand-accent/15 text-brand-accent font-semibold">
-                            Fase 2
-                          </span>
-                        )}
-                      </a>
+                      {l.href.startsWith("/") ? (
+                        <Link
+                          to={l.href}
+                          className="text-xs transition-colors flex items-center gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground font-normal"
+                        >
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={l.href}
+                          onClick={(e) => handleLinkClick(e, l)}
+                          target={
+                            l.href.startsWith("http") ? "_blank" : undefined
+                          }
+                          rel={
+                            l.href.startsWith("http")
+                              ? "noopener noreferrer"
+                              : undefined
+                          }
+                          className={`text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+                            l.isPhase2
+                              ? "text-brand-accent/80 hover:text-brand-accent font-medium"
+                              : "text-muted-foreground hover:text-foreground font-normal"
+                          }`}
+                        >
+                          {l.label}
+                          {l.isPhase2 && (
+                            <span className="text-[9px] px-1.5 py-0.2 rounded-sm bg-brand-accent/15 text-brand-accent font-semibold">
+                              Fase 2
+                            </span>
+                          )}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
