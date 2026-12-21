@@ -59,7 +59,9 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
     return `w-5 h-5 shrink-0 ${active ? "text-brand-accent" : "text-slate-400 group-hover:text-white"}`;
   };
 
-  const isOwnerOrJefe = user?.role === "owner" || user?.role === "jefe";
+  const isOwner = user?.role === "owner";
+  const isJefe = user?.role === "jefe";
+  const isTecnico = user?.role === "tecnico";
   const isSuperAdmin = user?.role === "superadmin";
 
   return (
@@ -118,21 +120,23 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
             </li> */}
 
             {/* Órdenes de trabajo: visible para todos los roles (owner, jefe, técnico) */}
-            <li>
-              <Link
-                to="/dashboard/work-orders"
-                onClick={onNavigate}
-                className={getLinkClass("/dashboard/work-orders")}
-              >
-                <ClipboardList
-                  className={getIconClass("/dashboard/work-orders")}
-                />
-                <span>Órdenes de trabajo</span>
-              </Link>
-            </li>
+            {(isOwner || isJefe || isTecnico) && (
+              <li>
+                <Link
+                  to="/dashboard/work-orders"
+                  onClick={onNavigate}
+                  className={getLinkClass("/dashboard/work-orders")}
+                >
+                  <ClipboardList
+                    className={getIconClass("/dashboard/work-orders")}
+                  />
+                  <span>Órdenes de trabajo</span>
+                </Link>
+              </li>
+            )}
 
             {/* Rutas administrativas de Owner y Jefe */}
-            {isOwnerOrJefe && (
+            {(isOwner || isJefe) && (
               <>
                 <li>
                   <Link
@@ -158,6 +162,12 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                     <span>Ver personal</span>
                   </Link>
                 </li>
+              </>
+            )}
+
+            {/* Facturación y Planes solo para Owner */}
+            {isOwner && (
+              <>
                 <li>
                   <Link
                     to="/dashboard/billing"
