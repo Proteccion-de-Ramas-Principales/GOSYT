@@ -6,10 +6,11 @@ interface FormEmpleadoProps {
     employeeId?: number | undefined;
     onCloseModal?: () => void;
     className?: string;
+    submitLabel?: string;
 }
 
 
-export function MainForm({ mode = "create", employeeId, onCloseModal, className }: FormEmpleadoProps) {
+export function MainForm({ mode = "create", employeeId, onCloseModal, className, submitLabel }: FormEmpleadoProps) {
 
     const {
         form, 
@@ -32,7 +33,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
                 .map((input) => (
                     <div key={input.name} className="flex flex-col">
                         <label htmlFor={input.name} className="text-brand-text-muted font-semibold mb-1 flex items-center gap-1">
-                            {input.label} <span className="text-brand-error">*</span>
+                            {input.label} {input.required && <span className="text-brand-error">*</span>}
                         </label>
                         <input
                             id={input.name}
@@ -65,7 +66,7 @@ export function MainForm({ mode = "create", employeeId, onCloseModal, className 
             </div>
             <button className="bg-brand-accent text-brand-dark px-6 py-3 rounded-lg font-bold cursor-pointer w-1xl hover:bg-brand-accent/80 transition-colors">
                 {
-                    mode == "create" ? "Crear Empleado" : "Actualizar Empleado"
+                    submitLabel || (mode == "create" ? "Crear Empleado" : "Actualizar Empleado")
                 }
             </button>
         </form>
