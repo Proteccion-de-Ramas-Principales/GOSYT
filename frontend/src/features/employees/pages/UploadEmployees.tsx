@@ -9,6 +9,7 @@ import {
   Loader2,
   FileText,
   UserCheck,
+  ShieldCheck,
 } from "lucide-react";
 import { useEmployeesQuery } from "../hooks/TanStack-Query/useEmployeesQuery";
 import { useEmployeeMutation } from "../hooks/TanStack-Query/useEmployeeMutation";
@@ -169,10 +170,14 @@ export default function UploadEmployees() {
     }
   };
 
-  //Calculo dinamico de metricas a partir del cache de TanStack Query
-  const totalEmployees = employees.length;
-  const totalTecnicos = employees.filter((e) => e.role === "tecnico").length;
-  const totalJefes = employees.filter((e) => e.role === "jefe").length;
+  // Cálculo dinámico de métricas excluyendo superadmin (dueño de plataforma GOSYT)
+  const companyStaff = employees.filter(
+    (e) => e.isActive !== false && e.role !== "superadmin"
+  );
+  const totalEmployees = companyStaff.length;
+  const totalOwners = companyStaff.filter((e) => e.role === "owner").length;
+  const totalTecnicos = companyStaff.filter((e) => e.role === "tecnico").length;
+  const totalJefes = companyStaff.filter((e) => e.role === "jefe").length;
 
   return (
     <section className="w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 text-brand-text animate-fade-in">
@@ -192,7 +197,7 @@ export default function UploadEmployees() {
       </header>
 
       {/* 2. Tarjetas de Métricas en Tiempo Real (TanStack Query) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
         {/* Total Personal */}
         <div className="bg-brand-card border border-brand-border rounded-2xl p-4.5 shadow-xs flex items-center justify-between">
           <div>
@@ -205,6 +210,21 @@ export default function UploadEmployees() {
           </div>
           <div className="p-3 bg-brand-accent/15 text-brand-accent rounded-xl">
             <Users className="w-6 h-6" />
+          </div>
+        </div>
+
+        {/* Propietarios / Owner */}
+        <div className="bg-brand-card border border-brand-border rounded-2xl p-4.5 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-brand-text-muted uppercase tracking-wider">
+              Dueños / Owner
+            </p>
+            <p className="text-2xl font-black mt-1 text-indigo-600">
+              {isLoading ? "..." : totalOwners}
+            </p>
+          </div>
+          <div className="p-3 bg-indigo-500/15 text-indigo-600 rounded-xl">
+            <ShieldCheck className="w-6 h-6" />
           </div>
         </div>
 
