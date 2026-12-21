@@ -100,7 +100,9 @@ export default function LoginPage() {
   // Redirección automática si ya está autenticado
   useEffect(() => {
     if (isAuthenticated && !justLoggedIn) {
-      navigateTo("/dashboard/work-orders", { replace: true });
+      const isAdmin = user?.role === "superadmin";
+      if (isAdmin) navigateTo("/dashboard/superadmin", { replace: true });
+      else navigateTo("/dashboard", { replace: true });
     }
   }, [isAuthenticated, navigateTo, justLoggedIn]);
 
