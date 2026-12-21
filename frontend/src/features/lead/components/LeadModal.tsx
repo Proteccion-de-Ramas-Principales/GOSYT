@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react'; // Ícono para cerra
 import { showErrorToast, showSuccessToast } from '@/services/alert';
 import { useLead } from '../hooks/useLead';
 import LeadConfirm from './LeadConfirm';
+import Modal from '@/components/common/Modal';
+import { PrivacyContent, TermsContent } from '@/pages/legal/LegalContent';
 
 
 interface LeadModalProps {
@@ -16,6 +17,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
     const { handleCreateLead, loading} = useLead();
     const [isOpenLeadConfirm, setIsOpenLeadConfirm] = useState<boolean>(false);
     const [acceptedTerms, setAcceptedTerms] = useState<boolean>(false);
+    const [legalModalTab, setLegalModalTab] = useState<"terms" | "privacy" | null>(null);
 
     // Estado para el formulario
     const [formData, setFormData] = useState({
@@ -234,23 +236,27 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                         />
                         <label htmlFor="accept-terms" className="text-xs text-gray-700 leading-snug cursor-pointer">
                             Declaro que mis datos son reales y acepto los{" "}
-                            <Link
-                                to="/terminos"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-brand underline hover:opacity-80"
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setLegalModalTab("terms");
+                                }}
+                                className="font-semibold text-brand underline hover:opacity-80 cursor-pointer"
                             >
                                 Términos y Condiciones
-                            </Link>{" "}
+                            </button>{" "}
                             y la{" "}
-                            <Link
-                                to="/privacidad"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-brand underline hover:opacity-80"
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setLegalModalTab("privacy");
+                                }}
+                                className="font-semibold text-brand underline hover:opacity-80 cursor-pointer"
                             >
                                 Política de Privacidad
-                            </Link>
+                            </button>
                             .
                         </label>
                     </div>
@@ -264,7 +270,69 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
                     </button>
                 </form>
-            </motion.div> 
+            </motion.div>
+
+            {legalModalTab && (
+                <Modal
+                    onClose={() => setLegalModalTab(null)}
+                    title={
+                        legalModalTab === "terms"
+                            ? "Términos y Condiciones del Servicio"
+                            : "Política de Privacidad y Datos"
+                    }
+                >
+                    <div className="space-y-4">
+                        <div className="flex gap-2 border-b border-gray-100 pb-3">
+                            <button
+                                type="button"
+                                onClick={() => setLegalModalTab("terms")}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                                    legalModalTab === "terms"
+                                        ? "bg-brand text-white"
+                                        : "bg-gray-100 text-gray-600 hover:text-gray-900"
+                                }`}
+                            >
+                                Términos y Condiciones
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setLegalModalTab("privacy")}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                                    legalModalTab === "privacy"
+                                        ? "bg-brand text-white"
+                                        : "bg-gray-100 text-gray-600 hover:text-gray-900"
+                                }`}
+                            >
+                                Política de Privacidad
+                            </button>
+                        </div>
+
+                        <div className="max-h-[55vh] overflow-y-auto pr-1">
+                            {legalModalTab === "terms" ? <TermsContent /> : <PrivacyContent />}
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                            <button
+                                type="button"
+                                onClick={() => setLegalModalTab(null)}
+                                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
+                            >
+                                Cerrar
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setAcceptedTerms(true);
+                                    setLegalModalTab(null);
+                                }}
+                                className="px-5 py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-light cursor-pointer"
+                            >
+                                Aceptar y continuar
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
         </div>
     );
 }
