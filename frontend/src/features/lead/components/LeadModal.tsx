@@ -78,17 +78,24 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
 
     // Si no está abierto, no renderizamos nada
-    if (!isOpen) return null; 
-    
+    if (!isOpen) return null;
+
+    // Mostrar únicamente el modal de confirmación cuando corresponda (sin superponer ambos)
+    if (isOpenLeadConfirm) {
+        return (
+            <LeadConfirm
+                isOpen={true}
+                onClose={() => setIsOpenLeadConfirm(false)}
+                onCleanForm={() => {
+                    resetForm();
+                    onClose();
+                }}
+            />
+        );
+    }
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-
-            {/** Modal de confirmacion de Envio de Codigo */} 
-            <LeadConfirm 
-                isOpen={isOpenLeadConfirm} 
-                onClose={() => setIsOpenLeadConfirm(false)}
-                onCleanForm={resetForm}  
-            />
 
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
