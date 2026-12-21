@@ -9,7 +9,7 @@ import {
   RiEyeLine,
 } from "react-icons/ri";
 //Hooks
-import { Link, useNavigate } from "react-router-dom";
+import { data, Link, useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import { useAuthApi } from "@/features/auth/api/useAuthApi";
 import { useAuth } from "@/contexts/AuthContexts";
@@ -28,6 +28,7 @@ export default function LoginPage() {
   const {
     isAuthenticated,
     setUser,
+    user,
     setAccessToken,
     setCompany,
     setSubscription,
@@ -48,46 +49,47 @@ export default function LoginPage() {
 
     try {
       // hook useAuthApi
-      const response = await login(
-        { email, password },
-      );
+      const response = await login({ email, password });
 
-      if(!response?.success){
-        showErrorToast("Error", ` ${response?.message || "Error al iniciar Sesión"}`);
-
+      if (!response?.success) {
+        showErrorToast(
+          "Error",
+          ` ${response?.message || "Error al iniciar Sesión"}`,
+        );
       }
 
       // enviando token, user y company al localstorage para que este disponible para el AuthContext
-      if(response?.success){
+      if (response?.success) {
         showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
-        
+
         if (
           response?.data?.user &&
           response?.data?.company &&
           response?.data?.subscription &&
           response?.data?.accessToken
         ) {
-        saveAuthData(
-          response?.data?.user,
-          response?.data?.company,
-          response?.data?.subscription,
-        );
+          saveAuthData(
+            response?.data?.user,
+            response?.data?.company,
+            response?.data?.subscription,
+          );
 
           setMemoryAccessToken(response.data.accessToken);
-  
+
           setAccessToken(response.data.accessToken);
-  
+
           setUser(response.data.user as Iuser);
           setCompany(response.data.company as Icompany);
           setSubscription(response.data.subscription as Isubscription);
         }
-
-      } 
+      }
 
       setJustLoggedIn(true);
 
       setTimeout(() => {
-        navigateTo("/dashboard", { replace: true });
+        const isAdmin = user?.role === "superadmin";
+        if (isAdmin) navigateTo("/dashboard/superadmin", { replace: true });
+        else navigateTo("/dashboard", { replace: true });
       }, 3000);
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres
