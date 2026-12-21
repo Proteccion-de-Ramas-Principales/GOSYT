@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react'; // Ícono para cerra
 import { showErrorToast, showSuccessToast } from '@/services/alert';
@@ -14,6 +15,7 @@ interface LeadModalProps {
 export function LeadModal({ isOpen, onClose }: LeadModalProps) {
     const { handleCreateLead, loading} = useLead();
     const [isOpenLeadConfirm, setIsOpenLeadConfirm] = useState<boolean>(false);
+    const [acceptedTerms, setAcceptedTerms] = useState<boolean>(false);
 
     // Estado para el formulario
     const [formData, setFormData] = useState({
@@ -32,7 +34,8 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
             codeCountry:"+57",
             phoneNumber:"",
             company:"",
-        })
+        });
+        setAcceptedTerms(false);
     }
 
     // Funcion para manejar cambios en el fomrulario
@@ -46,6 +49,13 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (!acceptedTerms) {
+            showErrorToast(
+                "Aceptación requerida",
+                "Debes aceptar los Términos y Condiciones y la Política de Privacidad."
+            );
+            return;
+        }
         if (!/^\d{7,15}$/.test(formData.phoneNumber.trim())) {
             showErrorToast("Número inválido", "El número celular debe tener entre 7 y 15 dígitos.");
             return;
@@ -213,10 +223,42 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                         />
                     </div>
 
+                    <div className="flex items-start gap-2.5 pt-2">
+                        <input
+                            id="accept-terms"
+                            type="checkbox"
+                            checked={acceptedTerms}
+                            onChange={(e) => setAcceptedTerms(e.target.checked)}
+                            required
+                            className="mt-0.5 size-4 rounded border-gray-400 text-brand focus:ring-brand cursor-pointer"
+                        />
+                        <label htmlFor="accept-terms" className="text-xs text-gray-700 leading-snug cursor-pointer">
+                            Declaro que mis datos son reales y acepto los{" "}
+                            <Link
+                                to="/terminos"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-brand underline hover:opacity-80"
+                            >
+                                Términos y Condiciones
+                            </Link>{" "}
+                            y la{" "}
+                            <Link
+                                to="/privacidad"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-brand underline hover:opacity-80"
+                            >
+                                Política de Privacidad
+                            </Link>
+                            .
+                        </label>
+                    </div>
+
                     <button
                         type="submit"
-                        className="w-full mt-6 bg-dark text-white font-semibold py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={loading}
+                        className="w-full mt-4 bg-dark text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled={loading || !acceptedTerms}
                     >
                         {loading ? 'Enviando...' : 'Enviar Solicitud'}
 
