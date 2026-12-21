@@ -81,7 +81,7 @@ export default function Footer() {
       links: [
         { label: "Términos del servicio", href: "/terminos" },
         { label: "Política de privacidad", href: "/privacidad" },
-        { label: "Seguridad de la información", href: "/privacidad" },
+        { label: "Seguridad de la información", href: "/seguridad" },
       ],
     },
   ];
