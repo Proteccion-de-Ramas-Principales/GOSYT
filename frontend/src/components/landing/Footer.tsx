@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ComingSoonModal } from "./ComingSoonModal";
+import { Link } from "react-router-dom";
 
 interface FooterLink {
   label: string;
@@ -14,7 +15,9 @@ interface FooterCol {
 }
 
 export default function Footer() {
-  const [comingSoonFeature, setComingSoonFeature] = useState<string | null>(null);
+  const [comingSoonFeature, setComingSoonFeature] = useState<string | null>(
+    null,
+  );
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
 
   const cols: FooterCol[] = [
@@ -24,8 +27,18 @@ export default function Footer() {
         { label: "Plataforma (MVP)", href: "#solucion" },
         { label: "Órdenes de trabajo", href: "#dashboard" },
         { label: "Planes y Precios", href: "#precios" },
-        { label: "App móvil nativa", href: "#", isPhase2: true, isComingSoon: true },
-        { label: "Integraciones ERP", href: "#", isPhase2: true, isComingSoon: true },
+        {
+          label: "App móvil nativa",
+          href: "#",
+          isPhase2: true,
+          isComingSoon: true,
+        },
+        {
+          label: "Integraciones ERP",
+          href: "#",
+          isPhase2: true,
+          isComingSoon: true,
+        },
       ],
     },
     {
@@ -33,8 +46,18 @@ export default function Footer() {
       links: [
         { label: "Sobre nosotros", href: "#beneficios" },
         { label: "Clientes y Casos", href: "#testimonios" },
-        { label: "Portal de empleo", href: "#", isPhase2: true, isComingSoon: true },
-        { label: "Blog técnico", href: "#", isPhase2: true, isComingSoon: true },
+        {
+          label: "Portal de empleo",
+          href: "#",
+          isPhase2: true,
+          isComingSoon: true,
+        },
+        {
+          label: "Blog técnico",
+          href: "#",
+          isPhase2: true,
+          isComingSoon: true,
+        },
       ],
     },
     {
@@ -45,7 +68,12 @@ export default function Footer() {
           href: "https://wa.me/573001234567?text=Hola%20equipo%20GOSYT,%20necesito%20soporte%20t%C3%A9cnico.",
         },
         { label: "Guía de inicio rápido", href: "#", isComingSoon: true },
-        { label: "Documentación API", href: "#", isPhase2: true, isComingSoon: true },
+        {
+          label: "Documentación API",
+          href: "#",
+          isPhase2: true,
+          isComingSoon: true,
+        },
       ],
     },
     {
@@ -58,7 +86,10 @@ export default function Footer() {
     },
   ];
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, link: FooterLink) => {
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: FooterLink,
+  ) => {
     if (link.isComingSoon || link.isPhase2) {
       e.preventDefault();
       setComingSoonFeature(link.label);
@@ -88,12 +119,21 @@ export default function Footer() {
             <div className="lg:col-span-2">
               <div className="flex items-center gap-2">
                 <div className="size-16 rounded-lg grid place-items-center text-primary-foreground font-display font-bold">
-                  <img src="/gosyt.png" alt="GOSYT" className="object-contain max-h-12" />
+                  <Link to="/">
+                    <img
+                      src="/gosyt.png"
+                      alt="GOSYT"
+                      className="object-contain max-h-12"
+                    />
+                  </Link>
                 </div>
-                <span className="font-display text-xl font-bold tracking-tight">GOSYT</span>
+                <span className="font-display text-xl font-bold tracking-tight">
+                  GOSYT
+                </span>
               </div>
               <p className="mt-3 text-sm text-muted-foreground max-w-xs leading-relaxed">
-                Software integral para la gestión y control de órdenes de trabajo y mantenimiento técnico.
+                Software integral para la gestión y control de órdenes de
+                trabajo y mantenimiento técnico.
               </p>
 
               <div className="mt-4 flex items-center gap-2 text-xs text-brand-accent">
@@ -104,15 +144,23 @@ export default function Footer() {
 
             {cols.map((c) => (
               <div key={c.title}>
-                <div className="text-sm font-semibold text-foreground">{c.title}</div>
+                <div className="text-sm font-semibold text-foreground">
+                  {c.title}
+                </div>
                 <ul className="mt-3 space-y-2">
                   {c.links.map((l) => (
                     <li key={l.label}>
                       <a
                         href={l.href}
                         onClick={(e) => handleLinkClick(e, l)}
-                        target={l.href.startsWith("http") ? "_blank" : undefined}
-                        rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                        target={
+                          l.href.startsWith("http") ? "_blank" : undefined
+                        }
+                        rel={
+                          l.href.startsWith("http")
+                            ? "noopener noreferrer"
+                            : undefined
+                        }
                         className={`text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
                           l.isPhase2
                             ? "text-brand-accent/80 hover:text-brand-accent font-medium"
@@ -134,8 +182,13 @@ export default function Footer() {
           </div>
 
           <div className="mt-10 pt-6 border-t border-border flex flex-wrap justify-between items-center gap-3 text-xs text-muted-foreground">
-            <span>© {new Date().getFullYear()} GOSYT. Todos los derechos reservados.</span>
-            <span>Gestión de mantenimiento inteligente · Hecho para equipos en terreno</span>
+            <span>
+              © {new Date().getFullYear()} GOSYT. Todos los derechos reservados.
+            </span>
+            <span>
+              Gestión de mantenimiento inteligente · Hecho para equipos en
+              terreno
+            </span>
           </div>
         </div>
       </footer>
