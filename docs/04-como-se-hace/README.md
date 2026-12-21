@@ -15,3 +15,4 @@ Recetas paso a paso pensadas para que **programes sin depender de una IA**, copi
 | [`05-subir-archivos-cloudinary.md`](./05-subir-archivos-cloudinary.md) | Vas a subir fotos o documentos con Multer en memoria y Cloudinary |
 | [`06-tests-backend-y-frontend.md`](./06-tests-backend-y-frontend.md) | Vas a escribir pruebas unitarias/integración con Jest y Vitest |
 | [`07-git-commits-y-pr.md`](./07-git-commits-y-pr.md) | Vas a nombrar tu rama, hacer commits en español y abrir el Pull Request |
+| [`08-pruebas-e2e-playwright.md`](./08-pruebas-e2e-playwright.md) | Vas a automatizar pruebas de navegador completo (E2E) con Playwright |
