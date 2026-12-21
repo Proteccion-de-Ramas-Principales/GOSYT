@@ -203,6 +203,10 @@ const UpgradePlanPage: React.FC = () => {
           };
 
           const isCurrent = currentPlanName === key;
+          const currentIdx = PLAN_ORDER.indexOf(currentPlanName);
+          const planIdx = PLAN_ORDER.indexOf(key);
+          const isDowngrade =
+            currentIdx !== -1 && planIdx !== -1 && planIdx < currentIdx;
           const isProcessing = processingPlanId === plan.id;
           const isFeatured = meta.isPopular;
 
@@ -316,7 +320,11 @@ const UpgradePlanPage: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <span>Mejorar a este plan</span>
+                        <span>
+                          {isDowngrade
+                            ? "Cambiar a este plan"
+                            : "Mejorar a este plan"}
+                        </span>
                         <ArrowRight
                           size={16}
                           className="transition-transform group-hover:translate-x-1"
