@@ -27,7 +27,10 @@ export default function ContainerCard({
   );
 
   const activeEmployees = useMemo(
-    () => allEmployees.filter((e) => e.isActive !== false),
+    () =>
+      allEmployees.filter(
+        (e) => e.isActive !== false && e.role !== "superadmin",
+      ),
     [allEmployees],
   );
 
