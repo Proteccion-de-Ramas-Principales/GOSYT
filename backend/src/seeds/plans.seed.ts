@@ -17,7 +17,7 @@ export const seedPlans = async () => {
         },
         {
             name: 'intermediate' as const,
-            priceMonthly: 60,
+            priceMonthly: 49,
             maxUsers: 20,
             description: 'Plan Profesional — hasta 20 usuarios',
         },
@@ -37,7 +37,12 @@ export const seedPlans = async () => {
             defaults: plan,
         });
 
-        if (!created && existingPlan.maxUsers !== plan.maxUsers) {
+        if (
+            !created &&
+            (existingPlan.maxUsers !== plan.maxUsers ||
+                Number(existingPlan.priceMonthly) !== plan.priceMonthly ||
+                existingPlan.description !== plan.description)
+        ) {
             await existingPlan.update({
                 maxUsers: plan.maxUsers,
                 description: plan.description,

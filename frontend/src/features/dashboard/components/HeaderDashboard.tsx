@@ -389,15 +389,6 @@ export default function HeaderDashboard({
           </MenuItem>
           <hr className="border-[#6495ED] my-2 mx-2 opacity-30" />
           <MenuItem>
-            <Link
-              to="/dashboard/perfil"
-              className="rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1"
-            >
-              <RiSettings3Line className="w-4 h-4" />
-              <span>Configuración</span>
-            </Link>
-          </MenuItem>
-          <MenuItem>
             <button
               className="rounded-lg transition-colors text-brand-text-muted flex items-center gap-x-4 py-2 px-6 flex-1 cursor-pointer hover:text-brand-error"
               onClick={logout}

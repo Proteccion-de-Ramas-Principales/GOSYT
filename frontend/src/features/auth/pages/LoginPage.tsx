@@ -28,6 +28,7 @@ export default function LoginPage() {
   const {
     isAuthenticated,
     setUser,
+    user,
     setAccessToken,
     setCompany,
     setSubscription,
@@ -48,47 +49,49 @@ export default function LoginPage() {
 
     try {
       // hook useAuthApi
-      const response = await login(
-        { email, password },
-      );
+      const response = await login({ email, password });
 
-      if(!response?.success){
-        showErrorToast("Error", ` ${response?.message || "Error al iniciar Sesión"}`);
-
+      if (!response?.success) {
+        showErrorToast(
+          "Error",
+          ` ${response?.message || "Error al iniciar Sesión"}`,
+        );
+        return;
       }
 
       // enviando token, user y company al localstorage para que este disponible para el AuthContext
-      if(response?.success){
-        showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
-        
-        if (
-          response?.data?.user &&
-          response?.data?.company &&
-          response?.data?.subscription &&
-          response?.data?.accessToken
-        ) {
+      showSuccessToast(`${response?.message || "Inicio de Sesión exitoso"}`);
+
+      if (
+        response?.data?.user &&
+        response?.data?.company &&
+        response?.data?.subscription &&
+        response?.data?.accessToken
+      ) {
         saveAuthData(
           response?.data?.user,
           response?.data?.company,
           response?.data?.subscription,
         );
 
-          setMemoryAccessToken(response.data.accessToken);
-  
-          setAccessToken(response.data.accessToken);
-  
-          setUser(response.data.user as Iuser);
-          setCompany(response.data.company as Icompany);
-          setSubscription(response.data.subscription as Isubscription);
-        }
-
-      } 
+        setMemoryAccessToken(response.data.accessToken);
+        setAccessToken(response.data.accessToken);
+        setUser(response.data.user as Iuser);
+        setCompany(response.data.company as Icompany);
+        setSubscription(response.data.subscription as Isubscription);
+      }
 
       setJustLoggedIn(true);
 
+      // Leemos el rol directo de response.data.user (user del closure aún sería null en este render)
+      const targetPath =
+        response?.data?.user?.role === "superadmin"
+          ? "/dashboard/superadmin"
+          : "/dashboard";
+
       setTimeout(() => {
-        navigateTo("/dashboard", { replace: true });
-      }, 3000);
+        navigateTo(targetPath, { replace: true });
+      }, 1500);
     } catch (err) {
       // Aquí puedes dejar un manejo de error visual si lo prefieres
       console.error("Error de login", err);
@@ -97,10 +100,12 @@ export default function LoginPage() {
 
   // Redirección automática si ya está autenticado
   useEffect(() => {
-    if (isAuthenticated && !justLoggedIn) {
-      navigateTo("/dashboard/work-orders", { replace: true });
+    if (isAuthenticated && !justLoggedIn && user) {
+      const targetPath =
+        user.role === "superadmin" ? "/dashboard/superadmin" : "/dashboard";
+      navigateTo(targetPath, { replace: true });
     }
-  }, [isAuthenticated, navigateTo, justLoggedIn]);
+  }, [isAuthenticated, user, navigateTo, justLoggedIn]);
 
   return (
     <>

@@ -47,6 +47,10 @@ class LeadService {
             console.log("normalizedEmail: ", normalizedEmail);
     
             if(!isEmailValid(normalizedEmail)) throw BadRequest("Correo electronico invalido");
+            const cleanPhone = String(phoneNumber || "").replace(/\D/g, "");
+            if (!/^\d{7,15}$/.test(cleanPhone)) {
+                throw BadRequest("Número celular inválido: debe contener entre 7 y 15 dígitos.");
+            }
             console.log("paso la validacion de correo: ", isEmailValid(normalizedEmail));
     
             //Generar cosigo de veriricacion para tenerlo listo

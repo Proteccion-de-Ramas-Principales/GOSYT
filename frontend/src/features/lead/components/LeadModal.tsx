@@ -4,6 +4,8 @@ import { X } from 'lucide-react'; // Ícono para cerra
 import { showErrorToast, showSuccessToast } from '@/services/alert';
 import { useLead } from '../hooks/useLead';
 import LeadConfirm from './LeadConfirm';
+import Modal from '@/components/common/Modal';
+import { PrivacyContent, TermsContent } from '@/pages/legal/LegalContent';
 
 
 interface LeadModalProps {
@@ -14,6 +16,8 @@ interface LeadModalProps {
 export function LeadModal({ isOpen, onClose }: LeadModalProps) {
     const { handleCreateLead, loading} = useLead();
     const [isOpenLeadConfirm, setIsOpenLeadConfirm] = useState<boolean>(false);
+    const [acceptedTerms, setAcceptedTerms] = useState<boolean>(false);
+    const [legalModalTab, setLegalModalTab] = useState<"terms" | "privacy" | null>(null);
 
     // Estado para el formulario
     const [formData, setFormData] = useState({
@@ -32,19 +36,32 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
             codeCountry:"+57",
             phoneNumber:"",
             company:"",
-        })
+        });
+        setAcceptedTerms(false);
     }
 
     // Funcion para manejar cambios en el fomrulario
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        const nextValue = name === "phoneNumber" ? value.replace(/\D/g, "").slice(0, 15) : value;
+        setFormData((prev) => ({ ...prev, [name]: nextValue }));
     }
 
     
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (!acceptedTerms) {
+            showErrorToast(
+                "Aceptación requerida",
+                "Debes aceptar los Términos y Condiciones y la Política de Privacidad."
+            );
+            return;
+        }
+        if (!/^\d{7,15}$/.test(formData.phoneNumber.trim())) {
+            showErrorToast("Número inválido", "El número celular debe tener entre 7 y 15 dígitos.");
+            return;
+        }
         try {
 
             const response = await handleCreateLead(formData);
@@ -73,23 +90,30 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
 
 
     // Si no está abierto, no renderizamos nada
-    if (!isOpen) return null; 
-    
+    if (!isOpen) return null;
+
+    // Mostrar únicamente el modal de confirmación cuando corresponda (sin superponer ambos)
+    if (isOpenLeadConfirm) {
+        return (
+            <LeadConfirm
+                isOpen={true}
+                onClose={() => setIsOpenLeadConfirm(false)}
+                onCleanForm={() => {
+                    resetForm();
+                    onClose();
+                }}
+            />
+        );
+    }
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-
-            {/** Modal de confirmacion de Envio de Codigo */} 
-            <LeadConfirm 
-                isOpen={isOpenLeadConfirm} 
-                onClose={() => setIsOpenLeadConfirm(false)}
-                onCleanForm={resetForm}  
-            />
 
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative w-full max-w-md bg-brand border border-border/80 rounded-2xl shadow-2xl p-6"
+                className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-brand border border-border/80 rounded-2xl shadow-2xl p-5 sm:p-6"
             >
 
                 {/* Botón de cerrar */}
@@ -176,10 +200,14 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                             name='phoneNumber'
                             value={formData.phoneNumber}
                             onChange={handleInputChange}
-                            type="text"
+                            type="tel"
+                            inputMode="numeric"
+                            pattern="[0-9]{7,15}"
+                            maxLength={15}
+                            title="Ingresa entre 7 y 15 dígitos numéricos"
                             required
                             className="w-full px-3 py-2 bg-white border border-gray-700 rounded-lg text-dark focus:outline-none focus:border-brand transition-colors"
-                            placeholder="Numero celular"
+                            placeholder="Número celular (solo dígitos)"
                         />
                     </div>
 
@@ -197,16 +225,114 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                         />
                     </div>
 
+                    <div className="flex items-start gap-2.5 pt-2">
+                        <input
+                            id="accept-terms"
+                            type="checkbox"
+                            checked={acceptedTerms}
+                            onChange={(e) => setAcceptedTerms(e.target.checked)}
+                            required
+                            className="mt-0.5 size-4 rounded border-gray-400 text-brand focus:ring-brand cursor-pointer"
+                        />
+                        <label htmlFor="accept-terms" className="text-xs text-slate-900 leading-snug cursor-pointer">
+                            Declaro que mis datos son reales y acepto los{" "}
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setLegalModalTab("terms");
+                                }}
+                                className="font-bold text-white underline hover:text-dark transition-colors cursor-pointer"
+                            >
+                                Términos y Condiciones
+                            </button>{" "}
+                            y la{" "}
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    setLegalModalTab("privacy");
+                                }}
+                                className="font-bold text-white underline hover:text-dark transition-colors cursor-pointer"
+                            >
+                                Política de Privacidad
+                            </button>
+                            .
+                        </label>
+                    </div>
+
                     <button
                         type="submit"
-                        className="w-full mt-6 bg-dark text-white font-semibold py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={loading}
+                        className="w-full mt-4 bg-dark text-white font-semibold py-2.5 rounded-lg hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled={loading || !acceptedTerms}
                     >
                         {loading ? 'Enviando...' : 'Enviar Solicitud'}
 
                     </button>
                 </form>
-            </motion.div> 
+            </motion.div>
+
+            {legalModalTab && (
+                <Modal
+                    onClose={() => setLegalModalTab(null)}
+                    title={
+                        legalModalTab === "terms"
+                            ? "Términos y Condiciones del Servicio"
+                            : "Política de Privacidad y Datos"
+                    }
+                >
+                    <div className="space-y-4">
+                        <div className="flex gap-2 border-b border-gray-100 pb-3">
+                            <button
+                                type="button"
+                                onClick={() => setLegalModalTab("terms")}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                                    legalModalTab === "terms"
+                                        ? "bg-brand text-white"
+                                        : "bg-gray-100 text-gray-600 hover:text-gray-900"
+                                }`}
+                            >
+                                Términos y Condiciones
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setLegalModalTab("privacy")}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                                    legalModalTab === "privacy"
+                                        ? "bg-brand text-white"
+                                        : "bg-gray-100 text-gray-600 hover:text-gray-900"
+                                }`}
+                            >
+                                Política de Privacidad
+                            </button>
+                        </div>
+
+                        <div className="max-h-[55vh] overflow-y-auto pr-1">
+                            {legalModalTab === "terms" ? <TermsContent /> : <PrivacyContent />}
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                            <button
+                                type="button"
+                                onClick={() => setLegalModalTab(null)}
+                                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
+                            >
+                                Cerrar
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setAcceptedTerms(true);
+                                    setLegalModalTab(null);
+                                }}
+                                className="px-5 py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-light cursor-pointer"
+                            >
+                                Aceptar y continuar
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
         </div>
     );
 }

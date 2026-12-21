@@ -55,7 +55,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-5 text-lg text-muted-foreground max-w-xl leading-relaxed"
           >
-            <strong className="text-foreground font-semibold">GOSYT</strong> centraliza la asignación de tareas, seguimiento de estados en tiempo real, chat operativo y evidencias fotográficas para empresas de mantenimiento, instalaciones y servicios técnicos.
+            <strong className="text-foreground font-semibold">GOSYT</strong> centraliza la asignación de tareas, seguimiento de estados en tiempo real, chat operativo, alertas SLA y control de equipos técnicos para empresas de mantenimiento, instalaciones y servicios.
           </motion.p>
 
           <motion.div

@@ -1,6 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import HomePage from "./components/landing/HomePage";
+import TermsPage from "./pages/legal/TermsPage";
+import PrivacyPage from "./pages/legal/PrivacyPage";
+import SecurityPage from "./pages/legal/SecurityPage";
 //import RegisterPage from './features/auth/pages/RegisterPage'
 import LoginPage from "./features/auth/pages/LoginPage";
 import PlanDemoPage from "./features/lead/pages/PlanDemoPage";
@@ -28,6 +31,9 @@ function App() {
       {/* Página principal GOSYT */}
       <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="terminos" element={<TermsPage />} />
+        <Route path="privacidad" element={<PrivacyPage />} />
+        <Route path="seguridad" element={<SecurityPage />} />
       </Route>
 
       {/* Páginas de Registro e Inicio de sesión */}
