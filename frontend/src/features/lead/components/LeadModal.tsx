@@ -38,13 +38,18 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
     // Funcion para manejar cambios en el fomrulario
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        const nextValue = name === "phoneNumber" ? value.replace(/\D/g, "").slice(0, 15) : value;
+        setFormData((prev) => ({ ...prev, [name]: nextValue }));
     }
 
     
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (!/^\d{7,15}$/.test(formData.phoneNumber.trim())) {
+            showErrorToast("Número inválido", "El número celular debe tener entre 7 y 15 dígitos.");
+            return;
+        }
         try {
 
             const response = await handleCreateLead(formData);
@@ -176,10 +181,14 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                             name='phoneNumber'
                             value={formData.phoneNumber}
                             onChange={handleInputChange}
-                            type="text"
+                            type="tel"
+                            inputMode="numeric"
+                            pattern="[0-9]{7,15}"
+                            maxLength={15}
+                            title="Ingresa entre 7 y 15 dígitos numéricos"
                             required
                             className="w-full px-3 py-2 bg-white border border-gray-700 rounded-lg text-dark focus:outline-none focus:border-brand transition-colors"
-                            placeholder="Numero celular"
+                            placeholder="Número celular (solo dígitos)"
                         />
                     </div>
 
