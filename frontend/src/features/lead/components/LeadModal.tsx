@@ -113,7 +113,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative w-full max-w-md bg-brand border border-border/80 rounded-2xl shadow-2xl p-6"
+                className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-brand border border-border/80 rounded-2xl shadow-2xl p-5 sm:p-6"
             >
 
                 {/* Botón de cerrar */}
@@ -234,7 +234,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                             required
                             className="mt-0.5 size-4 rounded border-gray-400 text-brand focus:ring-brand cursor-pointer"
                         />
-                        <label htmlFor="accept-terms" className="text-xs text-gray-700 leading-snug cursor-pointer">
+                        <label htmlFor="accept-terms" className="text-xs text-slate-900 leading-snug cursor-pointer">
                             Declaro que mis datos son reales y acepto los{" "}
                             <button
                                 type="button"
@@ -242,7 +242,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                                     e.preventDefault();
                                     setLegalModalTab("terms");
                                 }}
-                                className="font-semibold text-brand underline hover:opacity-80 cursor-pointer"
+                                className="font-bold text-white underline hover:text-dark transition-colors cursor-pointer"
                             >
                                 Términos y Condiciones
                             </button>{" "}
@@ -253,7 +253,7 @@ export function LeadModal({ isOpen, onClose }: LeadModalProps) {
                                     e.preventDefault();
                                     setLegalModalTab("privacy");
                                 }}
-                                className="font-semibold text-brand underline hover:opacity-80 cursor-pointer"
+                                className="font-bold text-white underline hover:text-dark transition-colors cursor-pointer"
                             >
                                 Política de Privacidad
                             </button>
