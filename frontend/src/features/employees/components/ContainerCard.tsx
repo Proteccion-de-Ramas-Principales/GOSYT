@@ -140,7 +140,7 @@ export default function ContainerCard({
             mode="edit"
             employeeId={editingEmployeeId}
             onCloseModal={() => setEditingEmployeeId(null)}
-            className="w-full grid bg-white shadow-2xl p-4 sm:p-6 rounded-2xl grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-h-[85vh] overflow-y-auto"
+            className="w-full grid grid-cols-1 md:grid-cols-2 gap-4"
           />
         </Modal>
       )}
