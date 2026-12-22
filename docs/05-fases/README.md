@@ -37,6 +37,7 @@ Consulta [`completadas/README.md`](./completadas/README.md) para ver:
 ## 3. Módulos transversales
 
 - [`modulo-feedback-clientes.md`](./modulo-feedback-clientes.md) — Buzón de sugerencias/feedback en MongoDB, envío desde Soporte y gestión + respuesta por correo desde SuperAdmin (`feat/feedback-clientes`).
+- [`modulo-guia-onboarding.md`](./modulo-guia-onboarding.md) — Guía de inicio rápido (Onboarding por rol) en primera visita y reapertura desde Soporte (`feat/guia-onboarding`).
 
 ---
 
