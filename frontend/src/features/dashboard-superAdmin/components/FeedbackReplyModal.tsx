@@ -21,7 +21,7 @@ export default function FeedbackReplyModal({
   isSubmitting = false,
 }: FeedbackReplyModalProps) {
   const [status, setStatus] = useState<FeedbackStatus>(item?.status || "en_revision");
-  const [reply, setReply] = useState<string>(item?.superAdminReply || "");
+  const [reply, setReply] = useState<string>("");
   const [sendEmail, setSendEmail] = useState<boolean>(true);
 
   if (!item) return null;
@@ -48,9 +48,29 @@ export default function FeedbackReplyModal({
             <span>{item.userEmail}</span>
           </div>
           <p className="font-bold text-brand-text">{item.subject}</p>
-          <p className="text-xs text-brand-text-muted whitespace-pre-line">
-            {item.message}
-          </p>
+          {Array.isArray(item.messages) && item.messages.length > 0 ? (
+            <div className="max-h-44 overflow-y-auto space-y-1.5 pt-1">
+              {item.messages.map((msg, idx) => (
+                <div
+                  key={`${item.id}-modal-msg-${idx}`}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs ${
+                    msg.senderRole === "superadmin"
+                      ? "bg-emerald-50 text-emerald-950 border border-emerald-200"
+                      : "bg-white text-brand-text border border-gray-200"
+                  }`}
+                >
+                  <span className="font-semibold">
+                    {msg.senderRole === "superadmin" ? "Soporte GOSYT" : msg.senderName}:{" "}
+                  </span>
+                  <span className="whitespace-pre-line">{msg.message}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-brand-text-muted whitespace-pre-line">
+              {item.message}
+            </p>
+          )}
         </div>
 
         <div>
