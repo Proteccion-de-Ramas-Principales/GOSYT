@@ -17,6 +17,16 @@ const mockFeedbackItems = [
     subject: "Exportar órdenes a PDF",
     message: "Nos ayudaría descargar un resumen en PDF por orden.",
     status: "pendiente",
+    messages: [
+      {
+        senderRole: "client",
+        senderName: "Carlos Ruiz",
+        message: "Nos ayudaría descargar un resumen en PDF por orden.",
+        createdAt: "2026-12-22T12:00:00.000Z",
+      },
+    ],
+    unreadByClient: false,
+    unreadBySuperAdmin: true,
     superAdminReply: null,
     repliedAt: null,
     createdAt: "2026-12-22T12:00:00.000Z",
