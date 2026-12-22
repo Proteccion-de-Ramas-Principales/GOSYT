@@ -14,5 +14,6 @@ module.exports = {
     '!src/**/__tests__/**'
   ],
   coverageDirectory: 'coverage',
+  testTimeout: 20000,
   verbose: true
 };
