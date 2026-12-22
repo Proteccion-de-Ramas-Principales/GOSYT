@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import { chatSound } from "@/features/work-orders/utils/chatSound";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
-import { chatKeys } from "@/lib/queryKeys";
+import { chatKeys, feedbackKeys, superAdminKeys } from "@/lib/queryKeys";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
 
 export function useGlobalSocketListeners() {
@@ -169,16 +169,28 @@ export function useGlobalSocketListeners() {
         }
 
 
+        const handleFeedbackClientUpdated = () => {
+            queryClient.invalidateQueries({ queryKey: feedbackKeys.mine() });
+        };
+
+        const handleFeedbackSuperAdminUpdated = () => {
+            queryClient.invalidateQueries({ queryKey: superAdminKeys.all });
+        };
+
         socket.on('order:created', handleOrderCreated);
         socket.on('order:assigned', handleOrderAssigned);
         socket.on('order:status_changed', handleStatusChanged);
         socket.on('chat:new_message_alert', handleChatMessageAlert);
+        socket.on('feedback:client_updated', handleFeedbackClientUpdated);
+        socket.on('feedback:superadmin_updated', handleFeedbackSuperAdminUpdated);
 
         return () => {
             socket.off('order:created', handleOrderCreated);
             socket.off('order:assigned', handleOrderAssigned);
             socket.off('order:status_changed', handleStatusChanged);
             socket.off('chat:new_message_alert', handleChatMessageAlert);
+            socket.off('feedback:client_updated', handleFeedbackClientUpdated);
+            socket.off('feedback:superadmin_updated', handleFeedbackSuperAdminUpdated);
         };
     }, [socket]);
 }
