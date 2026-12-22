@@ -47,3 +47,8 @@ export const superAdminKeys = {
     feedback: (params?: { status?: string; category?: string }) =>
         [...superAdminKeys.all, 'feedback', params?.status || 'all', params?.category || 'all'] as const,
 };
+
+export const feedbackKeys = {
+    all: ['feedback'] as const,
+    mine: () => [...feedbackKeys.all, 'mine'] as const,
+};
