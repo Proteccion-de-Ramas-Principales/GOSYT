@@ -59,6 +59,13 @@ interface IresponseLead {
     whatsappUrl?: string | null;
 }
 
+export interface IFeedbackThreadMessageResponse {
+    senderRole: "client" | "superadmin";
+    senderName: string;
+    message: string;
+    createdAt: Date;
+}
+
 export interface IFeedbackResponse {
     id: string;
     companyId: number;
@@ -70,9 +77,13 @@ export interface IFeedbackResponse {
     subject: string;
     message: string;
     status: string;
+    messages: IFeedbackThreadMessageResponse[];
+    unreadByClient: boolean;
+    unreadBySuperAdmin: boolean;
     superAdminReply: string | null;
     repliedAt: Date | null;
     createdAt: Date;
+    updatedAt?: Date;
 }
 
 
@@ -98,6 +109,7 @@ export const responseBuilder = (
         companyMetrics?: SuperAdminGlobalMetrics | null,
         destroySummary?: DestroyCompanySummary | null,
         feedback?: IFeedbackResponse | IFeedbackResponse[] | null,
+        unreadCount?: number | null,
         pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,
