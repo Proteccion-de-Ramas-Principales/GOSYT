@@ -34,6 +34,12 @@ Consulta [`completadas/README.md`](./completadas/README.md) para ver:
 
 ---
 
-## 3. Cómo usar la plantilla si creas una fase nueva
+## 3. Módulos transversales
+
+- [`modulo-feedback-clientes.md`](./modulo-feedback-clientes.md) — Buzón de sugerencias/feedback en MongoDB, envío desde Soporte y gestión + respuesta por correo desde SuperAdmin (`feat/feedback-clientes`).
+
+---
+
+## 4. Cómo usar la plantilla si creas una fase nueva
 
 Revisa [`_plantilla/README.md`](./_plantilla/README.md) antes de agregar cualquier módulo nuevo al MVP.
