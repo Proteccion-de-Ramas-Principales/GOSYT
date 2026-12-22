@@ -59,6 +59,22 @@ interface IresponseLead {
     whatsappUrl?: string | null;
 }
 
+export interface IFeedbackResponse {
+    id: string;
+    companyId: number;
+    companyName: string;
+    userId: number;
+    userName: string;
+    userEmail: string;
+    category: string;
+    subject: string;
+    message: string;
+    status: string;
+    superAdminReply: string | null;
+    repliedAt: Date | null;
+    createdAt: Date;
+}
+
 
 export const responseBuilder = (
     success: boolean,
@@ -81,6 +97,7 @@ export const responseBuilder = (
         companyDetail?: CompanyDetailResult | null,
         companyMetrics?: SuperAdminGlobalMetrics | null,
         destroySummary?: DestroyCompanySummary | null,
+        feedback?: IFeedbackResponse | IFeedbackResponse[] | null,
         pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,
