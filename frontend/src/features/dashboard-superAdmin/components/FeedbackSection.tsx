@@ -132,6 +132,11 @@ export default function FeedbackSection() {
                     <span className="text-xs text-brand-text-muted">
                       {new Date(item.createdAt).toLocaleDateString("es-CO")}
                     </span>
+                    {item.unreadBySuperAdmin && (
+                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                        Nuevo mensaje del cliente
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-sm font-bold text-brand-text">{item.subject}</h3>
                   <p className="text-xs text-brand-text-muted">
@@ -161,15 +166,48 @@ export default function FeedbackSection() {
                 </div>
               </div>
 
-              <p className="text-xs text-brand-text whitespace-pre-line bg-slate-50 rounded-xl p-3">
-                {item.message}
-              </p>
-
-              {item.superAdminReply && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950">
-                  <p className="font-semibold">Respuesta enviada:</p>
-                  <p className="mt-0.5 whitespace-pre-line">{item.superAdminReply}</p>
+              {Array.isArray(item.messages) && item.messages.length > 0 ? (
+                <div className="space-y-2">
+                  {item.messages.map((msg, idx) => {
+                    const isSupport = msg.senderRole === "superadmin";
+                    return (
+                      <div
+                        key={`${item.id}-sa-msg-${idx}`}
+                        className={`rounded-xl p-3 text-xs border ${
+                          isSupport
+                            ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
+                            : "border-gray-100 bg-slate-50 text-brand-text"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="font-semibold">
+                            {isSupport ? "Soporte GOSYT" : msg.senderName}
+                          </span>
+                          <span className="text-[10px] opacity-70">
+                            {new Date(msg.createdAt).toLocaleString("es-CO", {
+                              dateStyle: "short",
+                              timeStyle: "short",
+                            })}
+                          </span>
+                        </div>
+                        <p className="whitespace-pre-line">{msg.message}</p>
+                      </div>
+                    );
+                  })}
                 </div>
+              ) : (
+                <>
+                  <p className="text-xs text-brand-text whitespace-pre-line bg-slate-50 rounded-xl p-3">
+                    {item.message}
+                  </p>
+
+                  {item.superAdminReply && (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950">
+                      <p className="font-semibold">Respuesta enviada:</p>
+                      <p className="mt-0.5 whitespace-pre-line">{item.superAdminReply}</p>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           ))}
