@@ -8,8 +8,9 @@ import { feedbackRepository } from "../../repositories/mongoDB/feedback.reposito
 import { CompanyPg } from "../../models/postgreSQL/Company.pg";
 import { UserPg } from "../../models/postgreSQL/User.pg";
 import { emailService } from "../email.service";
-import { BadRequest, NotFound } from "../../utils/httpError";
+import { BadRequest, Forbidden, NotFound } from "../../utils/httpError";
 import { IFeedbackResponse, responseBuilder } from "../../utils/responseBuilder";
+import { getIO } from "../../sockets/socketServer";
 
 const ALLOWED_CATEGORIES: FeedbackCategory[] = [
     "nueva_funcion",
@@ -31,7 +32,51 @@ const STATUS_LABELS: Record<FeedbackStatus, string> = {
     descartado: "Descartado",
 };
 
+function emitFeedbackEvent(room: string, event: string, payload: Record<string, unknown>) {
+    try {
+        getIO().to(room).emit(event, payload);
+    } catch {
+        // Socket.io puede no estar inicializado en pruebas unitarias
+    }
+}
+
+function buildFullUserName(user: UserPg): string {
+    return (
+        [user.firstName, user.firstLastName]
+            .filter(Boolean)
+            .join(" ")
+            .trim() || user.email
+    );
+}
+
 function mapFeedback(item: IFeedback): IFeedbackResponse {
+    const messages =
+        Array.isArray(item.messages) && item.messages.length > 0
+            ? item.messages.map((m) => ({
+                  senderRole: m.senderRole,
+                  senderName: m.senderName,
+                  message: m.message,
+                  createdAt: m.createdAt,
+              }))
+            : [
+                  {
+                      senderRole: "client" as const,
+                      senderName: item.userName,
+                      message: item.message,
+                      createdAt: item.createdAt,
+                  },
+                  ...(item.superAdminReply
+                      ? [
+                            {
+                                senderRole: "superadmin" as const,
+                                senderName: "Soporte GOSYT",
+                                message: item.superAdminReply,
+                                createdAt: item.repliedAt ?? item.updatedAt ?? item.createdAt,
+                            },
+                        ]
+                      : []),
+              ];
+
     return {
         id: item._id.toString(),
         companyId: item.companyId,
@@ -43,9 +88,13 @@ function mapFeedback(item: IFeedback): IFeedbackResponse {
         subject: item.subject,
         message: item.message,
         status: item.status,
+        messages,
+        unreadByClient: Boolean(item.unreadByClient),
+        unreadBySuperAdmin: Boolean(item.unreadBySuperAdmin),
         superAdminReply: item.superAdminReply ?? null,
         repliedAt: item.repliedAt ?? null,
         createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
     };
 }
 
@@ -69,13 +118,7 @@ class FeedbackService {
         }
 
         const company = await CompanyPg.findByPk(params.user.companyId);
-        const userName = [
-            params.user.firstName,
-            params.user.firstLastName,
-        ]
-            .filter(Boolean)
-            .join(" ")
-            .trim() || params.user.email;
+        const userName = buildFullUserName(params.user);
 
         const created = await feedbackRepository.create({
             companyId: params.user.companyId,
@@ -88,11 +131,71 @@ class FeedbackService {
             message,
         });
 
+        emitFeedbackEvent("superadmin_global", "feedback:superadmin_updated", {
+            feedbackId: created._id.toString(),
+        });
+
         return responseBuilder(
             true,
             "¡Gracias! Tu feedback fue enviado al equipo de GOSYT.",
             { feedback: mapFeedback(created) }
         );
+    }
+
+    async listMyFeedback(user: UserPg) {
+        const items = await feedbackRepository.findByUser(user.companyId, user.id);
+        const unreadCount = items.filter((item) => Boolean(item.unreadByClient)).length;
+
+        return responseBuilder(true, "Tus solicitudes de soporte cargadas.", {
+            feedback: items.map(mapFeedback),
+            unreadCount,
+        });
+    }
+
+    async replyAsClient(params: { id: string; user: UserPg; message?: string }) {
+        if (!params.id || !isValidObjectId(params.id)) {
+            throw BadRequest("ID de feedback inválido.");
+        }
+
+        const trimmed = params.message?.trim() || "";
+        if (!trimmed) throw BadRequest("Debes escribir un mensaje para responder.");
+        if (trimmed.length > 2000) {
+            throw BadRequest("El mensaje no puede superar los 2000 caracteres.");
+        }
+
+        const existing = await feedbackRepository.findById(params.id);
+        if (!existing) throw NotFound("Solicitud no encontrada.");
+
+        if (
+            Number(existing.companyId) !== Number(params.user.companyId) ||
+            Number(existing.userId) !== Number(params.user.id)
+        ) {
+            throw Forbidden("No tienes permiso para responder en esta solicitud.");
+        }
+
+        const updated = await feedbackRepository.appendClientReply(
+            params.id,
+            buildFullUserName(params.user),
+            trimmed
+        );
+
+        emitFeedbackEvent("superadmin_global", "feedback:superadmin_updated", {
+            feedbackId: params.id,
+        });
+
+        return responseBuilder(true, "Respuesta enviada al equipo de soporte.", {
+            feedback: updated ? mapFeedback(updated) : mapFeedback(existing),
+        });
+    }
+
+    async markMyFeedbackAsRead(user: UserPg) {
+        const modifiedCount = await feedbackRepository.markAllReadByClient(
+            user.companyId,
+            user.id
+        );
+        return responseBuilder(true, "Solicitudes marcadas como leídas.", {
+            modifiedCount,
+        });
     }
 
     async listAllFeedback(filters?: { status?: string; category?: string }) {
@@ -139,6 +242,12 @@ class FeedbackService {
             nextStatus,
             trimmedReply
         );
+
+        if (trimmedReply) {
+            emitFeedbackEvent(`user-socket-${existing.userId}`, "feedback:client_updated", {
+                feedbackId: params.id,
+            });
+        }
 
         let emailSent = false;
         if (params.sendEmail && trimmedReply) {
