@@ -8,8 +8,11 @@ jest.mock("../../repositories/mongoDB/feedback.repository", () => ({
     feedbackRepository: {
         create: jest.fn(),
         findAll: jest.fn(),
+        findByUser: jest.fn(),
         findById: jest.fn(),
         replyAndUpdateStatus: jest.fn(),
+        appendClientReply: jest.fn(),
+        markAllReadByClient: jest.fn(),
         deleteById: jest.fn(),
     },
 }));
@@ -121,5 +124,57 @@ describe("FeedbackService — Módulo de Feedback de Clientes", () => {
 
         expect(result.success).toBe(true);
         expect(feedbackRepository.deleteById).toHaveBeenCalledWith(baseFeedbackDoc._id);
+    });
+
+    it("listMyFeedback retorna solicitudes del usuario y cuenta las no leídas", async () => {
+        (feedbackRepository.findByUser as jest.Mock).mockResolvedValue([
+            { ...baseFeedbackDoc, unreadByClient: true },
+            { ...baseFeedbackDoc, _id: "507f1f77bcf86cd799439023", unreadByClient: false },
+        ]);
+
+        const result = await feedbackService.listMyFeedback(mockUser);
+
+        expect(result.success).toBe(true);
+        expect(feedbackRepository.findByUser).toHaveBeenCalledWith(3, 10);
+        expect(result.data?.unreadCount).toBe(1);
+    });
+
+    it("replyAsClient permite responder al dueño y rechaza a otro usuario (403)", async () => {
+        (feedbackRepository.findById as jest.Mock).mockResolvedValue(baseFeedbackDoc);
+        (feedbackRepository.appendClientReply as jest.Mock).mockResolvedValue({
+            ...baseFeedbackDoc,
+            unreadBySuperAdmin: true,
+        });
+
+        const ok = await feedbackService.replyAsClient({
+            id: baseFeedbackDoc._id,
+            user: mockUser,
+            message: "Gracias, aquí envío más detalles.",
+        });
+        expect(ok.success).toBe(true);
+        expect(feedbackRepository.appendClientReply).toHaveBeenCalledWith(
+            baseFeedbackDoc._id,
+            "Carlos Ruiz",
+            "Gracias, aquí envío más detalles."
+        );
+
+        const otherUser = { ...mockUser, id: 99 } as unknown as UserPg;
+        await expect(
+            feedbackService.replyAsClient({
+                id: baseFeedbackDoc._id,
+                user: otherUser,
+                message: "Intento ajeno",
+            })
+        ).rejects.toThrow("No tienes permiso para responder en esta solicitud.");
+    });
+
+    it("markMyFeedbackAsRead marca como leídos los tickets del usuario", async () => {
+        (feedbackRepository.markAllReadByClient as jest.Mock).mockResolvedValue(2);
+
+        const result = await feedbackService.markMyFeedbackAsRead(mockUser);
+
+        expect(result.success).toBe(true);
+        expect(feedbackRepository.markAllReadByClient).toHaveBeenCalledWith(3, 10);
+        expect(result.data?.modifiedCount).toBe(2);
     });
 });
