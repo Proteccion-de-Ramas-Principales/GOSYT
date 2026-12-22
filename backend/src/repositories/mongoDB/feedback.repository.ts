@@ -3,6 +3,7 @@ import {
     IFeedback,
     FeedbackCategory,
     FeedbackStatus,
+    IFeedbackThreadMessage,
 } from "../../models/mongoDB/feedback.model";
 
 export interface CreateFeedbackInput {
@@ -18,7 +19,19 @@ export interface CreateFeedbackInput {
 
 class FeedbackRepository {
     async create(data: CreateFeedbackInput): Promise<IFeedback> {
-        return await FeedbackModel.create(data);
+        const initialMessage: IFeedbackThreadMessage = {
+            senderRole: "client",
+            senderName: data.userName,
+            message: data.message,
+            createdAt: new Date(),
+        };
+
+        return await FeedbackModel.create({
+            ...data,
+            messages: [initialMessage],
+            unreadByClient: false,
+            unreadBySuperAdmin: true,
+        });
     }
 
     async findAll(filters?: {
@@ -33,7 +46,14 @@ class FeedbackRepository {
             query.category = filters.category;
         }
 
-        return await FeedbackModel.find(query).sort({ createdAt: -1 });
+        return await FeedbackModel.find(query).sort({ updatedAt: -1, createdAt: -1 });
+    }
+
+    async findByUser(companyId: number, userId: number): Promise<IFeedback[]> {
+        return await FeedbackModel.find({ companyId, userId }).sort({
+            updatedAt: -1,
+            createdAt: -1,
+        });
     }
 
     async findById(id: string): Promise<IFeedback | null> {
@@ -43,19 +63,65 @@ class FeedbackRepository {
     async replyAndUpdateStatus(
         id: string,
         status: FeedbackStatus,
-        superAdminReply: string | null
+        superAdminReply: string | null,
+        senderName = "Soporte GOSYT"
     ): Promise<IFeedback | null> {
-        const updateFields: Record<string, unknown> = { status };
+        const updateQuery: Record<string, unknown> = {
+            $set: {
+                status,
+                unreadBySuperAdmin: false,
+            },
+        };
+
         if (superAdminReply !== null) {
-            updateFields.superAdminReply = superAdminReply;
-            updateFields.repliedAt = new Date();
+            const now = new Date();
+            (updateQuery.$set as Record<string, unknown>).superAdminReply = superAdminReply;
+            (updateQuery.$set as Record<string, unknown>).repliedAt = now;
+            (updateQuery.$set as Record<string, unknown>).unreadByClient = true;
+            updateQuery.$push = {
+                messages: {
+                    senderRole: "superadmin",
+                    senderName,
+                    message: superAdminReply,
+                    createdAt: now,
+                },
+            };
         }
 
+        return await FeedbackModel.findByIdAndUpdate(id, updateQuery, { new: true });
+    }
+
+    async appendClientReply(
+        id: string,
+        senderName: string,
+        message: string
+    ): Promise<IFeedback | null> {
         return await FeedbackModel.findByIdAndUpdate(
             id,
-            { $set: updateFields },
+            {
+                $push: {
+                    messages: {
+                        senderRole: "client",
+                        senderName,
+                        message,
+                        createdAt: new Date(),
+                    },
+                },
+                $set: {
+                    unreadBySuperAdmin: true,
+                    unreadByClient: false,
+                },
+            },
             { new: true }
         );
+    }
+
+    async markAllReadByClient(companyId: number, userId: number): Promise<number> {
+        const result = await FeedbackModel.updateMany(
+            { companyId, userId, unreadByClient: true },
+            { $set: { unreadByClient: false } }
+        );
+        return result.modifiedCount ?? 0;
     }
 
     async deleteById(id: string) {
