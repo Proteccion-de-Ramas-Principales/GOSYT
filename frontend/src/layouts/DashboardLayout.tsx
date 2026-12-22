@@ -2,11 +2,27 @@ import { useState, useEffect } from "react";
 import { useLocation, Outlet } from "react-router-dom";
 import Sidebar from "@/features/dashboard/components/Sidebar";
 import HeaderDashboard from "@/features/dashboard/components/HeaderDashboard";
+import OnboardingGuideModal, {
+  getOnboardingStorageKey,
+} from "@/features/dashboard/components/OnboardingGuideModal";
+import { useAuth } from "@/contexts/AuthContexts";
 import { useGlobalSocketListeners } from "@/hooks/useGlobalSocketListeners";
 
 export default function DashboardLayout() {
   // Activar los listeners globales de WebSocket para notificaciones
   useGlobalSocketListeners();
+
+  const { user } = useAuth();
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+
+  // Mostrar guía rápida automáticamente solo la primera vez que ingresa (excepto superadmin)
+  useEffect(() => {
+    if (!user?.id || user.role === "superadmin") return;
+    const seen = localStorage.getItem(getOnboardingStorageKey(Number(user.id)));
+    if (seen !== "true") {
+      setIsGuideOpen(true);
+    }
+  }, [user?.id, user?.role]);
 
   // Estado para abrir/cerrar el sidebar en móviles
   const [isSidebarOpen, setSidebarOpen] = useState(false);
@@ -92,6 +108,15 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      {isGuideOpen && (
+        <OnboardingGuideModal
+          userId={user?.id ? Number(user.id) : undefined}
+          userRole={user?.role}
+          userName={user?.firstName}
+          onClose={() => setIsGuideOpen(false)}
+        />
+      )}
     </div>
   );
 }
