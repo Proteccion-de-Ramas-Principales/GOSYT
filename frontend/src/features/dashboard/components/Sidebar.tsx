@@ -13,6 +13,7 @@ import {
 import { RiLogoutCircleRLine } from "react-icons/ri";
 import { useAuth } from "@/contexts/AuthContexts";
 import { capitalizeFirst as capFirst } from "@/utils/formatters/names";
+import { useMyFeedbackQuery } from "@/features/feedback/hooks/useMyFeedback";
 import SubscriptionStatus from "./SubscriptionStatus";
 import SupportModal from "./SupportModal";
 
@@ -24,6 +25,10 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
   const { user, company, subscription, logout } = useAuth();
   const location = useLocation();
   const [isSupportOpen, setIsSupportOpen] = useState<boolean>(false);
+  const { data: myFeedbackData } = useMyFeedbackQuery(
+    Boolean(user && user.role !== "superadmin")
+  );
+  const supportUnreadCount = myFeedbackData?.unreadCount ?? 0;
 
   const getPlanName = (planId: number | any) => {
     if (planId === 1) return "Demo";
@@ -215,7 +220,15 @@ const SidebarDashboard = ({ onNavigate }: SidebarProps) => {
                 className={getLinkClass("/dashboard/soporte")}
               >
                 <Headphones className={getIconClass("/dashboard/soporte")} />
-                <span>Soporte técnico</span>
+                <span className="flex-1">Soporte técnico</span>
+                {supportUnreadCount > 0 && (
+                  <span
+                    aria-label={`${supportUnreadCount} respuestas nuevas de soporte`}
+                    className="ml-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-brand-accent text-brand-dark text-[11px] font-bold"
+                  >
+                    {supportUnreadCount}
+                  </span>
+                )}
               </Link>
             </li>
           </ul>

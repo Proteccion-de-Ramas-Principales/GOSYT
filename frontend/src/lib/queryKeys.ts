@@ -44,4 +44,11 @@ export const superAdminKeys = {
         [...superAdminKeys.all, 'companies', params.search || '', params.status || 'all', params.page || 1] as const,
     companyDetail: (companyId: number | null) =>
         [...superAdminKeys.all, 'company-detail', companyId] as const,
+    feedback: (params?: { status?: string; category?: string }) =>
+        [...superAdminKeys.all, 'feedback', params?.status || 'all', params?.category || 'all'] as const,
+};
+
+export const feedbackKeys = {
+    all: ['feedback'] as const,
+    mine: () => [...feedbackKeys.all, 'mine'] as const,
 };

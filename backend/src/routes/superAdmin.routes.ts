@@ -2,6 +2,7 @@ import express from "express";
 import { Request, Response, NextFunction } from "express";
 import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
 import { superAdminController } from "../controllers/superAdmin.controller";
+import { feedbackController } from "../controllers/mongoDB/feedback.controller";
 
 const routerSuperAdmin = express.Router();
 
@@ -109,6 +110,35 @@ routerSuperAdmin.delete(
     VerifyRole("superadmin"),
     (req: Request, res: Response, next: NextFunction) =>
         superAdminController.destroyCompany(req, res, next)
+);
+
+// ── Gestión de Feedback de Clientes ─────────────────────────────────
+
+// GET /gosyt/superadmin/feedback — Listar sugerencias y reportes
+routerSuperAdmin.get(
+    "/feedback",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        feedbackController.listAllFeedback(req, res, next)
+);
+
+// PATCH /gosyt/superadmin/feedback/:id/reply — Actualizar estado y responder por correo
+routerSuperAdmin.patch(
+    "/feedback/:id/reply",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        feedbackController.replyFeedback(req, res, next)
+);
+
+// DELETE /gosyt/superadmin/feedback/:id — Eliminar feedback
+routerSuperAdmin.delete(
+    "/feedback/:id",
+    AuthenticateToken,
+    VerifyRole("superadmin"),
+    (req: Request, res: Response, next: NextFunction) =>
+        feedbackController.deleteFeedback(req, res, next)
 );
 
 export default routerSuperAdmin;

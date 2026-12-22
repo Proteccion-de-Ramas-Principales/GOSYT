@@ -23,6 +23,7 @@ import routerUser from './routes/user.routes';
 import routerOrders from './routes/workOrder.routes';
 import routerNotifications from './routes/notification.routes';
 import routerSuperAdmin from './routes/superAdmin.routes';
+import routerFeedback from './routes/feedback.routes';
 import { seedPlans } from './seeds/plans.seed';
 import { seedDemoData } from './seeds/demo.seed';
 import { initSocketServer } from './sockets/socketServer';
@@ -111,6 +112,9 @@ app.use('/gosyt/notifications', routerNotifications);
 
 //Rutas de SuperAdmin GOSYT (Panel Interno - requiere rol superadmin)
 app.use('/gosyt/superadmin', routerSuperAdmin);
+
+//Rutas de Feedback de Clientes (protegidas con rate limit)
+app.use('/gosyt/feedback', leadsLimiter, routerFeedback);
 
 //Middleware de error
 app.use(errorHandler)

@@ -4,6 +4,7 @@ import LeadDetailModal, { LeadDetail } from "../components/LeadDetailModal";
 import CompaniesSection from "../components/CompaniesSection";
 import CompaniesMetricsGrid from "../components/CompaniesMetricsGrid";
 import CompanyDetailModal from "../components/CompanyDetailModal";
+import FeedbackSection from "../components/FeedbackSection";
 import { useEffect, useMemo, useState } from "react";
 import { Building2, CheckCircle2, Clock, RefreshCw, Users } from "lucide-react";
 import { showErrorToast } from "@/services/alert";
@@ -20,7 +21,7 @@ export default function AdminMainPage() {
     // Escucha eventos del socket para actualizar la lista en tiempo real
     useSocketLeads();
 
-    const [activeSection, setActiveSection] = useState<"leads" | "companies">("leads");
+    const [activeSection, setActiveSection] = useState<"leads" | "companies" | "feedback">("leads");
     const [selectedLead, setSelectedLead] = useState<LeadDetail | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
     const [selectedCompanyId, setSelectedCompanyId] = useState<number | null>(null);
@@ -194,6 +195,17 @@ export default function AdminMainPage() {
                             >
                                 Empresas
                             </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveSection("feedback")}
+                                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                                    activeSection === "feedback"
+                                        ? "bg-brand text-white shadow-xs"
+                                        : "text-brand-text-muted hover:text-brand-text"
+                                }`}
+                            >
+                                Feedback
+                            </button>
                         </div>
                         {activeSection === "leads" && (
                             <button
@@ -208,7 +220,9 @@ export default function AdminMainPage() {
                     </div>
                 </div>
 
-                {activeSection === "companies" ? (
+                {activeSection === "feedback" ? (
+                    <FeedbackSection />
+                ) : activeSection === "companies" ? (
                     <>
                         <CompaniesMetricsGrid />
                         <CompaniesSection onSelectCompany={(id) => setSelectedCompanyId(id)} />
