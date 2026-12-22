@@ -708,6 +708,40 @@ class EmailService {
         });
     }
 
+    async sendFeedbackReply(params: {
+        destinationEmail: string;
+        userName: string;
+        originalSubject: string;
+        reply: string;
+        statusLabel: string;
+    }): Promise<boolean> {
+        const escapeHtml = (v: string) =>
+            v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const subject = `GOSYT — Respuesta a tu sugerencia: ${params.originalSubject}`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                <div style="background: #0f172a; padding: 24px; border-radius: 12px 12px 0 0; text-align: center;">
+                    <h1 style="color: #fff; margin: 0; font-size: 20px;">GOSYT — ¡Gracias por tu Feedback!</h1>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px; background: #fff;">
+                    <p>Hola <strong>${escapeHtml(params.userName)}</strong>,</p>
+                    <p>Revisamos tu mensaje sobre <strong>${escapeHtml(params.originalSubject)}</strong>. Estado actual: <strong>${escapeHtml(params.statusLabel)}</strong>.</p>
+                    <div style="background: #f0fdfa; border-left: 4px solid #06b6d4; padding: 14px; margin: 16px 0; border-radius: 6px;">
+                        <p style="margin: 0; color: #0f172a; white-space: pre-line;">${escapeHtml(params.reply)}</p>
+                    </div>
+                    <p style="font-size: 12px; color: #64748b;">Seguimos construyendo GOSYT contigo. Equipo GOSYT.</p>
+                </div>
+            </div>
+        `;
+
+        return await this.sendMail({
+            destinationEmail: params.destinationEmail,
+            subject,
+            html,
+        });
+    }
+
 }            
 
 export const emailService = new EmailService();
