@@ -12,19 +12,24 @@ export default function DashboardLayout() {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
-  const closeSidebar = () => setSidebarOpen(false);
+  const closeSidebar = () => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    setSidebarOpen(false);
+  };
   const toggleSidebar = () => setSidebarOpen((prev) => !prev);
 
   // Cerrar el drawer en móvil cuando cambie la ruta
   useEffect(() => {
-    setSidebarOpen(false);
+    closeSidebar();
   }, [location.pathname]);
 
   // Cerrar el drawer con la tecla Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isSidebarOpen) {
-        setSidebarOpen(false);
+        closeSidebar();
       }
     };
     window.addEventListener("keydown", handleKeyDown);

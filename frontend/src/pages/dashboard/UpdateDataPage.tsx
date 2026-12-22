@@ -37,6 +37,7 @@ export default function UpdateData() {
             <MainForm
                 mode="edit"
                 employeeId={user?.id}
+                submitLabel="Actualizar Perfil"
             />
 
             <hr className="my-8 border-gray-800/30 " />
