@@ -1,10 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Calendar,
   Camera,
   Columns2,
   ExternalLink,
   FileText,
+  Folder,
+  LayoutGrid,
   Trash2,
   Upload,
   X,
@@ -59,6 +62,9 @@ export default function PhotosTab({ order }: PhotosTabProps) {
 
   const [period, setPeriod] = useState<EvidencePeriod>("all");
   const [etapaFilter, setEtapaFilter] = useState<EvidenceEtapa | "all">("all");
+  const [viewMode, setViewMode] = useState<"explorer" | "gallery">("explorer");
+  const [explorerGroupBy, setExplorerGroupBy] = useState<"etapa" | "date">("etapa");
+  const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [showCompare, setShowCompare] = useState(false);
   const [lightboxItem, setLightboxItem] = useState<EvidenceItem | null>(null);
 
@@ -101,6 +107,29 @@ export default function PhotosTab({ order }: PhotosTabProps) {
   const afterPhotos = useMemo(
     () => evidences.filter((e) => e.etapa === "despues" && e.tipo === "foto"),
     [evidences]
+  );
+
+  const explorerFolders = useMemo(() => {
+    if (explorerGroupBy === "date") {
+      return groupedByDate.map(([dateKey, items]) => ({
+        key: dateKey,
+        label: dateKey,
+        badge: "bg-slate-100 text-slate-700",
+        items,
+      }));
+    }
+
+    return ETAPA_OPTIONS.map((opt) => ({
+      key: opt.value,
+      label: opt.label,
+      badge: opt.badge,
+      items: evidences.filter((e) => e.etapa === opt.value),
+    })).filter((folder) => folder.items.length > 0);
+  }, [explorerGroupBy, groupedByDate, evidences]);
+
+  const currentFolder = useMemo(
+    () => explorerFolders.find((f) => f.key === activeFolder) ?? null,
+    [explorerFolders, activeFolder]
   );
 
   const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -275,6 +304,24 @@ export default function PhotosTab({ order }: PhotosTabProps) {
 
           <button
             type="button"
+            onClick={() => setViewMode(viewMode === "explorer" ? "gallery" : "explorer")}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+          >
+            {viewMode === "explorer" ? (
+              <>
+                <LayoutGrid className="w-3.5 h-3.5 text-brand" />
+                Vista galería
+              </>
+            ) : (
+              <>
+                <Folder className="w-3.5 h-3.5 text-brand" />
+                Explorador
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowCompare((prev) => !prev)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
               showCompare
@@ -388,9 +435,168 @@ export default function PhotosTab({ order }: PhotosTabProps) {
 
       {isPending ? (
         <div className="h-28 animate-pulse rounded-xl bg-slate-100" />
-      ) : groupedByDate.length === 0 ? (
+      ) : evidences.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
           No hay evidencias registradas para este filtro.
+        </div>
+      ) : viewMode === "explorer" ? (
+        <div className="space-y-3">
+          {/* Barra superior del explorador */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+              {currentFolder ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveFolder(null)}
+                    className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] font-semibold text-brand hover:bg-brand/5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3 h-3" />
+                    Carpetas
+                  </button>
+                  <span className="text-slate-400">/</span>
+                  <span>
+                    {currentFolder.label} ({currentFolder.items.length})
+                  </span>
+                </>
+              ) : (
+                <span>Explorador de archivos ({explorerFolders.length} carpetas)</span>
+              )}
+            </div>
+
+            {!currentFolder && (
+              <div className="flex items-center gap-1 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setExplorerGroupBy("etapa")}
+                  className={`rounded-md px-2 py-1 font-semibold cursor-pointer ${
+                    explorerGroupBy === "etapa"
+                      ? "bg-brand text-white"
+                      : "bg-white text-slate-600 border border-slate-200"
+                  }`}
+                >
+                  Por etapa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExplorerGroupBy("date")}
+                  className={`rounded-md px-2 py-1 font-semibold cursor-pointer ${
+                    explorerGroupBy === "date"
+                      ? "bg-brand text-white"
+                      : "bg-white text-slate-600 border border-slate-200"
+                  }`}
+                >
+                  Por fecha
+                </button>
+              </div>
+            )}
+          </div>
+
+          {!currentFolder ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {explorerFolders.map((folder) => {
+                const latestDate = folder.items[0]?.evidenceDate || "";
+                return (
+                  <button
+                    key={folder.key}
+                    type="button"
+                    onClick={() => setActiveFolder(folder.key)}
+                    className="group rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:border-brand hover:shadow-xs transition cursor-pointer space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <Folder className="w-8 h-8 text-amber-500 group-hover:text-brand transition" />
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${folder.badge}`}
+                      >
+                        {folder.items.length}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-slate-800 truncate">
+                        {folder.label}
+                      </p>
+                      <p className="text-[10px] text-slate-400">
+                        {latestDate ? `Última: ${latestDate}` : "Carpeta"}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {currentFolder.items.map((item) => {
+                const meta = ETAPA_META[item.etapa] || ETAPA_META.general;
+                const isPdf = item.tipo === "documento" || item.mimeType === "application/pdf";
+
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs flex flex-col justify-between"
+                  >
+                    {isPdf ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-slate-700 hover:bg-slate-100 transition"
+                      >
+                        <FileText className="w-8 h-8 text-rose-600" />
+                        <span className="text-xs font-semibold text-center line-clamp-1">
+                          {item.fileName || "Documento PDF"}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] text-brand font-semibold">
+                          Abrir PDF <ExternalLink className="w-3 h-3" />
+                        </span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxItem(item)}
+                        className="block w-full bg-slate-100 cursor-pointer"
+                      >
+                        <img
+                          src={item.url}
+                          alt={item.comentario || item.fileName || "Evidencia"}
+                          className="h-40 w-full object-cover hover:opacity-95 transition"
+                        />
+                      </button>
+                    )}
+
+                    <div className="p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.badge}`}
+                        >
+                          {meta.label}
+                        </span>
+                        {canDeleteItem(item) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            disabled={deleteMutation.isPending}
+                            aria-label={`Eliminar evidencia ${item.fileName || item.id}`}
+                            className="text-slate-400 hover:text-red-600 transition cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      {item.comentario && (
+                        <p className="text-xs text-slate-700 line-clamp-2">
+                          {item.comentario}
+                        </p>
+                      )}
+                      <p className="text-[10px] text-slate-400">
+                        {item.evidenceDate} · Por {item.uploaderName}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
