@@ -8,7 +8,7 @@
 //    - Fila de botones táctiles inferiores: "Ver detalle", "Asignar"
 //      y menú contextual de tres puntos ⋮
 
-import { Calendar, User, AlertTriangle, Crown, MessageSquare } from "lucide-react";
+import { Calendar, User, AlertTriangle, Crown, MessageSquare, Camera } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
 import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
@@ -25,6 +25,7 @@ interface WorkOrderCardProps {
   isUpdatingStatus: boolean;
   isDeleting: boolean;
   unreadChatCount?: number;
+  unreadEvidenceCount?: number;
 }
 
 const roleTranslations: Record<string, string> = {
@@ -42,6 +43,7 @@ export default function WorkOrderCard({
   isUpdatingStatus,
   isDeleting,
   unreadChatCount = 0,
+  unreadEvidenceCount = 0,
 }: WorkOrderCardProps) {
   const { date, time } = formatOrderDate(order.createdAt);
   const overdue = isOrderOverdue(order);
@@ -86,6 +88,12 @@ export default function WorkOrderCard({
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand/10 text-brand border border-brand/20 animate-pulse">
             <MessageSquare size={11} />
             <span>{unreadChatCount} nuevo{unreadChatCount > 1 ? "s" : ""}</span>
+          </span>
+        )}
+        {unreadEvidenceCount > 0 && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 animate-pulse">
+            <Camera size={11} />
+            <span>{unreadEvidenceCount} evidencia{unreadEvidenceCount > 1 ? "s" : ""}</span>
           </span>
         )}
       </div>
