@@ -52,3 +52,10 @@ export const feedbackKeys = {
     all: ['feedback'] as const,
     mine: () => [...feedbackKeys.all, 'mine'] as const,
 };
+
+export const evidenceKeys = {
+    all: ['evidences'] as const,
+    orderBase: (orderId: number) => [...evidenceKeys.all, orderId] as const,
+    order: (orderId: number, period = 'all', etapa = 'all') =>
+        [...evidenceKeys.all, orderId, period, etapa] as const,
+};
