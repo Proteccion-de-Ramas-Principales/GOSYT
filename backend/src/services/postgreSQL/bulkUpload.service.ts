@@ -1,5 +1,6 @@
-import * as xlsx from 'xlsx';
-import bcrypt from 'bcryptjs'
+import ExcelJS from 'exceljs';
+import { Readable } from 'stream';
+import bcrypt from 'bcryptjs';
 import { UserPg } from '../../models/postgreSQL/User.pg';
 import { responseBuilder } from '../../utils/responseBuilder';
 import { BadRequest } from '../../utils/httpError';
@@ -7,33 +8,81 @@ import { SubscriptionPg } from '../../models/postgreSQL/Subscription.pg';
 import { subscriptionRepositoryPg } from '../../repositories/postgreSQL/subscription.repository.pg';
 import { userRepositoryPg } from '../../repositories/postgreSQL/user.repository.pg';
 
+type SpreadsheetRow = Record<string, string>;
+
+function extractCellText(cell: ExcelJS.Cell): string {
+  const value = cell.value;
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') {
+    if ('result' in value && value.result !== undefined && value.result !== null) {
+      return String(value.result).trim();
+    }
+    if ('text' in value && typeof value.text === 'string') {
+      return value.text.trim();
+    }
+  }
+  return (cell.text || String(value)).trim();
+}
+
+async function parseSpreadsheetRows(fileBuffer: Buffer): Promise<SpreadsheetRow[]> {
+  if (!fileBuffer || fileBuffer.length === 0) return [];
+
+  const workbook = new ExcelJS.Workbook();
+  const isXlsxZip = fileBuffer[0] === 0x50 && fileBuffer[1] === 0x4b;
+
+  try {
+    if (isXlsxZip) {
+      await workbook.xlsx.load(fileBuffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
+    } else {
+      await workbook.csv.read(Readable.from(fileBuffer));
+    }
+  } catch {
+    throw BadRequest('El archivo no tiene un formato .xlsx o .csv válido.');
+  }
+
+  const worksheet = workbook.worksheets[0];
+  if (!worksheet || worksheet.rowCount < 2) return [];
+
+  const headers: Record<number, string> = {};
+  worksheet.getRow(1).eachCell({ includeEmpty: false }, (cell, colNumber) => {
+    const header = extractCellText(cell);
+    if (header) headers[colNumber] = header;
+  });
+
+  const rows: SpreadsheetRow[] = [];
+  for (let rowIndex = 2; rowIndex <= worksheet.rowCount; rowIndex++) {
+    const row = worksheet.getRow(rowIndex);
+    const record: SpreadsheetRow = {};
+    let hasValues = false;
+
+    for (const [colStr, header] of Object.entries(headers)) {
+      const colNumber = Number(colStr);
+      const val = extractCellText(row.getCell(colNumber));
+      if (val !== '') {
+        record[header] = val;
+        hasValues = true;
+      }
+    }
+
+    if (hasValues) rows.push(record);
+  }
+
+  return rows;
+}
 
 export class BulkUploadService {
 
   /** 
-   * Procesa un buffer de archivo Excel, valida las filas e inserta en la BD.
-   * @param fileBuffer El archivo Excel en memoria
+   * Procesa un buffer de archivo Excel (.xlsx o .csv), valida las filas e inserta en la BD.
+   * @param fileBuffer El archivo en memoria
    * @param companyId El ID de la empresa a la que pertenecen estos usuarios
    */
   async processExcelFile(fileBuffer: Buffer, companyId: number) {
-    // 1. Leer el buffer usando xlsx.read()
-    const workbook: xlsx.WorkBook = xlsx.read(fileBuffer, { type: 'buffer' });
-    // 2. Extraer la primera hoja de cálculo
-    const sheetName: string = workbook.SheetNames[0];
-    const sheet: xlsx.WorkSheet = workbook.Sheets[sheetName];
-    // 3. Convertir la hoja a formato JSON: xlsx.utils.sheet_to_json(...)
-    const data: UserPg[] = xlsx.utils.sheet_to_json(sheet);
+    // 1. Leer el buffer usando exceljs (soporta .xlsx y .csv)
+    const data = await parseSpreadsheetRows(fileBuffer);
 
-    // 4. Limpiar cabeceras de Excel (quitar espacios en blanco laterales)
-    const normalizedData: UserPg[] = data
-      .map((row: any) => {
-        const cleanRow: any = {};
-        for (const key in row) {
-          cleanRow[key.trim()] = row[key];
-        }
-        return cleanRow;
-      })
-      .filter((row: any) => row['Correo'] && row['Rol']); // Ignorar filas completamente vacías (sin correo ni rol)
+    // 2. Ignorar filas sin Correo o Rol
+    const normalizedData = data.filter((row) => row['Correo'] && row['Rol']);
 
     const subscription: SubscriptionPg | null = await subscriptionRepositoryPg.getSubscriptionByCompanyId(companyId);
     if (!subscription) throw BadRequest('No existe una suscripcion activa para esta empresa');

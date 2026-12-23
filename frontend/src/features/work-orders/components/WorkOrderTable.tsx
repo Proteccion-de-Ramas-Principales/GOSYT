@@ -10,7 +10,7 @@
 //    - Acciones compactas y alineadas con botón Ver detalle,
 //      Asignar y menú contextual ⋮
 
-import { Calendar, User, AlertTriangle, Crown, MessageSquare } from "lucide-react";
+import { Calendar, User, AlertTriangle, Crown, MessageSquare, Camera } from "lucide-react";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import WorkOrderStatusBadge, { WorkOrderPriorityBadge } from "./WorkOrderStatusBadge";
 import WorkOrderSlaBadge from "./WorkOrderSlaBadge";
@@ -27,6 +27,7 @@ interface WorkOrderTableProps {
   isUpdatingStatus: (orderId: number) => boolean;
   isDeleting: (orderId: number) => boolean;
   unreadChatCounts?: Record<number, number>;
+  unreadEvidenceCounts?: Record<number, number>;
 }
 
 const roleTranslations: Record<string, string> = {
@@ -44,6 +45,7 @@ export default function WorkOrderTable({
   isUpdatingStatus,
   isDeleting,
   unreadChatCounts = {},
+  unreadEvidenceCounts = {},
 }: WorkOrderTableProps) {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -110,6 +112,12 @@ export default function WorkOrderTable({
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand text-white animate-pulse">
                           <MessageSquare size={10} />
                           <span>{unreadChatCounts[order.id]}</span>
+                        </span>
+                      )}
+                      {(unreadEvidenceCounts[order.id] || 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-600 text-white animate-pulse">
+                          <Camera size={10} />
+                          <span>{unreadEvidenceCounts[order.id]}</span>
                         </span>
                       )}
                     </button>
