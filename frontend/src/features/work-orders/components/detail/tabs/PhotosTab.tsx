@@ -56,6 +56,16 @@ function getTodayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function getIsoWeekKey(dateStr: string): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+
 export default function PhotosTab({ order }: PhotosTabProps) {
   const { user } = useAuth();
   useSocketEvidences(order.id);
@@ -65,6 +75,8 @@ export default function PhotosTab({ order }: PhotosTabProps) {
   const [viewMode, setViewMode] = useState<"explorer" | "gallery">("explorer");
   const [explorerGroupBy, setExplorerGroupBy] = useState<"etapa" | "date">("etapa");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
+  const [advanceGroupBy, setAdvanceGroupBy] = useState<"day" | "week" | "month">("day");
+  const [activeSubFolder, setActiveSubFolder] = useState<string | null>(null);
   const [showCompare, setShowCompare] = useState(false);
   const [lightboxItem, setLightboxItem] = useState<EvidenceItem | null>(null);
 
@@ -132,6 +144,32 @@ export default function PhotosTab({ order }: PhotosTabProps) {
     [explorerFolders, activeFolder]
   );
 
+  const advanceSubFolders = useMemo(() => {
+    if (!currentFolder || currentFolder.key !== "durante") return [];
+    const map: Record<string, EvidenceItem[]> = {};
+
+    for (const item of currentFolder.items) {
+      const dateStr = String(item.evidenceDate || item.createdAt).slice(0, 10);
+      const key =
+        advanceGroupBy === "day"
+          ? dateStr
+          : advanceGroupBy === "week"
+            ? `Semana ${getIsoWeekKey(dateStr)}`
+            : dateStr.slice(0, 7);
+      if (!map[key]) map[key] = [];
+      map[key].push(item);
+    }
+
+    return Object.entries(map)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([key, items]) => ({ key, label: key, items }));
+  }, [currentFolder, advanceGroupBy]);
+
+  const currentSubFolder = useMemo(
+    () => advanceSubFolders.find((sf) => sf.key === activeSubFolder) ?? null,
+    [advanceSubFolders, activeSubFolder]
+  );
+
   const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = Array.from(e.target.files || []).slice(0, 5);
     setSelectedFiles(list);
@@ -164,6 +202,75 @@ export default function PhotosTab({ order }: PhotosTabProps) {
     });
     if (!res.isConfirmed) return;
     await deleteMutation.mutateAsync(item.id);
+  };
+
+  const renderEvidenceCard = (item: EvidenceItem) => {
+    const meta = ETAPA_META[item.etapa] || ETAPA_META.general;
+    const isPdf = item.tipo === "documento" || item.mimeType === "application/pdf";
+
+    return (
+      <div
+        key={item.id}
+        className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs flex flex-col justify-between"
+      >
+        {isPdf ? (
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-slate-700 hover:bg-slate-100 transition"
+          >
+            <FileText className="w-8 h-8 text-rose-600" />
+            <span className="text-xs font-semibold text-center line-clamp-1">
+              {item.fileName || "Documento PDF"}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-brand font-semibold">
+              Abrir PDF <ExternalLink className="w-3 h-3" />
+            </span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setLightboxItem(item)}
+            className="block w-full bg-slate-100 cursor-pointer"
+          >
+            <img
+              src={item.url}
+              alt={item.comentario || item.fileName || "Evidencia"}
+              className="h-40 w-full object-cover hover:opacity-95 transition"
+            />
+          </button>
+        )}
+
+        <div className="p-3 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.badge}`}
+            >
+              {meta.label}
+            </span>
+            {canDeleteItem(item) && (
+              <button
+                type="button"
+                onClick={() => handleDelete(item)}
+                disabled={deleteMutation.isPending}
+                aria-label={`Eliminar evidencia ${item.fileName || item.id}`}
+                className="text-slate-400 hover:text-red-600 transition cursor-pointer disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {item.comentario && (
+            <p className="text-xs text-slate-700 line-clamp-2">{item.comentario}</p>
+          )}
+          <p className="text-[10px] text-slate-400">
+            {item.evidenceDate} · Por {item.uploaderName}
+          </p>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -448,21 +555,68 @@ export default function PhotosTab({ order }: PhotosTabProps) {
                 <>
                   <button
                     type="button"
-                    onClick={() => setActiveFolder(null)}
+                    onClick={() => {
+                      setActiveFolder(null);
+                      setActiveSubFolder(null);
+                    }}
                     className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] font-semibold text-brand hover:bg-brand/5 cursor-pointer"
                   >
                     <ArrowLeft className="w-3 h-3" />
                     Carpetas
                   </button>
                   <span className="text-slate-400">/</span>
-                  <span>
-                    {currentFolder.label} ({currentFolder.items.length})
-                  </span>
+                  {currentSubFolder ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSubFolder(null)}
+                        className="text-brand hover:underline cursor-pointer"
+                      >
+                        {currentFolder.label}
+                      </button>
+                      <span className="text-slate-400">/</span>
+                      <span>
+                        {currentSubFolder.label} ({currentSubFolder.items.length})
+                      </span>
+                    </>
+                  ) : (
+                    <span>
+                      {currentFolder.label} ({currentFolder.items.length})
+                    </span>
+                  )}
                 </>
               ) : (
                 <span>Explorador de archivos ({explorerFolders.length} carpetas)</span>
               )}
             </div>
+
+            {currentFolder?.key === "durante" && !currentSubFolder && (
+              <div className="flex items-center gap-1 text-[11px]">
+                {(
+                  [
+                    { key: "day", label: "Diarias" },
+                    { key: "week", label: "Semanales" },
+                    { key: "month", label: "Mensuales" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      setAdvanceGroupBy(tab.key);
+                      setActiveSubFolder(null);
+                    }}
+                    className={`rounded-md px-2 py-1 font-semibold cursor-pointer ${
+                      advanceGroupBy === tab.key
+                        ? "bg-brand text-white"
+                        : "bg-white text-slate-600 border border-slate-200"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {!currentFolder && (
               <div className="flex items-center gap-1 text-[11px]">
@@ -500,7 +654,10 @@ export default function PhotosTab({ order }: PhotosTabProps) {
                   <button
                     key={folder.key}
                     type="button"
-                    onClick={() => setActiveFolder(folder.key)}
+                    onClick={() => {
+                      setActiveFolder(folder.key);
+                      setActiveSubFolder(null);
+                    }}
                     className="group rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:border-brand hover:shadow-xs transition cursor-pointer space-y-2"
                   >
                     <div className="flex items-center justify-between">
@@ -523,78 +680,39 @@ export default function PhotosTab({ order }: PhotosTabProps) {
                 );
               })}
             </div>
+          ) : currentFolder.key === "durante" && !currentSubFolder ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {advanceSubFolders.map((sub) => (
+                <button
+                  key={sub.key}
+                  type="button"
+                  onClick={() => setActiveSubFolder(sub.key)}
+                  className="group rounded-xl border border-sky-200 bg-white p-3.5 text-left hover:border-brand hover:shadow-xs transition cursor-pointer space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <Folder className="w-8 h-8 text-sky-500 group-hover:text-brand transition" />
+                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">
+                      {sub.items.length}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-800 truncate">{sub.label}</p>
+                    <p className="text-[10px] text-slate-400">
+                      {advanceGroupBy === "day"
+                        ? "Carpeta diaria"
+                        : advanceGroupBy === "week"
+                          ? "Carpeta semanal"
+                          : "Carpeta mensual"}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {currentFolder.items.map((item) => {
-                const meta = ETAPA_META[item.etapa] || ETAPA_META.general;
-                const isPdf = item.tipo === "documento" || item.mimeType === "application/pdf";
-
-                return (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs flex flex-col justify-between"
-                  >
-                    {isPdf ? (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-slate-700 hover:bg-slate-100 transition"
-                      >
-                        <FileText className="w-8 h-8 text-rose-600" />
-                        <span className="text-xs font-semibold text-center line-clamp-1">
-                          {item.fileName || "Documento PDF"}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] text-brand font-semibold">
-                          Abrir PDF <ExternalLink className="w-3 h-3" />
-                        </span>
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setLightboxItem(item)}
-                        className="block w-full bg-slate-100 cursor-pointer"
-                      >
-                        <img
-                          src={item.url}
-                          alt={item.comentario || item.fileName || "Evidencia"}
-                          className="h-40 w-full object-cover hover:opacity-95 transition"
-                        />
-                      </button>
-                    )}
-
-                    <div className="p-3 space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.badge}`}
-                        >
-                          {meta.label}
-                        </span>
-                        {canDeleteItem(item) && (
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item)}
-                            disabled={deleteMutation.isPending}
-                            aria-label={`Eliminar evidencia ${item.fileName || item.id}`}
-                            className="text-slate-400 hover:text-red-600 transition cursor-pointer disabled:opacity-50"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-
-                      {item.comentario && (
-                        <p className="text-xs text-slate-700 line-clamp-2">
-                          {item.comentario}
-                        </p>
-                      )}
-                      <p className="text-[10px] text-slate-400">
-                        {item.evidenceDate} · Por {item.uploaderName}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+              {(currentSubFolder ? currentSubFolder.items : currentFolder.items).map(
+                renderEvidenceCard
+              )}
             </div>
           )}
         </div>
