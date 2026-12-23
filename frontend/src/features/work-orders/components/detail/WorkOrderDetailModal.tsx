@@ -11,6 +11,8 @@ import PhotosTab from "./tabs/PhotosTab";
 import MaterialsTab from "./tabs/MaterialsTab";
 import CostsTab from "./tabs/CostsTab";
 import { useChatMessagesQuery } from "../../hooks/TanStack-Query/useChatMessageQuery";
+import { useOrderEvidencesQuery } from "../../hooks/TanStack-Query/useOrderEvidences";
+import { isFeatureEnabled } from "@/config/features";
 import type { WorkOrder } from "../../types/workOrder.types";
 
 interface WorkOrderDetailModalProps {
@@ -43,6 +45,10 @@ export default function WorkOrderDetailModal({
 
   // Consultar historial para calcular mensajes sin leer inicialmente
   const { data: cachedMessages } = useChatMessagesQuery(order?.id ?? 0);
+  const { data: evidencesData } = useOrderEvidencesQuery(
+    isFeatureEnabled("PHOTOS") && order?.id ? order.id : 0
+  );
+  const evidencesCount = evidencesData?.evidences?.length ?? 0;
 
   // 1. Unirse a la sala de la orden mientras el modal esté abierto
   useEffect(() => {
@@ -142,6 +148,7 @@ export default function WorkOrderDetailModal({
           activeTab={activeTab}
           onChangeTab={handleTabChange}
           unreadChatCount={unreadChatCount}
+          evidencesCount={evidencesCount}
         />
 
         {/* Contenido de la pestaña activa */}
