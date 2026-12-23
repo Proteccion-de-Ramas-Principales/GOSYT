@@ -1,0 +1,124 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import PhotosTab from "../components/detail/tabs/PhotosTab";
+import type { WorkOrder } from "../types/workOrder.types";
+
+const mockUseAuth = vi.fn();
+const mockUploadMutateAsync = vi.fn();
+const mockDeleteMutateAsync = vi.fn();
+
+const mockEvidences = [
+  {
+    id: 1,
+    companyId: 10,
+    workOrderId: 50,
+    uploadedBy: 7,
+    uploaderName: "Carlos Ruiz",
+    url: "https://cdn.example.com/antes.jpg",
+    publicId: "p1",
+    tipo: "foto",
+    etapa: "antes",
+    comentario: "Tablero antes de intervenir",
+    evidenceDate: "2026-12-22",
+    fileName: "antes.jpg",
+    mimeType: "image/jpeg",
+    sizeBytes: 1024,
+    createdAt: "2026-12-22T09:00:00Z",
+  },
+  {
+    id: 2,
+    companyId: 10,
+    workOrderId: 50,
+    uploadedBy: 1,
+    uploaderName: "Stiven Gomez",
+    url: "https://cdn.example.com/acta.pdf",
+    publicId: "p2",
+    tipo: "documento",
+    etapa: "acta_vecindad",
+    comentario: "Acta de vecindad firmada",
+    evidenceDate: "2026-12-22",
+    fileName: "acta_vecindad.pdf",
+    mimeType: "application/pdf",
+    sizeBytes: 2048,
+    createdAt: "2026-12-22T08:00:00Z",
+  },
+];
+
+vi.mock("@/contexts/AuthContexts", () => ({
+  useAuth: () => mockUseAuth(),
+}));
+
+vi.mock("../hooks/WebSockets/useSocketEvidences", () => ({
+  useSocketEvidences: vi.fn(),
+}));
+
+vi.mock("../hooks/TanStack-Query/useOrderEvidences", () => ({
+  useOrderEvidencesQuery: () => ({
+    data: {
+      evidences: mockEvidences,
+      evidenceSummary: {
+        total: 2,
+        byEtapa: {
+          acta_vecindad: 1,
+          antes: 1,
+          durante: 0,
+          despues: 0,
+          general: 0,
+        },
+        byDay: [{ date: "2026-12-22", count: 2 }],
+        byWeek: [{ week: "2026-W52", count: 2 }],
+        byMonth: [{ month: "2026-12", count: 2 }],
+      },
+    },
+    isPending: false,
+    isError: false,
+    error: null,
+  }),
+  useUploadEvidencesMutation: () => ({
+    mutateAsync: mockUploadMutateAsync,
+    isPending: false,
+  }),
+  useDeleteEvidenceMutation: () => ({
+    mutateAsync: mockDeleteMutateAsync,
+    isPending: false,
+  }),
+}));
+
+const baseOrder = {
+  id: 50,
+  numeroOrden: "ORD-2026-0050",
+  titulo: "Mantenimiento eléctrico",
+} as unknown as WorkOrder;
+
+describe("PhotosTab — MVP-F07 Evidencias, Actas y Avance Temporal", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("muestra filtros diarios/semanales/mensuales, actas de vecindad y comparador Antes vs Después", () => {
+    mockUseAuth.mockReturnValue({ user: { id: 1, role: "owner" } });
+    render(<PhotosTab order={baseOrder} />);
+
+    expect(screen.getByRole("button", { name: "Hoy (Día)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Semanal" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mensual" })).toBeInTheDocument();
+    expect(screen.getByText("Acta de vecindad firmada")).toBeInTheDocument();
+    expect(screen.getByText("Tablero antes de intervenir")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /antes vs después/i }));
+    expect(screen.getByText("Antes (1)")).toBeInTheDocument();
+    expect(screen.getByText("Después (0)")).toBeInTheDocument();
+  });
+
+  it("permite al técnico eliminar solo sus propias evidencias", () => {
+    mockUseAuth.mockReturnValue({ user: { id: 7, role: "tecnico" } });
+    render(<PhotosTab order={baseOrder} />);
+
+    expect(
+      screen.getByRole("button", { name: "Eliminar evidencia antes.jpg" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Eliminar evidencia acta_vecindad.pdf" })
+    ).not.toBeInTheDocument();
+  });
+});
