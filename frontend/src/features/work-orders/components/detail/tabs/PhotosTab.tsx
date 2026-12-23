@@ -97,7 +97,7 @@ export default function PhotosTab({ order }: PhotosTabProps) {
   const evidences = useMemo(() => data?.evidences ?? [], [data?.evidences]);
   const summary = data?.evidenceSummary;
 
-  const isManager = user?.role === "owner" || user?.role === "jefe" || user?.role === "supervisor";
+  const isManager = user?.role === "owner" || user?.role === "jefe";
 
   const canDeleteItem = (item: EvidenceItem) =>
     Boolean(isManager || (user?.id && Number(item.uploadedBy) === Number(user.id)));
