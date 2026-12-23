@@ -34,6 +34,7 @@ export default function WorkOrdersPage() {
   const { user } = useAuth();
   const { socket } = useSocketCtx();
   const [unreadChatOrders, setUnreadChatOrders] = useState<Record<number, number>>({});
+  const [unreadEvidenceOrders, setUnreadEvidenceOrders] = useState<Record<number, number>>({});
   const {
     data: orders = [],
     isFetching,
@@ -71,14 +72,36 @@ export default function WorkOrdersPage() {
       }
     };
 
+    const handleEvidenceAlert = (data: {
+      orderId: number;
+      actorId?: number;
+      count?: number;
+    }) => {
+      if (Number(data.actorId) !== Number(user?.id)) {
+        if (selectedOrder?.id !== Number(data.orderId)) {
+          setUnreadEvidenceOrders((prev) => ({
+            ...prev,
+            [data.orderId]: (prev[data.orderId] || 0) + (data.count || 1),
+          }));
+        }
+      }
+    };
+
     socket.on("chat:new_message_alert", handleNewMessageAlert);
+    socket.on("evidence:new_alert", handleEvidenceAlert);
     return () => {
       socket.off("chat:new_message_alert", handleNewMessageAlert);
+      socket.off("evidence:new_alert", handleEvidenceAlert);
     };
   }, [socket, user?.id, selectedOrder?.id]);
 
   const handleSelectOrder = (order: WorkOrder) => {
     setUnreadChatOrders((prev) => {
+      const next = { ...prev };
+      delete next[order.id];
+      return next;
+    });
+    setUnreadEvidenceOrders((prev) => {
       const next = { ...prev };
       delete next[order.id];
       return next;
@@ -289,6 +312,7 @@ export default function WorkOrdersPage() {
                   isUpdatingStatus={isThisOrderUpdating}
                   isDeleting={isThisOrderDeleting}
                   unreadChatCounts={unreadChatOrders}
+                  unreadEvidenceCounts={unreadEvidenceOrders}
                 />
               </div>
 
@@ -305,6 +329,7 @@ export default function WorkOrdersPage() {
                     isUpdatingStatus={isThisOrderUpdating(order.id)}
                     isDeleting={isThisOrderDeleting(order.id)}
                     unreadChatCount={unreadChatOrders[order.id] || 0}
+                    unreadEvidenceCount={unreadEvidenceOrders[order.id] || 0}
                   />
                 ))}
               </div>

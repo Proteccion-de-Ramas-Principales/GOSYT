@@ -42,3 +42,10 @@ export const uploadImageFromBuffer: any = (buffer: Buffer): Promise<any> => {
 export async function deleteImage(publicId: any) {
     return await cloudinary.uploader.destroy(publicId);
 }
+
+export async function deleteResourceFromCloudinary(
+    publicId: string,
+    resourceType: 'image' | 'raw' = 'image'
+) {
+    return await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+}

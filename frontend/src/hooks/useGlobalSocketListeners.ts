@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import { chatSound } from "@/features/work-orders/utils/chatSound";
 import { useSocketCtx } from "@/contexts/SocketContext";
 import { useAuth } from "@/contexts/AuthContexts";
-import { chatKeys, feedbackKeys, superAdminKeys } from "@/lib/queryKeys";
+import { chatKeys, evidenceKeys, feedbackKeys, superAdminKeys } from "@/lib/queryKeys";
 import type { WorkOrder } from "@/features/work-orders/types/workOrder.types";
 
 export function useGlobalSocketListeners() {
@@ -177,12 +177,50 @@ export function useGlobalSocketListeners() {
             queryClient.invalidateQueries({ queryKey: superAdminKeys.all });
         };
 
+        const handleEvidenceNewAlert = (data: {
+            orderId: number;
+            numeroOrden?: string;
+            actorId?: number;
+            actorName?: string;
+            count?: number;
+        }) => {
+            const currentUser = userRef.current;
+            if (!currentUser) return;
+
+            queryClient.invalidateQueries({ queryKey: evidenceKeys.orderBase(data.orderId) });
+
+            if (Number(data.actorId) === Number(currentUser.id)) return;
+
+            const cantidad = data.count && data.count > 1 ? `${data.count} evidencias` : "1 evidencia";
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: `📸 ${data.actorName || 'Equipo'}`,
+                text: `Subió ${cantidad} en ${data.numeroOrden || `orden #${data.orderId}`}`,
+                showConfirmButton: false,
+                timer: 5000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.style.cursor = 'pointer';
+                    toast.title = 'Haz clic para ver las evidencias de la orden';
+                    toast.onclick = () => {
+                        Swal.close();
+                        navigate(`/dashboard/work-orders?orderId=${data.orderId}&tab=fotos`);
+                    };
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                },
+            });
+        };
+
         socket.on('order:created', handleOrderCreated);
         socket.on('order:assigned', handleOrderAssigned);
         socket.on('order:status_changed', handleStatusChanged);
         socket.on('chat:new_message_alert', handleChatMessageAlert);
         socket.on('feedback:client_updated', handleFeedbackClientUpdated);
         socket.on('feedback:superadmin_updated', handleFeedbackSuperAdminUpdated);
+        socket.on('evidence:new_alert', handleEvidenceNewAlert);
 
         return () => {
             socket.off('order:created', handleOrderCreated);
@@ -191,6 +229,7 @@ export function useGlobalSocketListeners() {
             socket.off('chat:new_message_alert', handleChatMessageAlert);
             socket.off('feedback:client_updated', handleFeedbackClientUpdated);
             socket.off('feedback:superadmin_updated', handleFeedbackSuperAdminUpdated);
+            socket.off('evidence:new_alert', handleEvidenceNewAlert);
         };
     }, [socket]);
 }
