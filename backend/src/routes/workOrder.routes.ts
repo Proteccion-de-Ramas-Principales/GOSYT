@@ -1,8 +1,18 @@
 import express from 'express';
+import multer from 'multer';
 import { AuthenticateToken, VerifyRole } from '../middlewares/authMiddleware';
 import checkSubscription from '../middlewares/checkSubscription';
 import { workOrderController } from '../controllers/workOrder.controller';
 import chatMessageController from '../controllers/mongoDB/chatMessage.controller';
+import { evidenceController } from '../controllers/evidence.controller';
+
+const uploadEvidences = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 10 * 1024 * 1024, // 10 MB por archivo
+        files: 5,
+    },
+});
 
 
 const routerOrders = express.Router();
@@ -36,6 +46,17 @@ routerOrders.post("/:id/messages", AuthenticateToken, checkSubscription, VerifyR
 
 // 9: POST /gosyt/orders/:id/messages/read → marcar mensajes como leídos
 routerOrders.post("/:id/messages/read", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => chatMessageController.markMessagesAsRead(req, res, next));
+
+// --- Rutas de Evidencias Fotográficas, Actas y Documentos (MVP-F7) ---
+
+// 10: GET /gosyt/orders/:id/evidences → listar evidencias y resumen diario/semanal/mensual
+routerOrders.get("/:id/evidences", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => evidenceController.listEvidences(req, res, next));
+
+// 11: POST /gosyt/orders/:id/evidences → subir fotos o PDFs (máx. 5 archivos, 10 MB c/u)
+routerOrders.post("/:id/evidences", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), uploadEvidences.array("files", 5), (req, res, next) => evidenceController.uploadEvidences(req, res, next));
+
+// 12: DELETE /gosyt/orders/:id/evidences/:evidenceId → eliminar evidencia
+routerOrders.delete("/:id/evidences/:evidenceId", AuthenticateToken, checkSubscription, VerifyRole("supervisor", "owner", "tecnico"), (req, res, next) => evidenceController.deleteEvidence(req, res, next));
 
 
 
