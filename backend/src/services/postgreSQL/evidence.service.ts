@@ -41,6 +41,14 @@ function emitOrderEvidenceEvent(orderId: number, event: string, payload: Record<
     }
 }
 
+function emitCompanyEvidenceAlert(companyId: number, payload: Record<string, unknown>) {
+    try {
+        getIO().to(`company_${companyId}`).emit('evidence:new_alert', payload);
+    } catch {
+        // Socket.io puede no estar inicializado en pruebas unitarias
+    }
+}
+
 function toIsoDateOnly(date: Date): string {
     return date.toISOString().slice(0, 10);
 }
@@ -201,7 +209,7 @@ class EvidenceServicePg {
         comentario?: string;
         evidenceDate?: string;
     }) {
-        await this.ensureOrderAccess(params.orderId, params.user);
+        const order = await this.ensureOrderAccess(params.orderId, params.user);
 
         const files = params.files || [];
         if (files.length === 0) {
@@ -273,6 +281,22 @@ class EvidenceServicePg {
         emitOrderEvidenceEvent(params.orderId, 'evidence:created', {
             orderId: params.orderId,
             evidences: mapped,
+        });
+
+        const actorName =
+            [params.user.firstName, params.user.firstLastName]
+                .filter(Boolean)
+                .join(' ')
+                .trim() || params.user.email;
+
+        emitCompanyEvidenceAlert(params.user.companyId, {
+            orderId: params.orderId,
+            numeroOrden: order.numeroOrden || `ORD-${params.orderId}`,
+            actorId: params.user.id,
+            actorName,
+            actorRole: params.user.role,
+            count: mapped.length,
+            etapa,
         });
 
         return responseBuilder(
