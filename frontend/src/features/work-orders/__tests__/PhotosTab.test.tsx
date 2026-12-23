@@ -42,6 +42,23 @@ const mockEvidences = [
     sizeBytes: 2048,
     createdAt: "2026-12-22T08:00:00Z",
   },
+  {
+    id: 3,
+    companyId: 10,
+    workOrderId: 50,
+    uploadedBy: 7,
+    uploaderName: "Carlos Ruiz",
+    url: "https://cdn.example.com/avance1.jpg",
+    publicId: "p3",
+    tipo: "foto",
+    etapa: "durante",
+    comentario: "Avance diario cableado",
+    evidenceDate: "2026-12-22",
+    fileName: "avance1.jpg",
+    mimeType: "image/jpeg",
+    sizeBytes: 1500,
+    createdAt: "2026-12-22T14:00:00Z",
+  },
 ];
 
 vi.mock("@/contexts/AuthContexts", () => ({
@@ -130,5 +147,25 @@ describe("PhotosTab — MVP-F07 Evidencias, Actas y Avance Temporal", () => {
     expect(
       screen.queryByRole("button", { name: "Eliminar evidencia acta_vecindad.pdf" })
     ).not.toBeInTheDocument();
+  });
+
+  it("muestra subcarpetas Diarias, Semanales y Mensuales dentro de Durante (avance)", () => {
+    mockUseAuth.mockReturnValue({ user: { id: 1, role: "owner" } });
+    render(<PhotosTab order={baseOrder} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /durante \(avance\)/i }));
+    expect(screen.getByRole("button", { name: "Diarias" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Semanales" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mensuales" })).toBeInTheDocument();
+    expect(screen.getByText("Carpeta diaria")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Semanales" }));
+    expect(screen.getByText("Carpeta semanal")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mensuales" }));
+    expect(screen.getByText("Carpeta mensual")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /2026-12/i }));
+    expect(screen.getByText("Avance diario cableado")).toBeInTheDocument();
   });
 });
