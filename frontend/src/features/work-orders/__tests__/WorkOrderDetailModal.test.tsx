@@ -51,6 +51,21 @@ vi.mock("../hooks/TanStack-Query/useChatMessageQuery", () => ({
   }),
 }));
 
+vi.mock("../hooks/TanStack-Query/useOrderEvidences", () => ({
+  useOrderEvidencesQuery: () => ({
+    data: { evidences: [] },
+    isLoading: false,
+  }),
+  useUploadEvidencesMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useDeleteEvidenceMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+}));
+
 const mockOrder: WorkOrder = {
   id: 101,
   numeroOrden: "ORD-2026-1001",
@@ -99,17 +114,17 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
         order={mockOrder}
         onClose={vi.fn()}
         onManageTechnicians={vi.fn()}
-      />
+      />,
     );
 
     // Assert: Número de orden y título en el modal
     expect(
-      screen.getByText(/ORD-2026-1001 — Revisión Eléctrica Principal/i)
+      screen.getByText(/ORD-2026-1001 — Revisión Eléctrica Principal/i),
     ).toBeInTheDocument();
 
     // Assert: Descripción
     expect(
-      screen.getByText("Mantenimiento al tablero general de control")
+      screen.getByText("Mantenimiento al tablero general de control"),
     ).toBeInTheDocument();
 
     // Assert: Badges
@@ -128,12 +143,14 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
         order={mockOrder}
         onClose={vi.fn()}
         onManageTechnicians={vi.fn()}
-      />
+      />,
     );
 
     // Assert: No deben existir botones de tabs para Chat ni Evidencias
     expect(screen.queryByText("Chat en Vivo")).not.toBeInTheDocument();
-    expect(screen.queryByText("Evidencias Fotográficas")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Evidencias Fotográficas"),
+    ).not.toBeInTheDocument();
   });
 
   it("TEST-FE-03: Muestra pestañas de módulos habilitados por Feature Flags y permite navegar", () => {
@@ -147,7 +164,7 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
         order={mockOrder}
         onClose={vi.fn()}
         onManageTechnicians={vi.fn()}
-      />
+      />,
     );
 
     // Assert: Pestañas visibles
@@ -160,9 +177,7 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
     fireEvent.click(chatTabButton);
 
     // Assert: Canal de chat activo
-    expect(
-      screen.getByText(/Canal de Obra/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Canal de Obra/i)).toBeInTheDocument();
   });
 
   it("TEST-FE-04: Muestra 'Gestionar técnicos' para rol owner y lo oculta para técnico", () => {
@@ -173,11 +188,11 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
         order={mockOrder}
         onClose={vi.fn()}
         onManageTechnicians={vi.fn()}
-      />
+      />,
     );
 
     expect(
-      screen.getByRole("button", { name: /gestionar técnicos/i })
+      screen.getByRole("button", { name: /gestionar técnicos/i }),
     ).toBeInTheDocument();
 
     unmount();
@@ -189,11 +204,11 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
         order={mockOrder}
         onClose={vi.fn()}
         onManageTechnicians={vi.fn()}
-      />
+      />,
     );
 
     expect(
-      screen.queryByRole("button", { name: /gestionar técnicos/i })
+      screen.queryByRole("button", { name: /gestionar técnicos/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -205,7 +220,7 @@ describe("🧪 MVP-F3 Frontend: WorkOrderDetailModal (Detalle Modular)", () => {
         order={mockOrder}
         onClose={handleClose}
         onManageTechnicians={vi.fn()}
-      />
+      />,
     );
 
     // El modal tiene el botón "X" (Cerrar modal) y el botón inferior "Cerrar"
