@@ -95,24 +95,34 @@ describe("PhotosTab — MVP-F07 Evidencias, Actas y Avance Temporal", () => {
     vi.clearAllMocks();
   });
 
-  it("muestra filtros diarios/semanales/mensuales, actas de vecindad y comparador Antes vs Después", () => {
+  it("muestra filtros diarios/semanales/mensuales, explorador de carpetas y comparador Antes vs Después", () => {
     mockUseAuth.mockReturnValue({ user: { id: 1, role: "owner" } });
     render(<PhotosTab order={baseOrder} />);
 
     expect(screen.getByRole("button", { name: "Hoy (Día)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Semanal" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mensual" })).toBeInTheDocument();
+    expect(screen.getByText(/Explorador de archivos/i)).toBeInTheDocument();
+
+    // Abrir carpeta de Acta de vecindad
+    fireEvent.click(screen.getByRole("button", { name: /acta de vecindad/i }));
     expect(screen.getByText("Acta de vecindad firmada")).toBeInTheDocument();
+
+    // Volver a carpetas y abrir carpeta Antes
+    fireEvent.click(screen.getByRole("button", { name: /carpetas/i }));
+    fireEvent.click(screen.getByRole("button", { name: /1\s*antes/i }));
     expect(screen.getByText("Tablero antes de intervenir")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /antes vs después/i }));
-    expect(screen.getByText("Antes (1)")).toBeInTheDocument();
-    expect(screen.getByText("Después (0)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Antes (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Después (0)" })).toBeInTheDocument();
   });
 
   it("permite al técnico eliminar solo sus propias evidencias", () => {
     mockUseAuth.mockReturnValue({ user: { id: 7, role: "tecnico" } });
     render(<PhotosTab order={baseOrder} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /vista galería/i }));
 
     expect(
       screen.getByRole("button", { name: "Eliminar evidencia antes.jpg" })
