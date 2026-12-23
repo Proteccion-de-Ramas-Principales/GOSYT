@@ -87,6 +87,33 @@ export interface IFeedbackResponse {
 }
 
 
+export interface IEvidenceResponse {
+    id: number;
+    companyId: number;
+    workOrderId: number;
+    uploadedBy: number;
+    uploaderName: string;
+    uploaderRole?: string;
+    url: string;
+    publicId: string;
+    tipo: 'foto' | 'video' | 'documento';
+    etapa: 'acta_vecindad' | 'antes' | 'durante' | 'despues' | 'general';
+    comentario: string | null;
+    evidenceDate: string;
+    fileName: string | null;
+    mimeType: string;
+    sizeBytes: number;
+    createdAt: Date;
+}
+
+export interface IEvidenceSummaryResponse {
+    total: number;
+    byEtapa: Record<'acta_vecindad' | 'antes' | 'durante' | 'despues' | 'general', number>;
+    byDay: Array<{ date: string; count: number }>;
+    byWeek: Array<{ week: string; count: number }>;
+    byMonth: Array<{ month: string; count: number }>;
+}
+
 export const responseBuilder = (
     success: boolean,
     message: string,
@@ -110,6 +137,8 @@ export const responseBuilder = (
         destroySummary?: DestroyCompanySummary | null,
         feedback?: IFeedbackResponse | IFeedbackResponse[] | null,
         unreadCount?: number | null,
+        evidences?: IEvidenceResponse[] | null,
+        evidenceSummary?: IEvidenceSummaryResponse | null,
         pagination?: { total: number; page: number; limit: number; totalPages: number } | null
     } | null,
     // user?: UserPg | UserPg[] | null,
