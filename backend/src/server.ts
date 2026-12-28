@@ -25,7 +25,7 @@ import routerNotifications from './routes/notification.routes';
 import routerSuperAdmin from './routes/superAdmin.routes';
 import routerFeedback from './routes/feedback.routes';
 import { seedPlans } from './seeds/plans.seed';
-import { seedDemoData } from './seeds/demo.seed';
+import { seedDemoData, shouldRunDemoSeed } from './seeds/demo.seed';
 import { initSocketServer } from './sockets/socketServer';
 import { helmetMiddleware, authLimiter, refreshLimiter, leadsLimiter } from './middlewares/security';
 
@@ -127,7 +127,9 @@ const startPostgres = async () => {
     try {
         await connectPostgres();
         await seedPlans();
-        await seedDemoData();
+        if (shouldRunDemoSeed()) {
+            await seedDemoData();
+        }
     } catch (error) {
         console.error('⚠️ PostgreSQL no disponible:', error);
         // No crashear — el servidor sigue funcionando sin PG por ahora
