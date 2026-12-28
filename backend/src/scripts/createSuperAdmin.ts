@@ -78,7 +78,7 @@ async function run() {
     });
     console.log(`✅ SuperAdmin creado exitosamente!`);
     console.log(`📧 Email: ${superAdminEmail}`);
-    console.log(`🔑 Contraseña: ${superAdminPassword}`);
+    console.log(`🔑 Contraseña configurada desde SUPER_ADMIN_PASSWORD (oculta por seguridad).`);
     process.exit(0);
 };
 
