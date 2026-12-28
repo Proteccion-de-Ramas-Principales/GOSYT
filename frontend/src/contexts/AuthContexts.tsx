@@ -14,6 +14,7 @@ import { Isubscription } from "@/types/subcription";
 import { getAuthData, clearAuthData, saveAuthData } from "@/utils/auth-storage";
 import { SocketProvider } from "@/contexts/SocketContext"; // Contexto global de WebSocket
 import { refreshToken, isTransientRefreshError } from "@/features/auth/api/refreshToken";
+import { logoutRequest } from "@/features/auth/api/logout";
 import { showErrorToast } from "@/services/alert";
 import { 
   setMemoryAccessToken ,
@@ -124,7 +125,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }, []);
 
 
-    // Borrar del localstorage y cerrar sesion
+    // Borrar del localstorage, limpiar estado local y notificar al backend para limpiar cookie httpOnly
     const logout = () => {
       clearMemoryAccessToken();
 
@@ -135,6 +136,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setCompany(null);
 
       clearAuthData();
+      void logoutRequest();
     };
 
   // Función para refrescar el perfil (p. ej. tras un pago o reiniicio de sesion)

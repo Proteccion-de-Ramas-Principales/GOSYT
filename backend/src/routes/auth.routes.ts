@@ -17,6 +17,9 @@ routeAuth.post("/login-users", (req: Request, res: Response, next) => authContro
 // Refrescar token
 routeAuth.post("/refresh", (req: Request, res: Response, next) => authController.refresh(req, res, next));
 
+// Cerrar sesión (limpia cookie httpOnly de refreshToken)
+routeAuth.post("/logout", (req: Request, res: Response, next) => authController.logout(req, res, next));
+
 // Obtener mi perfil (para refrescar datos)
 routeAuth.get("/me", AuthenticateToken, (req: Request, res: Response, next) => authController.getMe(req, res, next));
 

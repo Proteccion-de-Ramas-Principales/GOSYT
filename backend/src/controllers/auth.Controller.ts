@@ -9,6 +9,17 @@ import { Request, Response, NextFunction } from "express";
 import authServices from "../services/postgreSQL/auth.service";
 import { leadService } from "../services/mongoDB/lead.service";
 import { Unauthorized } from "../utils/httpError";
+import { responseBuilder } from "../utils/responseBuilder";
+
+const getRefreshCookieOptions = () => {
+    const isProd = process.env.NODE_ENV === "production";
+    return {
+        httpOnly: true,
+        secure: isProd, // Obligatorio con sameSite: "none" en HTTPS (Vercel + Railway)
+        sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+        path: "/gosyt/refresh",
+    };
+};
 
 // Controlador de registro y login
 class AuthController {
@@ -38,13 +49,9 @@ class AuthController {
 
             if (!refreshToken) throw new Error("No se pudo generar el refresh token.");
 
-                const isProd = process.env.NODE_ENV === "production";
                 res.cookie("refreshToken", refreshToken, {
-                    httpOnly: true,
-                    secure: isProd, // Obligatorio con sameSite: "none" en HTTPS (Vercel + Railway)
-                    sameSite: isProd ? "none" : "lax",
+                    ...getRefreshCookieOptions(),
                     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días
-                    path: "/gosyt/refresh",
                 });
             delete result.data?.refreshToken;   
             // devuelve el mensaje más los campos de resultado del servicio
@@ -77,6 +84,18 @@ class AuthController {
             const result = await authServices.refreshToken(refreshToken);
             
             res.status(200).json(result);
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // Cerrar sesión y limpiar cookie httpOnly de refreshToken
+    async logout(_req: Request, res: Response, next: NextFunction) {
+        try {
+            res.clearCookie("refreshToken", getRefreshCookieOptions());
+            res.status(200).json(
+                responseBuilder(true, "Sesión cerrada exitosamente", null)
+            );
         } catch (error) {
             next(error);
         }
