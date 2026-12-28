@@ -1,6 +1,6 @@
 import express from "express";
 import { Request, Response } from "express";
-import { AuthenticateToken, VerifyRole } from "../middlewares/authMiddleware";
+import { AuthenticateToken } from "../middlewares/authMiddleware";
 import { authController } from "../controllers/auth.Controller";
 
 const routeAuth = express.Router();
@@ -22,17 +22,5 @@ routeAuth.post("/logout", (req: Request, res: Response, next) => authController.
 
 // Obtener mi perfil (para refrescar datos)
 routeAuth.get("/me", AuthenticateToken, (req: Request, res: Response, next) => authController.getMe(req, res, next));
-
-
-// Rutas con verificacion de roles y authenticacion jwt
-routeAuth.get("/supervisor", VerifyRole("supervisor"), (_req: Request, res: Response) => {
-    res.json({ message: "bienvenido jefe" })
-});
-
-// Rutas con verificacion de roles y authenticacion jwt
-routeAuth.get("/tecnico", VerifyRole("tecnico"), (_req: Request, res: Response) => {
-    res.json({ message: "bienvenido tecnico" })
-});
-
 
 export default routeAuth;
