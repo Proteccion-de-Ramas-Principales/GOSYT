@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# Simulacro real A3.3.3: Backup cifrado + Restauración aislada en contenedores temporales (PostgreSQL 16 + MongoDB 4.4.29)
+# - Usa 4 contenedores temporales independientes (2 origen, 2 destino) y servidor HTTP local simulado para Cloudinary.
+# - No toca contenedores ni bases preexistentes ni proveedores reales.
+# - Limpia todos los contenedores y archivos temporales al finalizar.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+WORK_DIR="$(mktemp -d)"
+MOCK_BIN="${WORK_DIR}/bin"
+BACKUP_ROOT="${WORK_DIR}/backups"
+mkdir -p "${MOCK_BIN}" "${BACKUP_ROOT}"
+
+PG_SRC="gosyt_drill_pg_src"
+MONGO_SRC="gosyt_drill_mongo_src"
+PG_DST="gosyt_drill_pg_dst"
+MONGO_DST="gosyt_drill_mongo_dst"
+HTTP_PID=""
+
+cleanup() {
+  echo "=== Limpiando entorno temporal A3.3.3 ==="
+  if [[ -n "${HTTP_PID}" ]]; then
+    kill "${HTTP_PID}" 2>/dev/null || true
+  fi
+  docker rm -f "${PG_SRC}" "${MONGO_SRC}" "${PG_DST}" "${MONGO_DST}" 2>/dev/null || true
+  chmod -R u+rwX "${WORK_DIR}" 2>/dev/null || true
+  rm -rf "${WORK_DIR}"
+  echo "✅ Contenedores y temporales de A3.3.3 eliminados."
+}
+trap cleanup EXIT
+
+# Wrappers hacia binarios oficiales dentro de postgres:16 y mongo:4.4.29 (evita depender de clientes en el host)
+cat > "${MOCK_BIN}/psql" <<'EOF'
+#!/usr/bin/env bash
+exec docker run --rm --network host postgres:16 psql "$@"
+EOF
+cat > "${MOCK_BIN}/pg_dump" <<'EOF'
+#!/usr/bin/env bash
+# Montar directorio padre del archivo -f para que pg_dump dentro del contenedor escriba en el host
+ARGS=()
+HOST_DIR=""
+while [[ $# -gt 0 ]]; do
+  if [[ "$1" == "-f" ]]; then
+    HOST_DIR="$(dirname "$2")"
+    FNAME="$(basename "$2")"
+    ARGS+=("-f" "/out/${FNAME}")
+    shift 2
+  else
+    ARGS+=("$1")
+    shift
+  fi
+done
+exec docker run --rm --network host -v "${HOST_DIR}:/out" postgres:16 pg_dump "${ARGS[@]}"
+EOF
+cat > "${MOCK_BIN}/pg_restore" <<'EOF'
+#!/usr/bin/env bash
+# Montar el último argumento (archivo dump) dentro del contenedor
+ARGS=("$@")
+LAST_IDX=$((${#ARGS[@]} - 1))
+HOST_FILE="${ARGS[${LAST_IDX}]}"
+HOST_DIR="$(dirname "${HOST_FILE}")"
+FNAME="$(basename "${HOST_FILE}")"
+ARGS[${LAST_IDX}]="/in/${FNAME}"
+exec docker run --rm --network host -v "${HOST_DIR}:/in:ro" postgres:16 pg_restore "${ARGS[@]}"
+EOF
+cat > "${MOCK_BIN}/mongodump" <<'EOF'
+#!/usr/bin/env bash
+ARGS=()
+HOST_DIR=""
+for arg in "$@"; do
+  case "$arg" in
+    --archive=*)
+      HOST_FILE="${arg#--archive=}"
+      HOST_DIR="$(dirname "${HOST_FILE}")"
+      FNAME="$(basename "${HOST_FILE}")"
+      ARGS+=("--archive=/out/${FNAME}")
+      ;;
+    *) ARGS+=("$arg") ;;
+  esac
+done
+exec docker run --rm --network host -v "${HOST_DIR}:/out" mongo:4.4.29 mongodump "${ARGS[@]}"
+EOF
+cat > "${MOCK_BIN}/mongorestore" <<'EOF'
+#!/usr/bin/env bash
+ARGS=()
+HOST_DIR=""
+for arg in "$@"; do
+  case "$arg" in
+    --archive=*)
+      HOST_FILE="${arg#--archive=}"
+      HOST_DIR="$(dirname "${HOST_FILE}")"
+      FNAME="$(basename "${HOST_FILE}")"
+      ARGS+=("--archive=/in/${FNAME}")
+      ;;
+    *) ARGS+=("$arg") ;;
+  esac
+done
+exec docker run --rm --network host -v "${HOST_DIR}:/in:ro" mongo:4.4.29 mongorestore "${ARGS[@]}"
+EOF
+cat > "${MOCK_BIN}/mongosh" <<'EOF'
+#!/usr/bin/env bash
+exec docker run --rm --network host mongo:4.4.29 mongo "$@"
+EOF
+
+chmod +x "${MOCK_BIN}"/*
+export PATH="${MOCK_BIN}:${PATH}"
+
+echo "=== 1) Levantando contenedores de ORIGEN (postgres:16 y mongo:4.4.29) ==="
+docker rm -f "${PG_SRC}" "${MONGO_SRC}" "${PG_DST}" "${MONGO_DST}" 2>/dev/null || true
+
+docker run -d --rm --name "${PG_SRC}" \
+  -e POSTGRES_USER=drill_user -e POSTGRES_PASSWORD=drill_pass -e POSTGRES_DB=gosyt_drill_src \
+  -p 127.0.0.1:55433:5432 postgres:16 >/dev/null
+
+docker run -d --rm --name "${MONGO_SRC}" \
+  -p 127.0.0.1:27019:27017 mongo:4.4.29 >/dev/null
+
+until docker exec "${PG_SRC}" pg_isready -h 127.0.0.1 -U drill_user -d gosyt_drill_src >/dev/null 2>&1; do sleep 1; done
+until docker exec "${MONGO_SRC}" mongo --quiet --eval "db.runCommand({ ping: 1 }).ok" >/dev/null 2>&1; do sleep 1; done
+
+SRC_PG_URL="postgresql://drill_user:drill_pass@127.0.0.1:55433/gosyt_drill_src"
+SRC_MONGO_URL="mongodb://127.0.0.1:27019/gosyt_drill_src"
+
+echo "=== 2) Compilando backend, aplicando 0001_baseline y sembrando datos ficticios (7 empresas piloto) ==="
+cd "${REPO_ROOT}/backend"
+pnpm build >/dev/null
+DATABASE_URL="${SRC_PG_URL}" NODE_ENV=production node dist/migrations/cli.js up
+
+# Sembrar 7 empresas piloto ficticias y todas sus relaciones en PG + MongoDB
+DATABASE_URL="${SRC_PG_URL}" psql "${SRC_PG_URL}" -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO plans (name, "priceMonthly", "maxUsers", description, "createdAt", "updatedAt")
+VALUES ('basic', 20, 8, 'Plan Piloto Ficticio', NOW(), NOW());
+
+DO $$
+DECLARE
+  p_id INT;
+  c_id INT;
+  owner_id INT;
+  tech_id INT;
+  wo_id INT;
+  i INT;
+BEGIN
+  SELECT id INTO p_id FROM plans WHERE name = 'basic' LIMIT 1;
+  FOR i IN 1..7 LOOP
+    INSERT INTO companies (name, status, "isActive", "planId", "createdAt", "updatedAt")
+    VALUES ('Empresa Piloto Ficticia ' || i, 'active', true, p_id, NOW(), NOW())
+    RETURNING id INTO c_id;
+
+    INSERT INTO users (name, email, password, role, "companyId", "createdAt", "updatedAt")
+    VALUES ('Owner ' || i, 'owner' || i || '@ficticio.local', 'hash_ficticio', 'owner', c_id, NOW(), NOW())
+    RETURNING id INTO owner_id;
+
+    INSERT INTO users (name, email, password, role, "companyId", "createdAt", "updatedAt")
+    VALUES ('Tecnico ' || i, 'tech' || i || '@ficticio.local', 'hash_ficticio', 'tecnico', c_id, NOW(), NOW())
+    RETURNING id INTO tech_id;
+
+    INSERT INTO subscriptions ("companyId", "planId", status, "startDate", "endDate", "createdAt", "updatedAt")
+    VALUES (c_id, p_id, 'active', NOW(), NOW() + INTERVAL '30 days', NOW(), NOW());
+
+    INSERT INTO payments ("companyId", "planId", amount, currency, status, "paidAt", "createdAt", "updatedAt")
+    VALUES (c_id, p_id, 20, 'USD', 'completed', NOW(), NOW(), NOW());
+
+    INSERT INTO work_orders (company_id, created_by, title, description, status, priority, created_at, updated_at)
+    VALUES (c_id, owner_id, 'Orden Piloto ' || i, 'Mantenimiento ficticio ' || i, 'asignada', 'media', NOW(), NOW())
+    RETURNING id INTO wo_id;
+
+    INSERT INTO work_order_technicians (work_order_id, user_id, assigned_at)
+    VALUES (wo_id, tech_id, NOW());
+
+    INSERT INTO evidences (work_order_id, company_id, uploaded_by, url, public_id, resource_type, file_name, etapa, created_at, updated_at)
+    VALUES (wo_id, c_id, tech_id, 'http://127.0.0.1:45999/ok-evidencia-' || i || '.jpg', 'gosyt/ficticio/ev_' || i, 'image', 'evidencia_' || i || '.jpg', 'antes', NOW(), NOW());
+
+    INSERT INTO notifications (user_id, company_id, work_order_id, type, title, message, is_read, created_at, updated_at)
+    VALUES (tech_id, c_id, wo_id, 'order_assigned', 'Orden asignada', 'Nueva orden ficticia ' || i, false, NOW(), NOW());
+  END LOOP;
+END $$;
+SQL
+
+docker exec "${MONGO_SRC}" mongo gosyt_drill_src --quiet --eval '
+for (var i = 1; i <= 7; i++) {
+  db.messages.insertOne({ orderId: i, companyId: i, userId: i * 2, userName: "Tecnico " + i, userRole: "tecnico", text: "Mensaje ficticio orden " + i, createdAt: new Date() });
+}
+db.leads.insertOne({ name: "Lead Ficticio 1", email: "lead1@ficticio.local", status: "pending", createdAt: new Date() });
+db.superadminauditlogs.insertOne({ action: "DRILL_TEST", detail: "Registro ficticio", createdAt: new Date() });
+' >/dev/null
+
+echo "=== Conteos en ORIGEN ==="
+psql "${SRC_PG_URL}" -Atc "
+SELECT 'companies=' || (SELECT COUNT(*) FROM companies)
+  || ' users=' || (SELECT COUNT(*) FROM users)
+  || ' subscriptions=' || (SELECT COUNT(*) FROM subscriptions)
+  || ' payments=' || (SELECT COUNT(*) FROM payments)
+  || ' work_orders=' || (SELECT COUNT(*) FROM work_orders)
+  || ' work_order_technicians=' || (SELECT COUNT(*) FROM work_order_technicians)
+  || ' evidences=' || (SELECT COUNT(*) FROM evidences)
+  || ' notifications=' || (SELECT COUNT(*) FROM notifications)
+  || ' SequelizeMeta=' || (SELECT COUNT(*) FROM \"SequelizeMeta\");"
+echo "mongo_messages=$(docker exec "${MONGO_SRC}" mongo gosyt_drill_src --quiet --eval 'db.messages.count()') mongo_leads=$(docker exec "${MONGO_SRC}" mongo gosyt_drill_src --quiet --eval 'db.leads.count()')"
+
+echo "=== 3) Ejecutando backup-coordinated.sh (AES-256-GCM obligatorio) ==="
+export BACKUP_ROOT="${BACKUP_ROOT}"
+export STORAGE_TARGET="external"
+export BACKUP_ENCRYPTION_KEY="clave-simulacro-a333-aes256gcm-32ch"
+
+DATABASE_URL="${SRC_PG_URL}" MONGO_URI="${SRC_MONGO_URL}" NODE_ENV=production \
+  "${REPO_ROOT}/scripts/backup/backup-coordinated.sh"
+
+BDIR="$(find "${BACKUP_ROOT}" -mindepth 1 -maxdepth 1 -type d | head -n1)"
+echo "Manifest generado:"
+cat "${BDIR}/manifest.json"
+echo ""
+
+echo "=== 4) Levantando contenedores DESTINO vacíos + servidor HTTP local simulado Cloudinary ==="
+docker run -d --rm --name "${PG_DST}" \
+  -e POSTGRES_USER=drill_user -e POSTGRES_PASSWORD=drill_pass -e POSTGRES_DB=gosyt_drill_isolated \
+  -p 127.0.0.1:55434:5432 postgres:16 >/dev/null
+
+docker run -d --rm --name "${MONGO_DST}" \
+  -p 127.0.0.1:27020:27017 mongo:4.4.29 >/dev/null
+
+until docker exec "${PG_DST}" pg_isready -h 127.0.0.1 -U drill_user -d gosyt_drill_isolated >/dev/null 2>&1; do sleep 1; done
+until docker exec "${MONGO_DST}" mongo --quiet --eval "db.runCommand({ ping: 1 }).ok" >/dev/null 2>&1; do sleep 1; done
+
+node -e '
+const http = require("http");
+const s = http.createServer((req, res) => {
+  res.writeHead(req.url.startsWith("/ok-") ? 200 : 404);
+  res.end();
+});
+s.listen(45999, "127.0.0.1");
+setInterval(() => {}, 1000);
+' &
+HTTP_PID=$!
+sleep 1
+
+DST_PG_URL="postgresql://drill_user:drill_pass@127.0.0.1:55434/gosyt_drill_isolated"
+DST_MONGO_URL="mongodb://127.0.0.1:27020/gosyt_drill_isolated"
+
+echo "=== 5) Ejecutando restore-isolated.sh ==="
+TARGET_ENV=isolated NODE_ENV=development DATABASE_URL="${DST_PG_URL}" MONGO_URI="${DST_MONGO_URL}" \
+  "${REPO_ROOT}/scripts/backup/restore-isolated.sh" "${BDIR}" gosyt_drill_isolated
+
+echo "=== 6) Conteos e Integridad en DESTINO ==="
+psql "${DST_PG_URL}" -Atc "
+SELECT 'companies=' || (SELECT COUNT(*) FROM companies)
+  || ' users=' || (SELECT COUNT(*) FROM users)
+  || ' subscriptions=' || (SELECT COUNT(*) FROM subscriptions)
+  || ' payments=' || (SELECT COUNT(*) FROM payments)
+  || ' work_orders=' || (SELECT COUNT(*) FROM work_orders)
+  || ' work_order_technicians=' || (SELECT COUNT(*) FROM work_order_technicians)
+  || ' evidences=' || (SELECT COUNT(*) FROM evidences)
+  || ' notifications=' || (SELECT COUNT(*) FROM notifications)
+  || ' SequelizeMeta=' || (SELECT COUNT(*) FROM \"SequelizeMeta\");"
+echo "mongo_messages=$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.messages.count()') mongo_leads=$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.leads.count()')"
+
+DATABASE_URL="${DST_PG_URL}" NODE_ENV=production node -e '
+const sequelize = require("./dist/config/dbPostgres").default;
+const { verifyMigrationsOnStartup } = require("./dist/migrations/startupCheck");
+(async () => {
+  const res = await verifyMigrationsOnStartup({ sequelizeInstance: sequelize, nodeEnv: "production" });
+  console.log("verifyMigrationsOnStartup en destino:", JSON.stringify(res));
+  await sequelize.close();
+})();
+'
+
+echo "✅ SIMULACRO_A333_COMPLETADO_OK"
