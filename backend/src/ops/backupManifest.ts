@@ -36,11 +36,12 @@ export interface BackupManifest {
     };
 }
 
-const MAGIC_HEADER = Buffer.from('GOSYT_GCM_V1', 'ascii'); // 12 bytes
+const MAGIC_HEADER = Buffer.from('GOSYT_GCM_V1', 'ascii'); // 12 bytes: identifica versión 1 + AES-256-GCM + scrypt
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 const AUTH_TAG_BYTES = 16;
 const KEY_BYTES = 32;
+const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1 } as const;
 const MIN_ENCRYPTION_KEY_LENGTH = 16;
 
 /**
@@ -111,7 +112,7 @@ export const encryptFileAes256Gcm = async (
 
     const salt = crypto.randomBytes(SALT_BYTES);
     const iv = crypto.randomBytes(IV_BYTES);
-    const derivedKey = crypto.scryptSync(encryptionKey, salt, KEY_BYTES);
+    const derivedKey = crypto.scryptSync(encryptionKey, salt, KEY_BYTES, SCRYPT_PARAMS);
     const cipher = crypto.createCipheriv('aes-256-gcm', derivedKey, iv);
 
     const plaintext = await fs.promises.readFile(inputPath);
@@ -151,7 +152,7 @@ export const decryptFileAes256Gcm = async (
     const authTag = payload.subarray(payload.length - AUTH_TAG_BYTES);
     const ciphertext = payload.subarray(offset, payload.length - AUTH_TAG_BYTES);
 
-    const derivedKey = crypto.scryptSync(encryptionKey, salt, KEY_BYTES);
+    const derivedKey = crypto.scryptSync(encryptionKey, salt, KEY_BYTES, SCRYPT_PARAMS);
     const decipher = crypto.createDecipheriv('aes-256-gcm', derivedKey, iv);
     decipher.setAuthTag(authTag);
 

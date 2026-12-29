@@ -82,6 +82,31 @@ describe('Backups: Manifiesto, Checksums y Cifrado AES-256-GCM (A3.3.2 Entrega 2
         await expect(decryptFileAes256Gcm(encFile, decFile, key)).rejects.toThrow();
     });
 
+    it('genera salt e iv únicos en cada cifrado y falla sin crear archivo al usar clave incorrecta', async () => {
+        const plainFile = path.join(tempDir, 'mismo.dump');
+        const enc1 = path.join(tempDir, 'mismo1.dump.enc');
+        const enc2 = path.join(tempDir, 'mismo2.dump.enc');
+        const wrongOut = path.join(tempDir, 'no_debe_existir.dump');
+        const key = 'clave-maestra-aes-256-gcm-gosyt-test';
+
+        await fs.promises.writeFile(plainFile, 'MISMO_CONTENIDO_PARA_PROBAR_SALT_IV', 'utf8');
+        await encryptFileAes256Gcm(plainFile, enc1, key);
+        await encryptFileAes256Gcm(plainFile, enc2, key);
+
+        const buf1 = await fs.promises.readFile(enc1);
+        const buf2 = await fs.promises.readFile(enc2);
+
+        // Header GOSYT_GCM_V1 (12B), salt (12..28), iv (28..40)
+        expect(buf1.subarray(0, 12).toString('ascii')).toBe('GOSYT_GCM_V1');
+        expect(buf1.subarray(12, 28).equals(buf2.subarray(12, 28))).toBe(false);
+        expect(buf1.subarray(28, 40).equals(buf2.subarray(28, 40))).toBe(false);
+
+        await expect(
+            decryptFileAes256Gcm(enc1, wrongOut, 'clave-incorrecta-distinta-12345')
+        ).rejects.toThrow();
+        expect(fs.existsSync(wrongOut)).toBe(false);
+    });
+
     it('sanitiza credenciales y contraseñas antes de persistir mensajes de error en manifest.json', () => {
         const raw =
             'pg_dump failed for postgresql://admin_user:SuperSecret123@db.railway.internal:5432/gosyt PASSWORD=abc123';

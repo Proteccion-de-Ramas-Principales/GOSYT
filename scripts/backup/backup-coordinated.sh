@@ -44,6 +44,22 @@ fi
 mkdir -p "${BACKUP_DIR}"
 chmod 700 "${BACKUP_DIR}"
 
+PG_STATUS="failed"
+MONGO_STATUS="failed"
+PG_DUMP_PATH="${BACKUP_DIR}/postgres.dump"
+MONGO_ARCHIVE_PATH="${BACKUP_DIR}/mongo.archive.gz"
+
+cleanup_temps() {
+  rm -f "${BACKUP_DIR}/.pg.err" "${BACKUP_DIR}/.mongo.err"
+  if [[ "${SHOULD_ENCRYPT}" == "true" || "${PG_STATUS}" != "success" ]]; then
+    rm -f "${PG_DUMP_PATH}"
+  fi
+  if [[ "${SHOULD_ENCRYPT}" == "true" || "${MONGO_STATUS}" != "success" ]]; then
+    rm -f "${MONGO_ARCHIVE_PATH}"
+  fi
+}
+trap cleanup_temps EXIT
+
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # ─── 1) PostgreSQL ────────────────────────────────────────
