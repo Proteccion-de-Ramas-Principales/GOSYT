@@ -1,10 +1,17 @@
 import path from 'node:path';
-import { Umzug, SequelizeStorage } from 'umzug';
+import { Umzug, SequelizeStorage, type UmzugStorage } from 'umzug';
 import type { QueryInterface } from 'sequelize';
 import type { Sequelize } from 'sequelize-typescript';
 import sequelize from '../config/dbPostgres';
 
 export const MIGRATIONS_TABLE_NAME = 'SequelizeMeta';
+
+/**
+ * Normaliza el nombre de una migración eliminando la extensión .ts o .js
+ * para mantener compatibilidad entre desarrollo (src/*.ts) y producción (dist/*.js).
+ */
+export const normalizeMigrationName = (name: string): string =>
+    path.basename(name).replace(/\.(ts|js)$/i, '');
 
 /**
  * Resuelve el patrón glob de migraciones relativo a __dirname:
@@ -14,13 +21,43 @@ export const MIGRATIONS_TABLE_NAME = 'SequelizeMeta';
 export const getMigrationsGlob = (
     baseDir: string = __dirname
 ): [string, { ignore: string[] }] => {
-    const pattern = path.join(baseDir, 'files', '*.{ts,js}');
+    // fast-glob requiere separadores POSIX (/) incluso en Windows
+    const pattern = path.join(baseDir, 'files', '*.{ts,js}').replace(/\\/g, '/');
     return [
         pattern,
         {
             ignore: ['**/*.d.ts', '**/*.test.{ts,js}', '**/*.spec.{ts,js}'],
         },
     ];
+};
+
+export const createCompatibleStorage = (
+    sequelizeInstance: Sequelize,
+    tableName: string = MIGRATIONS_TABLE_NAME
+): UmzugStorage<QueryInterface> => {
+    const baseStorage = new SequelizeStorage({
+        sequelize: sequelizeInstance,
+        tableName,
+    });
+
+    return {
+        async executed() {
+            const executed = await baseStorage.executed();
+            return executed.map(normalizeMigrationName);
+        },
+        async logMigration(meta) {
+            await baseStorage.logMigration({
+                ...meta,
+                name: normalizeMigrationName(meta.name),
+            });
+        },
+        async unlogMigration(meta) {
+            await baseStorage.unlogMigration({
+                ...meta,
+                name: normalizeMigrationName(meta.name),
+            });
+        },
+    };
 };
 
 export const createMigrator = (
@@ -30,12 +67,20 @@ export const createMigrator = (
     return new Umzug<QueryInterface>({
         migrations: {
             glob: getMigrationsGlob(baseDir),
+            resolve: ({ name, path: migrationPath }) => {
+                // eslint-disable-next-line @typescript-eslint/no-var-requires
+                const migration = require(migrationPath!);
+                return {
+                    name: normalizeMigrationName(name),
+                    up: async (params) => migration.up(params),
+                    down: migration.down
+                        ? async (params) => migration.down(params)
+                        : undefined,
+                };
+            },
         },
         context: sequelizeInstance.getQueryInterface(),
-        storage: new SequelizeStorage({
-            sequelize: sequelizeInstance,
-            tableName: MIGRATIONS_TABLE_NAME,
-        }),
+        storage: createCompatibleStorage(sequelizeInstance, MIGRATIONS_TABLE_NAME),
         logger: undefined,
     });
 };

@@ -13,7 +13,8 @@ import http from 'http';
 import express, { Application } from 'express';
 import cors from 'cors';
 import dbClient from './config/dbClient';
-import { connectPostgres } from './config/dbPostgres';
+import sequelize, { connectPostgres, shouldRunPostgresSync } from './config/dbPostgres';
+import { verifyMigrationsOnStartup } from './migrations/startupCheck';
 import { errorHandler } from './utils/errorHandler';
 import routerSubscription from './routes/subscription.routes';
 import routerLead from './routes/lead.routes';
@@ -98,43 +99,82 @@ app.use(errorHandler)
 //Puerto
 const PORT = parseInt(process.env.PORT || '4000', 10);
 
-//Funcion para iniciar postgres
-const startPostgres = async () => {
+export const closeResources = async (): Promise<void> => {
     try {
-        await connectPostgres();
-        await seedPlans();
-        if (shouldRunDemoSeed()) {
-            await seedDemoData();
+        if (httpServer.listening) {
+            await new Promise<void>((resolve) => {
+                httpServer.close(() => resolve());
+            });
         }
-    } catch (error) {
-        console.error('⚠️ PostgreSQL no disponible:', error);
-        // No crashear — el servidor sigue funcionando sin PG por ahora
+    } catch (err) {
+        console.error('❌ Error al cerrar servidor HTTP:', err);
     }
-}
 
-startPostgres();
+    try {
+        await sequelize.close();
+    } catch (err) {
+        console.error('❌ Error al cerrar PostgreSQL:', err);
+    }
 
-// Inicializar WebSockets (debe ir antes de httpServer.listen)
-initSocketServer(httpServer);
-
-// Iniciar servidor (HTTP + WebSocket en el mismo puerto)
-httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`✅ Server is running on port ${PORT}`);
-    console.log(`🔌 WebSocket server ready on ws://0.0.0.0:${PORT}`);
-}).on("error", (err) => {
-    console.error('❌ Error starting server:', err);
-    process.exit(1);
-})
-
-//Funcion para cerrar la base de datos
-process.on("SIGINT", async () => {
     try {
         await dbClient.cerrandoBD();
-        console.log("🧩 Conexión a la BD cerrada correctamente");
-        process.exit(0);
-
+        console.log('🧩 Conexión a la BD cerrada correctamente');
     } catch (err) {
-        console.error("❌ Error al cerrar BD:", err);
-        process.exit();
+        console.error('❌ Error al cerrar BD:', err);
     }
-})
+};
+
+export const bootstrap = async (): Promise<void> => {
+    if (shouldRunPostgresSync()) {
+        try {
+            await connectPostgres();
+            await seedPlans();
+            if (shouldRunDemoSeed()) {
+                await seedDemoData();
+            }
+        } catch (error) {
+            console.error('⚠️ PostgreSQL no disponible:', error);
+            // En desarrollo local se conserva la tolerancia para trabajo sin PG
+        }
+    } else {
+        await connectPostgres();
+        await verifyMigrationsOnStartup();
+        await seedPlans();
+    }
+
+    // Inicializar WebSockets (debe ir antes de httpServer.listen)
+    initSocketServer(httpServer);
+
+    // Iniciar servidor (HTTP + WebSocket en el mismo puerto)
+    await new Promise<void>((resolve, reject) => {
+        const onError = (err: Error) => {
+            httpServer.off('listening', onListening);
+            reject(err);
+        };
+        const onListening = () => {
+            httpServer.off('error', onError);
+            console.log(`✅ Server is running on port ${PORT}`);
+            console.log(`🔌 WebSocket server ready on ws://0.0.0.0:${PORT}`);
+            resolve();
+        };
+        httpServer.once('error', onError);
+        httpServer.once('listening', onListening);
+        httpServer.listen(PORT, '0.0.0.0');
+    });
+};
+
+if (require.main === module) {
+    bootstrap().catch(async (error) => {
+        console.error('❌ Error fatal iniciando el servidor:', error);
+        await closeResources();
+        process.exitCode = 1;
+    });
+
+    //Funcion para cerrar la base de datos
+    process.on('SIGINT', async () => {
+        await closeResources();
+        process.exitCode = 0;
+    });
+}
+
+export { app, httpServer };
