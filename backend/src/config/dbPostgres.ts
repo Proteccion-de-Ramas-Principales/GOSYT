@@ -20,6 +20,14 @@ dotenv.config();
 // ─────────────────────────────────────────────────────────
 
 const INTERNAL_PG_HOSTS = new Set(['localhost', '127.0.0.1', 'postgres', 'postgres_db', 'postgres_db_dev']);
+const DEV_SYNC_ENVS = new Set(['development', 'dev', 'local']);
+
+export const shouldRunPostgresSync = (
+    nodeEnv: string | undefined = process.env.NODE_ENV
+): boolean => {
+    const normalizedEnv = (nodeEnv || '').trim().toLowerCase();
+    return DEV_SYNC_ENVS.has(normalizedEnv);
+};
 
 export const shouldUsePostgresSsl = (
     databaseUrl: string | undefined = process.env.DATABASE_URL,
@@ -49,14 +57,9 @@ export const shouldUsePostgresSsl = (
 };
 
 export const getPostgresSyncOptions = (
-    nodeEnv: string | undefined = process.env.NODE_ENV,
-    dbSyncAlter: string | undefined = process.env.DB_SYNC_ALTER
+    nodeEnv: string | undefined = process.env.NODE_ENV
 ): { alter: boolean } => {
-    const isProd = (nodeEnv || '').trim().toLowerCase() === 'production';
-    if (isProd) {
-        return { alter: dbSyncAlter === 'true' };
-    }
-    return { alter: true };
+    return { alter: shouldRunPostgresSync(nodeEnv) };
 };
 
 const useSsl = shouldUsePostgresSsl();
@@ -123,11 +126,10 @@ export const connectPostgres = async (): Promise<void> => {
         await sequelize.authenticate();
         console.log('✅ PostgreSQL conectado correctamente');
 
-        // Sincroniza los modelos con la BD (en producción evita alter:true automático)
-        const syncOptions = getPostgresSyncOptions();
-        await sequelize.sync(syncOptions);
-        console.log('✅ Tablas PostgreSQL sincronizadas');
-
+        if (shouldRunPostgresSync()) {
+            await sequelize.sync(getPostgresSyncOptions());
+            console.log('✅ Tablas PostgreSQL sincronizadas (entorno de desarrollo)');
+        }
     } catch (error) {
         console.error('❌ Error conectando a PostgreSQL:', error);
         throw error;
