@@ -82,4 +82,13 @@ backend/src/scripts/*
 backend/src/test_*.ts
 backend/src/test_*.js
 
+# ─── Backups y dumps de bases de datos (A3.3.2) ───
+backups/
+*.dump
+*.dump.enc
+*.archive.gz
+*.archive.gz.enc
+*.enc
+manifest.json
+
 
