@@ -7,6 +7,10 @@ import { UserPg } from './User.pg'
     tableName: 'notifications',
     timestamps: true,
     underscored: true,
+    indexes: [
+        { name: 'idx_notifications_user_id', fields: ['user_id'] },
+        { name: 'idx_notifications_is_read', fields: ['is_read'] },
+    ],
 })
 
 export class NotificationPg extends Model {
@@ -17,7 +21,6 @@ export class NotificationPg extends Model {
     id!: number;
 
     @ForeignKey(() => UserPg)
-    @Index
     @AllowNull(false)
     @Column(DataType.INTEGER)
     userId!: number;
@@ -41,7 +44,6 @@ export class NotificationPg extends Model {
     @Column(DataType.STRING)
     link?: string;
 
-    @Index
     @Default(false)
     @Column(DataType.BOOLEAN)
     isRead!: boolean;

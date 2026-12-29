@@ -13,7 +13,6 @@ import {
     Default,
     HasMany,
     BelongsToMany,
-    Index,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
 import { UserPg } from './User.pg';
@@ -41,7 +40,15 @@ export type WorkOrderPriority = 'baja' | 'media' | 'alta';
 
 // underscored: true → Sequelize convierte automáticamente camelCase → snake_case
 // en la BD (creadoPorId → creado_por_id) sin duplicar ambos en la respuesta JSON
-@Table({ tableName: 'work_orders', timestamps: true, underscored: true })
+@Table({
+    tableName: 'work_orders',
+    timestamps: true,
+    underscored: true,
+    indexes: [
+        { name: 'idx_work_orders_company_id', fields: ['company_id'] },
+        { name: 'idx_work_orders_estado', fields: ['estado'] },
+    ],
+})
 export class WorkOrderPg extends Model {
 
     @PrimaryKey
@@ -63,7 +70,6 @@ export class WorkOrderPg extends Model {
     descripcion!: string;
 
     // Estado del ciclo de vida de la orden
-    @Index
     @AllowNull(false)
     @Default('pendiente')
     @Column(DataType.ENUM('pendiente', 'asignada', 'en_progreso', 'reabierta',  'completada', 'cancelada'))
@@ -77,7 +83,6 @@ export class WorkOrderPg extends Model {
 
     // ── Relación con la empresa (multitenancy) ────────────
     @ForeignKey(() => CompanyPg)
-    @Index
     @AllowNull(false)
     @Column(DataType.INTEGER)
     companyId!: number;
