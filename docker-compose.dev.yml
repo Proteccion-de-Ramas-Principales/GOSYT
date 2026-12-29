@@ -51,7 +51,7 @@ services:
       - POSTGRES_HOST=postgres_db_dev
       - POSTGRES_PORT=5432 
       - MONGO_URI=mongodb://mongo:27017/gosyt_db
-    command: pnpm --filter backend run dev -- --legacy-watch
+    command: pnpm --filter backend run dev
     depends_on:
       - mongo
       - postgres
