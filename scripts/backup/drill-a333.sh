@@ -34,11 +34,11 @@ trap cleanup EXIT
 # Wrappers hacia binarios oficiales dentro de postgres:16 y mongo:4.4.29 (evita depender de clientes en el host)
 cat > "${MOCK_BIN}/psql" <<'EOF'
 #!/usr/bin/env bash
-exec docker run --rm --network host postgres:16 psql "$@"
+exec docker run --rm -i --network host postgres:16 psql "$@"
 EOF
 cat > "${MOCK_BIN}/pg_dump" <<'EOF'
 #!/usr/bin/env bash
-# Montar directorio padre del archivo -f para que pg_dump dentro del contenedor escriba en el host
+# Montar directorio padre del archivo -f para que pg_dump dentro del contenedor escriba en el host con el UID actual
 ARGS=()
 HOST_DIR=""
 while [[ $# -gt 0 ]]; do
@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
     shift
   fi
 done
-exec docker run --rm --network host -v "${HOST_DIR}:/out" postgres:16 pg_dump "${ARGS[@]}"
+exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/out" postgres:16 pg_dump "${ARGS[@]}"
 EOF
 cat > "${MOCK_BIN}/pg_restore" <<'EOF'
 #!/usr/bin/env bash
@@ -63,7 +63,7 @@ HOST_FILE="${ARGS[${LAST_IDX}]}"
 HOST_DIR="$(dirname "${HOST_FILE}")"
 FNAME="$(basename "${HOST_FILE}")"
 ARGS[${LAST_IDX}]="/in/${FNAME}"
-exec docker run --rm --network host -v "${HOST_DIR}:/in:ro" postgres:16 pg_restore "${ARGS[@]}"
+exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/in:ro" postgres:16 pg_restore "${ARGS[@]}"
 EOF
 cat > "${MOCK_BIN}/mongodump" <<'EOF'
 #!/usr/bin/env bash
@@ -80,7 +80,7 @@ for arg in "$@"; do
     *) ARGS+=("$arg") ;;
   esac
 done
-exec docker run --rm --network host -v "${HOST_DIR}:/out" mongo:4.4.29 mongodump "${ARGS[@]}"
+exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/out" mongo:4.4.29 mongodump "${ARGS[@]}"
 EOF
 cat > "${MOCK_BIN}/mongorestore" <<'EOF'
 #!/usr/bin/env bash
@@ -97,11 +97,11 @@ for arg in "$@"; do
     *) ARGS+=("$arg") ;;
   esac
 done
-exec docker run --rm --network host -v "${HOST_DIR}:/in:ro" mongo:4.4.29 mongorestore "${ARGS[@]}"
+exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/in:ro" mongo:4.4.29 mongorestore "${ARGS[@]}"
 EOF
 cat > "${MOCK_BIN}/mongosh" <<'EOF'
 #!/usr/bin/env bash
-exec docker run --rm --network host mongo:4.4.29 mongo "$@"
+exec docker run --rm -i --network host mongo:4.4.29 mongo "$@"
 EOF
 
 chmod +x "${MOCK_BIN}"/*
@@ -204,8 +204,15 @@ export BACKUP_ROOT="${BACKUP_ROOT}"
 export STORAGE_TARGET="external"
 export BACKUP_ENCRYPTION_KEY="clave-simulacro-a333-aes256gcm-32ch"
 
-DATABASE_URL="${SRC_PG_URL}" MONGO_URI="${SRC_MONGO_URL}" NODE_ENV=production \
-  "${REPO_ROOT}/scripts/backup/backup-coordinated.sh"
+if ! DATABASE_URL="${SRC_PG_URL}" MONGO_URI="${SRC_MONGO_URL}" NODE_ENV=production \
+  "${REPO_ROOT}/scripts/backup/backup-coordinated.sh"; then
+  BDIR="$(find "${BACKUP_ROOT}" -mindepth 1 -maxdepth 1 -type d | head -n1 || true)"
+  if [[ -n "${BDIR}" && -f "${BDIR}/manifest.json" ]]; then
+    echo "Manifest en fallo:"
+    cat "${BDIR}/manifest.json"
+  fi
+  exit 1
+fi
 
 BDIR="$(find "${BACKUP_ROOT}" -mindepth 1 -maxdepth 1 -type d | head -n1)"
 echo "Manifest generado:"
