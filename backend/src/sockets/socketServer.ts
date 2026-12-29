@@ -2,6 +2,7 @@ import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { workOrderRepository } from '../repositories/postgreSQL/workOrder.repository.pg';
+import { corsOriginValidator } from '../config/cors';
 
 export interface SocketUserPayload {
     id: number;
@@ -14,26 +15,9 @@ let io: SocketIOServer;
 
 export const initSocketServer = (httpServer: HttpServer): SocketIOServer => {
     console.log('🚀 Inicializando Socket.io...');
-    const corsOrigin = (() => {
-        const origins = ([
-            process.env.FRONTEND_URL?.trim(),
-            "https://torreserver-1.tail336f63.ts.net",
-            "https://gosyt.vercel.app",
-            "http://localhost:5173",
-            "http://localhost:4000",
-            "http://100.102.36.67",
-            "http://100.102.36.67:5173",
-            "http://100.102.36.67:4000",
-            "http://192.168.40.150",
-            "http://192.168.40.150:5173",
-            "http://192.168.40.150:4000",
-        ].filter(Boolean) as string[]);
-        return [...new Set(origins.map(o => o.endsWith("/") ? o.slice(0, -1) : o))];
-    })();
-
     io = new SocketIOServer(httpServer, {
         cors: {
-            origin: corsOrigin,
+            origin: corsOriginValidator,
             credentials: true,
         },
     });

@@ -28,6 +28,7 @@ import { seedPlans } from './seeds/plans.seed';
 import { seedDemoData, shouldRunDemoSeed } from './seeds/demo.seed';
 import { initSocketServer } from './sockets/socketServer';
 import { helmetMiddleware, authLimiter, refreshLimiter, leadsLimiter } from './middlewares/security';
+import { corsOriginValidator } from './config/cors';
 
 
 
@@ -46,37 +47,8 @@ app.use(cookieParser());
 // Servidor HTTP (necesario para que Socket.io comparta el mismo puerto que Express)
 const httpServer = http.createServer(app);
 
-// ─── CORS: permite el frontend según el entorno ───
-const allowedOrigins = [
-    (process.env.FRONTEND_URL?.trim().endsWith('/') ? process.env.FRONTEND_URL.trim().slice(0, -1) : process.env.FRONTEND_URL?.trim()) || "",     // URL de Vercel en producción
-    "https://torreserver-1.tail336f63.ts.net",
-    "https://gosyt.vercel.app",
-    "http://localhost:5173",             // Desarrollo local con Vite
-    "http://localhost:4000",
-    // La Torre (192.168.40.150) — servidor de staging/desarrollo
-    "http://192.168.40.150",
-    "http://192.168.40.150:5173",   // Frontend dev en La Torre
-    "http://192.168.40.150:4000",
-    "http://192.168.40.150:4000",   // Backend directo en La Torre // Backend staging en La Torre
-    // Tailscale
-    "http://100.102.36.67",
-    "http://100.102.36.67:4000",
-    "http://100.102.36.67:5173",
-].filter(Boolean) as string[];
-
-console.log("hola")
-
-
 app.use(cors({
-    origin: (origin, callback) => {
-        console.log("CORS Check - Origin:", origin, "Allowed:", allowedOrigins);
-        // Sin origin = requests del mismo servidor o herramientas como Postman
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error(`CORS bloqueado para: ${origin}`));
-        }
-    },
+    origin: corsOriginValidator,
     credentials: true,
 }));
 
