@@ -1,5 +1,5 @@
-import { Sequelize } from 'sequelize';
-import { Umzug } from 'umzug';
+import { DataTypes, Sequelize } from 'sequelize';
+import { Umzug, SequelizeStorage } from 'umzug';
 import {
     BASELINE_TABLES,
     EXPECTED_ENUMS,
@@ -243,41 +243,151 @@ const testDbUrl = process.env.TEST_DATABASE_URL;
 const describePgReal = testDbUrl ? describe : describe.skip;
 
 describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_DATABASE_URL)', () => {
-    let seq: Sequelize;
-    const schemaName = `gosyt_baseline_test_${Date.now()}`;
-
-    beforeAll(async () => {
-        seq = new Sequelize(testDbUrl!, { dialect: 'postgres', logging: false });
+    const createIsolatedRunner = async (suffix: string) => {
+        const schemaName = `gosyt_test_${suffix}_${Date.now()}`;
+        const seq = new Sequelize(testDbUrl!, {
+            dialect: 'postgres',
+            logging: false,
+            pool: { max: 1, min: 1, idle: 60000 },
+        });
         await seq.authenticate();
-        await seq.query(`CREATE SCHEMA IF NOT EXISTS "${schemaName}"`);
+        await seq.query(`CREATE SCHEMA "${schemaName}"`);
         await seq.query(`SET search_path TO "${schemaName}"`);
-    });
+        return { seq, schemaName };
+    };
 
-    afterAll(async () => {
-        if (seq) {
+    const cleanupRunner = async (seq: Sequelize, schemaName: string) => {
+        try {
+            await seq.query(`SET search_path TO public`);
             await seq.query(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`);
+        } finally {
             await seq.close();
         }
+    };
+
+    it('Escenario A (Postgres real): Base vacía crea las 9 tablas, FKs, índices, UNIQUE, ENUM y 0 registros semilla', async () => {
+        const { seq, schemaName } = await createIsolatedRunner('esc_a');
+        try {
+            const qi = seq.getQueryInterface();
+            const umzug = new Umzug({
+                migrations: [{ name: '0001_baseline', up, down }],
+                context: qi,
+                storage: new SequelizeStorage({ sequelize: seq, tableName: 'SequelizeMeta' }),
+                logger: undefined,
+            });
+
+            const applied = await umzug.up();
+            expect(applied.map((m) => m.name)).toEqual(['0001_baseline']);
+
+            const validation = await validateBaselineSchema(qi);
+            expect(validation.scenario).toBe('compatible');
+            expect(validation.compatible).toBe(true);
+            expect(validation.issues).toEqual([]);
+
+            const [pgVersionRows] = (await seq.query('SELECT version() AS v')) as [Array<{ v: string }>, unknown];
+            expect(pgVersionRows[0].v).toContain('PostgreSQL');
+
+            const [companyCount] = (await seq.query('SELECT COUNT(*)::int AS c FROM companies')) as [Array<{ c: number }>, unknown];
+            const [userCount] = (await seq.query('SELECT COUNT(*)::int AS c FROM users')) as [Array<{ c: number }>, unknown];
+            const [planCount] = (await seq.query('SELECT COUNT(*)::int AS c FROM plans')) as [Array<{ c: number }>, unknown];
+            expect(companyCount[0].c).toBe(0);
+            expect(userCount[0].c).toBe(0);
+            expect(planCount[0].c).toBe(0);
+
+            const [metaRows] = (await seq.query('SELECT name FROM "SequelizeMeta"')) as [Array<{ name: string }>, unknown];
+            expect(metaRows.map((r) => r.name)).toEqual(['0001_baseline']);
+
+            await expect(down()).rejects.toThrow('no permite reversión destructiva automática');
+        } finally {
+            await cleanupRunner(seq, schemaName);
+        }
     });
 
-    it('ejecuta baseline en schema vacío real, conserva datos existentes y rechaza down()', async () => {
-        const qi = seq.getQueryInterface();
-        await up({ context: qi });
+    it('Escenario B (Postgres real): Base existente compatible conserva datos y registra 0001_baseline en SequelizeMeta', async () => {
+        const { seq, schemaName } = await createIsolatedRunner('esc_b');
+        try {
+            const qi = seq.getQueryInterface();
+            // Pre-crear esquema compatible sin SequelizeMeta
+            await up({ context: qi });
 
-        const tables = await qi.showAllTables();
-        for (const t of BASELINE_TABLES) {
-            expect(tables).toContain(t);
+            await qi.bulkInsert('companies', [
+                { companyName: 'Empresa Piloto Real', isActive: true, createdAt: new Date(), updatedAt: new Date() },
+            ]);
+            await qi.bulkInsert('plans', [
+                { name: 'basic', priceMonthly: 20, maxUsers: 8, description: 'Plan Test', createdAt: new Date(), updatedAt: new Date() },
+            ]);
+
+            const umzug = new Umzug({
+                migrations: [{ name: '0001_baseline', up, down }],
+                context: qi,
+                storage: new SequelizeStorage({ sequelize: seq, tableName: 'SequelizeMeta' }),
+                logger: undefined,
+            });
+
+            const applied = await umzug.up();
+            expect(applied.map((m) => m.name)).toEqual(['0001_baseline']);
+
+            const [companies] = (await seq.query('SELECT "companyName" FROM companies')) as [Array<{ companyName: string }>, unknown];
+            expect(companies).toEqual([{ companyName: 'Empresa Piloto Real' }]);
+
+            const [metaRows] = (await seq.query('SELECT name FROM "SequelizeMeta"')) as [Array<{ name: string }>, unknown];
+            expect(metaRows.map((r) => r.name)).toEqual(['0001_baseline']);
+        } finally {
+            await cleanupRunner(seq, schemaName);
         }
+    });
 
-        await qi.bulkInsert('companies', [
-            { companyName: 'Empresa Test Piloto', isActive: true, createdAt: new Date(), updatedAt: new Date() },
-        ]);
+    it('Escenario C (Postgres real): Base incompatible rechaza migración, NO registra SequelizeMeta y NO altera esquema', async () => {
+        const { seq, schemaName } = await createIsolatedRunner('esc_c');
+        try {
+            const qi = seq.getQueryInterface();
+            await qi.createTable('companies', {
+                id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
+                companyName: { type: DataTypes.STRING, allowNull: false, unique: true },
+                isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+                createdAt: { type: DataTypes.DATE, allowNull: false },
+                updatedAt: { type: DataTypes.DATE, allowNull: false },
+            });
 
-        // Re-ejecución en BD existente compatible conserva registros
-        await up({ context: qi });
-        const [rows] = (await seq.query('SELECT COUNT(*)::int AS total FROM companies')) as [Array<{ total: number }>, unknown];
-        expect(rows[0].total).toBe(1);
+            const umzug = new Umzug({
+                migrations: [{ name: '0001_baseline', up, down }],
+                context: qi,
+                storage: new SequelizeStorage({ sequelize: seq, tableName: 'SequelizeMeta' }),
+                logger: undefined,
+            });
 
-        await expect(down()).rejects.toThrow('no permite reversión destructiva automática');
+            await expect(umzug.up()).rejects.toThrow('Baseline rechazado');
+
+            const tablesAfter = await qi.showAllTables();
+            expect(tablesAfter).toContain('companies');
+            expect(tablesAfter).not.toContain('work_orders');
+
+            const executed = await umzug.executed();
+            expect(executed).toEqual([]);
+        } finally {
+            await cleanupRunner(seq, schemaName);
+        }
+    });
+
+    it('Rollback (Postgres real): Error controlado durante creación revierte todas las tablas', async () => {
+        const { seq, schemaName } = await createIsolatedRunner('rollback');
+        try {
+            const qi = seq.getQueryInterface();
+            const originalCreateTable = qi.createTable.bind(qi);
+            jest.spyOn(qi, 'createTable').mockImplementation(async (tableName: any, attributes: any, options: any) => {
+                if (tableName === 'work_orders') {
+                    throw new Error('Error controlado en work_orders para probar rollback');
+                }
+                return originalCreateTable(tableName, attributes, options);
+            });
+
+            await expect(up({ context: qi })).rejects.toThrow('Error controlado en work_orders');
+
+            const tablesAfter = await qi.showAllTables();
+            expect(tablesAfter).toEqual([]);
+        } finally {
+            jest.restoreAllMocks();
+            await cleanupRunner(seq, schemaName);
+        }
     });
 });
