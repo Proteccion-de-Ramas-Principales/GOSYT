@@ -1,9 +1,9 @@
-import {Table, Column, Model, DataType, ForeignKey, BelongsTo, PrimaryKey, AutoIncrement, AllowNull, Default, Index } from 'sequelize-typescript'
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, PrimaryKey, AutoIncrement, AllowNull, Default } from 'sequelize-typescript'
 
 import { UserPg } from './User.pg'
 
 
-@Table({ 
+@Table({
     tableName: 'notifications',
     timestamps: true,
     underscored: true,
@@ -14,7 +14,7 @@ import { UserPg } from './User.pg'
 })
 
 export class NotificationPg extends Model {
-    
+
     @PrimaryKey
     @AutoIncrement
     @Column(DataType.INTEGER)
@@ -48,5 +48,5 @@ export class NotificationPg extends Model {
     @Column(DataType.BOOLEAN)
     isRead!: boolean;
 
-    
+
 }
