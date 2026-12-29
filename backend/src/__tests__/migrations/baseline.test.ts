@@ -248,7 +248,7 @@ describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_
         const seq = new Sequelize(testDbUrl!, {
             dialect: 'postgres',
             logging: false,
-            pool: { max: 1, min: 1, idle: 60000 },
+            pool: { max: 1, min: 0, acquire: 10000, idle: 10000 },
         });
         await seq.authenticate();
         await seq.query(`CREATE SCHEMA "${schemaName}"`);
