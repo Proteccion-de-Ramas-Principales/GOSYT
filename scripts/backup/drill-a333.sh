@@ -144,36 +144,36 @@ DECLARE
 BEGIN
   SELECT id INTO p_id FROM plans WHERE name = 'basic' LIMIT 1;
   FOR i IN 1..7 LOOP
-    INSERT INTO companies (name, status, "isActive", "planId", "createdAt", "updatedAt")
-    VALUES ('Empresa Piloto Ficticia ' || i, 'active', true, p_id, NOW(), NOW())
+    INSERT INTO companies ("companyName", "isActive", "createdAt", "updatedAt")
+    VALUES ('Empresa Piloto Ficticia ' || i, true, NOW(), NOW())
     RETURNING id INTO c_id;
 
-    INSERT INTO users (name, email, password, role, "companyId", "createdAt", "updatedAt")
-    VALUES ('Owner ' || i, 'owner' || i || '@ficticio.local', 'hash_ficticio', 'owner', c_id, NOW(), NOW())
+    INSERT INTO users ("firstName", "firstLastName", email, "passwordHash", role, "isActive", "mustChangePassword", "companyId", "createdAt", "updatedAt")
+    VALUES ('Owner', 'Piloto ' || i, 'owner' || i || '@ficticio.local', 'hash_ficticio', 'owner', true, false, c_id, NOW(), NOW())
     RETURNING id INTO owner_id;
 
-    INSERT INTO users (name, email, password, role, "companyId", "createdAt", "updatedAt")
-    VALUES ('Tecnico ' || i, 'tech' || i || '@ficticio.local', 'hash_ficticio', 'tecnico', c_id, NOW(), NOW())
+    INSERT INTO users ("firstName", "firstLastName", email, "passwordHash", role, "isActive", "mustChangePassword", "companyId", "createdAt", "updatedAt")
+    VALUES ('Tecnico', 'Piloto ' || i, 'tech' || i || '@ficticio.local', 'hash_ficticio', 'tecnico', true, false, c_id, NOW(), NOW())
     RETURNING id INTO tech_id;
 
-    INSERT INTO subscriptions ("companyId", "planId", status, "startDate", "endDate", "createdAt", "updatedAt")
-    VALUES (c_id, p_id, 'active', NOW(), NOW() + INTERVAL '30 days', NOW(), NOW());
+    INSERT INTO subscriptions ("companyId", "planId", status, "expiresAt", "createdAt", "updatedAt")
+    VALUES (c_id, p_id, 'active', NOW() + INTERVAL '30 days', NOW(), NOW());
 
-    INSERT INTO payments ("companyId", "planId", amount, currency, status, "paidAt", "createdAt", "updatedAt")
-    VALUES (c_id, p_id, 20, 'USD', 'completed', NOW(), NOW(), NOW());
+    INSERT INTO payments ("companyId", "planId", "stripeSessionId", amount, currency, status, "paidAt", "createdAt", "updatedAt")
+    VALUES (c_id, p_id, 'cs_test_ficticio_' || i, 20, 'USD', 'completed', NOW(), NOW(), NOW());
 
-    INSERT INTO work_orders (company_id, created_by, title, description, status, priority, created_at, updated_at)
-    VALUES (c_id, owner_id, 'Orden Piloto ' || i, 'Mantenimiento ficticio ' || i, 'asignada', 'media', NOW(), NOW())
+    INSERT INTO work_orders (numero_orden, titulo, descripcion, estado, prioridad, company_id, creado_por_id, created_at, updated_at)
+    VALUES ('WO-00' || i, 'Orden Piloto ' || i, 'Mantenimiento ficticio ' || i, 'asignada', 'media', c_id, owner_id, NOW(), NOW())
     RETURNING id INTO wo_id;
 
-    INSERT INTO work_order_technicians (work_order_id, user_id, assigned_at)
-    VALUES (wo_id, tech_id, NOW());
+    INSERT INTO work_order_technicians (work_order_id, user_id)
+    VALUES (wo_id, tech_id);
 
-    INSERT INTO evidences (work_order_id, company_id, uploaded_by, url, public_id, resource_type, file_name, etapa, created_at, updated_at)
-    VALUES (wo_id, c_id, tech_id, 'http://127.0.0.1:45999/ok-evidencia-' || i || '.jpg', 'gosyt/ficticio/ev_' || i, 'image', 'evidencia_' || i || '.jpg', 'antes', NOW(), NOW());
+    INSERT INTO evidences ("companyId", "workOrderId", "uploadedBy", url, "publicId", tipo, etapa, "evidenceDate", "fileName", "mimeType", "sizeBytes", "createdAt", "updatedAt")
+    VALUES (c_id, wo_id, tech_id, 'http://127.0.0.1:45999/ok-evidencia-' || i || '.jpg', 'gosyt/ficticio/ev_' || i, 'foto', 'antes', CURRENT_DATE, 'evidencia_' || i || '.jpg', 'image/jpeg', 1024, NOW(), NOW());
 
-    INSERT INTO notifications (user_id, company_id, work_order_id, type, title, message, is_read, created_at, updated_at)
-    VALUES (tech_id, c_id, wo_id, 'order_assigned', 'Orden asignada', 'Nueva orden ficticia ' || i, false, NOW(), NOW());
+    INSERT INTO notifications (user_id, type, title, message, is_read, created_at, updated_at)
+    VALUES (tech_id, 'order_assigned', 'Orden asignada', 'Nueva orden ficticia ' || i, false, NOW(), NOW());
   END LOOP;
 END $$;
 SQL

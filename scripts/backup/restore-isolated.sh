@@ -101,7 +101,7 @@ fi
 SEQ_META_COUNT="$(psql "${DATABASE_URL}" -Atc "SELECT COUNT(*)::int FROM \"SequelizeMeta\";" 2>/dev/null || echo "0")"
 ORPHAN_USERS="$(psql "${DATABASE_URL}" -Atc "SELECT COUNT(*)::int FROM users u LEFT JOIN companies c ON c.id = u.\"companyId\" WHERE u.\"companyId\" IS NOT NULL AND c.id IS NULL;" 2>/dev/null || echo "0")"
 ORPHAN_ORDERS="$(psql "${DATABASE_URL}" -Atc "SELECT COUNT(*)::int FROM work_orders o LEFT JOIN companies c ON c.id = o.company_id WHERE c.id IS NULL;" 2>/dev/null || echo "0")"
-ORPHAN_EVIDENCES="$(psql "${DATABASE_URL}" -Atc "SELECT COUNT(*)::int FROM evidences e LEFT JOIN work_orders o ON o.id = e.work_order_id WHERE o.id IS NULL;" 2>/dev/null || echo "0")"
+ORPHAN_EVIDENCES="$(psql "${DATABASE_URL}" -Atc "SELECT COUNT(*)::int FROM evidences e LEFT JOIN work_orders o ON o.id = e.\"workOrderId\" WHERE o.id IS NULL;" 2>/dev/null || echo "0")"
 
 if [[ "${SEQ_META_COUNT}" -lt 1 ]]; then
   echo "❌ Validación fallida: SequelizeMeta está vacía tras la restauración." >&2
