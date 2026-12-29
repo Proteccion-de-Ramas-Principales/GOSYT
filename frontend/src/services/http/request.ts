@@ -1,4 +1,5 @@
 import type { IApiResponse } from "@/types/apiResponse";
+import { getApiUrl } from "@/config/api";
 import {
     setMemoryAccessToken,
     clearMemoryAccessToken,
@@ -53,9 +54,7 @@ export async function request<T = any>(
         headers = {},
     } = options;
 
-    const API_URL = import.meta.env.VITE_API_URL_DEV 
-        ? import.meta.env.VITE_API_URL_DEV 
-        : (import.meta.env.VITE_API_URL || "");
+    const API_URL = getApiUrl();
     
     // Normalizar el enpoint
     const cleanEndpoint = enpoint.startsWith("/") ? enpoint.slice(1) : enpoint;

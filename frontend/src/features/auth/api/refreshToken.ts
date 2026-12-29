@@ -1,3 +1,5 @@
+import { getApiUrl } from "@/config/api";
+
 // Clasificación de fallos del refresh token.
 // - RefreshAuthError: el servidor respondió 401 o no hay sesión válida.
 //   ÚNICO caso que justifica borrar la sesión local y desloguear.
@@ -22,9 +24,7 @@ export function isTransientRefreshError(error: unknown): boolean {
 }
 
 export async function refreshToken() {
-    const API_URL = import.meta.env.VITE_API_URL_DEV
-        ? import.meta.env.VITE_API_URL_DEV
-        : (import.meta.env.VITE_API_URL || "");
+    const API_URL = getApiUrl();
 
     let response: Response;
     try {

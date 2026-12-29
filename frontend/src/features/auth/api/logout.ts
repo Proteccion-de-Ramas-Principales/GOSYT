@@ -1,7 +1,7 @@
+import { getApiUrl } from "@/config/api";
+
 export async function logoutRequest(): Promise<void> {
-    const API_URL = import.meta.env.DEV
-        ? (import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL ?? "")
-        : (import.meta.env.VITE_API_URL ?? "");
+    const API_URL = getApiUrl();
 
     try {
         await fetch(`${API_URL}/gosyt/logout`, {

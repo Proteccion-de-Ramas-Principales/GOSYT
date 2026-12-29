@@ -11,11 +11,10 @@ import React, {
   useState,
 } from "react";
 import { io, Socket } from "socket.io-client";
+import { getApiUrl } from "@/config/api";
 
 // URL del servidor WebSocket
-const SOCKET_URL = (import.meta.env.DEV
-  ? (import.meta.env.VITE_API_URL_DEV ?? import.meta.env.VITE_API_URL)
-  : import.meta.env.VITE_API_URL) || window.location.origin;
+const SOCKET_URL = getApiUrl(true);
 
 // ── Tipos del contexto
 interface SocketContextType {
