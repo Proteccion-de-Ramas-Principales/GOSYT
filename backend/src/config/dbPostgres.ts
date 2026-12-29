@@ -19,10 +19,60 @@ dotenv.config();
 //  TypeScript sin escribir SQL manualmente.
 // ─────────────────────────────────────────────────────────
 
+const INTERNAL_PG_HOSTS = new Set(['localhost', '127.0.0.1', 'postgres', 'postgres_db', 'postgres_db_dev']);
+
+export const shouldUsePostgresSsl = (
+    databaseUrl: string | undefined = process.env.DATABASE_URL,
+    nodeEnv: string | undefined = process.env.NODE_ENV
+): boolean => {
+    if (!databaseUrl) return false;
+    if (process.env.PGSSLMODE === 'disable' || databaseUrl.includes('sslmode=disable')) {
+        return false;
+    }
+    if (databaseUrl.includes('sslmode=require')) {
+        return true;
+    }
+
+    const isProd = (nodeEnv || '').trim().toLowerCase() === 'production';
+    if (!isProd) return false;
+
+    try {
+        const parsed = new URL(databaseUrl);
+        const host = parsed.hostname.toLowerCase();
+        if (INTERNAL_PG_HOSTS.has(host) || host.endsWith('.railway.internal')) {
+            return false;
+        }
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+export const getPostgresSyncOptions = (
+    nodeEnv: string | undefined = process.env.NODE_ENV,
+    dbSyncAlter: string | undefined = process.env.DB_SYNC_ALTER
+): { alter: boolean } => {
+    const isProd = (nodeEnv || '').trim().toLowerCase() === 'production';
+    if (isProd) {
+        return { alter: dbSyncAlter === 'true' };
+    }
+    return { alter: true };
+};
+
+const useSsl = shouldUsePostgresSsl();
+
 const sequelize = process.env.DATABASE_URL 
   ? new Sequelize(process.env.DATABASE_URL, {
       dialect: 'postgres',
       logging: false,
+      ...(useSsl ? {
+          dialectOptions: {
+              ssl: {
+                  require: true,
+                  rejectUnauthorized: false,
+              },
+          },
+      } : {}),
       pool: {
         max: 5,
         min: 0,
@@ -73,8 +123,9 @@ export const connectPostgres = async (): Promise<void> => {
         await sequelize.authenticate();
         console.log('✅ PostgreSQL conectado correctamente');
 
-        // Sincroniza los modelos con la BD (crea tablas si no existen)
-        await sequelize.sync({ alter: true });
+        // Sincroniza los modelos con la BD (en producción evita alter:true automático)
+        const syncOptions = getPostgresSyncOptions();
+        await sequelize.sync(syncOptions);
         console.log('✅ Tablas PostgreSQL sincronizadas');
 
     } catch (error) {

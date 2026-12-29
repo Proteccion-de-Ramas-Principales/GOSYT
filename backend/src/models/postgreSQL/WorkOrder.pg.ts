@@ -13,6 +13,7 @@ import {
     Default,
     HasMany,
     BelongsToMany,
+    Index,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
 import { UserPg } from './User.pg';
@@ -62,6 +63,7 @@ export class WorkOrderPg extends Model {
     descripcion!: string;
 
     // Estado del ciclo de vida de la orden
+    @Index
     @AllowNull(false)
     @Default('pendiente')
     @Column(DataType.ENUM('pendiente', 'asignada', 'en_progreso', 'reabierta',  'completada', 'cancelada'))
@@ -75,6 +77,7 @@ export class WorkOrderPg extends Model {
 
     // ── Relación con la empresa (multitenancy) ────────────
     @ForeignKey(() => CompanyPg)
+    @Index
     @AllowNull(false)
     @Column(DataType.INTEGER)
     companyId!: number;

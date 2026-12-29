@@ -10,6 +10,7 @@ import {
     BelongsTo,
     CreatedAt,
     UpdatedAt,
+    Index,
 } from 'sequelize-typescript';
 import { CompanyPg } from './Company.pg';
 import { PlanPg } from './Plan.pg';
@@ -57,6 +58,7 @@ export class SubscriptionPg extends Model {
 
     // ─── Relación con Company (una suscripción pertenece a una empresa) ───
     @ForeignKey(() => CompanyPg)
+    @Index
     @AllowNull(false)
     @Column(DataType.INTEGER)
     companyId!: number;
