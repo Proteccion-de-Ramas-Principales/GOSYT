@@ -1,5 +1,6 @@
 import sequelize from '../config/dbPostgres';
 import { migrator } from './runner';
+import { withMigrationAdvisoryLock } from './lock';
 
 type CliAction = 'pending' | 'executed' | 'up' | 'down';
 
@@ -34,11 +35,15 @@ async function runCli() {
             const executed = await migrator.executed();
             printMigrations('Migraciones aplicadas', executed.map((m) => m.name));
         } else if (rawAction === 'up') {
-            const applied = await migrator.up();
-            printMigrations('Migraciones ejecutadas', applied.map((m) => m.name));
+            await withMigrationAdvisoryLock(sequelize, async () => {
+                const applied = await migrator.up();
+                printMigrations('Migraciones ejecutadas', applied.map((m) => m.name));
+            });
         } else if (rawAction === 'down') {
-            const reverted = await migrator.down();
-            printMigrations('Migraciones revertidas', reverted.map((m) => m.name));
+            await withMigrationAdvisoryLock(sequelize, async () => {
+                const reverted = await migrator.down();
+                printMigrations('Migraciones revertidas', reverted.map((m) => m.name));
+            });
         }
     } catch (error) {
         console.error('❌ Error ejecutando migraciones:', error instanceof Error ? error.message : 'Error desconocido');
