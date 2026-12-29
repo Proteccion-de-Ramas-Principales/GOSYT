@@ -244,29 +244,47 @@ const describePgReal = testDbUrl ? describe : describe.skip;
 
 describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_DATABASE_URL)', () => {
     const createIsolatedRunner = async (suffix: string) => {
-        const schemaName = `gosyt_test_${suffix}_${Date.now()}`;
-        const seq = new Sequelize(testDbUrl!, {
+        const dbName = `gosyt_test_${suffix}_${Date.now()}`.toLowerCase();
+        const adminSeq = new Sequelize(testDbUrl!, {
             dialect: 'postgres',
             logging: false,
-            pool: { max: 1, min: 0, acquire: 10000, idle: 10000 },
+            pool: { max: 2, min: 0, acquire: 10000, idle: 10000 },
+        });
+        await adminSeq.authenticate();
+        await adminSeq.query(`CREATE DATABASE "${dbName}"`);
+        await adminSeq.close();
+
+        const targetUrl = new URL(testDbUrl!);
+        targetUrl.pathname = `/${dbName}`;
+
+        const seq = new Sequelize(targetUrl.toString(), {
+            dialect: 'postgres',
+            logging: false,
+            pool: { max: 5, min: 0, acquire: 10000, idle: 10000 },
         });
         await seq.authenticate();
-        await seq.query(`CREATE SCHEMA "${schemaName}"`);
-        await seq.query(`SET search_path TO "${schemaName}"`);
-        return { seq, schemaName };
+        return { seq, dbName };
     };
 
-    const cleanupRunner = async (seq: Sequelize, schemaName: string) => {
+    const cleanupRunner = async (seq: Sequelize, dbName: string) => {
         try {
-            await seq.query(`SET search_path TO public`);
-            await seq.query(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`);
-        } finally {
             await seq.close();
+        } finally {
+            const adminSeq = new Sequelize(testDbUrl!, {
+                dialect: 'postgres',
+                logging: false,
+                pool: { max: 1, min: 0, acquire: 10000, idle: 10000 },
+            });
+            try {
+                await adminSeq.query(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
+            } finally {
+                await adminSeq.close();
+            }
         }
     };
 
     it('Escenario A (Postgres real): Base vacía crea las 9 tablas, FKs, índices, UNIQUE, ENUM y 0 registros semilla', async () => {
-        const { seq, schemaName } = await createIsolatedRunner('esc_a');
+        const { seq, dbName } = await createIsolatedRunner('esc_a');
         try {
             const qi = seq.getQueryInterface();
             const umzug = new Umzug({
@@ -299,12 +317,12 @@ describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_
 
             await expect(down()).rejects.toThrow('no permite reversión destructiva automática');
         } finally {
-            await cleanupRunner(seq, schemaName);
+            await cleanupRunner(seq, dbName);
         }
     });
 
     it('Escenario B (Postgres real): Base existente compatible conserva datos y registra 0001_baseline en SequelizeMeta', async () => {
-        const { seq, schemaName } = await createIsolatedRunner('esc_b');
+        const { seq, dbName } = await createIsolatedRunner('esc_b');
         try {
             const qi = seq.getQueryInterface();
             // Pre-crear esquema compatible sin SequelizeMeta
@@ -333,12 +351,12 @@ describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_
             const [metaRows] = (await seq.query('SELECT name FROM "SequelizeMeta"')) as [Array<{ name: string }>, unknown];
             expect(metaRows.map((r) => r.name)).toEqual(['0001_baseline']);
         } finally {
-            await cleanupRunner(seq, schemaName);
+            await cleanupRunner(seq, dbName);
         }
     });
 
     it('Escenario C (Postgres real): Base incompatible rechaza migración, NO registra SequelizeMeta y NO altera esquema', async () => {
-        const { seq, schemaName } = await createIsolatedRunner('esc_c');
+        const { seq, dbName } = await createIsolatedRunner('esc_c');
         try {
             const qi = seq.getQueryInterface();
             await qi.createTable('companies', {
@@ -365,12 +383,12 @@ describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_
             const executed = await umzug.executed();
             expect(executed).toEqual([]);
         } finally {
-            await cleanupRunner(seq, schemaName);
+            await cleanupRunner(seq, dbName);
         }
     });
 
     it('Rollback (Postgres real): Error controlado durante creación revierte todas las tablas', async () => {
-        const { seq, schemaName } = await createIsolatedRunner('rollback');
+        const { seq, dbName } = await createIsolatedRunner('rollback');
         try {
             const qi = seq.getQueryInterface();
             const originalCreateTable = qi.createTable.bind(qi);
@@ -387,7 +405,7 @@ describePgReal('0001_baseline — Integración real en PostgreSQL aislado (TEST_
             expect(tablesAfter).toEqual([]);
         } finally {
             jest.restoreAllMocks();
-            await cleanupRunner(seq, schemaName);
+            await cleanupRunner(seq, dbName);
         }
     });
 });
