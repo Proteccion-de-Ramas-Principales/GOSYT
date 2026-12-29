@@ -72,6 +72,23 @@ describe('Infraestructura de migraciones Umzug (A3.2.1)', () => {
         expect(executed).toEqual(['0001_baseline', '0002_extra']);
     });
 
+    it('normaliza también unlogMigration() para eliminar el registro canónico o legacy (.ts/.js)', async () => {
+        const mockModel = (sequelize as any).model();
+        const storage = createCompatibleStorage(sequelize as any);
+
+        await storage.unlogMigration({ name: '0002_extra.ts', context: {} as any });
+
+        expect(mockModel.destroy).toHaveBeenCalledWith({
+            where: { name: '0002_extra' },
+        });
+        expect(mockModel.destroy).toHaveBeenCalledWith({
+            where: { name: '0002_extra.ts' },
+        });
+        expect(mockModel.destroy).toHaveBeenCalledWith({
+            where: { name: '0002_extra.js' },
+        });
+    });
+
     it('crea el migrador reutilizando la instancia Sequelize existente y resuelve nombres sin extensión', async () => {
         const mockModel = (sequelize as any).model();
         mockModel.findAll.mockResolvedValueOnce([{ name: '0001_baseline.js' }]);

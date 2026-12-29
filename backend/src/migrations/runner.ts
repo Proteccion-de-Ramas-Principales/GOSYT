@@ -52,9 +52,18 @@ export const createCompatibleStorage = (
             });
         },
         async unlogMigration(meta) {
+            const canonical = normalizeMigrationName(meta.name);
             await baseStorage.unlogMigration({
                 ...meta,
-                name: normalizeMigrationName(meta.name),
+                name: canonical,
+            });
+            await baseStorage.unlogMigration({
+                ...meta,
+                name: `${canonical}.ts`,
+            });
+            await baseStorage.unlogMigration({
+                ...meta,
+                name: `${canonical}.js`,
             });
         },
     };
