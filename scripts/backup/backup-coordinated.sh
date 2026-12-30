@@ -109,6 +109,10 @@ PG_END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 MONGO_START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 MONGO_STATUS="failed"
 MONGO_VERSION=""
+MONGO_DB_NAME=""
+if [[ -n "${MONGO_URI:-}" ]]; then
+  MONGO_DB_NAME="$(node -e "try{console.log(new URL(process.env.MONGO_URI).pathname.replace(/^\/+/, '').split('/')[0]||'')}catch{console.log('')}")"
+fi
 MONGO_FILE="mongo.archive.gz"
 MONGO_ENC_FILE=""
 MONGO_SHA=""
@@ -172,7 +176,7 @@ PG_FILE="${PG_FILE}" PG_ENC_FILE="${PG_ENC_FILE}" PG_SHA="${PG_SHA}" PG_SIZE="${
 PG_VERIFIED="${PG_VERIFIED}" PG_ERROR="${PG_ERROR}" \
 MONGO_STATUS="${MONGO_STATUS}" MONGO_START="${MONGO_START}" MONGO_END="${MONGO_END}" MONGO_VERSION="${MONGO_VERSION}" \
 MONGO_FILE="${MONGO_FILE}" MONGO_ENC_FILE="${MONGO_ENC_FILE}" MONGO_SHA="${MONGO_SHA}" MONGO_SIZE="${MONGO_SIZE}" \
-MONGO_VERIFIED="${MONGO_VERIFIED}" MONGO_ERROR="${MONGO_ERROR}" \
+MONGO_VERIFIED="${MONGO_VERIFIED}" MONGO_ERROR="${MONGO_ERROR}" MONGO_DB_NAME="${MONGO_DB_NAME}" \
 node -e '
 const { writeBackupManifest, sanitizeBackupErrorMessage, sealBackupDirectory } = require(process.env.REPO_ROOT + "/backend/dist/ops/backupManifest");
 (async () => {
@@ -207,6 +211,7 @@ const { writeBackupManifest, sanitizeBackupErrorMessage, sealBackupDirectory } =
         startedAt: e.MONGO_START,
         finishedAt: e.MONGO_END,
         version: e.MONGO_VERSION || null,
+        dbName: e.MONGO_DB_NAME || null,
         file: e.MONGO_STATUS === "success" ? e.MONGO_FILE : null,
         encryptedFile: e.MONGO_ENC_FILE || null,
         sizeBytes: e.MONGO_SIZE ? Number(e.MONGO_SIZE) : null,

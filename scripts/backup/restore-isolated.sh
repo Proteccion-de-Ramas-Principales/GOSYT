@@ -86,15 +86,26 @@ fi
 echo "🔄 Restaurando PostgreSQL en entorno aislado (${CONFIRM_TARGET_DB})..."
 pg_restore --no-owner --no-acl -d "${DATABASE_URL}" "${PG_RESTORE_INPUT}"
 
-# 6) Restaurar MongoDB si aplica
+# 6) Restaurar MongoDB si aplica (remapeando namespace si el nombre de BD origen y destino difieren)
 if [[ "${HAS_MONGO}" == "true" ]]; then
   MONGO_RESTORE_INPUT="${BACKUP_DIR}/${MONGO_ARTIFACT}"
   if [[ "${IS_ENCRYPTED}" == "true" ]]; then
     MONGO_RESTORE_INPUT="${WORK_TMP}/mongo.archive.gz"
     node "${CRYPTO_JS}" decrypt "${BACKUP_DIR}/${MONGO_ARTIFACT}" "${MONGO_RESTORE_INPUT}" >/dev/null
   fi
-  echo "🔄 Restaurando MongoDB en entorno aislado..."
-  mongorestore --uri="${MONGO_URI}" --archive="${MONGO_RESTORE_INPUT}" --gzip
+  MONGO_SRC_DB="$(node -e "const m=JSON.parse(process.argv[1]); console.log((m.engines.mongodb && m.engines.mongodb.dbName) || '')" "${MANIFEST_JSON}")"
+  MONGO_DST_DB="$(node -e "try{console.log(new URL(process.env.MONGO_URI).pathname.replace(/^\/+/, '').split('/')[0]||'')}catch{console.log('')}")"
+  echo "🔄 Restaurando MongoDB en entorno aislado (${MONGO_DST_DB})..."
+  if [[ -n "${MONGO_SRC_DB}" && -n "${MONGO_DST_DB}" && "${MONGO_SRC_DB}" != "${MONGO_DST_DB}" ]]; then
+    mongorestore --uri="${MONGO_URI}" --nsFrom="${MONGO_SRC_DB}.*" --nsTo="${MONGO_DST_DB}.*" --archive="${MONGO_RESTORE_INPUT}" --gzip
+  else
+    mongorestore --uri="${MONGO_URI}" --archive="${MONGO_RESTORE_INPUT}" --gzip
+  fi
+  MONGO_AFTER_COLLS="$(mongosh "${MONGO_URI}" --quiet --eval "db.getCollectionNames().length" 2>/dev/null || echo "0")"
+  if [[ "${MONGO_AFTER_COLLS}" -lt 1 ]]; then
+    echo "❌ Validación fallida: MongoDB destino (${MONGO_DST_DB}) quedó sin colecciones tras restaurar." >&2
+    exit 1
+  fi
 fi
 
 # 7) Validación de integridad post-restauración (SequelizeMeta + relaciones)

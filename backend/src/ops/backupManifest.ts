@@ -10,6 +10,7 @@ export interface EngineBackupRecord {
     startedAt: string;
     finishedAt: string;
     version: string | null;
+    dbName?: string | null;
     file: string | null;
     encryptedFile?: string | null;
     sizeBytes: number | null;

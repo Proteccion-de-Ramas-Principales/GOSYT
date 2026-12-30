@@ -270,7 +270,7 @@ TARGET_ENV=isolated NODE_ENV=development DATABASE_URL="${DST_PG_URL}" MONGO_URI=
   "${REPO_ROOT}/scripts/backup/restore-isolated.sh" "${BDIR}" gosyt_drill_isolated
 
 echo "=== 6) Conteos e Integridad en DESTINO ==="
-psql "${DST_PG_URL}" -Atc "
+DST_PG_COUNTS="$(psql "${DST_PG_URL}" -Atc "
 SELECT 'companies=' || (SELECT COUNT(*) FROM companies)
   || ' users=' || (SELECT COUNT(*) FROM users)
   || ' subscriptions=' || (SELECT COUNT(*) FROM subscriptions)
@@ -279,8 +279,17 @@ SELECT 'companies=' || (SELECT COUNT(*) FROM companies)
   || ' work_order_technicians=' || (SELECT COUNT(*) FROM work_order_technicians)
   || ' evidences=' || (SELECT COUNT(*) FROM evidences)
   || ' notifications=' || (SELECT COUNT(*) FROM notifications)
-  || ' SequelizeMeta=' || (SELECT COUNT(*) FROM \"SequelizeMeta\");"
-echo "mongo_messages=$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.messages.count()') mongo_leads=$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.leads.count()')"
+  || ' SequelizeMeta=' || (SELECT COUNT(*) FROM \"SequelizeMeta\");")"
+echo "${DST_PG_COUNTS}"
+test "${DST_PG_COUNTS}" = "companies=7 users=14 subscriptions=7 payments=7 work_orders=7 work_order_technicians=7 evidences=7 notifications=7 SequelizeMeta=1"
+
+DST_MONGO_MSG="$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.messages.count()' | tail -n1 | tr -d '[:space:]')"
+DST_MONGO_LEADS="$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.leads.count()' | tail -n1 | tr -d '[:space:]')"
+DST_MONGO_AUDIT="$(docker exec "${MONGO_DST}" mongo gosyt_drill_isolated --quiet --eval 'db.superadminauditlogs.count()' | tail -n1 | tr -d '[:space:]')"
+echo "mongo_messages=${DST_MONGO_MSG} mongo_leads=${DST_MONGO_LEADS} mongo_audit=${DST_MONGO_AUDIT}"
+test "${DST_MONGO_MSG}" = "7"
+test "${DST_MONGO_LEADS}" = "1"
+test "${DST_MONGO_AUDIT}" = "1"
 
 DATABASE_URL="${DST_PG_URL}" NODE_ENV=production node -e '
 const sequelize = require("./dist/config/dbPostgres").default;
