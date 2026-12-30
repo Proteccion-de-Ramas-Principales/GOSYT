@@ -11,12 +11,21 @@ import { leadService } from "../services/mongoDB/lead.service";
 import { Unauthorized } from "../utils/httpError";
 import { responseBuilder } from "../utils/responseBuilder";
 
-const getRefreshCookieOptions = () => {
-    const isProd = process.env.NODE_ENV === "production";
+export const getRefreshCookieOptions = (
+    nodeEnv: string | undefined = process.env.NODE_ENV,
+    frontendUrl: string | undefined = process.env.FRONTEND_URL
+) => {
+    const normalizedEnv = (nodeEnv || "").trim().toLowerCase();
+    const isProd = normalizedEnv === "production";
+    const isStagingHttps =
+        normalizedEnv === "staging" &&
+        (frontendUrl || "").trim().toLowerCase().startsWith("https://");
+    const useCrossSiteHttps = isProd || isStagingHttps;
+
     return {
         httpOnly: true,
-        secure: isProd, // Obligatorio con sameSite: "none" en HTTPS (Vercel + Railway)
-        sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+        secure: useCrossSiteHttps, // Obligatorio con sameSite: "none" en HTTPS (Vercel + Railway/Staging)
+        sameSite: (useCrossSiteHttps ? "none" : "lax") as "none" | "lax",
         path: "/gosyt/refresh",
     };
 };

@@ -1,3 +1,5 @@
+const DEV_SYNC_ENVS = new Set(['development', 'dev', 'local']);
+
 const DEV_ONLY_ORIGINS = [
     'https://torreserver-1.tail336f63.ts.net',
     'http://localhost:5173',
@@ -16,13 +18,14 @@ const normalizeOrigin = (origin?: string): string => {
 };
 
 export const getAllowedOrigins = (): string[] => {
-    const isProd = process.env.NODE_ENV === 'production';
+    const normalizedEnv = (process.env.NODE_ENV || '').trim().toLowerCase();
+    const isLocalDev = DEV_SYNC_ENVS.has(normalizedEnv);
     const frontendUrl = normalizeOrigin(process.env.FRONTEND_URL);
 
     const origins = [
         frontendUrl,
         'https://gosyt.vercel.app',
-        ...(isProd ? [] : DEV_ONLY_ORIGINS),
+        ...(isLocalDev ? DEV_ONLY_ORIGINS : []),
     ].filter(Boolean);
 
     return [...new Set(origins)];
