@@ -222,6 +222,15 @@ describe('Arranque seguro en server.ts (bootstrap)', () => {
             default: { cerrandoBD: jest.fn().mockResolvedValue(undefined) },
         }));
 
+        jest.doMock('../../config/envValidation', () => ({
+            validateEnvironmentOnStartup: jest.fn(() => ({
+                nodeEnv: overrides.isDev ? 'development' : 'production',
+                isLocalDev: overrides.isDev,
+                warnings: [],
+                enabledModules: { stripe: false, cloudinary: false, resend: false },
+            })),
+        }));
+
         jest.doMock('../../config/dbPostgres', () => ({
             __esModule: true,
             default: { close: jest.fn().mockResolvedValue(undefined) },

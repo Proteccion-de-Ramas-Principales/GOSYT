@@ -14,6 +14,7 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import dbClient from './config/dbClient';
 import sequelize, { connectPostgres, shouldRunPostgresSync } from './config/dbPostgres';
+import { validateEnvironmentOnStartup } from './config/envValidation';
 import { verifyMigrationsOnStartup } from './migrations/startupCheck';
 import { errorHandler } from './utils/errorHandler';
 import routerSubscription from './routes/subscription.routes';
@@ -125,6 +126,11 @@ export const closeResources = async (): Promise<void> => {
 };
 
 export const bootstrap = async (): Promise<void> => {
+    const envResult = validateEnvironmentOnStartup();
+    for (const warning of envResult.warnings) {
+        console.warn(`⚠️ ${warning}`);
+    }
+
     if (shouldRunPostgresSync()) {
         try {
             await connectPostgres();
