@@ -1,75 +1,133 @@
-# 04 — Backups, Cifrado y Recuperación Segura (GOSYT)
+# 04 — Backups Externos, Cifrado y Recuperación Segura (GOSYT)
 
-> **Alcance:** Procedimiento operativo para proteger PostgreSQL, MongoDB y las referencias a Cloudinary antes y durante el piloto de empresas reales.  
+> **Alcance:** Runbook operativo oficial para respaldar PostgreSQL, MongoDB y activos de Cloudinary antes y durante el piloto comercial de 7 empresas.  
 > **Regla de oro:** Ningún respaldo se considera validado hasta comprobar su restauración e integridad en un entorno aislado.
 
 ---
 
-## 1. Mapa de persistencia y consistencia
+## 1. Estado real de implementación y pendientes en proveedores
 
-| Motor / Servicio | Contenido crítico | Referencias cruzadas |
-|---|---|---|
-| **PostgreSQL 16** | 9 tablas (`companies`, `plans`, `users`, `subscriptions`, `payments`, `work_orders`, `work_order_technicians`, `evidences`, `notifications`) + `SequelizeMeta` | `evidences.publicId`/`url`, `users.avatarPublicId`/`avatar` |
-| **MongoDB** | Colecciones activas: `messages` (chat por orden), `leads` (solicitudes/subsanación), `feedbacks`, `superadminauditlogs` | `orderId` y `companyId` apuntan a PostgreSQL; `correctionDocumentPublicId`/`url` apuntan a Cloudinary |
-| **Cloudinary** | Imágenes de evidencia, actas PDF, avatares de usuarios y documentos de subsanación | Los metadatos residen en PostgreSQL y MongoDB |
+> [!IMPORTANT]
+> Documentar una arquitectura o script **no** significa que ya esté ejecutándose en producción. La siguiente tabla separa lo implementado en el repositorio de lo pendiente en los paneles de proveedores:
 
-### Limitación de consistencia entre PostgreSQL y MongoDB
-PostgreSQL y MongoDB no comparten transacciones distribuidas. Aunque `scripts/backup/backup-coordinated.sh` ejecuta ambos respaldos de forma consecutiva en la misma ventana:
-- Para minimizar desfase entre `work_orders` (PG) y `messages` (MongoDB), ejecutar los respaldos diarios en **ventana de bajo tráfico** (madrugada) o durante **ventana de mantenimiento**.
-- Si cualquiera de los dos motores falla, `manifest.json` registra `overallStatus: "failed"` y `validationStatus: "partial_or_failed"`. Un respaldo parcial **nunca** debe usarse como recuperación completa.
-
----
-
-## 2. Seguridad y cifrado autenticado (`AES-256-GCM`)
-
-- **Algoritmo:** `AES-256-GCM` autenticado (`GOSYT_GCM_V1`), con derivación de clave `scrypt` (`N=16384`, `r=8`, `p=1`, 32 bytes), `salt` aleatorio de 16 bytes e `iv` aleatorio de 12 bytes por archivo, más `AuthTag` de 16 bytes.
-- **Política obligatoria:** Cuando `NODE_ENV=production` o `STORAGE_TARGET=external`, `BACKUP_ENCRYPTION_KEY` (mínimo 16 caracteres) es **obligatoria**. No existe fallback silencioso a texto plano.
-- **Manejo de secretos:** `BACKUP_ENCRYPTION_KEY`, `DATABASE_URL` y `MONGO_URI` se leen exclusivamente desde variables de entorno; nunca se pasan por argumentos CLI ni se registran en `manifest.json` ni en logs.
-- **Permisos y Git:** Cada respaldo se crea en `backups/<backupId>/` con permisos `0700`/`0600` (sellado a `0500`/`0400` al finalizar) y está excluido en `.gitignore`.
+| Capacidad | Implementado en código | Verificado en simulacro aislado | Pendiente en producción / proveedores |
+|---|---|---|---|
+| **Backup coordinado PG + Mongo (`backup-coordinated.sh`)** | ✅ (`6ed24487`, `37475ea2`) | ✅ (`drill-a333.sh` en `a36401e0`) | Programación diaria (cron / workflow externo) con credenciales reales |
+| **Backup pre-migración (`backup-pre-migrate.sh`)** | ✅ (`6ed24487`, `37475ea2`) | ✅ (6 escenarios Bash) | Integración en Pre-deploy de Railway (**A4.3**) |
+| **Restauración aislada (`restore-isolated.sh` + `restoreGuard.ts`)** | ✅ (`a933a3ec`, `a36401e0`) | ✅ (PostgreSQL 16 + MongoDB 4.4.29) | — *(nunca ejecutar sobre producción)* |
+| **Alertas de respaldo fallido (`backupAlert.ts`)** | ✅ (`697bf057`) | ✅ (6 pruebas unitarias con mocks) | Invocación automática desde `scripts/backup/*.sh` y `BACKUP_ALERT_EMAIL` en producción |
+| **Subida y verificación externa (`externalBackupUpload.ts` + `upload-external.sh`)** | ✅ (`d245b09e`) | ✅ (13 pruebas con adaptador simulado) | Crear bucket S3-compatible (R2/B2/S3) y conectar adaptador CLI real (`rclone` / `aws`) |
+| **Sincronización incremental Cloudinary (`cloudinaryBackupSync.ts`)** | ✅ (`ddef8efa`) | ✅ (5 pruebas con HTTP local `node:http`) | Conectar lectura de inventario desde PG/Mongo y ejecución periódica contra Cloudinary real |
+| **Snapshots gestionados en Railway / Atlas / Cloudinary** | N/A | N/A | Verificar planes activos, retención nativa y *Auto-backup* en cada panel |
 
 ---
 
-## 3. Respaldo previo a migraciones (`migrate:prod:up`)
+## 2. Arquitectura completa de respaldo
 
-Antes de ejecutar cualquier migración sobre producción (`pnpm migrate:prod:up`), es obligatorio generar y verificar un respaldo de PostgreSQL:
-
-```bash
-cd backend && pnpm build
-STORAGE_TARGET=external NODE_ENV=production ./scripts/backup/backup-pre-migrate.sh
+```text
+[PostgreSQL 16 (Railway)] ──► backup-coordinated.sh (pg_dump -Fc + pg_restore --list) ──┐
+                                                                                          ├──► AES-256-GCM (GOSYT_GCM_V1) + SHA-256 + manifest.json
+[MongoDB (Atlas)]         ──► backup-coordinated.sh (mongodump --archive --gzip)      ──┘
+                                                                                                  │
+                                                                                                  ▼
+[Cloudinary (evidences/users/leads)] ──► cloudinaryBackupSync.ts (GET solo lectura + SHA-256) ──► externalBackupUpload.ts ──► [Bucket Externo S3-compatible]
+                                                                                                  │
+                                                                                                  ▼ (si falla cualquier paso)
+                                                                                          backupAlert.ts (Resend, logs/cuerpo sanitizados)
 ```
 
-> **Distinción importante:** `backup-pre-migrate.sh` valida que el archivo existe, su estructura es legible (`pg_restore --list`), su checksum SHA-256 coincide y el `manifest.json` es válido. Si falla cualquier paso, detiene el despliegue con código distinto de `0`. La validación de **restauración completa** se realiza periódicamente en un entorno aislado.
+### Limitación de consistencia distribuida (PG vs. MongoDB)
+PostgreSQL y MongoDB no comparten transacciones distribuidas. Para minimizar desfase entre `work_orders` (PostgreSQL) y `messages` (MongoDB), los respaldos diarios deben ejecutarse en **ventana de bajo tráfico** (02:00 UTC). Si cualquiera de los dos motores falla, `manifest.json` marca `overallStatus: "failed"` y `validationStatus: "partial_or_failed"`, impidiendo publicar el respaldo como completo.
 
 ---
 
-## 4. Estrategia para Cloudinary (4 dimensiones)
+## 3. Almacenamiento externo y custodia de credenciales
 
-1. **Copia de archivos originales:** Debe verificarse y habilitarse *Auto-backup* en el plan de Cloudinary (o una sincronización externa autorizada). Sin copia de binarios, borrar un recurso es irreversible.
-2. **Conservación de metadatos:** `publicId`, `url` y `fileName` quedan respaldados dentro de PostgreSQL y MongoDB.
-3. **Recuperación de eliminados:** Si `deleteEvidence` o `destroyCompany` eliminaron recursos en Cloudinary, restaurar solo la BD dejará referencias rotas (`404`) salvo que se restaure también desde el backup de Cloudinary.
-4. **Verificación post-restauración:** `restore-isolated.sh` ejecuta solicitudes HTTP `HEAD` de solo lectura sobre una muestra de URLs restauradas para medir accesibilidad real sin modificar recursos.
+### Variables de entorno requeridas (solo nombres, nunca valores en Git)
+- **Motores:** `DATABASE_URL`, `MONGO_URI` (o credenciales Atlas en entorno del runner)
+- **Cifrado:** `BACKUP_ENCRYPTION_KEY` (mínimo 16 caracteres; obligatoria cuando `NODE_ENV=production` o `STORAGE_TARGET=external`, sin fallback a texto plano)
+- **Destino externo:** `STORAGE_TARGET=external`, `BACKUP_REMOTE_BUCKET`, `BACKUP_REMOTE_PREFIX` (`daily` / `weekly`)
+- **Alertas:** `RESEND_API_KEY`, `EMAIL_FROM`, `BACKUP_ALERT_EMAIL` (o `ADMIN_EMAIL` como alternativa)
+
+### Reglas de custodia
+1. `BACKUP_ENCRYPTION_KEY` debe custodiarse en un gestor de secretos **separado** del bucket externo (quien acceda al bucket no debe tener la clave de descifrado).
+2. Ninguna credencial se pasa por argumentos de línea de comandos (`argv`); se leen desde `process.env`.
+3. `backups/`, `*.dump`, `*.dump.enc`, `*.archive.gz`, `*.archive.gz.enc`, `*.enc` y `manifest.json` están excluidos en `.gitignore`.
 
 ---
 
-## 5. Procedimiento de restauración protegida (entorno aislado)
+## 4. Programación y ejecución recomendada
 
-`scripts/backup/restore-isolated.sh` impide restaurar sobre `production`, `staging`, hosts gestionados (`railway.app`, `rlwy.net`, `mongodb.net`, etc.) o bases no vacías.
+| Tarea | Frecuencia recomendada | Comando / Módulo |
+|---|---|---|
+| **Respaldo diario coordinado** | Diario `02:00 UTC` | `STORAGE_TARGET=external NODE_ENV=production ./scripts/backup/backup-coordinated.sh` |
+| **Subida externa verificada** | Inmediata tras `backup-coordinated.sh` | `externalBackupUpload.ts` / `upload-external.sh` (prefijo `daily/` o `weekly/` los domingos) |
+| **Respaldo pre-migración** | Obligatorio antes de `migrate:prod:up` | `STORAGE_TARGET=external NODE_ENV=production ./scripts/backup/backup-pre-migrate.sh` |
+| **Sincronización incremental Cloudinary** | Diario (con límite `maxAssetsPerRun` y `delayMs`) | `cloudinaryBackupSync.ts` (solo lectura HTTP `GET` + protección SSRF) |
+| **Simulacro de restauración aislada** | Mensual | `./scripts/backup/drill-a333.sh` (o `restore-isolated.sh` sobre copia cifrada real en contenedor temporal) |
+
+> **Distinción pre-migración:** `backup-pre-migrate.sh` valida dump `-Fc`, `pg_restore --list`, SHA-256 y `manifest.json` cifrado antes de permitir `migrate:prod:up`. Si falla, detiene el despliegue con código `!= 0`.
+
+---
+
+## 5. Verificación de integridad y cifrado
+
+- **Formato cifrado:** `AES-256-GCM` autenticado con cabecera identificable `GOSYT_GCM_V1` (12B), `salt` aleatorio (16B), `iv` aleatorio (12B), `scrypt` (`N=16384`, `r=8`, `p=1`, 32B) y `AuthTag` (16B).
+- **Checksums:** Se verifica `sizeBytes` y **SHA-256 real** antes de subir y después de subir al bucket externo. **Nunca** se usa `ETag` como sustituto de SHA-256.
+- **Orden estricto de publicación:** Los artefactos (`postgres.dump.enc`, `mongo.archive.gz.enc`) se suben y verifican primero; `manifest.json` se publica **únicamente al final**.
+- **Inmutabilidad:** Si existe un respaldo completo o parcial previo para el mismo `backupId`, la subida aborta sin sobrescribir ni borrar objetos previos.
+- **Cloudinary:** Cada activo se guarda versionado (`<publicId>__v<version>`), preservando versiones anteriores (`superseded`) y conservando activos eliminados en el origen (`missing_in_origin`) sin borrarlos jamás del almacenamiento secundario.
+
+---
+
+## 6. Política de retención y eliminación segura
+
+| Tipo de respaldo | Ventana de retención | Regla de eliminación segura |
+|---|---|---|
+| **Diarios PG + Mongo (`daily/`)** | **14 días** | Regla de ciclo de vida en el bucket o poda posterior; **nunca** borrar copia local sin verificación SHA-256 remota exitosa |
+| **Semanales PG + Mongo (`weekly/`)** | **4 semanales (28 días)** | Conservados los domingos |
+| **Binarios Cloudinary (`cloudinary-mirror/`)** | **30 días** (mínimo) | *Append-only* en respaldo secundario; no eliminar cuando el usuario borra una evidencia o empresa en GOSYT |
+
+---
+
+## 7. Alertas ante fallos y recuperación
+
+- `backupAlert.ts` evalúa `manifest.overallStatus === 'failed'`, `externalUploadError` y `unexpectedError`.
+- Reutiliza `emailService.sendMail()` (Resend) y `sanitizeBackupErrorMessage()` (más limpieza de `BACKUP_ENCRYPTION_KEY`, `RESEND_API_KEY`, `DATABASE_URL`, `MONGO_URI`, `JWT_*` y `Bearer ***`).
+- Si falla el envío de correo o falta `BACKUP_ALERT_EMAIL`/`ADMIN_EMAIL`, registra un mensaje sanitizado y **nunca** oculta el error original del respaldo.
+
+---
+
+## 8. Procedimiento de restauración aislada
+
+`scripts/backup/restore-isolated.sh` y `restoreGuard.ts` bloquean `NODE_ENV=production/staging`, hosts gestionados (`railway.app`, `rlwy.net`, `mongodb.net`, etc.), nombres productivos y bases no vacías:
 
 ```bash
-# 1. Preparar contenedores/bases vacías aisladas (ej. 127.0.0.1:55432 y 127.0.0.1:27018)
-# 2. Exportar credenciales temporales y clave de descifrado en el entorno
 export TARGET_ENV=isolated
-export DATABASE_URL="postgresql://test_user:test_pass@127.0.0.1:55432/gosyt_restore_isolated"
-export MONGO_URI="mongodb://127.0.0.1:27018/gosyt_restore_isolated"
-export BACKUP_ENCRYPTION_KEY="<clave-de-respaldo>"
+export DATABASE_URL="postgresql://test_user:test_pass@127.0.0.1:55434/gosyt_restore_isolated"
+export MONGO_URI="mongodb://127.0.0.1:27020/gosyt_restore_isolated"
+export BACKUP_ENCRYPTION_KEY="<clave-custodiada>"
 
-# 3. Ejecutar restauración confirmando exactamente el nombre de la BD destino
 ./scripts/backup/restore-isolated.sh ./backups/<backupId> gosyt_restore_isolated
 ```
 
-### Checklist post-restauración
-- [ ] `manifest.json` reportó `overallStatus: "success"` y checksums SHA-256 válidos.
-- [ ] `SequelizeMeta` contiene `0001_baseline` (y migraciones posteriores aplicadas) sin pendientes.
-- [ ] `0` registros huérfanos entre `companies`, `users`, `work_orders` y `evidences`.
-- [ ] Colecciones MongoDB (`messages`, `leads`, `feedbacks`, `superadminauditlogs`) restauradas.
-- [ ] Muestreo HTTP `HEAD` de URLs Cloudinary sin errores inesperados.
+### Checklist obligatorio de recuperación válida
+- [ ] `manifest.json` reportó `overallStatus: "success"`, `validationStatus: "verified"` y SHA-256 válidos.
+- [ ] `SequelizeMeta` contiene `0001_baseline` (y migraciones posteriores) con `verifyMigrationsOnStartup()` en `pending: []`.
+- [ ] `0` registros huérfanos en `users`, `work_orders` y `evidences`.
+- [ ] Colecciones MongoDB restauradas con conteo verificado (`--nsInclude` / `--nsFrom` / `--nsTo`).
+- [ ] Muestreo HTTP `HEAD` de solo lectura sobre URLs de Cloudinary sin fallos inesperados.
+
+---
+
+## 9. Simulacros periódicos, responsabilidades y pendientes por proveedor
+
+### Responsabilidades operativas
+- **Responsable de infraestructura / líder técnico:** custodiar `BACKUP_ENCRYPTION_KEY` separada del bucket, revisar alertas de fallo el mismo día, y ejecutar el simulacro mensual (`drill-a333.sh`).
+- **Evidencia del último simulacro completo (`A3.3.3`):** ejecutado sobre `postgres:16` + `mongo:4.4.29` en contenedores temporales aislados (`a36401e0`), restaurando 7 empresas piloto ficticias (`companies=7`, `users=14`, `work_orders=7`, `evidences=7`, `messages=7`, `leads=1`, `audit=1`, `SequelizeMeta=1`) y `5/5` verificaciones `HEAD` simuladas.
+
+### Pendientes específicos por proveedor (antes del piloto comercial)
+- **Railway (PostgreSQL):** confirmar plan contratado, snapshots nativos disponibles y configurar paso de pre-migración (`backup-pre-migrate.sh` → `migrate:prod:up`) en **A4.3**.
+- **MongoDB Atlas:** confirmar tier del cluster (`M0` no incluye Continuous Backup), usuario con permisos mínimos de lectura para `mongodump` y Network Access para el runner de respaldo.
+- **Cloudinary:** confirmar rotación de credenciales (pendiente desde A1), cuotas del plan y si *Auto-backup* está disponible; programar ejecución incremental de `cloudinaryBackupSync.ts`.
+- **Bucket externo S3-compatible:** provisionar bucket dedicado (ej. Cloudflare R2 / Backblaze B2) con reglas de retención (14d/28d/30d) y credenciales sin permiso de borrado para el usuario de subida diaria.
