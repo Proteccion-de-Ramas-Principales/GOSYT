@@ -7,8 +7,23 @@ import { uploadImageFromBuffer } from "../services/postgreSQL/cloudinay.service"
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET || "";
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "default_refresh_secret";
+const INSECURE_JWT_SECRETS = new Set(['default_refresh_secret']);
+
+/**
+ * Lee y valida en tiempo de ejecución un secreto JWT obligatorio.
+ * Impide firmar o verificar tokens con cadenas vacías o secretos predeterminados inseguros.
+ */
+export const getRequiredJwtSecret = (
+    envName: 'JWT_SECRET' | 'JWT_REFRESH_SECRET'
+): string => {
+    const value = (process.env[envName] || '').trim();
+    if (!value || INSECURE_JWT_SECRETS.has(value)) {
+        throw new Error(
+            `Configuración de seguridad inválida: ${envName} no está definida o usa un valor inseguro.`
+        );
+    }
+    return value;
+};
 
 
 // validar campos requeridos
@@ -58,17 +73,15 @@ export const validatePasswordDemo = (password: string): boolean => {
 
 // Generar Access Token JWT (15 mn de duración)
 export const generateAccessToken = (id: string, role: string, companyId: string): string => {
-
-    return Jwt.sign({id, role, companyId}, JWT_SECRET as string, { expiresIn: "15m"}); 
-
+    const secret = getRequiredJwtSecret('JWT_SECRET');
+    return Jwt.sign({id, role, companyId}, secret, { expiresIn: "15m"}); 
 }
 
 
 // Generar Refresh Token JWT (7 días de duración)
 export const generateRefreshToken = (id: string): string => {
-
-    return Jwt.sign({id}, JWT_REFRESH_SECRET as string, { expiresIn: "7d"}); 
-
+    const refreshSecret = getRequiredJwtSecret('JWT_REFRESH_SECRET');
+    return Jwt.sign({id}, refreshSecret, { expiresIn: "7d"}); 
 }
 
 //Generar token de invitacion para el registro

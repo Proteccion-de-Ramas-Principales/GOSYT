@@ -138,3 +138,64 @@ describe('Validators - isValidFileExtension', () => {
         expect(isValidFileExtension('noextension')).toBe(false);
     });
 });
+
+describe('Validators - Secretos JWT obligatorios (A4.3.2.1)', () => {
+    const jwt = require('jsonwebtoken');
+    const {
+        generateAccessToken,
+        generateRefreshToken,
+        getRequiredJwtSecret,
+    } = require('../utils/validators');
+
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const originalRefreshSecret = process.env.JWT_REFRESH_SECRET;
+
+    afterEach(() => {
+        if (originalJwtSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalJwtSecret;
+        }
+
+        if (originalRefreshSecret === undefined) {
+            delete process.env.JWT_REFRESH_SECRET;
+        } else {
+            process.env.JWT_REFRESH_SECRET = originalRefreshSecret;
+        }
+    });
+
+    it('rechaza JWT_SECRET y JWT_REFRESH_SECRET ausentes o vacíos', () => {
+        delete process.env.JWT_SECRET;
+        delete process.env.JWT_REFRESH_SECRET;
+
+        expect(() => getRequiredJwtSecret('JWT_SECRET')).toThrow('JWT_SECRET');
+        expect(() => generateAccessToken('1', 'owner', '2')).toThrow('JWT_SECRET');
+        expect(() => getRequiredJwtSecret('JWT_REFRESH_SECRET')).toThrow('JWT_REFRESH_SECRET');
+        expect(() => generateRefreshToken('1')).toThrow('JWT_REFRESH_SECRET');
+
+        process.env.JWT_REFRESH_SECRET = '   ';
+        expect(() => generateRefreshToken('1')).toThrow('JWT_REFRESH_SECRET');
+    });
+
+    it('rechaza explícitamente el secreto predeterminado inseguro default_refresh_secret', () => {
+        process.env.JWT_REFRESH_SECRET = 'default_refresh_secret';
+
+        expect(() => getRequiredJwtSecret('JWT_REFRESH_SECRET')).toThrow('JWT_REFRESH_SECRET');
+        expect(() => generateRefreshToken('1')).toThrow('JWT_REFRESH_SECRET');
+    });
+
+    it('firma access y refresh tokens válidos cuando los secretos están configurados y nunca con default_refresh_secret', () => {
+        process.env.JWT_SECRET = 'test_access_secret_a4321';
+        process.env.JWT_REFRESH_SECRET = 'test_refresh_secret_a4321';
+
+        const access = generateAccessToken('10', 'owner', '5');
+        const refresh = generateRefreshToken('10');
+
+        const decodedAccess = jwt.verify(access, 'test_access_secret_a4321');
+        const decodedRefresh = jwt.verify(refresh, 'test_refresh_secret_a4321');
+
+        expect(decodedAccess.id).toBe('10');
+        expect(decodedRefresh.id).toBe('10');
+        expect(() => jwt.verify(refresh, 'default_refresh_secret')).toThrow();
+    });
+});
