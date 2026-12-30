@@ -17,6 +17,7 @@
     "migrate:prod:pending": "node dist/migrations/cli.js pending",
     "migrate:prod:executed": "node dist/migrations/cli.js executed",
     "migrate:prod:up": "node dist/migrations/cli.js up",
+    "migrate:prod:safe": "bash ../scripts/backup/backup-pre-migrate.sh --then-migrate",
     "migrate:prod:down": "node dist/migrations/cli.js down"
   },
   "author": "",
