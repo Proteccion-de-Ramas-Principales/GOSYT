@@ -31,77 +31,67 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Wrappers hacia binarios oficiales dentro de postgres:16 y mongo:4.4.29 (evita depender de clientes en el host)
+# Wrappers via docker exec sobre los contenedores temporales (sin lanzar docker run extra ni problemas de permisos)
 cat > "${MOCK_BIN}/psql" <<'EOF'
 #!/usr/bin/env bash
-exec docker run --rm -i --network host postgres:16 psql "$@"
+C="gosyt_drill_pg_src"
+[[ "$*" == *"55434"* ]] && C="gosyt_drill_pg_dst"
+exec docker exec -i "${C}" psql "$@"
 EOF
 cat > "${MOCK_BIN}/pg_dump" <<'EOF'
 #!/usr/bin/env bash
-# Montar directorio padre del archivo -f para que pg_dump dentro del contenedor escriba en el host con el UID actual
+C="gosyt_drill_pg_src"
+[[ "$*" == *"55434"* ]] && C="gosyt_drill_pg_dst"
 ARGS=()
-HOST_DIR=""
+OUT=""
 while [[ $# -gt 0 ]]; do
-  if [[ "$1" == "-f" ]]; then
-    HOST_DIR="$(dirname "$2")"
-    FNAME="$(basename "$2")"
-    ARGS+=("-f" "/out/${FNAME}")
-    shift 2
-  else
-    ARGS+=("$1")
-    shift
-  fi
+  if [[ "$1" == "-f" ]]; then OUT="$2"; shift 2; else ARGS+=("$1"); shift; fi
 done
-exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/out" postgres:16 pg_dump "${ARGS[@]}"
+docker exec "${C}" pg_dump "${ARGS[@]}" > "${OUT}"
 EOF
 cat > "${MOCK_BIN}/pg_restore" <<'EOF'
 #!/usr/bin/env bash
-# Montar el último argumento (archivo dump) dentro del contenedor
+C="gosyt_drill_pg_src"
+[[ "$*" == *"55434"* ]] && C="gosyt_drill_pg_dst"
 ARGS=("$@")
 LAST_IDX=$((${#ARGS[@]} - 1))
-HOST_FILE="${ARGS[${LAST_IDX}]}"
-HOST_DIR="$(dirname "${HOST_FILE}")"
-FNAME="$(basename "${HOST_FILE}")"
-ARGS[${LAST_IDX}]="/in/${FNAME}"
-exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/in:ro" postgres:16 pg_restore "${ARGS[@]}"
+FILE="${ARGS[${LAST_IDX}]}"
+unset 'ARGS[${LAST_IDX}]'
+docker exec -i "${C}" pg_restore "${ARGS[@]}" < "${FILE}"
 EOF
 cat > "${MOCK_BIN}/mongodump" <<'EOF'
 #!/usr/bin/env bash
+C="gosyt_drill_mongo_src"
+[[ "$*" == *"27020"* ]] && C="gosyt_drill_mongo_dst"
 ARGS=()
-HOST_DIR=""
+OUT=""
 for arg in "$@"; do
   case "$arg" in
-    --archive=*)
-      HOST_FILE="${arg#--archive=}"
-      HOST_DIR="$(dirname "${HOST_FILE}")"
-      FNAME="$(basename "${HOST_FILE}")"
-      ARGS+=("--archive=/out/${FNAME}")
-      ;;
+    --archive=*) OUT="${arg#--archive=}" ;;
     *) ARGS+=("$arg") ;;
   esac
 done
-exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/out" mongo:4.4.29 mongodump "${ARGS[@]}"
+docker exec "${C}" mongodump "${ARGS[@]}" --archive > "${OUT}"
 EOF
 cat > "${MOCK_BIN}/mongorestore" <<'EOF'
 #!/usr/bin/env bash
+C="gosyt_drill_mongo_src"
+[[ "$*" == *"27020"* ]] && C="gosyt_drill_mongo_dst"
 ARGS=()
-HOST_DIR=""
+FILE=""
 for arg in "$@"; do
   case "$arg" in
-    --archive=*)
-      HOST_FILE="${arg#--archive=}"
-      HOST_DIR="$(dirname "${HOST_FILE}")"
-      FNAME="$(basename "${HOST_FILE}")"
-      ARGS+=("--archive=/in/${FNAME}")
-      ;;
+    --archive=*) FILE="${arg#--archive=}" ;;
     *) ARGS+=("$arg") ;;
   esac
 done
-exec docker run --rm --network host -u "$(id -u):$(id -g)" -v "${HOST_DIR}:/in:ro" mongo:4.4.29 mongorestore "${ARGS[@]}"
+docker exec -i "${C}" mongorestore "${ARGS[@]}" --archive < "${FILE}"
 EOF
 cat > "${MOCK_BIN}/mongosh" <<'EOF'
 #!/usr/bin/env bash
-exec docker run --rm -i --network host mongo:4.4.29 mongo "$@"
+C="gosyt_drill_mongo_src"
+[[ "$*" == *"27020"* ]] && C="gosyt_drill_mongo_dst"
+exec docker exec -i "${C}" mongo "$@"
 EOF
 
 chmod +x "${MOCK_BIN}"/*
