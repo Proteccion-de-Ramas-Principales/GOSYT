@@ -31,12 +31,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Wrappers via docker exec sobre los contenedores temporales (sin lanzar docker run extra ni problemas de permisos)
+# Wrappers via docker exec sobre los contenedores temporales (mapean puertos host 55433/55434 -> 5432 y 27019/27020 -> 27017)
 cat > "${MOCK_BIN}/psql" <<'EOF'
 #!/usr/bin/env bash
 C="gosyt_drill_pg_src"
 [[ "$*" == *"55434"* ]] && C="gosyt_drill_pg_dst"
-exec docker exec -i "${C}" psql "$@"
+ARGS=()
+for a in "$@"; do
+  a="${a//:55433\//:5432/}"
+  a="${a//:55434\//:5432/}"
+  ARGS+=("$a")
+done
+exec docker exec -i "${C}" psql "${ARGS[@]}"
 EOF
 cat > "${MOCK_BIN}/pg_dump" <<'EOF'
 #!/usr/bin/env bash
@@ -45,7 +51,11 @@ C="gosyt_drill_pg_src"
 ARGS=()
 OUT=""
 while [[ $# -gt 0 ]]; do
-  if [[ "$1" == "-f" ]]; then OUT="$2"; shift 2; else ARGS+=("$1"); shift; fi
+  if [[ "$1" == "-f" ]]; then OUT="$2"; shift 2; else
+    a="${1//:55433\//:5432/}"
+    a="${a//:55434\//:5432/}"
+    ARGS+=("$a"); shift
+  fi
 done
 docker exec "${C}" pg_dump "${ARGS[@]}" > "${OUT}"
 EOF
@@ -57,7 +67,13 @@ ARGS=("$@")
 LAST_IDX=$((${#ARGS[@]} - 1))
 FILE="${ARGS[${LAST_IDX}]}"
 unset 'ARGS[${LAST_IDX}]'
-docker exec -i "${C}" pg_restore "${ARGS[@]}" < "${FILE}"
+FIXED=()
+for a in "${ARGS[@]}"; do
+  a="${a//:55433\//:5432/}"
+  a="${a//:55434\//:5432/}"
+  FIXED+=("$a")
+done
+docker exec -i "${C}" pg_restore "${FIXED[@]}" < "${FILE}"
 EOF
 cat > "${MOCK_BIN}/mongodump" <<'EOF'
 #!/usr/bin/env bash
@@ -68,7 +84,11 @@ OUT=""
 for arg in "$@"; do
   case "$arg" in
     --archive=*) OUT="${arg#--archive=}" ;;
-    *) ARGS+=("$arg") ;;
+    *)
+      arg="${arg//:27019\//:27017/}"
+      arg="${arg//:27020\//:27017/}"
+      ARGS+=("$arg")
+      ;;
   esac
 done
 docker exec "${C}" mongodump "${ARGS[@]}" --archive > "${OUT}"
@@ -82,7 +102,11 @@ FILE=""
 for arg in "$@"; do
   case "$arg" in
     --archive=*) FILE="${arg#--archive=}" ;;
-    *) ARGS+=("$arg") ;;
+    *)
+      arg="${arg//:27019\//:27017/}"
+      arg="${arg//:27020\//:27017/}"
+      ARGS+=("$arg")
+      ;;
   esac
 done
 docker exec -i "${C}" mongorestore "${ARGS[@]}" --archive < "${FILE}"
@@ -91,7 +115,13 @@ cat > "${MOCK_BIN}/mongosh" <<'EOF'
 #!/usr/bin/env bash
 C="gosyt_drill_mongo_src"
 [[ "$*" == *"27020"* ]] && C="gosyt_drill_mongo_dst"
-exec docker exec -i "${C}" mongo "$@"
+ARGS=()
+for a in "$@"; do
+  a="${a//:27019\//:27017/}"
+  a="${a//:27020\//:27017/}"
+  ARGS+=("$a")
+done
+exec docker exec -i "${C}" mongo "${ARGS[@]}"
 EOF
 
 chmod +x "${MOCK_BIN}"/*
