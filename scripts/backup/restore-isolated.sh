@@ -95,9 +95,10 @@ if [[ "${HAS_MONGO}" == "true" ]]; then
   fi
   MONGO_SRC_DB="$(node -e "const m=JSON.parse(process.argv[1]); console.log((m.engines.mongodb && m.engines.mongodb.dbName) || '')" "${MANIFEST_JSON}")"
   MONGO_DST_DB="$(node -e "try{console.log(new URL(process.env.MONGO_URI).pathname.replace(/^\/+/, '').split('/')[0]||'')}catch{console.log('')}")"
+  MONGO_BASE_URI="$(node -e "try{const u=new URL(process.env.MONGO_URI); u.pathname='/'; console.log(u.toString())}catch{console.log(process.env.MONGO_URI)}")"
   echo "🔄 Restaurando MongoDB en entorno aislado (${MONGO_DST_DB})..."
-  if [[ -n "${MONGO_SRC_DB}" && -n "${MONGO_DST_DB}" && "${MONGO_SRC_DB}" != "${MONGO_DST_DB}" ]]; then
-    mongorestore --uri="${MONGO_URI}" --nsFrom="${MONGO_SRC_DB}.*" --nsTo="${MONGO_DST_DB}.*" --archive="${MONGO_RESTORE_INPUT}" --gzip
+  if [[ -n "${MONGO_SRC_DB}" && -n "${MONGO_DST_DB}" ]]; then
+    mongorestore --uri="${MONGO_BASE_URI}" --nsInclude="${MONGO_SRC_DB}.*" --nsFrom="${MONGO_SRC_DB}.*" --nsTo="${MONGO_DST_DB}.*" --archive="${MONGO_RESTORE_INPUT}" --gzip
   else
     mongorestore --uri="${MONGO_URI}" --archive="${MONGO_RESTORE_INPUT}" --gzip
   fi
