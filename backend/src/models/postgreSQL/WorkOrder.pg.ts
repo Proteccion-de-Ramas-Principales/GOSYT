@@ -40,7 +40,15 @@ export type WorkOrderPriority = 'baja' | 'media' | 'alta';
 
 // underscored: true → Sequelize convierte automáticamente camelCase → snake_case
 // en la BD (creadoPorId → creado_por_id) sin duplicar ambos en la respuesta JSON
-@Table({ tableName: 'work_orders', timestamps: true, underscored: true })
+@Table({
+    tableName: 'work_orders',
+    timestamps: true,
+    underscored: true,
+    indexes: [
+        { name: 'idx_work_orders_company_id', fields: ['company_id'] },
+        { name: 'idx_work_orders_estado', fields: ['estado'] },
+    ],
+})
 export class WorkOrderPg extends Model {
 
     @PrimaryKey

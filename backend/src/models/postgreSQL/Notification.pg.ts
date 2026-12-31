@@ -1,16 +1,20 @@
-import {Table, Column, Model, DataType, ForeignKey, BelongsTo, PrimaryKey, AutoIncrement, AllowNull, Default } from 'sequelize-typescript'
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, PrimaryKey, AutoIncrement, AllowNull, Default } from 'sequelize-typescript'
 
 import { UserPg } from './User.pg'
 
 
-@Table({ 
+@Table({
     tableName: 'notifications',
     timestamps: true,
     underscored: true,
+    indexes: [
+        { name: 'idx_notifications_user_id', fields: ['user_id'] },
+        { name: 'idx_notifications_is_read', fields: ['is_read'] },
+    ],
 })
 
 export class NotificationPg extends Model {
-    
+
     @PrimaryKey
     @AutoIncrement
     @Column(DataType.INTEGER)
@@ -44,5 +48,5 @@ export class NotificationPg extends Model {
     @Column(DataType.BOOLEAN)
     isRead!: boolean;
 
-    
+
 }

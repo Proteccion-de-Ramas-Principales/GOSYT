@@ -10,7 +10,8 @@ import {
     normalizeEmail,
     validatePasswordDemo,
     generateAccessToken,
-    generateRefreshToken
+    generateRefreshToken,
+    getRequiredJwtSecret
 } from '../../utils/validators';
 import jwt from 'jsonwebtoken';
 import { Unauthorized } from '../../utils/httpError';
@@ -258,9 +259,10 @@ class AuthService {
     async refreshToken(refreshToken: string) {
         if (!refreshToken) throw Unauthorized("Refresh token no proporcionado");
 
+        const refreshSecret = getRequiredJwtSecret('JWT_REFRESH_SECRET');
+
         try {
-            const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
-            const payload = jwt.verify(refreshToken, JWT_REFRESH_SECRET!);
+            const payload = jwt.verify(refreshToken, refreshSecret);
 
             // Narrow type: jwt.verify puede retornar string | JwtPayload
             if (typeof payload === 'string' || !payload) {

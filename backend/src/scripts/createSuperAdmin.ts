@@ -9,12 +9,17 @@ import dotenv from "dotenv";
 dotenv.config();
 
 async function run() {
-    //1. Conectar a Postgres
-    await connectPostgres();
-
     const systemCompanyName = "GOSYT";
     const superAdminEmail = process.env.SUPER_ADMIN_EMAIL;
     const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+
+    if (!superAdminEmail || !superAdminPassword) {
+        console.error("ERROR: Debes configurar SUPER_ADMIN_EMAIL y SUPER_ADMIN_PASSWORD en .env");
+        process.exit(1);
+    }
+
+    //1. Conectar a Postgres
+    await connectPostgres();
 
     // 2. Buscar o crear la compañia del sistema 
     let [systemCompany] = await CompanyPg.findOrCreate({
@@ -27,14 +32,14 @@ async function run() {
     });
     console.log(`🏢 Compañía del sistema: ${systemCompany.companyName} (ID: ${systemCompany.id})`);
 
-    //3. Buscar o crear el plan de suscripcion
+    //3. Buscar o crear el plan empresarial compatible con el ENUM oficial de PlanPg
     const [systemPlan] = await PlanPg.findOrCreate({
-        where: {name: 'enterprise'},
+        where: {name: 'advanced'},
         defaults: {
-            name: 'enterprise',
-            priceMonthly: 9999,
-            maxUsers: 9999,
-            description: 'Plan interno de administracion GOSYT'
+            name: 'advanced',
+            priceMonthly: 110,
+            maxUsers: null,
+            description: 'Plan Empresarial  — 10-50 usuarios y mas'
         }
     });
 
@@ -59,11 +64,6 @@ async function run() {
         process.exit(0);
     }
 
-    if(!superAdminEmail || !superAdminPassword) {
-        console.error("ERROR: Debes configurar SUPER_ADMIN_EMAIL y SUPER_ADMIN_PASSWORD en .env");
-        process.exit(1);
-    }
-
     // 6. hash del password
     const passwordHash = await bcrypt.hash(superAdminPassword, 10);
     await UserPg.create({
@@ -78,7 +78,7 @@ async function run() {
     });
     console.log(`✅ SuperAdmin creado exitosamente!`);
     console.log(`📧 Email: ${superAdminEmail}`);
-    console.log(`🔑 Contraseña: ${superAdminPassword}`);
+    console.log(`🔑 Contraseña configurada desde SUPER_ADMIN_PASSWORD (oculta por seguridad).`);
     process.exit(0);
 };
 

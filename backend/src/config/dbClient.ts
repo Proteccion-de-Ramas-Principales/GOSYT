@@ -25,7 +25,6 @@ class dbClient {
         if (process.env.MONGO_URI) {
             // Desarrollo → Docker en La Torre
             queryString = process.env.MONGO_URI;
-            console.log("usando la url:", queryString)
             console.log('ℹ️ MongoDB: Usando conexión local (MONGO_URI)');
         } else {
             // Producción → MongoDB Atlas

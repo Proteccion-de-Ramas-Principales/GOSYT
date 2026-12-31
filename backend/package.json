@@ -4,12 +4,21 @@
   "main": "dist/server.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "nodemon --watch src -e ts,json --legacy-watch --interval 1000 src/server.ts",
+    "dev": "ts-node-dev --respawn --transpile-only --poll --watch src src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "jest --detectOpenHandles --forceExit",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "migrate:pending": "ts-node src/migrations/cli.ts pending",
+    "migrate:executed": "ts-node src/migrations/cli.ts executed",
+    "migrate:up": "ts-node src/migrations/cli.ts up",
+    "migrate:down": "ts-node src/migrations/cli.ts down",
+    "migrate:prod:pending": "node dist/migrations/cli.js pending",
+    "migrate:prod:executed": "node dist/migrations/cli.js executed",
+    "migrate:prod:up": "node dist/migrations/cli.js up",
+    "migrate:prod:safe": "bash ../scripts/backup/backup-pre-migrate.sh --then-migrate",
+    "migrate:prod:down": "node dist/migrations/cli.js down"
   },
   "author": "",
   "license": "ISC",
@@ -39,6 +48,7 @@
     "socket.io": "^4.8.3",
     "streamifier": "^0.1.1",
     "stripe": "^20.4.1",
+    "umzug": "3.8.3",
     "validator": "^13.15.35"
   },
   "devDependencies": {

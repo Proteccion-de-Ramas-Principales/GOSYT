@@ -4,7 +4,18 @@ import { UserPg } from '../models/postgreSQL/User.pg';
 import { PlanPg } from '../models/postgreSQL/Plan.pg';
 import { SubscriptionPg } from '../models/postgreSQL/Subscription.pg';
 
+const ALLOWED_DEMO_SEED_ENVS = new Set(['development', 'dev', 'local']);
+
+export const shouldRunDemoSeed = (nodeEnv: string | undefined = process.env.NODE_ENV): boolean => {
+    const normalizedEnv = (nodeEnv || '').trim().toLowerCase();
+    return ALLOWED_DEMO_SEED_ENVS.has(normalizedEnv);
+};
+
 export const seedDemoData = async () => {
+    if (!shouldRunDemoSeed()) {
+        return;
+    }
+
     try {
         // 1. Buscar o crear la empresa demo
         const demoCompanyName = "GOSYT Demo Company";
